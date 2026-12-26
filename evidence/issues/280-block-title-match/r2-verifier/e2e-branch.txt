@@ -1,0 +1,22 @@
+[excerpt: 20 of 63 lines; full file: issues/280-block-title-match/r2-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .18f48e762efc (see slim.py); sha256 18f48e762efc7e9cc0d9bb4cf415e254224f660df34c58cdc1050d6621636a5b]
+# branch = worktree HEAD 4f0442ff606ebe7c35abca626595dcc6201d3471; S=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v280r2
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-280/evidence/issues/280-block-title-match/r2-verifier/e2e_probe.py /Users/dphang/dev/agent-browser-wt/issue-280/abx $S/run-branch
+so
+  open exit=0 line1='ok' line2="url=http://[::1]:8817/so title=mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack"
+  snapshot exit=0 line1='ok' line2="http://[::1]:8817/so · mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflo"
+[… 43 lines cut …]
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/help · Access denied | Troubleshooting sign-in | Example Help Center'
+  mult=1.0
+shop
+  open exit=0 line1='ok' line2='url=http://[::1]:8817/shop title=Access denied | Example Shop'
+  snapshot exit=0 line1='ok' line2='http://[::1]:8817/shop · Access denied | Example Shop'
+  mult=1.0
+cf1020lc
+  open exit=3 line1='error: challenge' line2='challenge: block page (access denied | shop.test used cloudflare to restrict access) — ask the user to solve i'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (access denied | shop.test used cloudflare to restrict access) — ask the user to solve i'
+  mult=2.0
+attn
+  open exit=3 line1='error: challenge' line2='challenge: block page (Attention Required! | Cloudflare) — ask the user to solve it in the "vattn" window, the'
+  snapshot exit=3 line1='error: challenge' line2='challenge: block page (Attention Required! | Cloudflare) — ask the user to solve it in the "vattn" window, the'
+  mult=2.0
+[exit 0]

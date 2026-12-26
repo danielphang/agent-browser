@@ -1,0 +1,22 @@
+[excerpt: 20 of 479 lines; full file: issues/288-scroll-keep-pointer/rf1-coder/repro-after.txt in the raw evidence folder, or that name plus .665dd0e400cd (see slim.py); sha256 665dd0e400cd7562aaa26146c64d22098f47d51aa2992dd34336dab823999281]
+HEAD 0159e996 + the fix, uncommitted (git diff abx/abx below)
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 6afdc31d..923d447b 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+[… 459 lines cut …]
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[813.7348012333382, 514.4481679067397] hovered=[272.2591133202327, 323.65177765442536] kept=False
+$ abx hover f2e102
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[676.1229268780381, 476.46164597075926] hovered=[83.46607073277558, 319.7662355047545] kept=False
+script exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 115 lines; full file: issues/175-landed-domain-reset/c2-coder/hostless-e2e-fix.txt in the raw evidence folder, or that name plus .1eaff0e42c3d (see slim.py); sha256 1eaff0e42c3d967f93b07aef0821db049bd04b77ca7c2a342accebea54bee8b9]
+$ python3 e2e_hostless.py --abx <scratch>/tree-fix/abx --cdp 9343 --pb 8783 --label fix   (git archive of branch 487adb4d, the RW1 fix)
+=============== scenario abx-back (fix) ===============
+$ abx open http://[::1]:8783/abx-back   [t0=1797651246.312 t1=1797651250.560 took=4.2s exit=0]
+--- stdout
+ok
+[… 95 lines cut …]
+
+$ abx open http://[::1]:8783/click-blank   [t0=1797651652.816 t1=1797651656.218 took=3.4s exit=0]
+--- stdout
+ok
+url=http://[::1]:8783/click-blank title=Too Many Requests
+backoff: HTTP 429 from ::1; the next act there waits 282s
+--- stderr
+paced: waiting 2.3s (backoff after HTTP 429/503 on ::1)
+--- pacing.json backoff={'::1': 2} next-minus-t1={'::1': 282.5}
+
+RESULT click-blank: first 429 wait=130s; middle act landed on about:blank; backoff after it={'::1': 1}; second 429 wait=282s (from ::1); ::1 held 282.5s after exit; streak now={'::1': 2}; expected 240-288 s and streak kept: PASS
+
+b-server document hits: [(1797651249.544, '/abx-back'), (1797651380.134, '/abx-back'), (1797651386.02, '/click-back'), (1797651512.872, '/click-back'), (1797651518.795, '/click-blank'), (1797651655.241, '/click-blank')]
+SUMMARY fix: abx-back=PASS click-back=PASS click-blank=PASS
+exit=0

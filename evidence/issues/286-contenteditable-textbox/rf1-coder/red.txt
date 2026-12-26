@@ -1,0 +1,22 @@
+[excerpt: 20 of 68 lines; full file: issues/286-contenteditable-textbox/rf1-coder/red.txt in the raw evidence folder, or that name plus .617833338d3f (see slim.py); sha256 617833338d3ff78eaf2bb6cd02ce0579161d631fc7f4ac1f44a0c75baf18c9d6]
+$ cd abx && uv run pytest -q tests/test_snapshot.py -k 'holding_more or focusable_element_inside'   # at 983357b6 page.py + rf1 tests
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+_____ test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines _____
+
+[… 48 lines cut …]
+            '- textbox "Role box" = "tab in role box" [e29]',
+            '- heading "editable title" [e27]',
+            '  - textbox "" = "editable title" [e45]']
+E       assert ['- textbox "...b" [e4]', ...] == ['- textbox "...title" [e45]']
+E         
+E         At index 1 diff: '  - textbox "" [e48]' != '- textbox "" = "deep tab" [e32]'
+E         Left contains 6 more items, first extra item: '    - StaticText "deep tab" [e4]'
+E         Use -v to get more diff
+
+tests/test_snapshot.py:883: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines
+FAILED tests/test_snapshot.py::test_a_focusable_element_inside_an_editor_is_part_of_it
+2 failed, 61 deselected in 0.08s
+exit 1

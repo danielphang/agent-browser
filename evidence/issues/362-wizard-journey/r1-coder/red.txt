@@ -1,0 +1,11 @@
+$ git rev-parse HEAD (tests commit; stealth-check/www/wizard.html and wizard-done.html absent: ls: stealth-check/www/wizard-done.html: No such file or directory ls: stealth-check/www/wizard.html: No such file or directory )
+d3addc731a50408823b2932eddcf2f1995b7851a
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8881 ABX_IT_BASE=$TMPDIR/abx-it-362 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . check_wizard
+FAIL wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362) — runs=[{'exits': [0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0], 'review': []}, {'exits': [0, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 0], 'review': []}]  [#362 wizard journey]
+FAIL wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, False], [False, False]), ([False, False], [False, False])]  [#362 wizard journey]
+FAIL wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=1 after Submit=[]  [#362 wizard journey]
+FAIL wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 1, 0, 0, 0] before Tab=[] after Tab=['- heading "Error response" [e25]', '- StaticText "Error code: 404" [e28]', '- StaticText "Message: File not found." [e30]', '- StaticText "Error code explanation: 404 - Nothing matches the given URI." [e32]', '']  [#362 async email check]
+SUMMARY: 0 PASS, 4 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-362/run-20261219-182612
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-362/run-20261219-182612/transcript.txt
+exit 1

@@ -1,0 +1,22 @@
+[excerpt: 20 of 79 lines; full file: issues/313-date-recipe-nits/r2-review/findings.txt in the raw evidence folder, or that name plus .478855308be7 (see slim.py); sha256 478855308be72af9b3a61d634346e4c16e7edf10a61aa1ce486590e55b7a26ce]
+HEAD 1d9db76d90357a8bd71bf348ad99c58d4d9b2038
+
+== RR1: abx/tests/test_type.py:225-226 (r1 review R2, still open)
+     1	# A fourth question to the page: is the node such a field (DATE_FIELD_JS)? Then the press lands in its first shown
+     2	# part, left of the 20-80% band of the input's box that a press on the whole box lands in.
+[… 59 lines cut …]
+                await self.tab.keys(human.press_key_events(chord))
+            await self.tab.type_text(self.args.text)
+        await self.act("act", go)
+
+== SKILL.md Date fields bullet (57-67) cited evidence spot-checks
+-- #283 recheck.txt 95-101 (snapshot --all marks a part (focused)):
+  - spinbutton "Month Month" = "5" [e33]
+  - StaticText "/" [e13]
+  - spinbutton "Day Day" = "12" [e35]
+  - StaticText "/" [e15]
+  - spinbutton "Year Year" = "2029" (focused) [e37]
+  - button "Show date picker Show date picker" [e24]
+- StaticText "Return" [e17]
+-- #283 recipe.txt 830 (Shift+Tab 3 of 3 wrong):
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]

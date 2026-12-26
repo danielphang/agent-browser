@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>v106 opener</title>
-<body><h1>v106 opener</h1>
-<p><a href="v106-child.html" target=_blank>Open child</a></p>
-<p><a href="v106-bu.html" target=_blank>Open leave-guard</a></p>
-<p><button id=ob onclick="fetch('/log',{method:'POST',body:JSON.stringify({ev:'opener-click',vis:document.visibilityState,focus:document.hasFocus()})})">Opener button</button></p>
-<p id=ls>ls:none</p><button id=show onclick="document.getElementById('ls').textContent='ls: beforeunload='+localStorage.getItem('bu_beforeunload')+' pagehide='+localStorage.getItem('bu_pagehide')">Show storage</button>
-<script>
-document.addEventListener('visibilitychange',()=>fetch('/log',{method:'POST',body:JSON.stringify({ev:'opener-visibilitychange',vis:document.visibilityState,t:Date.now()})}));
-</script></body>

@@ -1,88 +1,10 @@
+[excerpt: 20 of 100 lines; full file: issues/105-snapshot-values/r1-coder/red.txt in the raw evidence folder, or that name plus .9afeddc193f9 (see slim.py); sha256 9afeddc193f9d13037325f5110e654b6fa8fab19d6974a239f07b44271a0b9c8]
 $ cd abx && uv run pytest -q   (at tests commit 830edd5, implementation stashed)
 ........................................................................ [ 28%]
 ........................................................................ [ 56%]
 ........................................................................ [ 84%]
 ................FFF.FF.................                                  [100%]
-=================================== FAILURES ===================================
-_________________ test_values_and_states_from_real_chrome_tree _________________
-
-    def test_values_and_states_from_real_chrome_tree():
-        nodes = fields()
-        out = page.format_snapshot(nodes, URL, "fields")
-        want = {
-            ("textbox", "Date"): '= "12/07/2026"',
-            ("textbox", "Empty box"): None,
-            ("textbox", "Notes"): '= "line one line two"',  # whitespace runs collapsed, like names
-            ("textbox", "Focus box"): '= "typed" (focused)',
-            ("checkbox", "Twilight"): "(checked)",
-            ("checkbox", "Early bird"): None,  # unchecked: nothing appended
-            ("checkbox", "Some options"): "(mixed)",
-            ("radio", "2 players"): "(checked)",
-            ("radio", "4 players"): None,
-            ("combobox", "Course"): '= "South"',
-            ("button", "Menu"): "(expanded)",
-            ("button", "More"): None,  # collapsed: nothing appended
-            ("button", "Book now"): "(disabled)",
-            ("button", "Search"): None,
-            ("button", "Mute"): "(pressed)",
-            ("slider", "Volume"): '= "3"',
-            ("option", "7:10 AM"): "(selected)",
-            ("option", "7:00 AM"): None,
-            ("option", "South"): "(selected)",
-            ("option", "North"): None,
-        }
-        for (role, name), extra in want.items():
-            ref = f"[e{backend(nodes, role, name)}]"
->           assert line_for(out, role, name) == " ".join(p for p in (f'- {role} "{name}"', extra, ref) if p), (role, name)
-E           AssertionError: ('textbox', 'Date')
-E           assert '- textbox "Date" [e2]' == '- textbox "D...07/2026" [e2]'
-E             
-E             - - textbox "Date" = "12/07/2026" [e2]
-E             + - textbox "Date" [e2]
-
-tests/test_snapshot.py:332: AssertionError
-_______________________ test_password_value_stays_masked _______________________
-
-    def test_password_value_stays_masked():
-        out = page.format_snapshot(fields(), URL, "fields")
-        assert "hunter2" not in out
->       assert line_for(out, "textbox", "Password").startswith('- textbox "Password" = "•••••••" [')
-E       assert False
-E        +  where False = <built-in method startswith of str object at 0x10b4b8120>('- textbox "Password" = "•••••••" [')
-E        +    where <built-in method startswith of str object at 0x10b4b8120> = '- textbox "Password" [e4]'.startswith
-E        +      where '- textbox "Password" [e4]' = line_for('https://example.com/tee · fields\n- heading "Fields page" [e15]\n- StaticText "Date" [e18]\n- textbox "Date" [e2]\n- ...e56]\n- slider "Volume" [e59]\n- link "Page two" [e61] -> http://127.0.0.1:8761/page2.html\n- textbox "Focus box" [e8]', 'textbox', 'Password')
-
-tests/test_snapshot.py:340: AssertionError
-______________________ test_states_combine_in_fixed_order ______________________
-
-    def test_states_combine_in_fixed_order():
-        node = n(2, "checkbox", "Agree", 9, parent=1)
-        node["properties"] = [prop("focused", "booleanOrUndefined", True), prop("disabled", "boolean", True),
-                              prop("checked", "tristate", "true"), prop("focusable", "booleanOrUndefined", True),
-                              prop("invalid", "token", "false")]
-        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
->       assert lines(out)[1] == '- checkbox "Agree" (checked, disabled, focused) [e9]'
-E       assert '- checkbox "Agree" [e9]' == '- checkbox "...focused) [e9]'
-E         
-E         - - checkbox "Agree" (checked, disabled, focused) [e9]
-E         + - checkbox "Agree" [e9]
-
-tests/test_snapshot.py:353: AssertionError
-____________________________ test_long_value_is_cut ____________________________
-
-    def test_long_value_is_cut():
-        node = n(2, "textbox", "Comment", 9, parent=1)
-        node["value"] = {"type": "string", "value": "word " * 100}
-        out = page.format_snapshot([n(1, "RootWebArea", "T", 1, [2]), node], URL, TITLE)
-        ln = lines(out)[1]
->       assert ln.startswith('- textbox "Comment" = "word word') and ln.endswith('…" [e9]')
-E       assert (False)
-E        +  where False = <built-in method startswith of str object at 0x10b2effa0>('- textbox "Comment" = "word word')
-E        +    where <built-in method startswith of str object at 0x10b2effa0> = '- textbox "Comment" [e9]'.startswith
-
-tests/test_snapshot.py:370: AssertionError
-_______________________ test_find_keeps_value_and_state ________________________
-
+[… 80 lines cut …]
     def test_find_keeps_value_and_state():
         out = page.format_snapshot(fields(), URL, "fields", find="Twilight")
 >       assert any(ln.startswith('- checkbox "Twilight" (checked) [e') for ln in lines(out)[1:])

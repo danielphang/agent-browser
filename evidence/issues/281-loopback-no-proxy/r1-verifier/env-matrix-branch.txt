@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/281-loopback-no-proxy/r1-verifier/env-matrix-branch.txt in the raw evidence folder, or that name plus .a5df8c38ee86 (see slim.py); sha256 a5df8c38ee864381e1bdad9609b51afb343ca3467a601754bbe6985d12b17ac7]
+$ evidence/issues/281-loopback-no-proxy/r1-verifier/env_matrix.sh branch
+# abx code: worktree at 4f1fc982 (uncommitted files in abx/abx: 0)
+# websockets 17.4
+-- variant=lower proxy=refusing env={'http_proxy': 'http://127.0.0.1:50629', 'https_proxy': 'http://127.0.0.1:50629'} abx=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   urllib.getproxies()={'http': 'http://127.0.0.1:50629', 'https': 'http://127.0.0.1:50629'}; fake Chrome on 127.0.0.1:50628
+[… 92 lines cut …]
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- variant=all_socks proxy=closed env={'all_proxy': 'socks5h://127.0.0.1:50673'} abx=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   urllib.getproxies()={'all': 'socks5h://127.0.0.1:50673'}; fake Chrome on 127.0.0.1:50672
+ok
+warning: the Chrome on port 50672 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmptoehpaii/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+exit=0

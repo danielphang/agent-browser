@@ -1,0 +1,22 @@
+[excerpt: 20 of 124 lines; full file: issues/146-closed-tab-opener/r1-coder/red.txt in the raw evidence folder, or that name plus .40266ce940cb (see slim.py); sha256 40266ce940cb3908e4da8d9eae3c0e582529d5888b97e3788453247c761bba56]
+$ cd abx && uv run pytest -q   (tests commit, unchanged main code 826c34a)
+.............FF......................................................... [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+[… 104 lines cut …]
+>       assert run.tab.target_id == "B" and run.lines == ["closed tab: http://x/C"]
+E       AssertionError: assert ('NEW' == 'B'
+E         
+E         - B
+E         + NEW)
+
+tests/test_tabs.py:148: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_close.py::test_tab_that_closes_after_the_leave_site_hand_off_leaves_the_next_command_in_its_opener
+FAILED tests/test_back_close.py::test_back_goes_to_the_entry_before_the_current_one_as_the_history_stands_after_the_pacer_wait
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+FAILED tests/test_tabs.py::test_tab_closed_since_the_last_command_continues_in_its_opener
+FAILED tests/test_tabs.py::test_tabs_closing_one_by_one_go_back_up_the_chain_of_openers
+5 failed, 597 passed in 64.89s (0:01:04)
+exit 1

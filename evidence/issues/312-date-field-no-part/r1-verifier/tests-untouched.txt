@@ -1,0 +1,22 @@
+[excerpt: 20 of 72 lines; full file: issues/312-date-field-no-part/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .37a7734279f1 (see slim.py); sha256 37a7734279f105e46e8d1dfb87f560612da224ec65e3bc73be03fbb7efa94691]
+$ git rev-parse HEAD
+3eb7e9ecae376aca247dd1f9e91bdcd363eda077
+$ git log --merges --oneline d9a47551..HEAD   (merge commits on the branch: none expected)
+$ git log -p --first-parent --no-merges d9a47551..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24d7486d4ad741fbbddff01ada0fdfa1ee34be8b
+[… 52 lines cut …]
++    the field hidden, as `click` does and as main did, before any input."""
++    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
++    with pytest.raises(cli.Fail) as e:
++        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    assert str(e.value) == "not clickable (hidden)"
++    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
++
++
+ class SpinbuttonDateFieldCDP(DateFieldCDP):
+     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+$ git diff --numstat d9a47551 -- abx/tests stealth-check/t_abx.py   (added, removed, net against the tests commit)
+11	0	abx/tests/test_type.py
+$ git diff --numstat origin/main -- abx/tests/test_allowlist.py   (allowlist: empty = untouched)
+$ git diff origin/main..HEAD -- abx/abx | grep -o '"[A-Z][A-Za-z]*\.[a-zA-Z]*"' | sort -u   (CDP method names in the code diff)

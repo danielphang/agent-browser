@@ -1,0 +1,131 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py, scripts/gate.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 347 (body; no comments)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, docs/harness/claude-code.md, architect/SKILL.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (whole), abx/abx/page.py (Tab, click_node, move_to, press, JS constants, format_snapshot), abx/abx/human.py (whole), abx/abx/pace.py (Pacer.before/after), abx/abx/cdp.py, abx/abx/chrome.py (start)",
+    "abx/tests/test_hover.py, test_allowlist.py, test_skill_act_list.py, test_it_coverage.py, test_it_check_ids.py, test_paced_refusal.py, test_dialog.py (outline), test_stale_ref.py (fake Chrome, paced())",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS tail, check_range_thumb, check_settings, check_slider, run_checks, probe-wide section), stealth-check/server.py, stealth-check/www/probe.js, stealth-check/www/slider.html",
+    "skills/browser/SKILL.md (loop, page patterns, Output, Commands), DESIGN-abx.md (click, hover, scroll, upload), TELLS.md section C, DECISIONS.md (#8 upload out-of-scope, tail), README.md command table",
+    "evidence/issues/357-slider-journey (INTENT.md, REPORT.md, r1-coder/verdict.json, run_check.py)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at e3a19711: 1187 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A (CDP 9335, web 8771) at e3a19711, screen locked: 306 PASS, 0 FAIL, 23 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (a), check 303 (integration.txt line 221): `drag <Task 3> --to <Task 1>` on the list sorted with pointer events exits 0 and the page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (a) probe, check 304 (line 222): per drag one trusted pointerdown, 33 to 36 trusted pointermoves with buttons=1 that stray 4.1 to 11.1 px from the straight line over 384 to 425 ms at 235 to 244 px/s, one trusted pointerup, no pointercancel",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (c), check 305 (line 223): `--by 150 -60` then `--by -200 40` on the map leave its offset at 150, -60 and then -50, -20, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (d), check 306 (line 224): `drag <Volume> --by 200 0` on a thumb that takes no keys moves its value from 20 to 70, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (b), check 307 (line 225): `drag <Errand A> --to <Errand C>` on the draggable=true list exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`; the probe saw no mousedown and no pointerdown during it, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "link, check 308 (line 226): `drag <Meeting notes> --by 0 80` exits 1 with `error: drag: Chrome took the drag over as its own …`; the probe saw a pointerdown and a pointercancel, no pointerup; the tab stays on drag.html, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof --dialog, check 309 (line 227): on drag.html?confirm the drop's confirm is dismissed by default (order stays 1, 2, 3, 4) and accepted with --dialog accept (order 3, 1, 2, 4)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, pacing: test_a_drag_is_one_paced_act runs a whole drag on a paced site and finds one slot in pacing.json; test_allowlist.py passes and is unchanged",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "probe-wide checks read the 4 drag.html loads (drag0 to drag2, dragconfirm): A1, B1, C1, B2, B5, C7/C11, C2 mousedown moves, C10, A4, A11 and B3 pass (lines 278 to 289)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "red first: at the tests commit db50d574, 13 unit tests fail (no drag command) and checks 303-309 all fail (every drag exits 2, the page is a 404)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff db50d574 -- abx/tests stealth-check/t_abx.py` is empty at e3a19711; the tests commit adds 348 lines and removes none",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch on the same reproduction: main's abx (the tests commit changes no file under abx/abx) fails all 7 drag checks with exit 2 (red.txt); the branch passes all 7 (draft-run.txt, integration.txt). Every check main has passes on the branch in the full run",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "mutants: moves sent without the button fail check 304 (and 305, 306, 308); no pointercancel check fails only 308; no HTML5 check fails only 307",
+      "result": "pass",
+      "evidence": "mutants/moves-without-button.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    },
+    {
+      "name": "what a pointer drag on a link or an image does on an unlocked screen (whether Chrome hands it to macOS, where it could follow the user's own mouse)",
+      "result": "not-exercised",
+      "evidence": "screen locked for the whole session (spike/screen-state.txt); the spike measured the page's events on a locked screen only (spike/spike.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C347-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/347-pointer-drag/INTENT.md",
+      "claim": "By the workflow's rule this issue is tier high (new pointer input). Its design note is INTENT.md, written before code, but no fresh agent reviewed it before code: this coder has no agent tool. The verifier and reviewer rounds see it with the diff."
+    },
+    {
+      "id": "C347-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no agent tool. no-comments was applied by hand. The diff adds docstrings and comments on its JS constants and probe.js lines in those files' own style, a section line and two inline comments in test_drag.py (`# its own pacing.json`, `# below the 700 px viewport`), the inline `# the last load's probe post` in t_abx.py (the wording other checks use for that sleep), and section comments in drag.html. Each says why or what the fixture does; none restates the line below it."
+    },
+    {
+      "id": "C347-3",
+      "severity": "nit",
+      "lens": "experience",
+      "location": "abx/abx/cli.py cmd_drag",
+      "claim": "Without the HTML5 check, a draggable=true source would get the pointercancel error, whose text names a link, an image or selected text. The HTML5 check runs first, so this wording shows only for a source the check misses (an HTML5 drag source that computed style does not mark).",
+      "evidence": "mutants/no-html5-check.txt",
+      "reproduced": true,
+      "fix": "Name 'an HTML5 drag source' in the pointercancel error too, if a reviewer wants it."
+    }
+  ],
+  "summary": "Tests first (db50d574: test_drag.py and checks 303-309 in t_abx.py, 348 added lines, none removed), red at that commit (13 unit tests, 7 integration checks). Implementation (e3a19711): `abx drag <ref> --to <ref> | --by <dx> <dy>` takes the click's guarded path to the source, presses, moves with button left and buttons 1 along human.mouse_path, holds 40-140 ms at each end, and releases at the drop point; only Input.dispatchMouseEvent. A draggable=true source (computed -webkit-user-drag: element) is refused before any input and before pacing. A spike on 8 elements showed that a pointer drag on a link or image becomes Chrome's own drag (dragstart, pointercancel, no pointerup) unless the page prevents it; abx adds a pointercancel listener in its isolated world and exits 1 when it fires. With --by the press point leaves room for the drop point in the viewport; a drop point off screen is refused before the press. Fixture stealth-check/www/drag.html; probe.js logs pointer events while a button is down. Proof: full lane A run 306 PASS, 0 FAIL, 23 not exercised (locked screen), checks 303-309 green with the probe-wide checks reading the drag loads; unit suite 1187 passed; three mutants each fail the check aimed at them. SKILL.md, README.md, DESIGN-abx.md, TELLS.md C21 and DECISIONS.md updated."
+}

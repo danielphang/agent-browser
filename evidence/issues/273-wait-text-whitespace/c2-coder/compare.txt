@@ -1,0 +1,22 @@
+[excerpt: 20 of 69 lines; full file: issues/273-wait-text-whitespace/c2-coder/compare.txt in the raw evidence folder, or that name plus .65e2f4fafdcd (see slim.py); sha256 65e2f4fafdcd2014db6366360e878dca258ef477ca0589035b919d2e6b11605e]
+# exit codes per wait: main 4b17a7a6, pre b04b7bb4 (trim), head cda09b30 (pad); verdict = head vs main
+spaces.html  snapshot       'Tee times Monday'             main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       'Price: $45 · 4 spots'         main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       'Book now'                     main=1 pre=0 head=0 (0.12s)  better than main
+spaces.html  snapshot       '7:05 AM'                      main=0 pre=0 head=0 (0.12s)  same as main
+[… 49 lines cut …]
+spots.html   snapshot       'Price: $45 · 14 spots'        main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   snapshot       'Total: $450'                  main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   snapshot       'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Price: $45 · 14 spots'        main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Total: $450'                  main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   text           'Book now'                     main=0 pre=0 head=0 (0.12s)  same as main
+spots.html   edge-negative  ' 4 spots'                     main=1 pre=0 head=1 (3.28s)  same as main   [pre: better than main]
+spots.html   edge-negative  'Total: $45 '                  main=1 pre=0 head=1 (3.27s)  same as main   [pre: better than main]
+spots.html   edge-negative  '$4 '                          main=1 pre=0 head=1 (3.26s)  same as main   [pre: better than main]
+spots.html   edge-negative  ' 45'                          main=1 pre=0 head=1 (3.28s)  same as main   [pre: better than main]
+spots.html   edge           '$45 '                         main=0 pre=0 head=0 (0.13s)  same as main
+spots.html   edge           ' 14 spots'                    main=0 pre=0 head=0 (0.13s)  same as main
+spots.html   edge           'Total: $450 '                 main=1 pre=0 head=0 (0.13s)  better than main
+spots.html   edge           'Book now '                    main=1 pre=0 head=0 (0.12s)  better than main
+counts (head vs main): {'better than main': 19, 'same as main': 48}

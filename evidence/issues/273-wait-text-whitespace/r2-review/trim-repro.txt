@@ -1,0 +1,22 @@
+$ uv run --project <main export>/abx python trim-repro.py main   (main = ce6ca774)
+label: main  abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273rv2/main/abx/abx/cli.py
+page innerText: 'Price: $45 · 14 spots\n\nTotal: $450\n\nBook now'
+wait --text ' 4 spots': exit 1  error: timeout: text ' 4 spots' not on the page after 1 s
+wait --text 'Total: $45 ': exit 1  error: timeout: text 'Total: $45 ' not on the page after 1 s
+wait --text '$45 ': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text '14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text ' 14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text 'Book now': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+[exit 0]
+
+$ uv run --project <head export>/abx python trim-repro.py head   (head = c3da07c4)
+label: head  abx: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273rv2/head/abx/abx/cli.py
+page innerText: 'Price: $45 · 14 spots\n\nTotal: $450\n\nBook now'
+wait --text ' 4 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text 'Total: $45 ': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text '$45 ': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text '14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text ' 14 spots': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+wait --text 'Book now': exit 0  url=http://127.0.0.1:8771/spots.html title=Spots
+[exit 0]
+

@@ -1,0 +1,22 @@
+[excerpt: 20 of 63 lines; full file: issues/235-slow-page-not-hung/r4-verifier/tests-diff.txt in the raw evidence folder, or that name plus .a25701ccb4e0 (see slim.py); sha256 a25701ccb4e0f6ffb7997845fe847002764cfb6425dab9bef6cb5e7ae208312e]
+$ git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) " | cut -c1 | sort | uniq -c
+ 398 +
+$ git log --first-parent --merges --format="%h %s" b6c6578e~1..HEAD
+483e43fe Merge origin/main into issue/235-slow-page-not-hung (burn-down loop 5)
+$ git show --remerge-diff 483e43fe -- abx/tests stealth-check/t_abx.py   (removed/changed lines only, i.e. '-' lines that are not conflict markers)
+[… 43 lines cut …]
+-    with suppress(OSError):  # test cleanup only
+-        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+-    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+-    check_slow_page()
+-    check_leave_loading()
+$ git show ebd4eadb -- abx/tests | grep -E "^-" | grep -v "^--- "   (fix wave 2 test commit: removed lines)
+(none above = 0 removed)
+$ python3: ALL_CHECKS length, #235 texts at 226..229, each ALL_CHECKS[n] used by exactly one check() call
+len(ALL_CHECKS) = 230
+226 True slow page: `click` on a link to a page whose site answers after 17 s (
+227 True slow page: then `click` the next page (it sets a cookie, so Chrome mus
+228 True slow page: `abx open` of a page whose site answers after 33 s (past op
+229 True slow page: while a page whose site never answers is still on its way (
+indices used more than once: {31: 2, 32: 2}
+indices never used: [92, 93, 94, 95, 96, 97, 104, 105, 106, 107, 108, 110, 111, 112, 113, 137, 138, 139, 162, 163, 164, 165, 174, 175, 192, 193, 203, 204, 214, 215]

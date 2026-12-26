@@ -1,0 +1,16 @@
+# r3 verifier: R2-1 re-check. Mutation G on a scratch copy of abx/ at ef76a62d (git archive), whole tests/test_frames.py each way
+$ scripts/mutation_g.sh <scratch>/mut/abx <scratch>/test_frames_f754dd40.py
+696:IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+## HEAD test_frames.py, page.py unmutated
+64 passed in 36.35s
+79:      ? true
+## HEAD test_frames.py, mutation G (`? f.contentWindow` -> `? true`)
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+2 failed, 62 passed in 36.71s
+696:IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
+## f754dd40 test_frames.py (before rf2), mutation G
+64 passed in 36.37s
+## f754dd40 test_frames.py, page.py unmutated
+64 passed in 36.18s
+exit=0

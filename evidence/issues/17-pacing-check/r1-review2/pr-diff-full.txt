@@ -1,0 +1,95 @@
+[excerpt: 58 of 6475 lines; full file: issues/17-pacing-check/r1-review2/pr-diff-full.txt in the raw evidence folder, or that name plus .f7f22c491d58 (see slim.py); sha256 f7f22c491d58160bc787f2d72447b91614fb13e0546cdd2a65b98bad9b701e7c]
+diff --git a/ACCEPTANCE.md b/ACCEPTANCE.md
+index b82e9e4b..e3a44cd2 100644
+--- a/ACCEPTANCE.md
++++ b/ACCEPTANCE.md
+@@ -7,10 +7,11 @@ need it.
+[… 226 lines cut …]
++| Unit suite, coder run (115 passed) | pass | r1-coder/pytest.txt |
++| Unit suite, verifier re-run (115 passed) | pass | r1-verifier/pytest.txt |
++| Unit suite, reviewer re-run (115 passed) | pass | r1-review/pytest.txt |
+[… 9 lines cut …]
++| Full unit suite after `git merge origin/main` (main at 7d09915; 916 passed) | pass | c2-coder/pytest.txt |
+[… 9 lines cut …]
++  as `FAIL … NOT EXERCISED`, which is why the integration run exited 1. This change does not touch focus code. See
+[… 1201 lines cut …]
++916 passed in 99.63s (0:01:39)
+[… 29 lines cut …]
++1 failed in 0.05s
+[… 265 lines cut …]
++      "name": "unit suite on the branch after git merge origin/main 7d09915 (916 passed)",
+[… 35 lines cut …]
++  "summary": "Fixed G4-1: merged origin/main 7d09915 (merge f8b91d6, no rebase), keeping both sides of every conflict. pace.py keeps FLOOR_S beside main's constants; test_pace.py appends the floor tests after main's; ACCEPTANCE Part A keeps main's PLAN.md removal and the branch's skills/browser/sites/ access; DESIGN-abx.md keeps main's pacing text plus the floor and drops the stale no-caps line; t_abx.py appends the two pacing checks as ALL_CHECKS[233]/[234], runs the section as 11a right after the challenge section (multiplier 2) and before check_wait_popup, and matches main's `paced: waiting`. Commit 51c3d8c adds test_it_check_ids.py (red on the loop-4 indices), names the floor in CONTRACT.md's sample_gap row, and fixes check 11's path to abx/abx/pace.py (nits V1/R2). Unit 916 passed; integration exit 0 with both pacing checks passing. Changed test lines need a verifier ruling in DECISIONS.md. Nits V2, R1, R3 stay open."
+[… 12 lines cut …]
++{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[… 13 lines cut …]
++{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[… 33 lines cut …]
++{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[… 49 lines cut …]
++73 passed in 0.37s
++exit not captured (PIPESTATUS lost in subshell); summary line: 73 passed, 0 failed
+[… 33 lines cut …]
++      "fix": "Fresh coder: from origin/issue/17-pacing-check, git merge origin/main; keep both sides in pace.py and test_pace.py (trial-test_pace.txt: 73 passed); in t_abx.py append the two pacing checks at the end of ALL_CHECKS, place 11b before check_wait_popup, and match `paced: waiting`; drop the stale 'No per-window caps' line in DESIGN-abx.md and keep both ACCEPTANCE.md Part A edits. Verifier rules the test-line change in DECISIONS.md and runs t_abx.py (lane A). Ref backup/issue-17-loop3-rebased (36e28b3) holds the loop-3 resolution of the #13 overlap for reference."
+[… 23 lines cut …]
++115 passed in 0.60s
+[… 55 lines cut …]
++3 failed, 112 passed in 0.70s
+[… 33 lines cut …]
++    {"name": "unit suite green after the change (115 passed)", "result": "pass", "evidence": "pytest.txt"},
+[… 303 lines cut …]
++115 passed in 0.59s
+[… 18 lines cut …]
++    {"name": "unit suite re-run by reviewer: 115 passed", "result": "pass", "evidence": "pytest.txt"},
+[… 19 lines cut …]
++  "summary": "The change does what issue #17 asks: a one-line floor in pace.sample_gap (max(FLOOR_S, lognormal) x multiplier) makes 'no two acts on a site closer than 1 s' something abx guarantees, ACCEPTANCE check 11 is reworded to grade that from actions.jsonl (waited_s = 0 passes), Part A now allows skills/browser/sites/, and t_abx.py fires open + 2 presses back to back on pace.localhost and asserts waits and spacing (passed in the verifier's real run). Tests assert the promise and were red before; unit suite 115 passed on re-run. DESIGN-abx.md and DECISIONS.md record the floor and its possible D1 tell; SKILL.md/README need no change (pacing behaviour as described there is unchanged). No new CDP method. Only nits: the ts+waited_s start proxy can under-read starts (unreproduced edge case), a wrong doc path, and the integration check's reliance on the challenge multiplier."
+[… 152 lines cut …]
++{"gate": "pass", "stage": "issue-17-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+[… 76 lines cut …]
++FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=81512  [Chrome lifecycle: re-activate recorded app]
+[… 44 lines cut …]
++FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=589 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+[… 1 lines cut …]
++FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=81512  [DESIGN v2.2 focus restore]
+[… 204 lines cut …]
++  "NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=81512",
+[… 269 lines cut …]
++  "NOT EXERCISED: screen locked (frontmost=loginwindow); samples=589 stolen during=[]",
+[… 11 lines cut …]
++  "NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633] chrome=81512",
+[… 500 lines cut …]
++115 passed in 0.59s
+[… 72 lines cut …]
++    {"name": "unit suite re-run by verifier: 115 passed", "result": "pass", "evidence": "pytest.txt"},
+[… 4 lines cut …]
++    {"name": "integration focus checks (launch restore, no focus steal, new-tab restore): screen locked, frontmost=com.apple.loginwindow; t_abx.py marks them FAIL 'NOT EXERCISED' - unrelated to this change", "result": "not-exercised", "evidence": "frontmost-before.txt (screen locked; see integration.txt lines 4, 49, 51)"},
+[… 15 lines cut …]
++  "summary": "Fix verified. pace.sample_gap now floors gaps at FLOOR_S=1 s (times the challenge multiplier); unit suite 115 passed and the tests are unchanged since the tests commit. The new integration pacing checks pass on a real throwaway Chrome: back-to-back presses on pace.localhost waited 7.5 s and 2.8 s, and act starts were 8.7 s and 4.8 s apart in the log and 4.8 s apart in the page's own keydown times. The other non-focus integration checks pass. The three focus checks are not-exercised because the screen is locked. The reworded check 11 grades acceptance r1's real log as PASS and a synthetic violation as FAIL. Only nits remain: a wrong path in the doc, and 'acts' is ambiguous for unpaced wait or refused commands. No new CDP methods were added."
+[… 20 lines cut …]
++1 failed in 0.05s
+[… 3 lines cut …]
++1 passed in 0.04s
+[… 2315 lines cut …]
++916 passed in 100.93s (0:01:40)
+[… 255 lines cut …]
++919 passed in 99.79s (0:01:39)
+[… 30 lines cut …]
++      "name": "unit suite at branch head 3455b326: 916 passed",
+[… 46 lines cut …]
++115 passed in 0.59s
+[… 35 lines cut …]
++    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
++                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
++    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
++          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
++          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
++    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
++    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
++    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
++    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
++    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
++          and page_gap is not None and page_gap >= pace.FLOOR_S,
++          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+     check_429()
+     # 11c iframes (#9) ------------------------------------------------------------------------------------------------

@@ -1,0 +1,22 @@
+[excerpt: 20 of 106 lines; full file: issues/181-clipped-click-point/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .e1e3761ee5e6 (see slim.py); sha256 e1e3761ee5e67c11f9b1759dc39accf04bb1ce601c7af684bf57f1247156eff7]
+git diff c6348fb HEAD -- abx/tests stealth-check/t_abx.py   (HEAD caac480); tests commit c6348fb
+diff --git a/abx/tests/test_click_guard.py b/abx/tests/test_click_guard.py
+index 8d897ff..a732a5a 100644
+--- a/abx/tests/test_click_guard.py
++++ b/abx/tests/test_click_guard.py
+[… 86 lines cut …]
++    check(ALL_CHECKS[141], r.code == 0 and len(downs(pl, "inlink")) == 1,
++          f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
++
+ 
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+
+--- removed or changed lines (lines starting with '-' excluding headers):
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}

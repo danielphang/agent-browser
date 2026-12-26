@@ -1,0 +1,28 @@
+# main's abx (origin/main 2f200b32) with the branch's test_slow_page.py and test_hung_page.py copied in
+$ cd <main tree>/abx && uv run pytest -q tests/test_slow_page.py tests/test_hung_page.py
+E         Use -v to get more diff
+
+tests/test_slow_page.py:271: AssertionError
+_____________________ test_back_goes_back_in_a_crashed_tab _____________________
+
+hung_page = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2789/test_back_goes_back_in_a_crash0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b5c1ed0>
+capsys = <_pytest.capture.CaptureFixture object at 0x10b63b930>
+
+    def test_back_goes_back_in_a_crashed_tab(hung_page, monkeypatch, capsys):
+        monkeypatch.setitem(globals(), "PAGE", CrashedWithHistory(crashed=True))
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again']
+E       assert (1, 'error: t...e page again') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_hung_page.py:174: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows
+FAILED tests/test_slow_page.py::test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way
+FAILED tests/test_hung_page.py::test_back_goes_back_in_a_crashed_tab - Assert...
+3 failed, 18 passed in 25.68s
+exit 1

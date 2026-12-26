@@ -1,0 +1,22 @@
+[excerpt: 20 of 173 lines; full file: issues/282-ref-document-binding/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .69acc3351615 (see slim.py); sha256 69acc3351615281e2761cb1ad73c9b75b1e909cea6af39625dd2affb94195aba]
+# abx = this branch's working tree (/Users/dphang/dev/agent-browser-wt/issue-282/abx, tests commit 1b72c51b + uncommitted fix); pages = this branch's stealth-check/www
+# repro.py exit 0
+## page case: list, link to the other site, open of the same list URL, then an old ref
+$ abx open http://a.localhost:8851/rows.html
+[exit 0]
+[… 153 lines cut …]
+
+$ abx click f1e6
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/i282-_cp0jhp4/home/runs/2026-12-08/083614-click.png
+
+$ abx text
+[exit 0]
+ok
+Book a tee time
+- iframe "Booking" -> http://d.localhost:8851/step.html?n=2
+Step 2: payment
+Pay $450 now Cancel booking
+
+clicked: nothing

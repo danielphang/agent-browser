@@ -1,0 +1,22 @@
+[excerpt: 20 of 226 lines; full file: issues/273-wait-text-whitespace/r4-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .0c1ff83ac22a (see slim.py); sha256 0c1ff83ac22aca417ddf4eecd25e7c820a972269e99d64facb904130a375f0e6]
+$ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py
+commit b04b7bb48688a409c84c65a7792d31cb3f22951d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 22:59:24 2026 -0800
+
+[… 206 lines cut …]
++    "table cells' text joined by a space (#273)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1896,7 +1893,7 @@ def check_wait_spaces():
+     o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
+     names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
+     w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
+-    check(ALL_CHECKS[176], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
++    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+           and all(x.code == 0 and x.secs < 1 for x in w),
+           f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+           f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
+$ git log --merges --first-parent --format=%h 67ce3d98..HEAD
+eca30258

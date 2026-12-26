@@ -1,0 +1,12 @@
+$ git diff bfb36eec -- abx/tests stealth-check/t_abx.py   # at aa362ae1
+[exit 0] (empty diff above: no test line changed after the tests commit)
+
+$ git show --numstat --format=%h bfb36eec -- abx/tests stealth-check/t_abx.py   # lines added, removed in the tests commit
+bfb36eec
+
+555	0	abx/tests/ax_grid.json
+215	0	abx/tests/test_snapshot.py
+35	0	stealth-check/t_abx.py
+
+$ git diff 70db86eb bfb36eec -- abx/tests/test_snapshot.py | grep -c '^-[^-]'   # removed lines
+0

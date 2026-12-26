@@ -1,0 +1,11 @@
+# main's harness (65035faa = origin/main 5aee27ca + the new tests), git archive in a scratch tree: uv run pytest -q tests/test_it_run.py
+FAILED tests/test_it_run.py::test_only_runs_the_named_checks_alone_in_order_and_prints_their_seconds[True-0]
+FAILED tests/test_it_run.py::test_only_runs_the_named_checks_alone_in_order_and_prints_their_seconds[False-1]
+FAILED tests/test_it_run.py::test_only_refuses_a_name_that_is_no_check_function[check_nope]
+FAILED tests/test_it_run.py::test_only_refuses_a_name_that_is_no_check_function[port_open]
+FAILED tests/test_it_run.py::test_a_taken_web_port_stops_the_run_before_any_abx_command[3-::1]
+FAILED tests/test_it_run.py::test_a_taken_web_port_stops_the_run_before_any_abx_command[9-127.0.0.1]
+FAILED tests/test_it_run.py::test_a_cdp_port_among_the_ten_web_ports_is_refused
+FAILED tests/test_it_run.py::test_a_run_stopped_with_sigterm_leaves_nothing_listening
+8 failed, 2 passed in 8.42s
+exit=1

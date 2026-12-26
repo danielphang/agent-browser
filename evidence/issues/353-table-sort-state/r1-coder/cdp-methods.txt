@@ -1,0 +1,22 @@
+[excerpt: 20 of 64 lines; full file: issues/353-table-sort-state/r1-coder/cdp-methods.txt in the raw evidence folder, or that name plus .3c3cc05519e6 (see slim.py); sha256 3c3cc05519e60edebafff85853151cc96bcc2267163ea6f2bedb6a2b804b7f28]
+$ grep -rhoE "(Page|Target|Runtime|DOM|Input|Emulation|Accessibility)\.[a-z][A-Za-z]*" abx/abx/*.py | sort -u   (branch HEAD 9ea84eca)
+Accessibility.getFullAXTree
+DOM.describeNode
+DOM.getContentQuads
+DOM.getNodeForLocation
+[… 44 lines cut …]
+Page.getLayoutMetrics
+Page.getNavigationHistory
+Page.handleJavaScriptDialog
+Page.javascriptDialogOpening
+Page.navigate
+Page.navigateToHistoryEntry
+Page.setInterceptFileChooserDialog
+Runtime.callFunctionOn
+Runtime.evaluate
+Target.attachToTarget
+Target.createTarget
+Target.getTargets
+
+$ diff main branch
+[diff exit 0] (0: the same CDP methods)

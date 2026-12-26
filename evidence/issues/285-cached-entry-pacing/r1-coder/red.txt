@@ -1,0 +1,22 @@
+[excerpt: 20 of 90 lines; full file: issues/285-cached-entry-pacing/r1-coder/red.txt in the raw evidence folder, or that name plus .bafd307c7409 (see slim.py); sha256 bafd307c7409bd0d3865b76aae4ca3fffbc7894b17f2bbf3b3edef9611276116]
+$ git -C .. rev-parse HEAD; git -C .. status --short  (abx/abx untouched: main's cli.py)
+10e374c1002fb994669cbe1ea99eca1f46ec0c46
+ M abx/tests/test_status.py
+ M stealth-check/t_abx.py
+?? evidence/issues/285-cached-entry-pacing/
+[… 70 lines cut …]
+        asyncio.run(run.check_status(1.0))
+        st = json.loads((tmp_path / "pacing.json").read_text())
+>       assert (st["next"], st["backoff"]) == (before["next"], before["backoff"])
+E       AssertionError: assert ({'busy.test'...000000.0}, {}) == ({'busy.test'...usy.test': 1})
+E         
+E         At index 1 diff: {} != {'busy.test': 1}
+E         Use -v to get more diff
+
+tests/test_status.py:237: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_status.py::test_back_to_a_429_page_chrome_took_from_its_cache_changes_no_hold
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv0]
+FAILED tests/test_status.py::test_a_page_restored_from_the_back_forward_cache_keeps_the_streak[argv1]
+3 failed, 729 passed in 68.20s (0:01:08)
+exit 1

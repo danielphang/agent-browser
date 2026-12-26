@@ -1,0 +1,117 @@
+[excerpt: 70 of 6416 lines; full file: issues/309-ref-check-after-wait/r2-review/pr-diff.txt in the raw evidence folder, or that name plus .48ee88b60365 (see slim.py); sha256 48ee88b60365fa8d91f3ee8aef2b6573be442544d491ffb78ae793b0113c0e82]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index ec432155..18a8abc9 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4659,3 +4659,27 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+[… 297 lines cut …]
++| full unit suite at HEAD 6e1a0b43 (tests commit 910bdf48 + the fix): 1047 passed, exit 0 | pass | `r1-coder/unit.txt` |
+[… 13 lines cut …]
++| full unit suite at HEAD 17485f0d: 1047 passed | pass | `r1-verifier/unit.txt` |
+[… 3 lines cut …]
++| issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking') | pass | `r1-verifier/red.txt` |
++| issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node | pass | `r1-verifier/green.txt` |
+[… 8 lines cut …]
++| full unit suite at HEAD aea55c33: 1047 passed, exit 0 | pass | `r1-review/unit.txt` |
+[… 10 lines cut …]
++| full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+[… 43 lines cut …]
++============================== 21 passed in 0.09s ==============================
+[… 1580 lines cut …]
++[pytest exit 1] 4 failed, 46 passed in 0.34s
+[… 5 lines cut …]
++[pytest exit 1] 1 failed, 49 passed in 0.20s
+[… 2 lines cut …]
++[pytest exit 1] 1 failed, 49 passed in 0.20s
+[… 2 lines cut …]
++[pytest exit 1] 7 failed, 43 passed in 0.32s
+[… 8 lines cut …]
++[pytest exit 0] 50 passed in 0.19s
+[… 255 lines cut …]
++========================= 4 failed, 17 passed in 0.22s =========================
+[… 490 lines cut …]
++1047 passed in 185.13s (0:03:05)
+[… 25 lines cut …]
++      "name": "full unit suite at HEAD 6e1a0b43 (tests commit 910bdf48 + the fix): 1047 passed, exit 0",
+[… 83 lines cut …]
++- Unit: 10 new cases in `abx/tests/test_stale_ref.py` (the tests commit adds lines only), 4 of which fail on main's code. Full suite at the fix commit: 1047 passed.
+[… 254 lines cut …]
++1047 passed in 184.36s (0:03:04)
+[… 25 lines cut …]
++      "name": "full unit suite at HEAD aea55c33: 1047 passed, exit 0",
+[… 84 lines cut …]
++21 passed in 0.09s
+[… 1590 lines cut …]
++4 failed, 17 passed in 0.30s
+[… 1034 lines cut …]
++1047 passed in 184.11s (0:03:04)
++exit not captured (zsh has no PIPESTATUS); pytest reports 1047 passed and no failure
+[… 23 lines cut …]
++      "name": "full unit suite at HEAD 17485f0d: 1047 passed",
+[… 19 lines cut …]
++      "name": "issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking')",
+[… 4 lines cut …]
++      "name": "issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node",
+[… 10 lines cut …]
++  "summary": "The fix holds. A page ref or frame ref of a ref act is checked again right after pacer.before (cli.py act, `if self.ref_checked: await self.check_ref()`), and check_ref now also checks each out-of-process frame already attached (frame_tabs with oopif). I re-ran everything myself at HEAD 17485f0d. Unit: 1047 passed. Integration: 267 PASS, 0 FAIL, 12 not exercised (all screen locked). Issue proof: with main's code the new tests fail 4 of 21 (page click/hover/type and frame type act on another node). At HEAD all 21 pass. In a real Chrome, a same-URL load in a new process during a 7.9 s pacing wait made main print ok 3 of 3 while clicking 'Cancel 8:10 AM' or a non-button node for the snapshot's 'Cancel 9:20 AM'. The branch refused 3 of 3 with no click, and the no-load control clicked the right row on both. Frame case in a real Chrome (new, the coder had only unit tests): moving the cross-site frame during the wait made main fail anyway (the old frame session no longer resolves the node), and the branch refused with 'stale ref' 3 of 3. So the branch is never worse than main. In that setup, main's wrong-node typing into a frame shows only in the fake-Chrome unit test. No test line removed or changed. No new CDP method: the diff adds no send(), and the extra read is the isolated-world DOC_JS eval of TELLS B3. No new tell. Hunted paths the tests miss: Crashed/Loading/TimeoutError from the second check behave like act's own DOC_JS read on main (same exceptions, also before pacer.after); an unreadable identity after the wait refuses (same rule as #282's pre-wait check); upload frame refs are in-process only (oopif is refused), so the page check covers them; select and upload have no unit test of the wait but run the same act-level call. The coder's claims match the raw files (numstat 12/5, mutants, red/green, integration). Not exercised: focus checks (locked screen); select/upload page refs with a load during the wait (shared code path, untested)."
+[… 61 lines cut …]
++- Unit: 10 new cases in `abx/tests/test_stale_ref.py` (the tests commit adds lines only), 4 of which fail on main's code. Full suite at the fix commit: 1047 passed.
+[… 46 lines cut …]
++- Unit: 10 new cases in `abx/tests/test_stale_ref.py` (the tests commit adds lines only), 4 of which fail on main's code. Full suite at the fix commit: 1047 passed.
+[… 18 lines cut …]
++| full unit suite at HEAD 6e1a0b43 (tests commit 910bdf48 + the fix): 1047 passed, exit 0 | pass | `r1-coder/unit.txt` |
+[… 13 lines cut …]
++| full unit suite at HEAD 17485f0d: 1047 passed | pass | `r1-verifier/unit.txt` |
+[… 3 lines cut …]
++| issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking') | pass | `r1-verifier/red.txt` |
++| issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node | pass | `r1-verifier/green.txt` |
+[… 8 lines cut …]
++| full unit suite at HEAD aea55c33: 1047 passed, exit 0 | pass | `r1-review/unit.txt` |
+[… 10 lines cut …]
++| full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+[… 39 lines cut …]
++1047 passed in 184.15s (0:03:04)
+[… 21 lines cut …]
++      "name": "full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0",
+[… 83 lines cut …]
++- Unit: 10 new cases in `abx/tests/test_stale_ref.py` (the tests commit adds lines only), 4 of which fail on main's code. Full suite at the fix commit: 1047 passed.
+[… 42 lines cut …]
+++| full unit suite at HEAD 17485f0d: 1047 passed | pass | `r1-verifier/unit.txt` |
+[… 3 lines cut …]
+++| issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking') | pass | `r1-verifier/red.txt` |
+++| issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node | pass | `r1-verifier/green.txt` |
+[… 8 lines cut …]
+++| full unit suite at HEAD aea55c33: 1047 passed, exit 0 | pass | `r1-review/unit.txt` |
+[… 10 lines cut …]
+++| full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+[… 14 lines cut …]
++| full unit suite at HEAD 6e1a0b43 (tests commit 910bdf48 + the fix): 1047 passed, exit 0 | pass | `r1-coder/unit.txt` |
+[… 13 lines cut …]
++| full unit suite at HEAD 17485f0d: 1047 passed | pass | `r1-verifier/unit.txt` |
+[… 3 lines cut …]
++| issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking') | pass | `r1-verifier/red.txt` |
++| issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node | pass | `r1-verifier/green.txt` |
+[… 8 lines cut …]
++| full unit suite at HEAD aea55c33: 1047 passed, exit 0 | pass | `r1-review/unit.txt` |
+[… 10 lines cut …]
++| full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+[… 42 lines cut …]
++1047 passed in 184.91s (0:03:04)
+[… 22 lines cut …]
++      "name": "full unit suite at HEAD 869425e3: 1047 passed, exit 0",
+[… 2 lines cut …]
++    },
++    {
++      "name": "tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 72 lines to test_stale_ref.py and removes none; nothing outside evidence/ changed since the fix commit 6e1a0b43",
++      "result": "pass",
++      "evidence": "tests-diff.txt"
++    },
++    {
++      "name": "integration t_abx.py and the main-vs-branch real-Chrome run at HEAD 869425e3",
++      "result": "not-exercised",
++      "evidence": "not run: this fix wave changed only REPORT.md and evidence files, and no code or doc outside evidence/ changed since 6e1a0b43 (tests-diff.txt); r1-verifier ran both on the same code at 17485f0d (r1-verifier/integration.txt, r1-verifier/main-vs-branch.txt)"
++    }
++  ],
++  "findings": [],
++  "summary": "R1 is fixed. REPORT.md no longer says the frame case has no real-Chrome run; its Unproven item now states the verifier's frame run, and each number in it matches r1-verifier/main-vs-branch.txt: branch exit 1 'stale ref, run snapshot' 3 of 3, main exit 1 3 of 3 ('not clickable (not an element)' once, 'stale ref' twice), nothing typed on either side, the no-load control typed 'hello' on both; the fake-Chrome 'Cancel booking' press it cites is in r1-coder/red.txt (report-diff.txt). The Checks by round tables now cover r1-coder, r1-verifier, r1-review and rvf1-coder, and they match a fresh report.py run line for line (report-regen.txt, report-tables-match.txt, diff exit 0). The live PR body's Not covered line drops 'and the frame case in a real Chrome' and states the 3 of 3 refusals on both sides; that is the only changed line against r1-review/pr-body.txt, and the body is 40 lines, PR ready (pr-body-check.txt, pr-body-live.txt at head 869425e3). Regression: unit suite 1047 passed; no code changed in the wave, so integration and the real-Chrome run were not repeated."
++}

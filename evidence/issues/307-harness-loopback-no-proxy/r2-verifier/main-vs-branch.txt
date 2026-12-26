@@ -1,0 +1,22 @@
+[excerpt: 20 of 207 lines; full file: issues/307-harness-loopback-no-proxy/r2-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .2d4abfac4876 (see slim.py); sha256 2d4abfac4876641316bfb694b6d6525c260274bd5b5aa0a08f9d20ef86ecfae4]
+$ python3 compare_runs.py it-main-proxied.txt it-branch-proxied.txt   # same command, same refusing proxy on 8897; main = origin/main c83809f4 (git archive), branch = f6b06369
+main:   
+branch: SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1
+
+checks in both runs: 45; with a different status: 1
+[… 187 lines cut …]
+  {'PASS': 1}  wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one command, 
+  {'PASS': 1}  wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one command and th
+
+checks where the branch fails more often than main: 1
+  type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)
+
+# main proxy log: 51 connections; requests:
+  50   GET http://127.0.0.1:8871/index.html Host=127.0.0.1:8871
+   1   GET http://127.0.0.1:9350/json/list Host=127.0.0.1:9350
+# branch proxy log lines:        0
+# main traceback tail:
+    result = func(*args)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: blocked by proxy

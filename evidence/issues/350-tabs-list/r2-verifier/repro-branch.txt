@@ -1,0 +1,22 @@
+[excerpt: 20 of 280 lines; full file: issues/350-tabs-list/r2-verifier/repro-branch.txt in the raw evidence folder, or that name plus .2ff06484d71b (see slim.py); sha256 2ff06484d71b81ade494fd3198e35930d158110519d5fa894bff52971985f362]
+# tree=/Users/dphang/dev/agent-browser-wt/issue-350 head=32344542 cdp=9342 web=8782 www=/Users/dphang/dev/agent-browser-wt/issue-350/stealth-check/www
+
+## S1 Done-when: tabs.html -> tabs2.html -> tabs3.html, a /json/new tab, tabs, back, tabs
+$ ABX_AGENT=v abx open http://127.0.0.1:8782/tabs.html   [exit 0, 3.8s]
+ok
+[… 260 lines cut …]
+
+$ ABX_AGENT=r abx back   [exit 0, 0.3s]
+ok
+closed tab: http://127.0.0.1:8782/tabs3.html
+url=http://127.0.0.1:8782/tabs2.html title=Tab two
+
+$ ABX_AGENT=r abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8782/tabs2.html · Tab two (current)
+
+$ ABX_AGENT=r abx back   [exit 1, 0.2s]
+error: no previous page in this tab
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-350v2-issue-350-1797643693/home/runs/2026-12-18/172900-back.png
+
+# done

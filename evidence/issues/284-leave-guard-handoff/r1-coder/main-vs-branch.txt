@@ -1,0 +1,22 @@
+[excerpt: 20 of 65 lines; full file: issues/284-leave-guard-handoff/r1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .5ea0c4faf250 (see slim.py); sha256 5ea0c4faf2508a4f5b9e643e6a3e3ac0a4eb024fe56d202e8b242a7a119c4823]
+# main-vs-branch on the issue's scenario: repro.py, each case = open page2.html, open leaveguard.html, click Arm,
+# then the command; harness lines read the agent tab afterwards. main = 09d71e7f (repro-main.txt), branch = the
+# fix (35d18cd1 content, repro-branch.txt). Only each case's last command and the harness lines are copied here.
+
+######## repro-main.txt
+[… 45 lines cut …]
+dialog: beforeunload "" -> dismissed
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx284-jacumm8c/home/runs/2026-12-08/115026-open.png
+harness: /json/list url=http://127.0.0.1:8791/leaveguard.html
+harness: last committed entry=http://127.0.0.1:8791/leaveguard.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/leaveguard.html'}}
+
+=== case: abx back --dialog accept after Arm on leaveguard.html
+$ abx back --dialog accept
+[exit 0] [2.2s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+harness: /json/list url=http://127.0.0.1:8791/page2.html
+harness: last committed entry=http://127.0.0.1:8791/page2.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/page2.html'}}

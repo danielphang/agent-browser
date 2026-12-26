@@ -1,0 +1,22 @@
+[excerpt: 20 of 71 lines; full file: issues/280-block-title-match/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .336b5c05ed1f (see slim.py); sha256 336b5c05ed1f80a6ec4ca435c175dd7b0462cc435be0756fab147460779af05a]
+$ git log --merges --oneline f5a8ad4c..HEAD   (no merge commits => no --remerge-diff needed)
+[count 0]
+
+$ git log -p --first-parent --no-merges f5a8ad4c..HEAD -- abx/tests stealth-check/t_abx.py
+commit cc623e2046a1cc7b38dc4cee446ffa148066c197
+[… 51 lines cut …]
++        assert page.detect_challenge(t, []) is None, t
++
++
+ def test_visible_vendor_iframes_trigger():
+     for src in ["https://challenges.cloudflare.com/cdn-cgi/challenge-platform/h/b/turnstile/if/ov2/av0/rcv/x",
+                 "https://www.google.com/recaptcha/api2/anchor?k=x", "https://www.recaptcha.net/recaptcha/api2/bframe",
+
+# removed/changed lines ("-" lines, excluding file headers) after the tests commit:
+-| `detect_challenge` | `(title: str, frames: list[dict]) -> str \| None` | `frames` = `[{"src", "width", "height"}]` from the isolated world. Non-empty kind string if the whole title, in any letter case, is a block page's (`Just a moment...`, `Attention Required! \| Cloudflare`, `Access denied` alone or followed by ` \| …`, `Access to this page has been denied` with or without its final `.`, `Pardon Our Interruption`; a title that only contains one of them is not, #280) or a frame src matches a challenge vendor (DESIGN list) **and** the frame is ≥ 30×30; else `None` |
+[count 1]
+
+# fix-wave only (c2fc5eb6..HEAD):
+ abx/tests/CONTRACT.md      | 2 +-
+ abx/tests/test_snapshot.py | 5 +++++
+ 2 files changed, 6 insertions(+), 1 deletion(-)

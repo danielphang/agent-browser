@@ -1,0 +1,64 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 357 (body, labels, coordinator comment); gh pr view 423; gh pr diff 423 --name-only",
+    "git diff origin/main...HEAD: DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py (check_slider, ALL_CHECKS 274-277), stealth-check/www/slider.html",
+    "stealth-check/www/probe.js lines 17-87 (desc, keys timeStamp, scrollNoWheel); stealth-check/t_abx.py ref(); abx/abx/human.py hold_ms; abx/abx/page.py keys(), press()",
+    "evidence/issues/357-slider-journey: INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/mutation-no-prevent.diff and .txt, r1-verifier/verdict.json, gate.txt, integration.txt lines 205-216 and SUMMARY, it/transcript.txt lines 20526-20620, it/probe-abx.jsonl.gz (slider0, slider1 key rows), screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "tests-untouched: the tests commit b245a8bf adds 83 lines to t_abx.py and removes none; git log -p --first-parent --no-merges b245a8bf..HEAD -- abx/tests stealth-check/t_abx.py is empty; no merge commits; no diff under abx/ against the merge base, so no new CDP method",
+      "result": "pass",
+      "evidence": "diff-scope.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R357-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:345-346 (press entry)",
+      "claim": "The added sentence says Home, End, PageUp, PageDown and the arrows move a focused slider, right after the sentence that Home and End scroll the page even in a field. On a slider whose page does not call preventDefault, the keys move the value and also scroll the page: the coder's no-preventDefault mutant passes checks 274-276 but ends at scrollY 0 with 37 scrolls without a wheel. An agent may read the new sentence as 'nothing scrolls'. The recipe still works, since it reads the value from the snapshot.",
+      "evidence": "r1-coder/mutation-no-prevent.txt (FAIL check 277: scroll [0, 28, 37, ...]); r1-coder/mutation-no-prevent.diff",
+      "reproduced": true,
+      "fix": "Append to the press sentence: 'and may scroll the page as well; the value still changes'."
+    },
+    {
+      "id": "R357-2",
+      "severity": "nit",
+      "lens": "merge",
+      "location": "DECISIONS.md:4716",
+      "claim": "origin/main moved to 267cad53 (#309), which appends its own DECISIONS.md entry; merging origin/main into the branch conflicts in DECISIONS.md only. Both entries are appends at the end of the file.",
+      "evidence": "merge-tree-main.txt (CONFLICT (content): Merge conflict in DECISIONS.md); diff-scope.txt (origin/main 267cad53, merge base a47d5775)",
+      "reproduced": true,
+      "fix": "When merging origin/main for the merge rule, keep both entries, #309's first."
+    },
+    {
+      "id": "R357-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py check_slider, check(ALL_CHECKS[276]) line `r[\"seen\"] == [(k, s) for s, k in r[\"pressed\"]]`",
+      "claim": "The check compares the probe's `el` for each keydown (probe.js desc(): the target's id) with the slider's short name. It holds only because slider.html's ids are price, min and max, the same strings as the short names; neither the docstring nor the sliders list says so, so a reader must trace probe.js desc() and the fixture to see why `el` should equal `s`.",
+      "evidence": "stealth-check/www/probe.js:24 (desc returns el.id); stealth-check/www/slider.html:16,20,21 (id=price, id=min, id=max); r1-verifier/integration.txt check 276 line ('seen': [('Home', 'price'), ...])",
+      "reproduced": true,
+      "fix": "Say in the docstring that each short name is the slider's element id, as the probe reports it."
+    },
+    {
+      "id": "R357-4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/357-slider-journey/r1-coder/it/transcript.txt, r1-verifier/it/transcript.txt",
+      "claim": "The two integration transcripts are committed uncompressed, 22,836 lines each, about 45,700 of the PR's 70,559 added lines; #356's evidence commits transcript.txt.gz. No REPORT.md or verdict.json cites the transcripts by path.",
+      "evidence": "git diff --numstat origin/main...HEAD (22836 0 for each transcript.txt); evidence/issues/356-autocomplete-journey/r1-verifier/it/ lists transcript.txt.gz",
+      "reproduced": true,
+      "fix": "gzip both transcripts, as #356 did."
+    }
+  ],
+  "summary": "The PR meets the issue's Done-when and adds no abx code and no CDP method. The fixture follows the issue's spec. check_slider drives it the way the recipe says, and the mutants show checks 276 and 277 fail when the behaviour they guard breaks. The SKILL.md Sliders recipe matches the snapshot format in the transcript (`- slider \"Max price\" = \"500\" (focused) [e7218]`). Raw files opened: r1-verifier/integration.txt lines 212-215 show checks 274-277 PASS with read [200, 100, 400] and state [200, 100, 400] in 3 of 3 loads, and SUMMARY shows 275 PASS, 0 FAIL, 12 not exercised, exit 0. The transcript shows #state already updated in the snapshot right after the first press, and in load slider0 the last keydown lands about 1.7 s before the final snapshot, so the 300 ms debounce leaves a wide margin. The tests commit adds lines only, so no test ruling is due. Four nits: the press-entry sentence can be read as 'no scroll' (R357-1), a DECISIONS.md append conflict with main's #309 (R357-2), an implicit id/short-name coupling in check 276 (R357-3) and uncompressed transcripts (R357-4). The verifier's open nits V357-1 and V357-2 are not repeated here. Outside this PR's scope, in main's abx: in the verifier's locked-screen run, one load shows three consecutive key holds of exactly 82.7 ms (key-holds.txt), proposed as a new issue."
+}

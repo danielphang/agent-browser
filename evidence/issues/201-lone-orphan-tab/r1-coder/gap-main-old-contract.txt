@@ -1,0 +1,22 @@
+[excerpt: 20 of 79 lines; full file: issues/201-lone-orphan-tab/r1-coder/gap-main-old-contract.txt in the raw evidence folder, or that name plus .39d079978593 (see slim.py); sha256 39d079978593eb44196ea17b20cae78618e186213aa61de13b55e093e7159cf2]
+$ git rev-parse HEAD  # origin/main, before the tests commit
+41c5f953a3c137b324108aee6ef1a9cddd1b9443
+$ MUTANT=old-contract PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan --tb=line
+..........................................................FFF........... [ 18%]
+...................F..F................................................. [ 46%]
+[… 59 lines cut …]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+FAILED tests/test_download.py::test_a_click_that_downloads_nothing_prints_no_download_line
+FAILED tests/test_hung_page.py::test_open_loads_the_url_in_a_crashed_tab - As...
+FAILED tests/test_hung_page.py::test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+FAILED tests/test_move.py::test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame]
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once
+FAILED tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit - Assert...
+13 failed, 756 passed in 70.73s (0:01:10)
+exit=1

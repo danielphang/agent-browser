@@ -1,0 +1,22 @@
+[excerpt: 20 of 359 lines; full file: issues/283-date-field-type/r1-coder/main-repro.txt in the raw evidence folder, or that name plus .7b949bac780b (see slim.py); sha256 7b949bac780b3b04a350243b2b4fb03e1708561e8cddaf9ae2e02f887c9e72ea]
+$ python3 repro.py <worktree at ce0d3197 (origin/main)> 5
+git: ce0d3197 fix(refs): bind refs to the document a snapshot read, not to its URL (#282) (#308)
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+[… 339 lines cut …]
+  - StaticText ":" [e276]
+  - spinbutton "Minutes Minutes" = "5" [e311]
+  - spinbutton "AM/PM AM/PM" = "1" [e313]
+  - button "Show time picker Show time picker" [e288]
+- DateTime "Season" = "2027-01" [e258]
+  - spinbutton "Month Month" = "1" [e316]
+  - spinbutton "Year Year" = "2027" [e318]
+  - button "Show month picker Show month picker" [e290]
+
+RESULTS
+('01/15/2028', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2028-01-15" [e2]', ['- spinbutton "Month Month" = "1" [e43]', '- spinbutton "Day Day" = "15" [e45]', '- spinbutton "Year Year" = "2028" (focused) [e47]'])
+('02/16/2029', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "162029-01-02" [e67]', ['- spinbutton "Month Month" = "1" [e106]', '- spinbutton "Day Day" = "2" [e108]', '- spinbutton "Year Year" = "162029" (focused) [e110]'])
+('03/17/2030', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2030-03-17" [e130]', ['- spinbutton "Month Month" = "3" [e169]', '- spinbutton "Day Day" = "17" [e171]', '- spinbutton "Year Year" = "2030" (focused) [e173]'])
+('04/18/2031', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2031-04-18" [e193]', ['- spinbutton "Month Month" = "4" [e232]', '- spinbutton "Day Day" = "18" [e234]', '- spinbutton "Year Year" = "2031" (focused) [e236]'])
+('05/19/2032', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "192032-01-02" [e256]', ['- spinbutton "Month Month" = "1" [e295]', '- spinbutton "Day Day" = "2" [e297]', '- spinbutton "Year Year" = "192032" (focused) [e299]'])

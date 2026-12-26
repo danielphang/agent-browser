@@ -1,6 +1,7 @@
 <!doctype html><meta charset=utf-8><title>Popup during wait</title>
-<p>Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while
-`abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page.</p>
-<button id=go onclick="setTimeout(() => window.open('/waitpopup.html?popup=1', '_blank'), 4000);
-  setTimeout(() => document.getElementById('st').textContent = 'Opener ' + 'done', 6000)">Open during wait</button>
+<p>Issue #34: the button opens a new tab 6 s after the click, i.e. while `abx wait --text` runs, and 8 s after the
+click puts the text that wait looks for on this page. Chrome's user activation from the click ends after about 5 s,
+so the tab opens only because the test profile allows popups on this origin (#149).</p>
+<button id=go onclick="setTimeout(() => window.open('/waitpopup.html?popup=1', '_blank'), 6000);
+  setTimeout(() => document.getElementById('st').textContent = 'Opener ' + 'done', 8000)">Open during wait</button>
 <p id=st>waiting</p>

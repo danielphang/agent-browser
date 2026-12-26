@@ -1,0 +1,22 @@
+[excerpt: 20 of 135 lines; full file: issues/175-landed-domain-reset/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .0d408919c176 (see slim.py); sha256 0d408919c176e3fb067ce7ed6cd14f6778b68be366a957c161cd1c0477943414]
+$ git log --merges --oneline 093d37a..HEAD
+(end merges)
+$ git log -p --first-parent --no-merges 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 3d9856d25700c29335b621b76a342a595bf03b04
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+[… 115 lines cut …]
++
++    async def go():
++        cdp.href, cdp.doc = "http://x.test/", (2.0, 200)
++    asyncio.run(run.act(kind, go, domain))
++    assert run.status == 200
++    assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
+$ git diff --numstat 093d37a HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+11	0	abx/tests/test_pace.py
+36	0	abx/tests/test_status.py
+$ removed/changed lines (^-) per file:
++++ b/abx/tests/CONTRACT.md
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
++++ b/abx/tests/test_pace.py
++++ b/abx/tests/test_status.py

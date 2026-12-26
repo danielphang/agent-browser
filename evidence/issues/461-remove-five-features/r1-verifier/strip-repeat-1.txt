@@ -1,0 +1,14 @@
+# repeat 1 of the failing check, HEAD 274d706c, Sat Dec 26 05:41:17 PST 2026
+frontmost: [ NULL ]  ASN:0x0-0x1001: (in front)      bundleID="com.apple.loginwindow"     bundle path=[ NULL ]      executable path=[ NULL ]   !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none   
+load: { 10.85 10.46 9.21 }
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=<scratchpad>/it-v1 uv run --project abx python stealth-check/t_abx.py --only check_strip
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the viewport, is clicked after abx wheels the strip sideways: the page shows `picked 8` and saw wheel input on x only (#182) — exits open/snapshot/click=0/0/0 line1='ok' picked='8' wheel dx 0 -> 476, dy 0 -> 0 mousedowns=['d8']  [#182; C7/C11]
+PASS strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the page shows `picked 25` and saw wheel input on x only (#182) — exits open/snapshot/click=0/0/0 line1='ok' picked='25' wheel dx 476 -> 1946, dy 0 -> 0 mousedowns=['d25']  [#182; C7/C11]
+PASS strip: `Dec 3`, by then past the strip's left edge, is clicked after a leftward sideways wheel: the page shows `picked 3` (#182) — exits open/snapshot/click=0/0/0 line1='ok' picked='3' wheel dx 1946 -> -14, dy 0 -> 0 mousedowns=['d3']  [#182; C7/C11]
+PASS strip: a button pushed off screen (left:-400px) with no scroller around it is refused (`off-screen`): no mousedown, no sideways wheel (#182) — exit=1 line1='error: not clickable (off-screen)' picked='3' wheel dx -14 -> -14, dy 0 -> -80 mousedowns=[]  [#182; D9]
+PASS strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel (#182) — exit=0 line1='ok' picked='menuitem' wheel dx -14 -> -14, dy -80 -> -80 mousedowns=['menuitem']  [#182]
+INFO check_strip — took 23.4 s
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/it-v1/run-20261226-054117
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0
+exit=0

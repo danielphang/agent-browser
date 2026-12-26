@@ -1,0 +1,55 @@
+{
+  "stage": "07-review-fix",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation; no-comments",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/crisp-writing/SKILL.md (passes 1-3)",
+    "gh issue view 235 --comments", "gh pr view 333", "gh issue view 340", "gh issue view 209",
+    "../gates.txt", "../REPORT.md", "../r2-review/verdict.json", "../r2-review/mutation-oopif.txt", "../r2-review/mutation-unready.txt",
+    "abx/abx/page.py (Loading, Crashed, Tab.send, Tab.read, Tab._world)", "abx/abx/cli.py (doc_of, Run.main, Run.attach, Run.act, ready_tab, read_frames, listed_frames, cmd_text, cmd_open)",
+    "abx/tests/test_hung_page.py", "abx/tests/test_slow_page.py", "abx/tests/test_frames.py", "abx/tests/test_challenge_count.py", "abx/tests/test_tabs.py",
+    "stealth-check/t_abx.py (ALL_CHECKS, check(), in_window, keys_in, the #164 V1 check, the conflict hunks)",
+    "DECISIONS.md (#235 entry, conflict hunk)", "evidence/issues/350-tabs-list/r1-coder/flakes.txt, flake63/repro.py (precedent)",
+    "evidence/issues/350-tabs-list/rf1-coder/integration.txt (main's code)"
+  ],
+  "checks": [
+    {"name": "unit suite at ebd4eadb (origin/main 84774172 merged in as 483e43fe, plus the two new tests): 858 passed", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "unit suite on the merge alone (483e43fe, before the new tests): 856 passed", "result": "pass", "evidence": "merge-pytest.txt"},
+    {"name": "R2-235-1 test is red under the r2-review mutation (Tab.send: `why = Loading` for every session): test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading gets exit 1 `the page is still loading` against exit 3; green at the head", "result": "pass", "evidence": "mutation-oopif.txt"},
+    {"name": "R2-235-2 test is red under the r2-review mutation (Run.act readies only a crashed tab): the call after Page.navigate is Page.createIsolatedWorld, not Emulation.setFocusEmulationEnabled; green at the head", "result": "pass", "evidence": "mutation-unready.txt"},
+    {"name": "integration t_abx.py at ebd4eadb, lane ports 9341/8781, screen locked, load { 3.95 4.76 4.22 }: 226 PASS, 1 FAIL, 9 not exercised, exit 1. The one FAIL is check 113 (#164 V1), open issue #209: the key window caught the previous `type`'s last keyup ('u','e','latefield'), a race in the harness that main's code loses as well (see the main-vs-branch checks). Every other check passes, including #235's four (226-229) and main's #233/#345/#346/#350 checks that are not lock-forced", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof (Done-when) at ebd4eadb: `click` to a page answering after 17 s exits 0 in 18.2 s; then `back` to it after the cookie page exits 0 in 17.2 s with `settle: timeout` and url=/slow17, and the server saw /slow17 twice (integration.txt lines 193-194); a JS alert the page opens during `wait` still hands wait and the next open off with exit 3 (line 185); #185's test_hung_page_hands_off_with_exit_3 passes in the unit suite", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (9: launch restore, focus steal, five new-tab restores, the #233 prerender check, the #350 frontmost check)", "result": "not-exercised", "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt); t_abx.py records them as NOT-EXERCISED"},
+    {"name": "main-vs-branch regression run, integration per check: against main's code (evidence/issues/350-tabs-list/rf1-coder/integration.txt at 11327f3f, whose abx/, stealth-check/ and skills/ equal origin/main 84774172), the only differences are #235's four added checks (PASS); main passes no check the branch fails, and check 113 fails in both runs", "result": "pass", "evidence": "integration-vs-main.txt"},
+    {"name": "main-vs-branch, check 113 repeated with its own commands and key window (flake113/repro.py, throwaway Chrome 9342, server 8795): branch fails 1 of 3, then main 1 of 3, branch 1 of 3, main 3 of 3 (main 4 of 6, branch 2 of 6); every failure has a gap under the 300 ms lead pad between the first type's last keyup and the second type's start (192-256 ms), every pass a gap over it (305-393 ms)", "result": "pass", "evidence": "flake113/main-vs-branch.txt"},
+    {"name": "tests untouched, branch's own commits: git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py adds 398 lines and removes or changes none (this round adds 54, in ebd4eadb)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "tests untouched, merge conflict resolution: git show --remerge-diff 483e43fe changes 4 lines of stealth-check/t_abx.py, the ALL_CHECKS index of #235's four check() calls (216..219 -> 226..229), because main's #233/#345/#346/#350 checks took 216..225; check texts and conditions unchanged. A changed test line needs a ruling from this round's verifier in DECISIONS.md, which the coder may not give", "result": "not-exercised", "evidence": "ruling due from the c2 verifier (tests-diff.txt, second half; DECISIONS.md #235 entry, 'Merge of main in loop 5')"},
+    {"name": "no CDP method off the allowlist: this round's own commit touches tests only; the only CDP method on + lines of git diff origin/main HEAD -- abx/abx is Page.captureScreenshot, on the allowlist; test_allowlist.py and TELLS.md equal main's", "result": "pass", "evidence": "cdp-methods.txt"}
+  ],
+  "findings": [
+    {
+      "id": "C2-235-1",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py:2519 (check 113, #164 V1) and in_window's 300 ms lead pad (t_abx.py:207)",
+      "claim": "Main already has this problem; it is out of scope here and tracked in #209. The check's key window starts 300 ms before the command, so it catches the previous `type`'s last keyup whenever the next command starts sooner than that. It failed once in this round's integration run and 2 of 6 repeats on the branch, 4 of 6 on main's code.",
+      "evidence": "integration.txt line 36; flake113/repeats.txt; flake113/main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Under #209: end the window at the previous command's t1 instead of t0 - 300 ms, or count only keys whose element is the check's field."
+    },
+    {
+      "id": "C2-235-2",
+      "severity": "nit",
+      "lens": "integration",
+      "location": "stealth-check/t_abx.py:58 (main's port guard) with SLOW_PORT = WEB_PORT + 7 and NEVER_PORT = WEB_PORT + 8 (this branch)",
+      "claim": "Main's guard refuses a CDP port inside WEB_PORT..WEB_PORT+6, the ports main's servers use. This branch also serves on WEB_PORT+7 and +8, which the guard does not cover. No configured lane collides (9335/8771, 9350/8871, 9341/8781).",
+      "evidence": "t_abx.py line 58: `assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6`; lines 1209 and 1277 (SLOW_PORT, NEVER_PORT)",
+      "reproduced": false,
+      "fix": "Widen the guard to WEB_PORT + 8. This changes a test line, so it needs a verifier ruling; left for the reviewer or gatekeeper to decide."
+    }
+  ],
+  "summary": "Fix wave 2 for #235 (loop 5). Merged origin/main 84774172 into the branch as 483e43fe. DECISIONS.md and t_abx.py conflicted, and both sides were kept; #235's four integration checks moved from ALL_CHECKS[216..219] to [226..229], and the c2 verifier must rule on that change. Then ebd4eadb adds two unit tests (added lines only, no product change) for the two r2-review should-fix findings. R2-235-1, test_frames.py: when an out-of-process frame stops answering while the page still draws, `text` hands off with exit 3 and never says the page is still loading. R2-235-2, test_slow_page.py: `open` away from a page Chrome still holds for a pending navigation turns focus emulation on right after Page.navigate. Each test is red under the reviewer's mutation and green at the head. Unit: 858 passed. Integration at the head: 226 PASS, 1 FAIL, 9 not exercised (screen locked). The FAIL is check 113, the #209 key-window race, which main's code loses too (4 of 6 repeats on main, 2 of 6 on the branch); #235's Done-when checks pass. no-comments: Comment Sicko was not spawned because this session has no agent-spawning tool. Reviewed by hand instead: the diff adds no comment lines except one section header that follows test_frames.py's convention."
+}

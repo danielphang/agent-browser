@@ -246,10 +246,17 @@ def test_cli_snapshot_find_filters_and_saves_snapshot_state(tmp_path):
         async def challenge(self):
             return None
 
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
+        async def frame_owners(self):
+            return {}
+
     run = cli.Run(cli.parser().parse_args(["snapshot", "--find", "search"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+    assert run.state["snapshot"] == {"targetId": "T1", "doc": 1.0}, "refs printed by --find stay valid"
     out = "\n".join(run.lines)
     assert len(find(out, "button", "Search")) == 1 and "Book Now" not in out
     assert cli.parser().parse_args(["snapshot"]).find is None
@@ -435,6 +442,13 @@ def test_cli_snapshot_moves_only_modals_on_screen(tmp_path):
         async def challenge(self):
             return None
 
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
+        async def frame_owners(self):
+            return {}
+
     run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
     run.tab = FakeTab()
     asyncio.run(run.cmd_snapshot())
@@ -473,6 +487,29 @@ def test_block_page_titles():
     for t in ["Just a moment...", "Attention Required! | Cloudflare", "Access denied", "Pardon Our Interruption"]:
         assert page.detect_challenge(t, [])
     assert page.detect_challenge("Tee Times - Baylands Golf Links", []) is None
+
+
+def test_a_title_that_only_mentions_a_block_phrase_is_not_a_block_page():
+    for t in ["mysql - Access denied for user 'root'@'localhost' (using password: YES) - Stack Overflow",
+              "Git push: Access denied · Issue #42 · acme/tool",
+              "Jury duty: Attention Required for all summoned residents"]:
+        assert page.detect_challenge(t, []) is None, t
+
+
+def test_akamai_and_perimeterx_block_titles():
+    for t in ["Access Denied", "Access to this page has been denied."]:
+        kind = page.detect_challenge(t, [])
+        assert isinstance(kind, str) and kind.startswith("block page"), t
+
+
+def test_cloudflare_access_denied_with_its_site_suffix():
+    kind = page.detect_challenge("Access denied | shop.test used Cloudflare to restrict access", [])
+    assert isinstance(kind, str) and kind.startswith("block page")
+
+
+def test_a_site_page_titled_access_denied_then_its_name_is_not_a_block_page():
+    for t in ["Access Denied | Example Docs", "Access denied | Troubleshooting sign-in | Example Help Center"]:
+        assert page.detect_challenge(t, []) is None, t
 
 
 def test_visible_vendor_iframes_trigger():
@@ -752,3 +789,372 @@ def test_a_date_or_time_fields_parts_list_their_value_once():
     drawn = ["01", "02", "mm", "dd", "yyyy", "07", "05", "January"]
     assert not [ln for ln in lines(out) if any(f'StaticText "{t}"' in ln for t in drawn)], out
     assert '- spinbutton "Month Month" = "1" [e' in out and '- spinbutton "Hours Hours" = "7" [e' in out, out
+
+
+# ax_editors.json: Accessibility.getFullAXTree of stealth-check/www/fields.html with the #286 editors, and of its
+# editor iframe, captured from real Chrome 158 (headless, throwaway profile;
+# evidence/issues/286-contenteditable-textbox/r1-coder/capture.py).
+def test_an_editor_with_no_aria_role_is_a_textbox():
+    """#286: Chrome gives an editing host with no ARIA role the role `generic`: a bare contenteditable div, Quill's
+    empty editor, the body of a TinyMCE or CKEditor 4 iframe. Each is a textbox, with what it holds as the value, and
+    the text it holds gets no line of its own."""
+    import json
+    from pathlib import Path
+    cap = json.loads((Path(__file__).parent / "ax_editors.json").read_text())
+    frame = cap["frames"][0]
+    body = lines(page.format_snapshot(cap["page"], URL, "fields", frames={(0, frame["owner"]): (1, frame["nodes"])}))
+    assert '- textbox "" = "has text" [e109]' in body
+    assert '- textbox "" [e138]' in body
+    i = body.index('- iframe "Rich Text Area" -> about:srcdoc')
+    assert body[i + 1] == '  - textbox "Rich Text Area" [f1e141]'
+    assert not [ln for ln in body if 'StaticText "has text"' in ln]
+
+
+def test_only_the_editing_host_is_a_textbox():
+    """#286, shapes Chrome 158 gives (evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json): a
+    `<p contenteditable>` is a textbox too. What is inside an editor is editable but not focusable, so it is never a
+    textbox of its own. A designMode document's root is editable and focusable as well, but its body is the editor."""
+    editable, focusable = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+    root = n(1, "RootWebArea", "T", 1, [4])
+    root["properties"] = [focusable]
+    para = n(4, "paragraph", "", 4, [5], parent=1)
+    para["value"] = {"type": "string", "value": "para editable"}
+    para["properties"] = [focusable, editable]
+    text = n(5, "StaticText", "para editable", 5, parent=4)
+    text["properties"] = [editable]
+    assert lines(page.format_snapshot([root, para, text], URL, TITLE))[1:] == ['- textbox "" = "para editable" [e4]']
+
+    doc = n(3, "RootWebArea", "", 3, [21])
+    doc["properties"] = [focusable, editable]
+    host = n(21, "generic", "", 21, [12], parent=3)
+    host["properties"] = [focusable, editable]
+    block = n(12, "paragraph", "", 12, [13], parent=21)
+    block["properties"] = [editable]
+    line = n(13, "StaticText", "design mode text", 13, parent=12)
+    line["properties"] = [editable]
+    assert lines(page.format_snapshot([doc, host, block, line], URL, TITLE))[1:] == [
+        '- textbox "" [e21]', '  - StaticText "design mode text" [e13]']
+
+
+EDITABLE, FOCUSABLE = prop("editable", "token", "richtext"), prop("focusable", "booleanOrUndefined", True)
+
+
+def with_props(node, *props, value=None):
+    node["properties"] = list(props)
+    if value is not None:
+        node["value"] = {"type": "string", "value": value}
+    return node
+
+
+def test_an_editor_holding_more_than_its_line_shows_keeps_its_text_lines():
+    """#286 V1: an editor's line cuts its value at 100 chars, so the text inside it keeps its own lines and `--find`
+    still reaches a word past the cut. Chrome 158's shape for a contenteditable div holding two paragraphs
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    first = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value.")
+    last = "The bare div ends with the word zebra."
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19]),
+             with_props(n(19, "generic", "", 19, [14, 16], parent=1), FOCUSABLE, EDITABLE, value=f"{first}\n\n{last}"),
+             with_props(n(14, "paragraph", "", 14, [15], parent=19), EDITABLE),
+             with_props(n(15, "StaticText", first, 15, parent=14), EDITABLE),
+             with_props(n(16, "paragraph", "", 16, [17], parent=19), EDITABLE),
+             with_props(n(17, "StaticText", last, 17, parent=16), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character '
+        'cut o…" [e19]',
+        f'  - StaticText "{first}" [e15]',
+        f'  - StaticText "{last}" [e17]']
+    assert f'StaticText "{last}" [e17]' in page.format_snapshot(nodes, URL, TITLE, find="zebra")
+
+
+def test_a_focusable_element_inside_an_editor_is_part_of_it():
+    """#286 V2: Chrome 158 marks a focusable element inside an editor (a tabindex child, also one under a wrapper it
+    ignores) editable and focusable, like the editor itself. It belongs to the editor's one textbox line, also when the
+    page gave the editor role=textbox, and its text is not listed again. An editor inside a heading is still a textbox
+    of its own (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_nested.html.json)."""
+    nodes = [n(1, "RootWebArea", TITLE, 1, [31, 32, 29, 27]),
+             with_props(n(31, "generic", "", 31, [48], parent=1), FOCUSABLE, EDITABLE, value="tab child"),
+             with_props(n(48, "generic", "", 48, [3], parent=31), FOCUSABLE, EDITABLE),
+             with_props(n(3, "StaticText", "tab child", 3, parent=48), EDITABLE),
+             with_props(n(32, "generic", "", 32, [49], parent=1), FOCUSABLE, EDITABLE, value="deep tab"),
+             n(49, "none", "", 49, [50], ignored=True, parent=32),
+             with_props(n(50, "generic", "", 50, [4], parent=49), FOCUSABLE, EDITABLE),
+             with_props(n(4, "StaticText", "deep tab", 4, parent=50), EDITABLE),
+             with_props(n(29, "textbox", "Role box", 29, [67], parent=1), FOCUSABLE, EDITABLE, value="tab in role box"),
+             with_props(n(67, "generic", "", 67, [30], parent=29), FOCUSABLE, EDITABLE),
+             with_props(n(30, "StaticText", "tab in role box", 30, parent=67), EDITABLE),
+             n(27, "heading", "editable title", 27, [45], parent=1),
+             with_props(n(45, "generic", "", 45, [28], parent=27), FOCUSABLE, EDITABLE, value="editable title"),
+             with_props(n(28, "StaticText", "editable title", 28, parent=45), EDITABLE)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        '- textbox "" = "tab child" [e31]',
+        '- textbox "" = "deep tab" [e32]',
+        '- textbox "Role box" = "tab in role box" [e29]',
+        '- heading "editable title" [e27]',
+        '  - textbox "" = "editable title" [e45]']
+
+
+def test_find_reads_a_value():
+    """#286: a short editor's text is its line's value, with no text line under it, so `--find` reads values too, as
+    main found that text in its own line. A filled field is found by its value the same way."""
+    city = n(2, "textbox", "City", 2, parent=1)
+    city["value"] = {"type": "string", "value": "San Jose"}
+    nodes = [n(1, "RootWebArea", TITLE, 1, [19, 2, 3]),
+             with_props(n(19, "generic", "", 19, [18], parent=1), FOCUSABLE, EDITABLE, value="has text"),
+             with_props(n(18, "StaticText", "has text", 18, parent=19), EDITABLE),
+             city, n(3, "button", "Go", 3, parent=1)]
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="HAS TEXT"))[1:] == ['- textbox "" = "has text" [e19]']
+    assert lines(page.format_snapshot(nodes, URL, TITLE, find="san jose"))[1:] == ['- textbox "City" = "San Jose" [e2]']
+
+
+def test_a_long_field_with_a_role_of_its_own_lists_only_its_cut_value():
+    """#286 R2V1: a textarea or a role=textbox editor holding more than its line shows lists only its cut value, as
+    main did, so a long one cannot fill the snapshot and push out the form's buttons. Only an editor the snapshot
+    calls a textbox itself keeps its text lines. Chrome 158's shapes
+    (evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json)."""
+    notes = ("Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a "
+             "value. The textarea ends with the word walrus.")
+    reply = notes.replace("textarea", "role box")
+    nodes = [n(1, "RootWebArea", TITLE, 1, [2, 12, 30]),
+             with_props(n(2, "textbox", "Notes", 2, [23], parent=1), FOCUSABLE, prop("editable", "token", "plaintext"),
+                        value=notes),
+             with_props(n(23, "generic", "", 23, [7], parent=2), prop("editable", "token", "plaintext")),
+             with_props(n(7, "StaticText", notes, 7, parent=23), prop("editable", "token", "plaintext")),
+             with_props(n(12, "textbox", "Role box", 12, [13], parent=1), FOCUSABLE, EDITABLE, value=reply),
+             with_props(n(13, "StaticText", reply, 13, parent=12), EDITABLE),
+             n(30, "button", "Send", 30, parent=1)]
+    cut = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…"
+    assert lines(page.format_snapshot(nodes, URL, TITLE))[1:] == [
+        f'- textbox "Notes" = "{cut}" [e2]', f'- textbox "Role box" = "{cut}" [e12]', '- button "Send" [e30]']
+
+
+# ---- issue #354: which rows of a long grid are drawn ----------------------------------------------------------------
+# ax_grid.json: Accessibility.getFullAXTree of stealth-check/www/table.html on load, captured from real Chrome 159
+# (headless, throwaway profile; evidence/issues/354-grid-row-range/r1-coder/capture.py). Its Players grid sets
+# aria-rowcount=500 and has drawn its header row and player rows 2 to 30, each with aria-rowindex. Chrome reports
+# neither attribute in the tree.
+def grid():
+    import json
+    from pathlib import Path
+    return json.loads((Path(__file__).parent / "ax_grid.json").read_text())
+
+
+def drawn(*spans, count="500"):
+    """What Tab.rows reads for a grid: (its aria-rowcount, the aria-rowindex values in it), each span a (first, last)
+    run of rows drawn."""
+    return count, [str(i) for first, last in spans for i in range(first, last + 1)]
+
+
+def test_a_grid_with_a_row_count_gets_a_line_with_the_rows_drawn():
+    """The default snapshot lists no grid. One whose aria-rowcount is read gets its line, its contents one level under
+    it, and nothing else changes."""
+    from itertools import takewhile
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    out = lines(page.format_snapshot(nodes, URL, "Player stats", rows={players: drawn((1, 30))}))
+    at = out.index(f'- grid "Players" (rows 1-30 of 500) [e{players}]')
+    inside = list(takewhile(lambda ln: ln.startswith("  "), out[at + 1:]))
+    assert inside[0] == '  - StaticText "Rank" [e169]' and inside[-1] == '  - gridcell "Pilots" [e396]'
+    assert out[at + 1 + len(inside)] == '- StaticText "Drawn: rows 2-30" [e260]'
+    assert out[:at] + [ln[2:] for ln in inside] + out[at + 1 + len(inside):] == lines(
+        page.format_snapshot(nodes, URL, "Player stats"))
+
+
+def test_rows_drawn_apart_print_as_runs():
+    """A grid's header row stays drawn while it scrolls, and a cell or a pinned column repeats its row's index."""
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    for read, text in ((drawn((1, 1), (64, 92)), "rows 1, 64-92 of 500"),
+                       (drawn((1, 1), (3, 3), (5, 9)), "rows 1, 3, 5-9 of 500"),
+                       (("500", ["64", "1", "65", "64", "65", "1"]), "rows 1, 64-65 of 500")):
+        out = page.format_snapshot(nodes, URL, "Player stats", rows={players: read})
+        assert line_for(out, "grid", "Players") == f'- grid "Players" ({text}) [e{players}]', read
+
+
+def test_an_unknown_total_and_rows_with_no_index():
+    """aria-rowcount=-1 says the page does not know the total. Rows with no aria-rowindex leave only the total; an index
+    that is no number counts for nothing."""
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    for read, text in ((drawn((1, 30), count="-1"), "rows 1-30 of unknown"), (("500", []), "500 rows"),
+                       (("500", ["1", "two", "", "3"]), "rows 1, 3 of 500")):
+        out = page.format_snapshot(nodes, URL, "Player stats", rows={players: read})
+        assert line_for(out, "grid", "Players") == f'- grid "Players" ({text}) [e{players}]', read
+
+
+def test_a_grid_or_table_without_a_row_count_prints_as_on_main():
+    """No aria-rowcount, one that is no number or below -1, -1 with no row index, and aria-rowcount on an element that
+    is no grid, treegrid or table print nothing."""
+    nodes = grid()
+    main = page.format_snapshot(nodes, URL, "Player stats")
+    players = backend(nodes, "grid", "Players")
+    for rows in ({}, {players: drawn((1, 30), count="")}, {players: drawn((1, 30), count="many")},
+                 {players: drawn((1, 30), count="-2")}, {players: ("-1", [])},
+                 {backend(nodes, "gridcell", "Ada Archer"): drawn((1, 30))},
+                 {backend(nodes, "heading", "Roster"): drawn((1, 30))}):
+        assert page.format_snapshot(nodes, URL, "Player stats", rows=rows) == main, rows
+
+
+def test_a_table_and_a_treegrid_take_the_range_too():
+    nodes = grid()
+    season = backend(nodes, "table", "Season scoring")
+    out = page.format_snapshot(nodes, URL, "Player stats", rows={season: drawn((1, 11), count="121")})
+    assert line_for(out, "table", "Season scoring") == f'- table "Season scoring" (rows 1-11 of 121) [e{season}]'
+    tree = [n(1, "RootWebArea", TITLE, 1, [2]),
+            n(2, "treegrid", "Files", 2, [3], parent=1),
+            n(3, "row", "", 3, [4], parent=2),
+            n(4, "gridcell", "notes.txt", 4, parent=3)]
+    assert lines(page.format_snapshot(tree, URL, TITLE, rows={2: drawn((7, 7), count="40")}))[1:] == [
+        '- treegrid "Files" (rows 7 of 40) [e2]', '  - gridcell "notes.txt" [e4]']
+
+
+def test_with_all_the_grid_line_adds_the_range():
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    out = page.format_snapshot(nodes, URL, "Player stats", all_nodes=True, rows={players: drawn((1, 30))})
+    assert line_for(out, "grid", "Players") == f'- grid "Players" (rows 1-30 of 500) [e{players}]'
+    assert out.replace(" (rows 1-30 of 500)", "") == page.format_snapshot(nodes, URL, "Player stats", all_nodes=True)
+
+
+def test_the_range_comes_after_the_grids_states():
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    node = next(x for x in nodes if x.get("backendDOMNodeId") == players)
+    node["properties"] = node.get("properties", []) + [prop("focused", "booleanOrUndefined", True)]
+    out = page.format_snapshot(nodes, URL, "Player stats", rows={players: drawn((1, 30))})
+    assert line_for(out, "grid", "Players") == f'- grid "Players" (focused, rows 1-30 of 500) [e{players}]'
+
+
+def test_a_grid_inside_an_iframe_prints_as_on_main():
+    """Only the page's own grids are read; a frame's node may carry the same backend id as one of them."""
+    page_nodes = [n(1, "RootWebArea", TITLE, 1, [2, 4]),
+                  n(2, "grid", "Players", 2, [3], parent=1),
+                  n(3, "gridcell", "Ada", 3, parent=2),
+                  n(4, "Iframe", "Embedded", 4, parent=1)]
+    sub = [n(1, "RootWebArea", "Frame", 1, [2]),
+           n(2, "grid", "Players", 2, [3], parent=1),
+           n(3, "gridcell", "Ben", 3, parent=2)]
+    sub[0]["properties"] = [prop("url", "string", "https://example.com/frame")]
+    out = page.format_snapshot(page_nodes, URL, TITLE, frames={(0, 4): (1, sub)}, rows={2: drawn((1, 1))})
+    assert lines(out)[1:] == ['- grid "Players" (rows 1 of 500) [e2]', '  - gridcell "Ada" [e3]',
+                              '- iframe "Embedded" -> https://example.com/frame', '  - gridcell "Ben" [f1e3]']
+
+
+def test_tab_reads_row_counts_with_one_isolated_world_call_and_one_describe():
+    """The read is one script run in the abx world, which returns the node holding every element with aria-rowcount,
+    then one DOM.describeNode of that node, whole and through shadow roots. Each such element gets the aria-rowindex
+    values in it, in order."""
+    import asyncio
+    div = lambda b, *attrs, **more: {"backendNodeId": b, "nodeType": 1, "nodeName": "DIV", "attributes": list(attrs),
+                                     **more}
+    holder = div(10, "class", "page", children=[
+        div(11, "role", "grid", "aria-rowcount", "500", children=[
+            div(12, "role", "row", "aria-rowindex", "1", children=[div(13, "role", "columnheader")]),
+            div(14, "role", "row", "aria-rowindex", "64", children=[div(15, "role", "gridcell", "aria-rowindex", "64")]),
+            div(16, "role", "row", "aria-rowindex", "65")]),
+        div(20, "class", "host", shadowRoots=[{"backendNodeId": 21, "nodeType": 11, "nodeName": "#document-fragment",
+                                               "children": [div(22, "role", "treegrid", "aria-rowcount", "-1",
+                                                                children=[div(23, "aria-rowindex", "7")])]}]),
+        div(30, "role", "row", "aria-rowindex", "3")])
+    sent = []
+
+    class FakeCDP:
+        def __init__(self, found):
+            self.found = found
+
+        async def send(self, method, params=None, session_id=None, **kw):
+            sent.append(method)
+            if method == "Page.createIsolatedWorld":
+                assert params["worldName"] == "abx"
+                return {"executionContextId": 9}
+            if method == "Runtime.evaluate":
+                assert params["contextId"] == 9
+                return {"result": {"type": "object", "subtype": "node", "objectId": "holder"} if self.found
+                        else {"type": "undefined"}}
+            assert method == "DOM.describeNode" and params["objectId"] == "holder", (method, params)
+            whole = params.get("depth") == -1 and params.get("pierce")
+            return {"node": holder if whole else {**holder, "children": []}}
+
+    assert asyncio.run(page.Tab(FakeCDP(True), "T", "S").rows()) == {11: ("500", ["1", "64", "64", "65"]),
+                                                                     22: ("-1", ["7"])}
+    assert sent == ["Page.createIsolatedWorld", "Runtime.evaluate", "DOM.describeNode"]
+    sent.clear()
+    assert asyncio.run(page.Tab(FakeCDP(False), "T", "S").rows()) == {}
+    assert sent == ["Page.createIsolatedWorld", "Runtime.evaluate"], "no element with aria-rowcount: nothing to describe"
+
+
+def test_a_grid_in_a_cell_of_another_grid_keeps_its_row_indexes_to_itself():
+    """A master/detail grid draws, in a cell of its row 3, a detail grid that sets its own aria-rowcount. The detail
+    grid's aria-rowindex values number its own rows: the outer grid reads only rows 1 to 5."""
+    import asyncio
+    div = lambda b, *attrs, children=(): {"backendNodeId": b, "nodeType": 1, "nodeName": "DIV",
+                                          "attributes": list(attrs), "children": list(children)}
+    row = lambda b, i, *children: div(b, "role", "row", "aria-rowindex", i, children=children)
+    orders = div(11, "role", "grid", "aria-rowcount", "100", children=[
+        row(12, "1"), row(13, "2"),
+        row(14, "3", div(15, "role", "gridcell", children=[div(16, "role", "grid", "aria-rowcount", "1000", children=[
+            row(17, "900"), row(18, "901"), row(19, "902")])])),
+        row(20, "4"), row(21, "5")])
+
+    class FakeCDP:
+        async def send(self, method, params=None, session_id=None, **kw):
+            return {"Page.createIsolatedWorld": {"executionContextId": 9},
+                    "Runtime.evaluate": {"result": {"type": "object", "subtype": "node", "objectId": "orders"}},
+                    "DOM.describeNode": {"node": orders}}[method]
+
+    assert asyncio.run(page.Tab(FakeCDP(), "T", "S").rows()) == {11: ("100", ["1", "2", "3", "4", "5"]),
+                                                                 16: ("1000", ["900", "901", "902"])}
+
+
+def test_cli_snapshot_reads_rows_once_and_only_when_the_page_has_a_grid_or_table(tmp_path):
+    import asyncio
+    from abx import cli
+
+    asked = []
+
+    class FakeTab:
+        target_id = "T1"
+
+        def __init__(self, nodes):
+            self.nodes = nodes
+
+        async def send(self, method, params=None, **kw):
+            assert method == "Accessibility.getFullAXTree"
+            return {"nodes": self.nodes}
+
+        async def rows(self):
+            asked.append(self.nodes)
+            return {x["backendDOMNodeId"]: drawn((1, 30)) for x in self.nodes
+                    if x.get("role", {}).get("value") in ("grid", "treegrid") and not x.get("ignored")}
+
+        async def location(self):
+            return URL, "Player stats"
+
+        async def challenge(self):
+            return None
+
+        async def read(self, expr, default, wait=5.0):
+            assert expr == cli.DOC_JS, expr
+            return [1.0, 200]
+
+        async def frame_owners(self):
+            return {}
+
+    def snapshot(nodes):
+        run = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(tmp_path)})
+        run.tab = FakeTab(nodes)
+        asyncio.run(run.cmd_snapshot())
+        return "\n".join(run.lines)
+
+    nodes = grid()
+    players = backend(nodes, "grid", "Players")
+    assert line_for(snapshot(nodes), "grid", "Players") == f'- grid "Players" (rows 1-30 of 500) [e{players}]'
+    assert len(asked) == 1
+    asked.clear()
+    tree = [n(1, "RootWebArea", TITLE, 1, [2]), n(2, "treegrid", "Files", 2, [3], parent=1),
+            n(3, "gridcell", "notes.txt", 3, parent=2)]
+    assert lines(snapshot(tree))[1] == '- treegrid "Files" (rows 1-30 of 500) [e2]'
+    assert len(asked) == 1
+    asked.clear()
+    assert snapshot(fixture()) == page.format_snapshot(fixture(), URL, "Player stats")
+    assert asked == [], "a page with no grid, treegrid or table makes no extra call"

@@ -1,0 +1,16 @@
+$ cd abx && uv run pytest -q -n 12   # fix in cli.py, before the user_data_dir stubs in the fake-Chrome fixtures (grep of the warning lines and the summary)
+E        +    where <built-in method startswith of str object at 0x10bbaf9f0> = 'warning: the Chrome on port 58422 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE'.startswith
+E       AssertionError: assert (0 == 0 and 'warning: the.../ ABX_PROFILE' == 'new tab: htt...e.test/picker'
+E         + warning: the Chrome on port 58495 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE)
+E         At index 1 diff: 'warning: the Chrome on port 58498 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE' != 'text of Seat'
+E         At index 1 diff: 'warning: the Chrome on port 58535 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE' != 'closed tab: http://site.test/picker'
+E       AssertionError: ['ok', 'warning: the Chrome on port 58576 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /U...at Chrome — check ABX_PORT / ABX_PROFILE', 'http://127.0.0.1:8771/slow20 · Slow page', '- StaticText "took 20 s" [e5]']
+E         At index 1 diff: ['ok', 'warning: the Chrome on port 58576 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE', 'http://127.0.0.1:8771/slow20 · Slow page'] != ['ok', 'http://127.0.0.1:8771/slow20 · Slow page', '- StaticText "took 20 s" [e5]']
+E         At index 1 diff: ['ok', 'warning: the Chrome on port 58633 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE', 'about:blank · '] != ['ok', 'about:blank · ']
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_tab_closes.py::test_act_whose_tab_closes_itself_continues_in_the_opener_at_once
+FAILED tests/test_tab_closes.py::test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok
+FAILED tests/test_tab_closes.py::test_read_command_whose_tab_closes_says_so_and_the_next_command_continues_in_the_opener
+FAILED tests/test_new_tab_loading.py::test_the_page_is_read_once_it_arrives
+FAILED tests/test_new_tab_loading.py::test_a_window_on_about_blank_is_still_read_as_about_blank
+6 failed, 1172 passed in 48.74s

@@ -1,0 +1,22 @@
+[excerpt: 20 of 227 lines; full file: issues/288-scroll-keep-pointer/rf2-coder/tests-diff.txt in the raw evidence folder, or that name plus .027e117599ca (see slim.py); sha256 027e117599ca82a6f79b9d26fac03fb24d46c38d23dc15eaf00425edf9cff4fa]
+$ git log -p --first-parent --no-merges cd129630..860ad92a -- abx/tests stealth-check/t_abx.py stealth-check/www
+commit cb3503651a0882aa858fa2bd4268897eb7dc501f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Wed Dec 9 03:09:46 2026 -0800
+
+[… 207 lines cut …]
++   list.insertAdjacentHTML('beforeend', `<button>Result ${i}</button>`);
++   if (i === 5) list.insertAdjacentHTML('beforeend', '<input id=guests type=number aria-label=Guests min=1 max=20>');
++ }
++ const show = () => st.textContent = `list=${Math.round(list.scrollTop)} guests=${guests.value} mapwheels=${wheels}`;
++ list.addEventListener('scroll', show);
++ addEventListener('input', show);
++ map.addEventListener('wheel', e => { e.preventDefault(); wheels++; show(); }, {passive: false});
++</script>
++<script src=probe.js></script>
++</body>
+exit=0
+# merge commits in cd129630..860ad92a: 0
+# removed or changed lines: 0 (every line starting "-" is one of the 4 "--- a/" file headers); git diff --numstat cd129630 860ad92a: test_move.py +23 -0, t_abx.py +68 -0, panefield.html +30 -0
+# added lines: 121 (numstat above; blank added lines included)
+# commits touching tests: cb350365 0159e996 

@@ -1,0 +1,22 @@
+[excerpt: 20 of 82 lines; full file: issues/285-cached-entry-pacing/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .4626864c525a (see slim.py); sha256 4626864c525af011ccdd3ceca8951ed6f41f41591b1a8955ea5e064db9ef1791]
+$ git diff 35334b980dedf3f7dfb654fe1f3b0564da614b7f -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 483d0ad6..835847a8 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+[… 62 lines cut …]
+         e = abx("open", site + "/empty", env=env)
+         st = json.loads(pacing.read_text())
+(end of diff)
+
+Removed or changed test lines after the tests commit: all in stealth-check/t_abx.py check 195 (commit a9027aa2), NOT yet ruled. Needs the r1 verifier's ruling in DECISIONS.md. Why: see the a9027aa2 commit message and repro/replay195-nostore.txt.
+abx/tests: untouched after the tests commit.
+
+$ git show --stat --format='%H %s' 35334b980dedf3f7dfb654fe1f3b0564da614b7f
+35334b980dedf3f7dfb654fe1f3b0564da614b7f test: tests for #285
+
+ abx/tests/test_status.py | 65 +++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py   | 88 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 153 insertions(+)
+removed lines in the tests commit itself (vs main):
+0

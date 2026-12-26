@@ -1,0 +1,22 @@
+[excerpt: 20 of 86 lines; full file: issues/313-date-recipe-nits/r2-verifier/fix-wave-diff.txt in the raw evidence folder, or that name plus .9eca22da96bf (see slim.py); sha256 9eca22da96bf85f3704c426707b249c7e019fe3d9e52d48a9aedac7517f773d9]
+# fix wave rf1 (40798545) own diff: files touched
+$ git show --stat --format=%H%n%s 40798545
+407985456e02ae20d5e863cb5192b2e5b705f98e
+docs(skill): name only the covered-date routes #283 measured (#313 rf1)
+
+[… 66 lines cut …]
+  screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
+  `covered by …` error is usually a popup or banner to close, not something to scroll away.
+- **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+  starts at its first part, so type every part in the order the field shows them, then check the value with
+  `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+  field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+  parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+  `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
+  next), then check the value with `snapshot --all`.
+  A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
+  pick the date in the calendar.
+- **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):

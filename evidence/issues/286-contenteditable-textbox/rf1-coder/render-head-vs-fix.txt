@@ -1,0 +1,22 @@
+[excerpt: 20 of 502 lines; full file: issues/286-contenteditable-textbox/rf1-coder/render-head-vs-fix.txt in the raw evidence folder, or that name plus .beda7d8d805e (see slim.py); sha256 beda7d8d805e461d66c7a9988157abe63011472eb767a0d5ee3c03fc7fe579e7]
+$ uv run --project abx python rf1-coder/render.py <branch r1 983357b6 page.py> <fix 4e5fb688 page.py> evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_rte-long.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_bodyce.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_edges.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_designmode.html.json evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_nested.html.json evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json
+
+######## evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_rte-long.html.json
+
+=== all=False: old 4 lines, new 6 lines
+[… 482 lines cut …]
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e19]
+  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e15]
+  - StaticText "The bare div ends with the word zebra." [e17]
+- textbox "" = "short text" [e20]
+--- diff old -> new
+@@ -1,0 +2 @@
++  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The textarea ends with the word walrus." [e7]
+@@ -2,0 +4 @@
++  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The input ends with the word otter." [e10]
+@@ -4,0 +7 @@
++  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e13]
+@@ -5,0 +9,2 @@
++  - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e15]
++  - StaticText "The bare div ends with the word zebra." [e17]
+exit 0

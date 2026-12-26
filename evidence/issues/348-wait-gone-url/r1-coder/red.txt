@@ -1,0 +1,22 @@
+[excerpt: 20 of 2752 lines; full file: issues/348-wait-gone-url/r1-coder/red.txt in the raw evidence folder, or that name plus .c4b84c8c2dc7 (see slim.py); sha256 c4b84c8c2dc71ea063bab4792dbfdb659093f0f15f9254a5a392da109ed8fcb1]
+$ cd abx && uv run pytest -q tests/test_wait_gone_url.py tests/test_it_check_ids.py tests/test_it_coverage.py (at 17418195 + uncommitted tests)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-348/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-348/abx
+[… 2732 lines cut …]
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx wait [-h] --text TEXT [--timeout TIMEOUT]
+abx wait: error: the following arguments are required: --text
+=========================== short test summary info ============================
+FAILED tests/test_wait_gone_url.py::test_wait_gone_returns_once_the_text_has_left_the_page
+FAILED tests/test_wait_gone_url.py::test_wait_gone_returns_at_once_when_the_text_is_not_on_the_page
+FAILED tests/test_wait_gone_url.py::test_wait_gone_times_out_naming_the_text_still_on_the_page
+FAILED tests/test_wait_gone_url.py::test_wait_gone_matches_whitespace_as_wait_text_does
+FAILED tests/test_wait_gone_url.py::test_wait_url_returns_once_a_pushstate_puts_the_text_in_the_url
+FAILED tests/test_wait_gone_url.py::test_wait_url_times_out_naming_the_url_the_tab_still_has
+FAILED tests/test_wait_gone_url.py::test_wait_url_reads_the_url_and_not_the_page_text
+7 failed, 8 passed in 0.46s
+[exit 1]

@@ -1,0 +1,16 @@
+$ git diff --numstat origin/main...HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md README.md
+31	0	abx/tests/test_challenge_count.py
+14	0	abx/tests/test_cover.py
+21	0	abx/tests/test_leave_site.py
+17	0	abx/tests/test_paced_refusal.py
+7	0	abx/tests/test_status.py
+23	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed test lines vs main)
+0
+$ git log --oneline --first-parent --merges c2cbe625..HEAD   (merge commits)
+$ git diff --stat c2cbe625 HEAD -- abx/tests stealth-check/t_abx.py
+ stealth-check/t_abx.py | 17 +++++++++--------
+ 1 file changed, 9 insertions(+), 8 deletions(-)
+$ git merge-base --is-ancestor origin/main HEAD; echo $?
+0
+8cd9cdc3

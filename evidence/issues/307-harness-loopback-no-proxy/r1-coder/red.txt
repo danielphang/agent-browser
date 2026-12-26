@@ -1,0 +1,22 @@
+[excerpt: 20 of 203 lines; full file: issues/307-harness-loopback-no-proxy/r1-coder/red.txt in the raw evidence folder, or that name plus .084e2189d16b (see slim.py); sha256 084e2189d16b9589374316a2ec0b399e11d13e24a145cd4a805aea0ab0ddffb5]
+# tests commit 2b79b0a9 (harness code = main b99fa780)
+$ cd abx && uv run pytest -q --tb=short tests/test_it_proxy.py
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_____________ test_main_world_eval_reaches_the_test_chrome[closed] _____________
+[… 183 lines cut …]
+    sock = connect_http_proxy(
+.venv/lib/python3.13/site-packages/websockets/sync/client.py:1027: in connect_http_proxy
+    read_connect_response(sock, deadline)
+.venv/lib/python3.13/site-packages/websockets/sync/client.py:985: in read_connect_response
+    raise InvalidProxyStatus(response)
+E   websockets.exceptions.InvalidProxyStatus: proxy rejected connection: HTTP 403
+=========================== short test summary info ============================
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing]
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing]
+6 failed in 1.88s
+exit=1

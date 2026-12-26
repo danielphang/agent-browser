@@ -1,0 +1,22 @@
+[excerpt: 20 of 71 lines; full file: issues/289-crashed-tab-open/r1-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .a44556e8ad88 (see slim.py); sha256 a44556e8ad8874c80ecc6647aff8ae6140dcc69c23bd3f141ffe34b9a59e6844]
+$ uv run --project abx python evidence/issues/289-crashed-tab-open/r1-verifier/repro/v_e2e.py /Users/dphang/dev/agent-browser-wt/issue-289   # branch 29549565  Wed Dec  9 05:58:35 PST 2026
+tree=/Users/dphang/dev/agent-browser-wt/issue-289 chrome=Chrome/158.0.8127.108 (headed) port=9557 www=/Users/dphang/dev/agent-browser-wt/issue-289/stealth-check/www run=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/i289-v-0chhvrmc
+
+=== P1 crash (Page.crash), then commands; open a probe page on the SAME host
+[   1.6] [v1] $ abx open http://127.0.0.1:8897/page2.html?tag=v1before   [exit 0, 1.2s]
+[… 51 lines cut …]
+[ 134.8] [v4] $ abx snapshot   [exit 1, 15.1s]
+     out: error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again
+[ 151.0] [v4] $ abx open http://127.0.0.1:8897/index.html?tag=v4after   [exit 0, 16.2s]
+     out: ok
+     out: url=http://127.0.0.1:8897/index.html?tag=v4after title=probe
+[ 151.0] [v4] $ abx snapshot   [exit 0, 0.1s]
+     out: ok
+     out: http://127.0.0.1:8897/index.html?tag=v4after · probe
+     out: - heading "Probe page" [e11]
+[ 151.0] server got /index.html?tag=v4after: True; tab url now http://127.0.0.1:8897/index.html?tag=v4after
+     probe v4after: t=240 outer=[1200, 1546] inner=[1200, 1459] vis=visible focus=True cdpEver=False
+     probe v4after: t=1949 outer=[1200, 1546] inner=[1200, 1459] vis=hidden focus=True cdpEver=False
+
+-- actions.jsonl: [["v1", "open", "ok", 1.115], ["v1", "snapshot", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.013], ["v1", "back", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.01], ["v1", "open", "ok", 16.1], ["v1", "snapshot", "ok", 0.01], ["v2", "open", "ok", 1.105], ["v2", "open", "error: page not responding (JS dialog open, or pag", 17.011], ["v3", "open", "ok", 1.098], ["v3", "wait", "error: page not responding (JS dialog open, or pag", 19.71], ["v3", "open", "error: page not responding (JS dialog open, or pag", 17.015], ["v4", "open", "ok", 1.108], ["v4", "snapshot", "error: the tab crashed (\"Aw, Snap!\") \u2014 run abx ope", 15.014], ["v4", "open", "ok", 16.092], ["v4", "snapshot", "ok", 0.01]]
+[exit 0]

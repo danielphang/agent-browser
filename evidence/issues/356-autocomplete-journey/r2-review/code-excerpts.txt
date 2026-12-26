@@ -1,0 +1,37 @@
+$ sed -n 57,74p skills/browser/SKILL.md   (one bullet, about 270 words)
+- **Suggestion boxes and custom dropdowns** (a "Where to?" or search box that lists matches as you type, a dropdown
+  the page builds itself): `abx type <ref> "San F" --settle`, then `abx snapshot`. With `--settle`, `type` waits
+  after the last key until the page stops changing (1.5 s or more), so the snapshot lists the suggestions: `option`
+  lines under a `listbox`, which may come last in the snapshot, or `StaticText` lines by the field when the page
+  gives them no role. Plain `type` returns at its last key, and a snapshot taken at once can miss a list the page
+  shows a moment later. If the one you want is not listed yet, `abx wait --text "San Francisco"` (the words you
+  expect), then `abx snapshot` again. Pick it with `abx click` on its line's ref, or `abx press ArrowDown` until a
+  `snapshot` marks its `option` line `(selected)`, then `abx press Enter`. Then `abx snapshot` and check the field.
+  It must hold the whole name (`- combobox "From" = "San Francisco, CA (SFO)"`, or the name on a `StaticText` line
+  just before the field), not the letters you typed. Its list must be gone: no suggestion line left, and no
+  `expanded` on the field's line. If the list is still open, pick the suggestion. A dropdown that opens on a click:
+  `abx click` it, `abx snapshot`, then click the option's line. `abx select` works only on a native `<select>` (see
+  Commands). If the snapshot lists nothing and `abx wait --text` times out, the field may take its list from a
+  `<datalist>`, which the snapshot does not show: type the full value with `--clear`, then `abx snapshot` and check
+  that the field holds it.
+- **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then
+  `abx press Enter` — before opening a calendar widget. A native date or time field (a `Date` or `InputTime` line in
+  `snapshot --all`; the default snapshot lists its parts, `spinbutton "Month Month"`, …): `type` on the field's ref
+$ sed -n 57,71p skills/browser/SKILL.md | wc -w
+     282
+$ sed -n 2223,2224p stealth-check/t_abx.py
+    held = {"From": rf'^- combobox "From" = "{re.escape(sfo)}"(?: \([a-z, ]+\))? \[e\d+\]$',
+            "To": rf'^- StaticText "{re.escape(sfo)}" \[e\d+\]\n- combobox "To"(?: \([a-z, ]+\))? \[e\d+\]$'}
+$ sed -n 2257,2268p stealth-check/t_abx.py   (keyboard journey: no 'left' or not-expanded field)
+        s = abx("snapshot")
+        t = abx("type", ref(s.out, "combobox", "From") or "e0", "San F", "--settle")
+        a = abx("snapshot")
+        down = abx("press", "ArrowDown")
+        m = abx("snapshot")
+        enter = abx("press", "Enter")
+        z = abx("snapshot")
+        keyed.append({"tag": tag, "exits": [x.code for x in (o, s, t, a, down, m, enter, z)],
+                      "listed": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "marked": selected(m.out),
+                      "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
+                      "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
+                      "keys": [*"San F", "ArrowDown", "Enter"]})

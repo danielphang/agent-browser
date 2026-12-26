@@ -1,0 +1,22 @@
+[excerpt: 20 of 79 lines; full file: issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .30fcdd28a895 (see slim.py); sha256 30fcdd28a8952fa2fb1b439f2f0ced9294d737d9c00ac58781b120f96b3b7ca6]
+$ git log --merges --oneline b87c3c7d..HEAD
+[none above = no merges]
+
+$ git show --numstat --format="%h %s" b87c3c7d
+b87c3c7d test: tests for #233 (a prerendered page Chrome shows in the agent tab)
+[… 59 lines cut …]
+     check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
+           and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
+           and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
+@@ -1134,7 +1138,7 @@ def check_prerender():
+           f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
+           f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
+           f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
+-          f"{hget(doc_request('/prerender-detail.html'), 'Sec-Purpose')!r}", "#233")
++          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
+     with suppress(OSError):  # test cleanup only
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+ 
+
+$ git diff --numstat b87c3c7d HEAD -- abx/tests stealth-check/t_abx.py
+9	5	stealth-check/t_abx.py

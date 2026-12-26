@@ -1,0 +1,22 @@
+[excerpt: 20 of 110 lines; full file: issues/287-wheel-under-pointer/r1-coder/repro-main.txt in the raw evidence folder, or that name plus .51bfaeca7357 (see slim.py); sha256 51bfaeca735748c907c3218eb4ecaf8d5b7d47861588d62a07f08cc66dbfa93e]
+$ N=3 repro.sh   (abx from the worktree at the tests commit = main's code; throwaway headless Chrome 158 on 9387, pages from stealth-check/www served on 8837)
+HEAD 92289a1d 
+== grid run 1
+$ abx click e590
+ok
+[… 90 lines cut …]
+url=http://127.0.0.1:8837/longform.html?tag=l3 title=longform
+exit=0
+$ abx type e2288 Ana
+error: not clickable (off-screen)
+exit=1
+guests=6 name= page=0
+== map run 3
+$ abx click e2314
+ok
+url=http://127.0.0.1:8837/map.html?tag=m3 title=map
+exit=0
+$ abx click e2316
+error: not clickable (off-screen)
+exit=1
+zoom=5 page=0 clicked=zin

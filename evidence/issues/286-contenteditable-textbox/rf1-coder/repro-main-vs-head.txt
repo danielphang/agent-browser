@@ -1,0 +1,22 @@
+[excerpt: 20 of 685 lines; full file: issues/286-contenteditable-textbox/rf1-coder/repro-main-vs-head.txt in the raw evidence folder, or that name plus .5bf8e04e398a (see slim.py); sha256 5bf8e04e398a0464b82909f9c35df658d8b58991f494f5fec46414654ea758ac]
+$ render.py --tree <origin/main f1447eba page.py> <branch 983357b6 page.py> r1-verifier/edges/ax_rte-long.html.json r1-verifier/edges/ax_bodyce.html.json r1-verifier/edges/ax_edges.html.json rf1-coder/caps/ax_nested.html.json rf1-coder/caps/ax_long.html.json
+
+######## evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_rte-long.html.json
+editable+focusable nodes:
+  frame 12: backend 16 generic name='Rich Text Area' value='Opening hours\n\nWe are open Monday to Fri' | parent none ignored=True editable=None
+[… 665 lines cut …]
+--- new
+- textbox "Notes" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e2]
+- textbox "Long input" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e3]
+- textbox "Long password" = "••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••••…" [e4]
+- textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e12]
+- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e19]
+- textbox "" = "short text" [e20]
+--- diff old -> new
+@@ -5,3 +5,2 @@
+-- StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value." [e15]
+-- StaticText "The bare div ends with the word zebra." [e17]
+-- StaticText "short text" [e18]
++- textbox "" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e19]
++- textbox "" = "short text" [e20]
+exit 0

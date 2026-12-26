@@ -1,0 +1,22 @@
+[excerpt: 20 of 213 lines; full file: issues/288-scroll-keep-pointer/r1-verifier/vrepro-branch.txt in the raw evidence folder, or that name plus .a61b89b1a2c3 (see slim.py); sha256 a61b89b1a2c3a0878bd9a54f9cf12551554c3b95fffc40e09f82c0d2b796439a]
+$ CODE=<worktree>/abx /Users/dphang/dev/agent-browser-wt/issue-288/evidence/issues/288-scroll-keep-pointer/r1-verifier/vrepro.sh   (branch HEAD 5e2df86e)
+code: /Users/dphang/dev/agent-browser-wt/issue-288/abx   home: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v288/home-issue-288
+145:    s = sub.add_parser("scroll", help="wheel-scroll the page (after hover: the pane under the hovered element)",
+612:            self.state["hovered"] = list(self.tab.mouse)
+713:            if self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered"):
+[… 193 lines cut …]
+ok
+url=http://127.0.0.1:8839/longform.html?tag=e3 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8839/longform.html?tag=e3 title=longform
+exit=0
+guests=5 name= page=0
+== F no saved pointer: keys.html
+$ abx scroll down 2000
+ok
+url=http://127.0.0.1:8839/keys.html title=keys
+exit=0
+scrollY=2000
+exit=0

@@ -1,0 +1,26 @@
+# $ python3 r2-verifier/compare.py r1-verifier/it-main/results.json rf2-coder/it/results.json   (main 9ca14741 code, r1 verifier run; branch 860ad92a, this round)
+# main=r1-verifier/it-main/results.json branch=rf2-coder/it/results.json
+# gating checks: main 212, branch 215
+# main: {'PASS': 206, 'NOT-EXERCISED': 5, 'FAIL': 1}  branch: {'PASS': 210, 'NOT-EXERCISED': 5}
+
+PASS on main, not PASS on branch (0):
+
+not PASS on main, PASS on branch (1):
+  FAIL -> PASS: scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)
+
+FAIL on both (0):
+
+NOT-EXERCISED on both (5):
+  NOT-EXERCISED -> NOT-EXERCISED: launch: frontmost app restored after launch
+  NOT-EXERCISED -> NOT-EXERCISED: focus: no focus steal during commands (lsappinfo)
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click
+  NOT-EXERCISED -> NOT-EXERCISED: focus: frontmost app restored after new-tab click
+
+only on branch (checks added since) (3):
+  - -> PASS: scroll: `type` 12 into a number field (longform.html), `hover` that field or the heading above it, then `scroll down 600`: all exit 0, the field still holds 12 and the page scrolled, 3 of 3 runs each, a fresh load each (#288 V288-1)
+  - -> PASS: scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a result above it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, outside the pane, the same `hover` and `scroll` scroll the list and the map sees no wheel, 3 of 3 runs each (#288 V288-1)
+  - -> PASS: scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load each (#288 V288-2)
+
+only on main (0):
+exit=0

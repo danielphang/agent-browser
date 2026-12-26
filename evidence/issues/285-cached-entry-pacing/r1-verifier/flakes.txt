@@ -1,0 +1,12 @@
+# t_abx.py results across three full runs with the same abx/ code (ec7d85fb; a9027aa2 and 5cb75b88 change no abx/ file)
+# coder run 1 had check 195 as in the tests commit (no-store /ok-ns); runs 2 and 3 have it as changed in a9027aa2
+coder run 1 (r1-coder/it-1): {'PASS': 195, 'NOT-EXERCISED': 3, 'FAIL': 1}
+coder run 2 (r1-coder/it): {'PASS': 195, 'NOT-EXERCISED': 3, 'FAIL': 1}
+verifier run (r1-verifier/it): {'PASS': 195, 'NOT-EXERCISED': 3, 'FAIL': 1}
+
+checks that FAIL in any run, with their result in each run (coder 1, coder 2, verifier):
+- 429: `back` from a no-store [::1] 429 page to the no-store 200 page before it, restored from Chrome's back/forward cache: ['FAIL', None, None]
+- type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1): ['PASS', 'PASS', 'FAIL']
+- wait: tab the page opened during `wait --text` is adopted by the next command (#34): ['PASS', 'FAIL', 'PASS']
+
+FAIL in all three runs: []

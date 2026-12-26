@@ -1,0 +1,22 @@
+[excerpt: 20 of 155 lines; full file: issues/288-scroll-keep-pointer/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .028388866cd8 (see slim.py); sha256 028388866cd84c8c9d0182a6c0d7a4604bcc0f56a1b974fc996fe193a3dff95b]
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (HEAD 07a60246; no merge commits on the branch:        0 merges)
+commit 0159e996ac79fe0bf5a789342ded465670bae8e9
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Wed Dec 9 02:04:01 2026 -0800
+
+[… 135 lines cut …]
++<div id=list></div>
++<div id=map></div>
++<script>
++ let wheels = 0;
++ for (let i = 1; i <= 20; i++) {
++   list.insertAdjacentHTML('beforeend', `<button>Result ${i}</button>`);
++   if (i === 5) list.insertAdjacentHTML('beforeend', '<input id=guests type=number aria-label=Guests min=1 max=20>');
++ }
++ const show = () => st.textContent = `list=${Math.round(list.scrollTop)} guests=${guests.value} mapwheels=${wheels}`;
++ list.addEventListener('scroll', show);
++ addEventListener('input', show);
++ map.addEventListener('wheel', e => { e.preventDefault(); wheels++; show(); }, {passive: false});
++</script>
++<script src=probe.js></script>
++</body>

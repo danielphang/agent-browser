@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/288-scroll-keep-pointer/r1-coder/after-act-keep-pointer.txt in the raw evidence folder, or that name plus .efc83519d7d8 (see slim.py); sha256 efc83519d7d801c08d105a2fe22f10b2fa636ee5103f702652f254dc7857a1e4]
+$ /Users/dphang/dev/agent-browser-wt/issue-288/evidence/issues/288-scroll-keep-pointer/r1-coder/repro-after-act.sh   (keep-pointer prototype: worktree, cli.py uncommitted, the issue's proposed fix)
+code: /Users/dphang/dev/agent-browser-wt/issue-288 d530ed1f  M abx/abx/cli.py 
+== sidenav run 1
+$ abx click e474
+ok
+[… 42 lines cut …]
+$ abx scroll down 2000
+ok
+url=http://127.0.0.1:8838/sidenav.html?tag=n3 title=sidenav
+exit=0
+nav=1687 page=201 clicked=s3
+== longform run 3
+$ abx type e911 12
+ok
+url=http://127.0.0.1:8838/longform.html?tag=l3 title=longform
+exit=0
+$ abx scroll down 600
+ok
+url=http://127.0.0.1:8838/longform.html?tag=l3 title=longform
+exit=0
+guests=5 name= page=0

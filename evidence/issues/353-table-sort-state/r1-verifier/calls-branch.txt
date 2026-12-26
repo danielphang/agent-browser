@@ -1,0 +1,46 @@
+$ uv run --project abx python evidence/issues/353-table-sort-state/r1-coder/calls.py stealth-check/www   # branch 93f3d246
+abx code: /Users/dphang/dev/agent-browser-wt/issue-353/abx/abx/__init__.py
+browser: Chrome/159.0.8154.113
+
+== table.html, fresh load (aria-sort=none on Team..Points)
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}
+isolated-world calls (Page.createIsolatedWorld): 5
+DOM.describeNode answer sizes (bytes): [4339]
+lines with a sort state: none
+header lines: ['- StaticText "Player" [e13]', '- button "Team" [e15]', '- button "Games" [e18]', '- button "Goals" [e21]', '- button "Assists" [e24]', '- button "Points" [e27]']
+
+== table.html after one click on Points
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}
+isolated-world calls (Page.createIsolatedWorld): 5
+DOM.describeNode answer sizes (bytes): [4488]
+lines with a sort state: ['- button "Points" (sorted ascending) [e206]']
+header lines: ['- StaticText "Player" [e192]', '- button "Team" [e194]', '- button "Games" [e197]', '- button "Goals" [e200]', '- button "Assists" [e203]', '- button "Points" (sorted ascending) [e206]']
+
+== table.html after two clicks on Points
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}
+isolated-world calls (Page.createIsolatedWorld): 5
+DOM.describeNode answer sizes (bytes): [4489]
+lines with a sort state: ['- button "Points" (sorted descending) [e517]']
+header lines: ['- StaticText "Player" [e503]', '- button "Team" [e505]', '- button "Games" [e508]', '- button "Goals" [e511]', '- button "Assists" [e514]', '- button "Points" (sorted descending) [e517]']
+
+== slider.html (no column or row header)
+CDP calls: 9 {'Page.createIsolatedWorld': 4, 'Runtime.evaluate': 4, 'Accessibility.getFullAXTree': 1}
+isolated-world calls (Page.createIsolatedWorld): 4
+DOM.describeNode answer sizes (bytes): []
+lines with a sort state: none
+header lines: []
+
+== table.html, light-DOM aria-sort removed, a table in an open shadow root sorted by Wins
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}
+isolated-world calls (Page.createIsolatedWorld): 5
+DOM.describeNode answer sizes (bytes): [528]
+lines with a sort state: ['- button "Wins" (sorted ascending) [e1010]']
+header lines: ['- StaticText "Player" [e838]', '- button "Team" [e840]', '- button "Games" [e843]', '- button "Goals" [e846]', '- button "Assists" [e849]', '- button "Points" [e852]', '- button "Wins" (sorted ascending) [e1010]', '- StaticText "Club" [e1013]']
+
+== table.html after two clicks on Points, plus the shadow-root table sorted by Wins
+CDP calls: 12 {'Page.createIsolatedWorld': 5, 'Runtime.evaluate': 5, 'Accessibility.getFullAXTree': 1, 'DOM.describeNode': 1}
+isolated-world calls (Page.createIsolatedWorld): 5
+DOM.describeNode answer sizes (bytes): [38839]
+lines with a sort state: ['- button "Points" (sorted descending) [e1044]', '- button "Wins" (sorted ascending) [e1335]']
+header lines: ['- StaticText "Player" [e1030]', '- button "Team" [e1032]', '- button "Games" [e1035]', '- button "Goals" [e1038]', '- button "Assists" [e1041]', '- button "Points" (sorted descending) [e1044]', '- button "Wins" (sorted ascending) [e1335]', '- StaticText "Club" [e1338]']
+[exit 0]

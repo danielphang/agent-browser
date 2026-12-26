@@ -1,0 +1,41 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 351",
+    "gh pr view 438 (title, body, draft state, head 77381890)",
+    "gh pr diff 438 (whole diff, evidence included)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md (sections 1 to 3)",
+    "abx/abx/cli.py (Fail, Run.__init__, Run.main, Run.act, on_dialog, cmd_back, cmd_forward, step_history, history_entry, close_to_opener)",
+    "abx/abx/page.py (Tab.screenshot)",
+    "abx/tests/test_forward.py",
+    "stealth-check/t_abx.py (check_forward, ALL_CHECKS 291 to 293, run_checks order)",
+    "stealth-check/www/hist-a.html, hist-b.html, hist-c.html",
+    "skills/browser/SKILL.md, DESIGN-abx.md, README.md, DECISIONS.md (branch diff and surrounding text)",
+    "evidence/issues/351-forward/REPORT.md",
+    "evidence/issues/351-forward/r1-verifier/verdict.json, gate.txt, integration.txt (lines 225, 231 to 235, SUMMARY), tests-diff.txt, proof-branch.txt (lines 60 to 80, SUMMARY), main-vs-branch.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at the PR head 77381890: 1099 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: git diff 1d33a87c HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits on the branch, 0 removed test lines against origin/main (102a57a0, unchanged since the branch was cut)", "result": "pass", "evidence": "mechanical.txt"},
+    {"name": "no CDP method added: quoted Domain.method names in every abx/abx/*.py are identical at origin/main and HEAD; abx/tests/test_allowlist.py and TELLS.md unchanged", "result": "pass", "evidence": "mechanical.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R351-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:170",
+      "claim": "The unreachable-page paragraph still names only `click/press/back` as the acts that can land on Chrome's error page. `forward` runs the same act path (`Run.act` reads the load error after any act), so an agent reading SKILL.md is not told that a `forward` to an entry whose site no longer answers ends the same way.",
+      "evidence": "SKILL.md:170 `If a click/press/back leads to a page that could not be reached at all`; cli.py step_history hands `go` to `self.act`, the shared path for every act",
+      "reproduced": false,
+      "fix": "Write `click/press/back/forward` on SKILL.md:170."
+    }
+  ],
+  "summary": "The change does what #351 asks with little code: `cmd_back` and `cmd_forward` each call one `step_history(step)`, and `history_entry` replaces the two inline index reads. The second read after the pacing wait now returns None past either end, which also fixes main's `back` loading entries[-1] when the history ran out during the wait; DECISIONS.md records that and the crashed-tab choice for `forward`. No CDP method was added, no test line changed after the tests commit, and the unit suite passes at the head (1099). The raw evidence backs the Done-when: integration checks 291 to 293 pass in the verifier's run (integration.txt lines 233 to 235, 3 of 3 runs with `navigation type: back_forward`, no GET and no input at the newest entry, exit 3 on leaveguard.html), and main-vs-branch shows main exits 2 on `forward` with `back` unchanged. I agree with the verifier's nit V351-1 (the error screenshot contradicts `sends nothing` in SKILL.md:371 and REPORT.md; the fake Tab.screenshot in test_forward.py:73 records no CDP call, so the read-only assertion at line 121 cannot see it) and add one doc nit. No blocking or should-fix finding. Integration was not re-run here; the verifier's run at 93d8b306 covers the same code (77381890 adds evidence only)."
+}

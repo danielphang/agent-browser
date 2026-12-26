@@ -1,0 +1,20 @@
+# suggested test for RV2-1 on spaces.html's PAGE (test_wait_text.py): ' 45' and '$4 ' must time out (page has '$45'), 'Book now ' must match (page ends a line there)
+from tests.test_wait_text import wait, URL
+import pytest
+
+@pytest.mark.parametrize("text", ["$4 ", " 45", "Book now "])
+def test_edge(tmp_path, text):
+    want = (0, f"url={URL} title=Spaces") if text == "Book now " else (1, f"error: timeout: text {text!r} not on the page after 1 s")
+    assert wait(tmp_path, text) == want
+
+$ cd <head>/abx && uv run pytest -q edge_test.py
+>       assert wait(tmp_path, text) == want
+E       AssertionError: assert (0, 'url=http...title=Spaces') == (1, 'error: t...ge after 1 s')
+>       assert wait(tmp_path, text) == want
+E       AssertionError: assert (0, 'url=http...title=Spaces') == (1, 'error: t...ge after 1 s')
+FAILED tests/zz_edge_test.py::test_edge[$4 ] - AssertionError: assert (0, 'ur...
+FAILED tests/zz_edge_test.py::test_edge[ 45] - AssertionError: assert (0, 'ur...
+2 failed, 1 passed in 0.17s
+
+$ cd <proto>/abx && uv run pytest -q edge_test.py
+3 passed in 2.64s

@@ -1,0 +1,22 @@
+[excerpt: 20 of 487 lines; full file: issues/233-prerender-frame-id/r1-review/diff.txt in the raw evidence folder, or that name plus .9670daef5702 (see slim.py); sha256 9670daef5702894160af4d4548a6658e72f2ef1a0c52a0a388c7aba529909d96]
+$ git diff origin/main...HEAD -- . ':!evidence'   (origin/main ec78c30a147a21654daba8fba8f1356f7a4beef1, HEAD 5c49690b53d790b091bdbfb84befb7cb2b9c67a3)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 08d77f62..104a0d5e 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 467 lines cut …]
++<script type="speculationrules">{"prerender": [{"source": "list", "urls": ["prerender-detail.html"]}]}</script>
++<h1>Results</h1>
++<p><a href="prerender-detail.html">First result</a></p>
++<p><a href="page2.html?tag=prerender-other">Second result</a></p>
+diff --git a/stealth-check/www/prerender.html b/stealth-check/www/prerender.html
+new file mode 100644
+index 00000000..4da44381
+--- /dev/null
++++ b/stealth-check/www/prerender.html
+@@ -0,0 +1,5 @@
++<!doctype html><meta charset="utf-8"><title>Prerender start</title>
++<!-- #233: the page goes to the results 4 s after the click, so they load while no abx command runs. Chrome does not
++     prerender for a tab with a DevTools session (PrerenderingDisabledByDevTools). -->
++<h1>Find a flight</h1>
++<button onclick="this.textContent = 'Searching…'; setTimeout(() => location.href = 'prerender-list.html', 4000)">Search</button>

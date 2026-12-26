@@ -1,0 +1,44 @@
+{
+  "stage": "06-code",
+  "round": 5,
+  "role": "coder (review fix wave after review r3, burn-down loop 5; folder rvf3-coder because rvf1-coder holds loop 4's round-3 coder evidence)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue 273 with comments",
+    "gh pr 291 body (pr-body-before.md)",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md",
+    "evidence/issues/273-wait-text-whitespace/r3-review/verdict.json, stale-status.txt",
+    "evidence/issues/273-wait-text-whitespace/r4-verifier/verdict.json, compare.txt, screen-state-integration.txt, integration.txt",
+    "evidence/issues/273-wait-text-whitespace/rvf1-coder/verdict.json",
+    "DECISIONS.md lines 2240-2285 (the #273 entries and the r2 and r4 test-line rulings)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 1bfca192 plus this wave's evidence edits (code byte-identical to fbb7c19e): 893 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched for this wave: git diff HEAD -- abx/tests stealth-check/t_abx.py is empty, and nothing outside evidence/ changed; abx, stealth-check and skills are byte-identical to fbb7c19e",
+      "result": "pass",
+      "evidence": "code-unchanged.txt"
+    },
+    {
+      "name": "RV3-1 fix: REPORT.md above its Checks tables and the PR body no longer call the d8783c10 and eca30258 test changes unruled; both now say ruled accepted, the status line names the r4 rulings, and the regenerated tables hold r4-verifier, r3-review and rvf3-coder sections. The stale phrases left in the file are inside the c2-coder table row and the r3-review finding, both quoted from their verdicts",
+      "result": "pass",
+      "evidence": "stale-check.txt"
+    },
+    {
+      "name": "integration t_abx.py",
+      "result": "not-exercised",
+      "evidence": "this wave changes only REPORT.md and the PR body; abx, stealth-check and skills are byte-identical to fbb7c19e (code-unchanged.txt), the head where the r4 verifier ran t_abx.py four times with the #273 check PASS in each (r4-verifier/integration-flake.txt)"
+    }
+  ],
+  "findings": [],
+  "summary": "RV3-1 fixed with prose edits only. REPORT.md: the rounds line adds verifier r4, review r3 and this wave; the status line now says the edge-space fix is verified and every changed test line is ruled; the status bullet on the two loop-5 test changes (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) names the r4 rulings in DECISIONS.md and their evidence files; the two pending phrases in What changed and the one in Decisions now say ruled accepted; Unproven cites the r4 verifier's locked-screen runs; Deferred lists the two later nits R4-1 and RV3-2, which report.py leaves out of the tables. The tables were regenerated with scripts/report.py and now include r4-verifier, r3-review and rvf3-coder. PR 291 body line 11 now says ruled accepted (pr-body-before.md, pr-body-after.md). No code or test changed, so no ruling is needed, and the integration run is not repeated. RV3-2 (nit) left as is: its fix changes existing test lines. Main moved one commit (b99fa780, #271) since the merge in eca30258; this wave does not merge it. Comment Sicko not spawned: this wave adds no code comment."
+}

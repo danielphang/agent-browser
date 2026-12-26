@@ -1,0 +1,39 @@
+[excerpt: 30 of 81 lines; full file: issues/307-harness-loopback-no-proxy/r2-verifier/it-main-proxied-repeat4.txt in the raw evidence folder, or that name plus .c2fa38992a8b (see slim.py); sha256 c2fa38992a8b43ffa2956b3c31123cd9f76d6526b18c5d6e0f68a2d98108b7ec]
+$ env -u no_proxy -u NO_PROXY http_proxy=http://127.0.0.1:8897 https_proxy=http://127.0.0.1:8897 HTTP_PROXY=http://127.0.0.1:8897 HTTPS_PROXY=http://127.0.0.1:8897 ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py   # tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree-r2 HEAD=git archive origin/main; started 2026-12-19 04:22:39
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=85662  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+[… 3 lines cut …]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 43, 'movesEv': 43, 'buttons': 1, 'button': 0, 'tr': True, 'x': 108, 'y': 186, 'dx': 0.05, 'dy': -0.052, 't': 2910, 'wall': 1797682971579, 'hold': 94, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+[… 7 lines cut …]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+[… 6 lines cut …]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 91, 'movesEv': 91, 'buttons': 1, 'button': 0, 'tr': True, 'x': 83, 'y': 345, 'dx': 0.007, 'dy': -0.115, 't': 26458, 'wall': 1797682995127, 'hold': 122, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+[… 2 lines cut …]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 74, 'movesEv': 74, 'buttons': 1, 'button': 0, 'tr': True, 'x': 62, 'y': 364, 'dx': -0.46, 'dy': -0.088, 't': 32921, 'wall': 1797683001590, 'hold': 89, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+[… 5 lines cut …]
+PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e72 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 50, 'movesEv': 50, 'buttons': 1, 'button': 0, 'tr': True, 'x': 382, 'y': 399, 'dx': 0.231, 'dy': 0.264, 't': 41326, 'wall': 1797683009995, 'hold': 112, 'upButtons': 0, 'clicked': 'spanbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e73 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 31, 'movesEv': 31, 'buttons': 1, 'button': 0, 'tr': True, 'x': 467, 'y': 399, 'dx': 0.296, 'dy': 0.264, 't': 43865, 'wall': 1797683012534, 'hold': 121, 'upButtons': 0, 'clicked': 'divbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield'), ('d', 't', 'latefield'), ('u', 't', 'latefield'), ('d', 'e', 'latefield'), ('u', 'e', 'latefield')]  [Issue #164 V1]
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+[… 1 lines cut …]
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 55, 'movesEv': 55, 'buttons': 1, 'button': 0, 'tr': True, 'x': 56, 'y': 519, 'dx': -0.282, 'dy': 0.087, 't': 57305, 'wall': 1797683025974, 'hold': 87, 'upButtons': 0, 'clicked': 'innerbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] sdivTop=3858.5 wheels=50 scrollNoWheel=0  [Integration: target inside a scrollable div; C7/C11]
+[… 5 lines cut …]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8871/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 26, 'movesEv': 26, 'buttons': 1, 'button': 0, 'tr': True, 'x': 116, 'y': 201, 'dx': 0.028, 'dy': -0.183, 't': 3203, 'wall': 1797683053282, 'hold': 66, 'upButtons': 0, 'clicked': 'p2btn', 'vis': 'visible', 'focus': True, 'page': '/page2.html'}  [new tab adoption; B5]
+[… 22 lines cut …]
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 495, in open
+    response = meth(req, response)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 604, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 533, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 466, in _call_chain
+    result = func(*args)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/urllib/request.py", line 613, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 403: blocked by proxy
+[exit 1] finished 2026-12-19 04:24:22
+# proxy log lines:      102

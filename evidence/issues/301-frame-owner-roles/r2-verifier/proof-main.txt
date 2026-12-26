@@ -1,0 +1,22 @@
+[excerpt: 20 of 100 lines; full file: issues/301-frame-owner-roles/r2-verifier/proof-main.txt in the raw evidence folder, or that name plus .73fbc158c679 (see slim.py); sha256 73fbc158c6795efb3e561e23fc84d784f0b3138b70f8c27cf874dbd60698ad64]
+# r2 verifier: the same Done-when reproduction on main (origin/main 995b2111, abx/ via git archive into scratch); headless Chrome 159 on 9343, server.py on 8792; scripts/proof.sh -> scripts/drive.sh; integration run in progress on 9341
+# loadavg: { 9.54 6.09 4.56 }
+########## roleframes.html
+$ abx open http://127.0.0.1:8792/roleframes.html
+ok
+[… 80 lines cut …]
+ok
+http://127.0.0.1:8792/roleframes.html?only=embed · Role frames
+- heading "Role frames" [e41]
+exit=0
+$ abx text
+ok
+Role frames
+exit=0
+$ abx wait --text embed frame button --timeout 4
+error: timeout: text 'embed frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v301/home-main/runs/2026-12-21/015823-wait.png
+exit=1
+# embed: no frame ref in snapshot, click skipped
+# after clicks: text
+exit=0

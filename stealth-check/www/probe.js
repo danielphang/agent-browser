@@ -39,7 +39,7 @@ addEventListener('mousedown', ev => {
   const el = ev.target, r = el.getBoundingClientRect ? el.getBoundingClientRect() : {x:0,y:0,width:1,height:1};
   X.lastDown = {t: now(), el};
   if (X.clicks.length < 100) X.clicks.push({el: desc(el), moves: X.sinceUpRaw, movesEv: X.sinceUpEv, buttons: ev.buttons,
-    button: ev.button, x: ev.clientX, y: ev.clientY,
+    button: ev.button, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,
     dx: +((ev.clientX - (r.x + r.width/2)) / (r.width || 1)).toFixed(3), dy: +((ev.clientY - (r.y + r.height/2)) / (r.height || 1)).toFixed(3),
     t: Math.round(now()), wall: Date.now(), hold: null, upButtons: null, clicked: false, vis: document.visibilityState, focus: document.hasFocus()});
   if (el.closest && el.closest('#hp-link')) X.hp.link++;
@@ -63,6 +63,14 @@ addEventListener('click', ev => {
 ['beforeinput', 'input', 'compositionstart', 'compositionend'].forEach(t => addEventListener(t, ev => {
   if (X.inputEv.length < 800) X.inputEv.push({ty: t, it: ev.inputType || null, data: ev.data, tr: ev.isTrusted,
     wall: Date.now(), el: desc(ev.target)});
+  kick(); }, true));
+// #347: pointer events while a button is down (a drag): each pointerdown, pointermove with a button held, pointerup and
+// pointercancel, with its trust, buttons, point and time.
+X.held = [];
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => addEventListener(t, ev => {
+  if ((t !== 'pointermove' || ev.buttons) && X.held.length < 400)
+    X.held.push({ty: t.slice(7), b: ev.buttons, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,
+      t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now()});
   kick(); }, true));
 addEventListener('wheel', ev => { X.wheels++; X.lastWheel = now(); kick(); }, {capture: true, passive: true});
 document.addEventListener('scroll', ev => {

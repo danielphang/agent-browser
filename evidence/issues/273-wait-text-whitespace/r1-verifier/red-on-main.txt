@@ -1,0 +1,17 @@
+$ cd <main ce6ca774 export>/abx && uv run pytest -q tests/test_wait_text.py   # branch's new test file on main's code
+>       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_wait_text.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Tee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45 \xb7 4 spots]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Book now]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[7:05 AM $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book  \n now]
+6 failed, 6 passed in 11.22s
+[exit 1]

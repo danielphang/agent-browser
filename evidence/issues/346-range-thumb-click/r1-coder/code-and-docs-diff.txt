@@ -1,0 +1,24 @@
+[excerpt: 21 of 176 lines; full file: issues/346-range-thumb-click/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .505507c4d976 (see slim.py); sha256 505507c4d97691704d07ad46e09c1d478a8b1b89beec13773ef58f7c0bd6a49f]
+$ git diff 37b7043c..51929195 --stat
+ DECISIONS.md            | 31 +++++++++++++++++++++++++++++++
+ DESIGN-abx.md           |  8 ++++++--
+ TELLS.md                |  2 +-
+ abx/abx/page.py         | 28 +++++++++++++++++++++-------
+[… 8 lines cut …]
+   `git merge origin/main` (`rebased-tests.txt`, 775 passed). The DECISIONS.md conflict was two appends; both kept.
+[… 147 lines cut …]
+             clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+             out = next((r for r in clips if not (r[0] <= px < r[0] + r[2] and r[1] <= py < r[1] + r[3])), None)
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index 43d63a67..eaaa873b 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -209,6 +209,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
+   (about 1 s per screenful — for a target many screens away, `abx scroll` there first), and swipes a strip that
+   scrolls sideways (dates, time slots, cards, a wide table) to an item scrolled out of it. A carousel that snaps
+   slide by slide may not move for that swipe: if an item in one stays `(off-screen)`, use its next/previous buttons.
++  A `click` on a native range input, one kind of `slider` line, presses its thumb: the slider takes focus and keeps
++  its value.
+   Refuses elements a person couldn't click: `error: not clickable (hidden)`, `(covered by <tag>)`,
+   `(covered by <role> "<name>" (close: eN))` (the overlay as the snapshot names it, and its close button), `(off-screen)`,
+   `(covered by dialog "<name>")` (an open modal dialog blocks the rest of the page), `(inert)`, `(disabled)` (a

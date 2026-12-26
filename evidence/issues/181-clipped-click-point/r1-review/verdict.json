@@ -1,0 +1,39 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-minimize-reader-load/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 181 (body, Done when; no comments); gh pr 258 (body, commits, files)",
+    "git diff origin/main...HEAD (f69465b...5575493) for abx/abx/page.py, abx/tests/*, stealth-check/t_abx.py, stealth-check/www/clipped*.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/page.py:96-135 (CLIPS_JS, FRAME_BOX_JS), 431-441 (_shown), 609-702 (box, frame_box, clips, click_node), 758-783 (_wheel_toward)",
+    "abx/tests/test_clipped_click.py (whole file)",
+    "../REPORT.md, ../rf1-coder/integration.txt (clipped lines 106-113, SUMMARY), ../rf1-coder/screen-state.txt, ../r2-verifier/verdict.json, ../r2-verifier/vrepro2.py, ../r2-verifier/integration.txt (FAIL lines, SUMMARY), stealth-check/www/clipped.html"
+  ],
+  "checks": [
+    {"name": "full unit suite at 5575493 (cd abx && uv run pytest -q): 675 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit c6348fb: no merge commits; 7 removed/changed lines, all the SCROLLER_JS->CLIPS_JS fake renames ruled accepted by the r1 verifier in DECISIONS.md (#181 'Test-change ruling'); everything else added", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when) read from raw files: t_abx.py checks 137-144 PASS at the final code, li/td 6/6, Edge 6/6, Beyond refused with no wheel/mousedown; SUMMARY 144 PASS 0 FAIL 5 not exercised (screen locked)", "result": "pass", "evidence": "../rf1-coder/integration.txt"},
+    {"name": "integration run (t_abx.py) by this reviewer", "result": "not-exercised", "evidence": "reviewer role does not run lane A's t_abx.py; the r2 verifier and rf1 coder ran it at the final code (../r2-verifier/integration.txt, ../rf1-coder/integration.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "RV1-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:110-111 (CLIPS_JS row: r.x + c.clientLeft, c.clientWidth / r.y + c.clientTop, c.clientHeight)",
+      "claim": "CLIPS_JS mixes the clip ancestor's rendered position (getBoundingClientRect) with its layout size (clientWidth/clientHeight, untransformed and unzoomed), while the element's box comes from DOM.getContentQuads in rendered px. When the clip ancestor, or anything around it, is scaled or zoomed (transform:scale(2) on the card; zoom:2 on the card; body{zoom:1.5} on the page with a plain overflow:hidden card), the clip is too small, `_shown` returns None and abx refuses `not clickable (scrolled out of its container)` for a button that is wholly visible. Main clicks all three 3/3; the branch refuses all three 3/3 with no pointer input. Severity (a): main does better than the branch on the same reproduction. A page-level zoom on body/html makes every partly-right element in any overflow:hidden card unclickable, so this is not only an exotic transform case. REPORT.md 'Not modelled' and the PR's Scope say such boxes 'keep main's unclipped point'; for a scaled or zoomed clip ancestor they do not, they get a wrong, smaller clip.",
+      "evidence": "rvrepro-main.txt vs rvrepro-branch.txt (pages/rv-transform.html: Scaled and Zoomed buttons, main 3/3 'ok', branch 0/3 'scrolled out of its container'); rvrepro-zoom-main.txt vs rvrepro-zoom-branch.txt (pages/rv-bodyzoom.html: Card button, main 3/3, branch 0/3). Scripts rvrepro.py / rvrepro-zoom.py (copies of r2-verifier/vrepro2.py on port 9347 / probe 8813); main = git archive origin/main f69465b. Screen locked (screen-state.txt): no focus check involved.",
+      "reproduced": true,
+      "fix": "Map the client box into rendered px with the same signal FRAME_BOX_JS already uses for zoom (page.py:121): kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight, row = [r.x + c.clientLeft*kx, r.y + c.clientTop*ky, c.clientWidth*kx, c.clientHeight*ky]. That covers axis-aligned scale and zoom on the clip or any ancestor. For a rotated/skewed ancestor (FRAME_BOX_JS's DOMMatrix test) or offsetWidth/offsetHeight 0, push no row, which keeps main's unclipped point as the docs claim. Add the three cases to stealth-check/www/clipped.html with a t_abx.py check (added lines only), and correct the REPORT.md/PR Scope sentence."
+    }
+  ],
+  "summary": "Round 1 review of PR #258 (#181) at 5575493. The approach is sound and small: CLIPS_JS replaces SCROLLER_JS, _shown cuts the box (width by every clip, height only inside the innermost wheel), and click_node refuses an element its container shows nothing of before any pointer input. Docs (SKILL.md refusal, DESIGN-abx.md, TELLS.md D9, DECISIONS.md) match the behaviour; no new CDP method; the 7 changed fake lines are ruled; the Done-when proof holds in the raw integration output (checks 137-144 PASS) and the unit suite passes (675). New tests drive click_node through its public path and assert where the press lands against the fake's hit test, so they catch a wrong point and survive internal changes. One blocking regression, reproduced in real Chrome against main: CLIPS_JS measures the clip in layout px but places it in rendered px, so a scaled or zoomed clip ancestor (including body{zoom:1.5}) makes abx refuse a fully visible button 'scrolled out of its container' where main clicks it 3/3. Fix: scale clientLeft/clientWidth by r.width/offsetWidth (FRAME_BOX_JS's zoom signal), skip rotated ancestors, add a t_abx check."
+}

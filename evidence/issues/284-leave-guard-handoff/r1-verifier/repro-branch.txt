@@ -1,0 +1,22 @@
+[excerpt: 20 of 186 lines; full file: issues/284-leave-guard-handoff/r1-verifier/repro-branch.txt in the raw evidence folder, or that name plus .db165f56834a (see slim.py); sha256 db165f56834aaf2ac36b2426ba21d3fd1fd68db3c1dac68460c263ac828aad34]
+$ uv run --project /Users/dphang/dev/agent-browser-wt/issue-284/abx python verify284.py /Users/dphang/dev/agent-browser-wt/issue-284 <www-branch>
+tree=/Users/dphang/dev/agent-browser-wt/issue-284 head=5810c5260eb76d50b20f6b3aa33f44c5dea9fa0a
+
+======== case donewhen
+$ abx open http://127.0.0.1:8791/page2.html
+[… 166 lines cut …]
+- button "Alert" [e9]
+- button "Confirm" [e11]
+- button "Prompt" [e13]
+- StaticText "Result" [e16]
+- textbox "Result" (readonly) [e2]
+- StaticText "Open ms" [e18]
+- textbox "Open ms" (readonly) [e3]
+
+$ abx click e11
+[exit 0] [4.0s]
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/jsdialog.html title=Dialogs
+
+exit=0

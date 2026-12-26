@@ -1,0 +1,22 @@
+[excerpt: 20 of 831 lines; full file: issues/283-date-field-type/rvf1-coder/recipe.txt in the raw evidence folder, or that name plus .61ff790797b3 (see slim.py); sha256 61ff790797b312f979db290736b1d53114d959a19c0788dd6a4144e159b3ee3b]
+# branch 50f8fb70; www=rvf1-coder/www
+
+### run 1: from the field before, Tab
+$ abx open http://127.0.0.1:8792/stretch.html
+[exit 0]
+[… 811 lines cut …]
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8792/stretch.html title=stretch date
+
+$ abx snapshot --all --find Stretch date
+[exit 0]
+ok
+http://127.0.0.1:8792/stretch.html · stretch date
+- Date "Stretch date" = "2041-01-03" [e130]
+
+VALUE 2041-01-03
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]
+exit=0

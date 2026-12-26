@@ -1,0 +1,6 @@
+$ git rev-parse HEAD
+7235e31fdc4eadedab63b8506ba7e9475d2cf0b1
+$ uv run --project abx python evidence/issues/348-wait-gone-url/rf1-coder/repro_288_gate.py > out; grep -E "^(late|early):" out
+[exit 0]
+late: check 288 FAIL — runs=[('spin0', ['ok', True, 2040, 40, False]), ('spin1', ['ok', True, 2040, 40, False]), ('spin2', ['ok', True, 2040, 40, False])] (line1, url= line, ms after the click, ms after the push, wait began before the push)
+early: check 288 PASS — runs=[('spin0', ['ok', True, 2040, 40, True]), ('spin1', ['ok', True, 2040, 40, True]), ('spin2', ['ok', True, 2040, 40, True])] (line1, url= line, ms after the click, ms after the push, wait began before the push)

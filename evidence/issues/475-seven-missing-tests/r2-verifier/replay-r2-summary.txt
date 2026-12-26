@@ -1,0 +1,22 @@
+[excerpt: 20 of 108 lines; full file: issues/475-seven-missing-tests/r2-verifier/replay-r2-summary.txt in the raw evidence folder, or that name plus .13db6b044817 (see slim.py); sha256 13db6b0448174667d8e25c1683ae7b496121725efbe4135eef9b84f818cb37b3]
+# summary lines of replay-r2.txt (full file: /Users/dphang/dev/agent-browser-evidence/issues/475-seven-missing-tests/r2-verifier/replay-r2.txt once slim.py moves it), selected with grep -E '^###|^  (regression|margin|blind|SKIPPED)|^RESULT|^replayed|^\[exit'
+### /Users/dphang/dev/agent-browser-evidence/issues/149-wait-popup-flake/r1-coder/integration
+  regression main vs head: 8 shared checks, differing none; head-only ['PASS']: OK
+  margin {'tag': 'settle0', 'base_before_last_key_ms': 184, 'base_after_click_ms': 1414, 'base': [30, 0, 0], 'first_after': [30, 0, 0], 'last': [30, 0, 0], 'equal': True}
+  margin {'tag': 'settle1', 'base_before_last_key_ms': 128, 'base_after_click_ms': 1433, 'base': [21, 0, 0], 'first_after': [21, 0, 0], 'last': [21, 0, 0], 'equal': True}
+[… 88 lines cut …]
+  margin {'tag': 'settle2', 'base_before_last_key_ms': 131, 'base_after_click_ms': 1247, 'base': [22, 0, 0], 'first_after': [22, 0, 0], 'last': [22, 0, 0], 'equal': True}
+  blind settle0 (+3 mousemoves from the first line after the last key, 218 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+  blind settle1 (+3 mousemoves from the first line after the last key, 202 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+  blind settle2 (+3 mousemoves from the first line after the last key, 7 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+### /Users/dphang/dev/agent-browser-evidence/issues/456-only-sigterm-ports/rvf1-verifier/integration
+  regression main vs head: 8 shared checks, differing none; head-only ['PASS']: OK
+  margin {'tag': 'settle0', 'base_before_last_key_ms': 293, 'base_after_click_ms': 1525, 'base': [25, 0, 0], 'first_after': [25, 0, 0], 'last': [25, 0, 0], 'equal': True}
+  margin {'tag': 'settle1', 'base_before_last_key_ms': 130, 'base_after_click_ms': 1522, 'base': [19, 0, 0], 'first_after': [19, 0, 0], 'last': [19, 0, 0], 'equal': True}
+  margin {'tag': 'settle2', 'base_before_last_key_ms': 116, 'base_after_click_ms': 1275, 'base': [23, 0, 0], 'first_after': [23, 0, 0], 'last': [23, 0, 0], 'equal': True}
+  blind settle0 (+3 mousemoves from the first line after the last key, 4 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+  blind settle1 (+3 mousemoves from the first line after the last key, 219 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+  blind settle2 (+3 mousemoves from the first line after the last key, 5 ms after it): {'prefix': 'PASS', 'head': 'FAIL'} want head FAIL: OK
+replayed 13 of 13 runs
+RESULT: as expected
+[exit 0]

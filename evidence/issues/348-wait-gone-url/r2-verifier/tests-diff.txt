@@ -1,0 +1,22 @@
+[excerpt: 20 of 155 lines; full file: issues/348-wait-gone-url/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .14853f15d71e (see slim.py); sha256 14853f15d71e59fc0b7589dd8dbba68fcb15daa8e0e509fd7a77101e1be685a7]
+$ git log -p --first-parent --no-merges 7b87118a..HEAD -- abx/tests stealth-check/t_abx.py
+commit 95c7038af92e248bc008485087bf0244f3d7c753
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 21 18:12:02 2026 -0800
+
+[… 135 lines cut …]
++        1, ['error: timeout: "Searching…" still on the page after 1.5 s'])
+[exit 0]
+
+$ git log --merges --oneline 7b87118a..HEAD
+[exit 0]
+
+$ git diff --numstat 7b87118a HEAD -- abx/tests stealth-check/t_abx.py
+24	0	abx/tests/test_frames.py
+13	0	abx/tests/test_wait_gone_url.py
+4	2	stealth-check/t_abx.py
+
+$ git show --numstat --format=%h 95c7038a
+95c7038a
+
+1	0	stealth-check/t_abx.py

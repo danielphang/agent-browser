@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/287-wheel-under-pointer/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .ddfc1776af2d (see slim.py); sha256 ddfc1776af2d0e9072844fab0e2fe585ee8d551c2cccb8aadf6557f76e1b4836]
+$ N=3 repro.sh   (abx from the worktree: tests commit + the fix in abx/abx/page.py, uncommitted; throwaway headless Chrome 158 on 9387, pages from stealth-check/www served on 8837)
+HEAD 92289a1d  M abx/abx/page.py 
+== grid run 1
+$ abx click e2919
+ok
+[… 102 lines cut …]
+$ abx type e4617 Ana
+ok
+url=http://127.0.0.1:8837/longform.html?tag=l3 title=longform
+exit=0
+guests=12 name=Ana page=891
+== map run 3
+$ abx click e4643
+ok
+url=http://127.0.0.1:8837/map.html?tag=m3 title=map
+exit=0
+$ abx click e4645
+ok
+url=http://127.0.0.1:8837/map.html?tag=m3 title=map
+exit=0
+zoom=5 page=1497 clicked=allstores

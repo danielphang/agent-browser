@@ -1,0 +1,22 @@
+[excerpt: 20 of 501 lines; full file: issues/235-slow-page-not-hung/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .acebebda12f1 (see slim.py); sha256 acebebda12f1f7e27176b3a3f31d1a76a4bb58dd6eb33523136884387f70eb11]
+$ git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py
+commit 6f03fdfb9b6963e079cd9016a9133ef1161fd651
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Wed Dec 9 10:22:36 2026 -0800
+
+[… 481 lines cut …]
+     # 12h a click or open that downloads a file says so (#290): own agent and ABX_HOME, after the action-log check
+     check_download()
++    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
++    check_slow_page()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+exit 0
+
+$ removed or changed test lines (lines starting with - but not ---):
+0
+$ merge commits on the branch since origin/main:
+       0
+$ this wave only: git diff af22959a HEAD --numstat -- abx/tests stealth-check/t_abx.py
+15	0	abx/tests/test_hung_page.py

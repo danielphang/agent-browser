@@ -1,0 +1,18 @@
+$ git log --merges --oneline c6348fb..HEAD
+$ git diff c6348fb HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"  (removed/changed lines)
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}
+$ git diff --stat c6348fb HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_click_guard.py   |  2 +-
+ abx/tests/test_clipped_click.py | 24 +++++++++++++++++++
+ abx/tests/test_frames.py        |  2 +-
+ abx/tests/test_sticky_click.py  |  8 +++----
+ abx/tests/test_type.py          |  2 +-
+ stealth-check/t_abx.py          | 53 +++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 84 insertions(+), 7 deletions(-)
+$ removed lines since rvf1 coder 48ff539..HEAD

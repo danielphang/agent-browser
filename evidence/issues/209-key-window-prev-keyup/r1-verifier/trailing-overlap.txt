@@ -1,0 +1,22 @@
+[excerpt: 20 of 736 lines; full file: issues/209-key-window-prev-keyup/r1-verifier/trailing-overlap.txt in the raw evidence folder, or that name plus .6abfa7d2aff7 (see slim.py); sha256 6abfa7d2aff7044ff820e0c6d917612656c52501e1cd37e59e75e0fe9e99cbc7]
+$ uv run --project abx python evidence/issues/209-key-window-prev-keyup/r1-verifier/trailing_overlap.py stealth-check/t_abx.py -- <every evidence/**/*.txt with a 'run dir:' line, 620 files>
+runs: 394; command windows with a next command: 135599
+events the branch counts toward command i that came at/after command i+1's t0: 729
+run                    command i                      command i+1                    kind  el           ty ms_after_next_t0
+run-20261204-234814    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      d  136
+[… 716 lines cut …]
+run-20261205-070913    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      d  154
+run-20261205-070913    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      u  220
+run-20261205-012436    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      d  140
+run-20261205-012436    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      u  221
+run-20261205-011653    type e5 'José Ñoño 東京' --clear press Enter                    key   typebox      d  144
+run-20261205-011653    type e5 'José Ñoño 東京' --clear press Enter                    key   typebox      u  250
+run-20261218-081228    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      d  119
+run-20261218-081228    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      u  205
+run-20261218-075412    type e5 'José Ñoño 東京' --clear press Enter                    key   typebox      d  122
+run-20261218-075412    type e5 'José Ñoño 東京' --clear press Enter                    key   typebox      u  210
+run-20261218-075412    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      d  125
+run-20261218-075412    type e4 'José Ñoño 東京' --clear press Enter                    key   typebox      u  251
+
+by command i (first word): {'type': 729}
+[exit 0]

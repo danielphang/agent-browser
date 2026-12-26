@@ -1,0 +1,22 @@
+[excerpt: 20 of 219 lines; full file: issues/287-wheel-under-pointer/r1-coder/red.txt in the raw evidence folder, or that name plus .52c75503c6b6 (see slim.py); sha256 52c75503c6b65d8247d8bab948dd230084f3751e5213e56a72a2ae701969a628]
+$ cd abx && uv run pytest -q   (HEAD debea4a4 = origin/main, + uncommitted tests: abx/tests/test_wheel_point.py, stealth-check/t_abx.py, 4 pages)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 38%]
+[… 199 lines cut …]
+                if reason := (await self.cover(backend_id, px, py, file_ok) if press
+                              else await self.hidden(backend_id, text)):
+                    raise NotClickable(reason)
+                return await top.press(px, py) if press else None
+            if (x, y) == last:
+>               raise NotClickable("off-screen")
+E               abx.page.NotClickable: off-screen
+
+abx/page.py:764: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_a_side_pane_that_scrolls_is_moved_off_it_and_the_far_click_lands
+FAILED tests/test_wheel_point.py::test_pointer_resting_over_the_focused_number_field_is_moved_off_it_and_its_value_is_kept
+FAILED tests/test_wheel_point.py::test_a_wheel_that_moved_nothing_is_tried_once_more_from_another_node_and_the_far_click_lands
+3 failed, 740 passed in 66.97s (0:01:06)
+exit 1

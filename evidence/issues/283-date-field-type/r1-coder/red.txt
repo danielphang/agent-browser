@@ -1,0 +1,22 @@
+[excerpt: 20 of 108 lines; full file: issues/283-date-field-type/r1-coder/red.txt in the raw evidence folder, or that name plus .ebe7ed993d06 (see slim.py); sha256 ebe7ed993d06ede86660b9972229165b59c68c61a353e892865c75ab05ebf2f2]
+$ cd abx && uv run pytest -q   (tests commit on origin/main ce0d3197 code)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 39%]
+[… 88 lines cut …]
+>       assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
+E       AssertionError: [{'type': 'mousePressed', 'x': 177.0764046784173, 'y': 216.3672225079236, 'button': 'left', ...}]
+E       assert [(False, True)] == [(True, True)]
+E         
+E         At index 0 diff: (False, True) != (True, True)
+E         Use -v to get more diff
+
+tests/test_type.py:287: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear0-time-parts1]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_is_pressed_in_its_first_part_then_typed[clear1-time-parts1]
+4 failed, 718 passed in 68.38s (0:01:08)
+[exit 1]

@@ -1,0 +1,22 @@
+[excerpt: 20 of 195 lines; full file: issues/235-slow-page-not-hung/r1-verifier/vrepro-branch.transcript.txt in the raw evidence folder, or that name plus .37c6e77ede53 (see slim.py); sha256 37c6e77ede537f470cf615a69351470617c6ff652506c0e358095fe4d6070c2d]
+[branch] Done-when: open S's start page (agent issue)
+$ abx open http://127.0.0.1:8913/start
+[exit 0] [3.87s]
+--- stdout
+ok
+[… 175 lines cut …]
+
+[branch] busyanim: wait while the busy loop runs (a hung page) (agent busyanim)
+$ abx wait --text never there --timeout 5
+[exit 3] [17.16s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busyanim" window, then continue
+--- stderr
+
+[branch] busyanim: snapshot while the busy loop runs (agent busyanim)
+$ abx snapshot
+[exit 3] [17.15s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "busyanim" window, then continue
+--- stderr
+

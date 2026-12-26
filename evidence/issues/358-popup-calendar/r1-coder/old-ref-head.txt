@@ -1,0 +1,8 @@
+$ git rev-parse HEAD
+2365307d1e114fc85794ab035dda161f024fbe0e
+$ ABX_IT_CDP_PORT=9353 ABX_IT_WEB_PORT=8885 ABX_IT_BASE=$TMPDIR/abx-it-358 uv run --project abx python evidence/issues/358-popup-calendar/r1-coder/run_check.py . evidence/issues/358-popup-calendar/r1-coder/old_ref.py:old_ref
+FAIL old ref after Next: the ref of `Choose Monday, January 18th, 2027` from before Next picks 2027-01-18 or is refused — runs=[{'exits': [0, 0, 0, 0, 0, 0, 0], 'old ref': 'e242', 'click': 'ok', 'page': ('2027-02-22', '', 'field,next,day:2027-02-22')}, {'exits': [0, 0, 0, 0, 0, 0, 0], 'old ref': 'e550', 'click': 'ok', 'page': ('2027-02-22', '', 'field,next,day:2027-02-22')}, {'exits': [0, 0, 0, 0, 0, 0, 0], 'old ref': 'e858', 'click': 'ok', 'page': ('2027-02-22', '', 'field,next,day:2027-02-22')}]  [#358 finding C358-1; #355]
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-358/run-20261219-170206
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-358/run-20261219-170206/transcript.txt
+exit 1

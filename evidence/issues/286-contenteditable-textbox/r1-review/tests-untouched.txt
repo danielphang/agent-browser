@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges b0b017f0..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]|^\+[^+]" | grep -c "^-"
+       0
+$ ... added lines:
+      80
+$ git log --merges b0b017f0..HEAD --oneline
+$ git show --stat b0b017f0 removed lines in tests commit:
+       0
+merge-base with origin/main: f1447eba636704b2eb9bf36fc63fb2acfd171206 origin/main: f1447eba636704b2eb9bf36fc63fb2acfd171206

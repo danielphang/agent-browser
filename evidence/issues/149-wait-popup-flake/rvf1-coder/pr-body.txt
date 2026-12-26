@@ -1,0 +1,36 @@
+Closes #149
+
+## Why
+The `t_abx.py` check "tab the page opened during `wait --text` is adopted by the next command" (#34) failed now and then because Chrome blocked the page's tab. With the screen locked, the page is hidden after `click` returns, and its 4 s popup timer fired on one-second ticks, 4561 to 4853 ms after the click. The click's user activation ended between 4853 and 5485 ms, so a later firing got the tab blocked.
+
+## What changed
+- `t_abx.py` writes a popup exception into the throwaway profile's `Default/Preferences` for `http://localhost:<web port>` alone, a second origin for the same probe server, and the check opens its page there. Pages on `127.0.0.1` keep Chrome's popup blocking, so the self-close page's tab still needs the click's user activation.
+- `www/waitpopup.html` opens its tab at 6 s (was 4 s) and shows the text at 8 s (was 6 s). The activation has ended by 6 s, so the tab opens only through the exception, and losing the exception fails the check in every run.
+- The check's detail line starts with `page's tab opened=<bool>`.
+
+## Scope
+Test harness and one probe page. No abx code, no CDP method, no allowlist change.
+
+## Tradeoffs
+The check takes about 2 s longer: `wait` took 6.6 to 7.5 s on the branch and 4.8 to 5.4 s on main.
+
+## Blast Radius
+Only `t_abx.py` runs. The full run before the review fix (d67347d5) passed the other 307 checks. No full run has been made since the exception moved to `localhost`.
+
+## Verification
+Full evidence: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/149-wait-popup-flake/evidence/issues/149-wait-popup-flake/REPORT.md). Screen locked in every run.
+- Red on the tests commit: 3 of 3 runs failed with `page's tab opened=False`.
+- With late-tab adoption switched off in abx: 3 of 3 runs failed with `page's tab opened=True`.
+- Green: 10 of 10 runs passed in each of two sets before the review fix, and 5 of 5 after it, with the page on `localhost`.
+- With abx's `click` turned into a script click (no user activation), the self-close check 232 failed in 2 of 2 runs on this branch and passed in 2 of 2 with the earlier exception on `127.0.0.1`.
+- Alternating with origin/main (53cfd545): main passed 7 of 8 and then 8 of 8, the branch 8 of 8 both times. These counts are a regression check only.
+- Full `t_abx.py` before the review fix: 308 PASS, 0 FAIL, 23 not exercised (lock-forced). Unit suite: 1209 passed.
+- Not exercised: focus and frontmost checks (locked screen).
+- The first changes to `t_abx.py` are ruled accepted in `DECISIONS.md`. The `localhost` change needs the next verifier's ruling.
+
+## Decisions made without you
+- The throwaway test Chrome allows popups on `http://localhost:<web port>` alone, and the page opens its tab there after the click's activation ends (`DECISIONS.md`, the two #149 headings).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU

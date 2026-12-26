@@ -1,0 +1,21 @@
+$ cd abx && uv run pytest -v tests/test_prerender.py tests/test_allowlist.py   (HEAD c77505d6; the issue's unit proof)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-233/abx/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-233/abx
+configfile: pyproject.toml
+collecting ... collected 10 items
+
+tests/test_prerender.py::test_text_reads_the_page_chrome_showed_from_a_prerender PASSED [ 10%]
+tests/test_prerender.py::test_snapshot_heads_with_the_shown_pages_url_and_title PASSED [ 20%]
+tests/test_prerender.py::test_click_on_a_ref_of_the_shown_page_presses_it PASSED [ 30%]
+tests/test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page PASSED [ 40%]
+tests/test_prerender.py::test_a_page_never_prerendered_keeps_its_target_id_as_frame_id PASSED [ 50%]
+tests/test_allowlist.py::test_every_cdp_method_is_allowlisted PASSED     [ 60%]
+tests/test_allowlist.py::test_forbidden_methods_absent PASSED            [ 70%]
+tests/test_allowlist.py::test_scan_is_not_vacuous PASSED                 [ 80%]
+tests/test_allowlist.py::test_create_target_only_in_helper PASSED        [ 90%]
+tests/test_allowlist.py::test_file_chooser_methods_only_in_upload PASSED [100%]
+
+============================== 10 passed in 0.10s ==============================
+[exit 0]

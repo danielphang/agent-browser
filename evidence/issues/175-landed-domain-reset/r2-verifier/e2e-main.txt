@@ -1,0 +1,22 @@
+[excerpt: 20 of 98 lines; full file: issues/175-landed-domain-reset/r2-verifier/e2e-main.txt in the raw evidence folder, or that name plus .ea31290684e2 (see slim.py); sha256 ea31290684e2d56e03f1f21e2be09fe81d7d428500943f2c2c409ac7e8c4f628]
+$ python3 r1-verifier/e2e.py --abx <main 8027dd3 git-archive>/abx --cdp 9364 --pa 8813 --pb 8815 --label main
+=============== scenario click (main) ===============
+$ abx open http://a.localhost:8813/   [t0=1796492103.098 t1=1796492107.879 took=4.8s exit=0]
+--- stdout
+ok
+[… 78 lines cut …]
+
+$ abx open http://[::1]:8815/busy-empty   [t0=1796492405.031 t1=1796492409.973 took=4.9s exit=0]
+--- stdout
+ok
+url=http://[::1]:8815/busy-empty title=[::1]
+backoff: HTTP 429 from ::1; the next act there waits 132s
+--- stderr
+paced: waiting 3.4s
+--- pacing.json backoff={'::1': 1} next-minus-t1={'a.localhost': -1.4, '::1': 132.1}
+
+RESULT open: first 429 wait=135s; backoff after back={}; second 429 wait=132s (from ::1); ::1 held 132.1s after exit; streak now={'::1': 1}; Done-when (240-288 s) FAIL
+
+b-server document hits: [(1796492118.254, '/busy'), (1796492263.462, '/busy'), (1796492266.877, '/busy-empty'), (1796492408.633, '/busy-empty')]
+SUMMARY main: click=FAIL open=FAIL
+exit=1

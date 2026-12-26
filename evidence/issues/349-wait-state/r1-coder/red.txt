@@ -1,0 +1,47 @@
+[excerpt: 45 of 15711 lines; full file: issues/349-wait-state/r1-coder/red.txt in the raw evidence folder, or that name plus .8329ffe09600 (see slim.py); sha256 8329ffe09600c90c8d65b606ec635e7c0a7320a033ead66358c84327074cfe71]
+$ cd abx && uv run pytest -q tests/test_wait_state.py tests/test_it_check_ids.py tests/test_it_coverage.py tests/test_wait_text.py tests/test_wait_gone_url.py
+# HEAD 9d4d943a6cc0d9b10aeddd128c45fde9948d4fc5 (origin/main) + the tests commit's files only (abx/abx untouched: )
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........FF....................... [ 82%]
+...............                                                          [100%]
+=================================== FAILURES ===================================
+[… 15666 lines cut …]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[enabled-button-before0-after0]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[disabled-button-before1-after1]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[expanded-button-before2-after2]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[collapsed-button-before3-after3]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[checked-checkbox-before4-after4]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[unchecked-checkbox-before5-after5]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_within_half_a_second_of_the_node_reaching_the_state[checked-checkbox-before6-after6]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_at_once_when_the_node_is_already_in_the_state
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[enabled-node0-button "Continue" (disabled)]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[disabled-node1-button "Continue"]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[expanded-node2-button "Fare details"]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[collapsed-node3-button "Fare details" (expanded)]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[checked-node4-checkbox "Window seat"]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[unchecked-node5-checkbox "Window seat" (checked)]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[checked-node6-checkbox "Window seat" (mixed)]
+FAILED tests/test_wait_state.py::test_wait_ref_times_out_naming_the_state_the_node_is_in[unchecked-node7-checkbox "Window seat" (mixed)]
+FAILED tests/test_wait_state.py::test_a_node_with_no_such_state_never_counts_as_its_off_side[collapsed]
+FAILED tests/test_wait_state.py::test_a_node_with_no_such_state_never_counts_as_its_off_side[unchecked]
+FAILED tests/test_wait_state.py::test_wait_ref_value_returns_once_the_value_holds_the_text[SFO]
+FAILED tests/test_wait_state.py::test_wait_ref_value_returns_once_the_value_holds_the_text[San Francisco]
+FAILED tests/test_wait_state.py::test_wait_ref_value_returns_once_the_value_holds_the_text[SFO San]
+FAILED tests/test_wait_state.py::test_wait_ref_value_returns_once_the_value_holds_the_text[SFO  San\tFrancisco]
+FAILED tests/test_wait_state.py::test_wait_ref_value_times_out_naming_the_value_the_node_has
+FAILED tests/test_wait_state.py::test_wait_ref_value_is_not_the_name - System...
+FAILED tests/test_wait_state.py::test_a_node_the_page_hides_is_in_no_state[None]
+FAILED tests/test_wait_state.py::test_a_node_the_page_hides_is_in_no_state[node1]
+FAILED tests/test_wait_state.py::test_wait_ref_returns_once_a_hidden_node_shows_in_the_state
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_a_ref_from_another_document
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_the_ref_once_another_document_loads_during_the_wait
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_a_node_removed_from_the_page[gone0]
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_a_node_removed_from_the_page[gone1]
+FAILED tests/test_wait_state.py::test_wait_ref_reads_a_frame_refs_node_in_its_frame[False]
+FAILED tests/test_wait_state.py::test_wait_ref_reads_a_frame_refs_node_in_its_frame[True]
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_a_frame_ref_once_its_iframe_has_left_the_page[False]
+FAILED tests/test_wait_state.py::test_wait_ref_refuses_a_frame_ref_once_its_iframe_has_left_the_page[True]
+FAILED tests/test_wait_state.py::test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait
+FAILED tests/test_wait_state.py::test_the_action_log_row_of_a_ref_wait_names_the_ref_and_what_it_waited_for[argv0-args0]
+FAILED tests/test_wait_state.py::test_the_action_log_row_of_a_ref_wait_names_the_ref_and_what_it_waited_for[argv1-args1]
+38 failed, 49 passed in 14.49s
+[exit 1]

@@ -1,0 +1,8 @@
+# mutant of branch 37a89a24 abx/abx/pace.py: start_status 503 no longer counts as 'no normal answer' (stealth-check/ included so the whole suite imports)
+154:                if kind == "open" or start_status not in (0, 429):
+imported /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut175/abx/abx/__init__.py
+$ uv run pytest -q -p no:cacheprovider tests
+FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
+1 failed, 872 passed in 87.50s (0:01:27)
+exit=1
+# The one FAILED test reads README.md and DESIGN-abx.md from the repo root, which this archive (abx/, skills/, stealth-check/) leaves out; it passes on the branch (unit.txt). Every #175 test passes with the mutant: no test pins start_status 503.

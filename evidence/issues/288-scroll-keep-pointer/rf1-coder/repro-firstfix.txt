@@ -1,0 +1,22 @@
+[excerpt: 20 of 438 lines; full file: issues/288-scroll-keep-pointer/rf1-coder/repro-firstfix.txt in the raw evidence folder, or that name plus .8e375ba61bd4 (see slim.py); sha256 8e375ba61bd42d3873020592f9b60050997ece84d2d8cfc3da4a1532a81fa4ec]
+HEAD f8deebeb + first fix attempt, uncommitted (Tab.focused_at: WHEEL_JS 'focused' at the hovered point); later replaced
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 6afdc31d..236da087 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+[… 418 lines cut …]
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[736.4055187011548, 227.14289525930639] hovered=[271.5287484775798, 321.01481082574975] kept=False
+$ abx hover f2e69
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[752.4938077596756, 239.94580979526916] hovered=[116.00246247309671, 324.7685698199788] kept=False
+script exit=0

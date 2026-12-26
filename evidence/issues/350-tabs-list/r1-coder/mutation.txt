@@ -1,0 +1,44 @@
+$ python3 r1-coder/mutate.py <copy of abx/ at the r1 code> <abx/.venv python>   (each mutation applied to the copy's cli.py, then tests/test_tabs.py)
+== mutation: every page target listed (no chain filter)
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   4 failed, 5 passed in 0.06s
+== mutation: siblings left out (chain only)
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   1 failed, 8 passed in 0.06s
+== mutation: siblings' own tabs listed (whole subtree)
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   1 failed, 8 passed in 0.06s
+== mutation: no current marker
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   4 failed, 5 passed in 0.06s
+== mutation: chain printed current first (no reversal of order)
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   4 failed, 5 passed in 0.06s
+== mutation: tabs paced like an act
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_is_not_paced_and_sends_nothing_to_any_page
+   1 failed, 8 passed in 0.05s
+== mutation: tabs reads the current page's location
+   pytest exit 1 (caught)
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+   FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+   FAILED tests/test_tabs.py::test_tabs_is_not_paced_and_sends_nothing_to_any_page
+   5 failed, 4 passed in 0.06s
+== unmutated: pytest exit 0: 9 passed in 0.05s
+exit 0

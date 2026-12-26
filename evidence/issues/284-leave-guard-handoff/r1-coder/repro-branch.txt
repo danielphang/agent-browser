@@ -1,0 +1,22 @@
+[excerpt: 20 of 110 lines; full file: issues/284-leave-guard-handoff/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .3860132e01ae (see slim.py); sha256 3860132e01aed63b8e7ddac9ddd73e9ffa36492c759cc5cacd8f56b45e4c69d6]
+NOTE (coder): ran on the working tree that became commit 35d18cd1 (the fix), before it was committed; the head
+printed below is the tests commit under it. `git diff 35f8ac9a 35d18cd1 -- abx/abx` is the only code in play.
+----
+tree=/Users/dphang/dev/agent-browser-wt/issue-284 head=35f8ac9a
+=== case: abx back after Arm on leaveguard.html
+[… 90 lines cut …]
+[exit 0] [2.8s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back --dialog accept
+[exit 0] [2.2s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness: /json/list url=http://127.0.0.1:8791/page2.html
+harness: last committed entry=http://127.0.0.1:8791/page2.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/page2.html'}}
+
+exit=0

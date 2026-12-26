@@ -1,0 +1,22 @@
+[excerpt: 20 of 103 lines; full file: issues/285-cached-entry-pacing/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .bf58e47c2dbd (see slim.py); sha256 bf58e47c2dbd1f8467402dcb3ea0648f74977e1f3e5ddac7fa61ea21a37ed067]
+$ git log --oneline origin/main..HEAD
+5cb75b88 evidence(#285): r1 coder: intent, repro, red/green, real-CLI main vs branch, two integration runs
+a9027aa2 test(#285): check 195 goes back to a 200 page the back/forward cache can hold
+ec7d85fb fix(pace): a page Chrome shows from its cache holds nothing and keeps the streak (#285)
+35334b98 test: tests for #285
+[… 83 lines cut …]
+         abx("open", site + "/busy-ns", env=env)
+         before, n = lift(), len(CACHED_HITS)
+         b = abx("back", env=env)
+         after = json.loads(pacing.read_text()).get("backoff")
+-        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok-ns " in b.out and CACHED_HITS[n:] == []
+-              and before == after == {"::1": 1},
++        t = abx("text", env=env)
++        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
++              and "restored from the back/forward cache" in t.out and before == after == {"::1": 1},
+               f"back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> {after}, server hits during "
+-              f"back={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
++              f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
+         before, n = lift(), len(CACHED_HITS)
+         e = abx("open", site + "/empty", env=env)
+         st = json.loads(pacing.read_text())

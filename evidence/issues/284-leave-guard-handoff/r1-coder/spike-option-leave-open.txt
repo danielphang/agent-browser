@@ -1,0 +1,22 @@
+[excerpt: 20 of 114 lines; full file: issues/284-leave-guard-handoff/r1-coder/spike-option-leave-open.txt in the raw evidence folder, or that name plus .337c3cbd91ad (see slim.py); sha256 337c3cbd91ad9abd9ddeb45ffc38ed8dfabec8b59feb4e30256a7047c0b3b058]
+NOTE (coder): spike, not the shipped fix. Ran on main 09d71e7f with this uncommitted prototype in abx/abx/cli.py
+on_dialog (reverted right after, `git checkout abx/abx/cli.py`): raise the hand-off BEFORE answering, leaving Chrome's
+dialog up, as the close path does:
++        accept = getattr(self.args, "dialog", "dismiss") == "accept"
++        if d["type"] == "beforeunload" and not accept:
+[… 94 lines cut …]
+[exit 0] [2.6s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back --dialog accept
+[exit 0] [2.3s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness: /json/list url=http://127.0.0.1:8791/page2.html
+harness: last committed entry=http://127.0.0.1:8791/page2.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/page2.html'}}
+
+exit=0

@@ -1,0 +1,31 @@
+$ cd abx && uv run pytest tests/test_stale_ref.py -v   (HEAD 6e1a0b43)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-309/abx/.venv/bin/python
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-309/abx
+configfile: pyproject.toml
+collecting ... collected 21 items
+
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[click] PASSED [  4%]
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[hover] PASSED [  9%]
+tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[type] PASSED [ 14%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click] PASSED [ 19%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover] PASSED [ 23%]
+tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type] PASSED [ 28%]
+tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page] PASSED [ 33%]
+tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame] PASSED [ 38%]
+tests/test_stale_ref.py::test_ref_still_clicks_after_a_click_that_only_replaced_the_url PASSED [ 42%]
+tests/test_stale_ref.py::test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document PASSED [ 47%]
+tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read PASSED [ 52%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click] PASSED [ 57%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover] PASSED [ 61%]
+tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type] PASSED [ 66%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[click] PASSED [ 71%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[hover] PASSED [ 76%]
+tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type] PASSED [ 80%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-click] PASSED [ 85%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-type] PASSED [ 90%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-click] PASSED [ 95%]
+tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-type] PASSED [100%]
+
+============================== 21 passed in 0.09s ==============================
+exit: 0

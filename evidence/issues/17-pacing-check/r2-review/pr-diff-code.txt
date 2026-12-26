@@ -1,0 +1,22 @@
+[excerpt: 20 of 216 lines; full file: issues/17-pacing-check/r2-review/pr-diff-code.txt in the raw evidence folder, or that name plus .17c4106a3fbc (see slim.py); sha256 17c4106a3fbced6899f84eaa336a84d89ca50cbdc29777dc1d9b4360f5ad00a3]
+$ gh pr diff 44 (non-evidence files only)   (head 24d6d2ed, 2026-12-19T18:17:16Z)
+diff --git a/ACCEPTANCE.md b/ACCEPTANCE.md
+index b82e9e4b..e3a44cd2 100644
+--- a/ACCEPTANCE.md
++++ b/ACCEPTANCE.md
+[… 196 lines cut …]
++    prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
++                   if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
++    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
++          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
++          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
++    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
++    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
++    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
++    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
++    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
++          and page_gap is not None and page_gap >= pace.FLOOR_S,
++          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
+     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
+     check_429()
+     # 11c iframes (#9) ------------------------------------------------------------------------------------------------

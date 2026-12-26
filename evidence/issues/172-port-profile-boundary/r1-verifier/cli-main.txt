@@ -1,52 +1,10 @@
+[excerpt: 20 of 64 lines; full file: issues/172-port-profile-boundary/r1-verifier/cli-main.txt in the raw evidence folder, or that name plus .29a43fbf58bf (see slim.py); sha256 29a43fbf58bf3a759be13b5ad6c375217c21d11038dbfd2d9f3b38d3a0374c75]
 $ ABX_HOME=<scratch> ABX_PORT='92x2' abx snapshot   # main tree
 Traceback (most recent call last):
   File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/.venv/bin/abx", line 12, in <module>
     sys.exit(main())
              ~~~~^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 732, in main
-    t0, run = time.time(), Run(args, os.environ)
-                           ~~~^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 184, in __init__
-    self.profile, self.port, agent = profile_settings(env, name, self.home)
-                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 154, in profile_settings
-    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
-                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: invalid literal for int() with base 10: '92x2'
-exit=1
-$ ABX_HOME=<scratch> ABX_PORT='' abx snapshot   # main tree
-Traceback (most recent call last):
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/.venv/bin/abx", line 12, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 732, in main
-    t0, run = time.time(), Run(args, os.environ)
-                           ~~~^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 184, in __init__
-    self.profile, self.port, agent = profile_settings(env, name, self.home)
-                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 154, in profile_settings
-    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
-                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: invalid literal for int() with base 10: ''
-exit=1
-$ ABX_HOME=<scratch> ABX_PORT='9²22' abx snapshot   # main tree
-Traceback (most recent call last):
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/.venv/bin/abx", line 12, in <module>
-    sys.exit(main())
-             ~~~~^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 732, in main
-    t0, run = time.time(), Run(args, os.environ)
-                           ~~~^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 184, in __init__
-    self.profile, self.port, agent = profile_settings(env, name, self.home)
-                                     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
-  File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/abx/cli.py", line 154, in profile_settings
-    profile, port, agent = env.get("ABX_PROFILE", "~/.agent-chrome"), int(env.get("ABX_PORT", "9222")), "main"
-                                                                      ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-ValueError: invalid literal for int() with base 10: '9²22'
-exit=1
-$ ABX_HOME=<scratch> ABX_PORT='9²22' abx --profile work snapshot   # main tree
+[… 44 lines cut …]
 Traceback (most recent call last):
   File "/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v172/main/abx/.venv/bin/abx", line 12, in <module>
     sys.exit(main())

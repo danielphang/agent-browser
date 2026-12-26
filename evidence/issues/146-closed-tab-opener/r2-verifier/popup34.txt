@@ -1,0 +1,19 @@
+# #34 check (t_abx.py 'tab the page opened during wait --text is adopted by the next command'): did Chrome ever request the popup page?
+# command: grep -c '/waitpopup.html?popup=1' <run dir>/headers.jsonl, for each of this round's three integration runs
+integration-1.txt run dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-083604 #34=PASS popup=1 requests=1 waitpopup.html requests=1
+integration-2.txt run dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-084327 #34=FAIL popup=1 requests=0 waitpopup.html requests=1
+integration-3.txt run dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-090216 #34=FAIL popup=1 requests=0 waitpopup.html requests=1
+# history of the same check in other issues' evidence (git tree at HEAD): recent #163-#170 folders
+163-surrogate-output    2 FAIL    4 PASS 
+164-type-refuses-non-text    3 FAIL   12 PASS 
+166-challenge-once-per-document    1 FAIL   13 PASS 
+167-frame-shadow-text    2 FAIL    6 PASS 
+168-newtab-focus-checks    3 FAIL   10 PASS 
+169-mac-editing-commands    1 FAIL    5 PASS 
+170-type-appends    5 PASS 
+# this issue's earlier runs:
+146-closed-tab-opener/r1-coder/integration-1.txt:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wait exit=0 (5.6s) new tab=False; next snapshot exit=0
+146-closed-tab-opener/rf1-coder/integration.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (5.1s) new tab=False; next snapshot exit=0
+146-closed-tab-opener/r1-verifier/integration.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.4s) new tab=False; wait exit=0 (4.8s) new tab=False; next snapshot exit=0
+146-closed-tab-opener/r1-coder/integration.txt:PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.5s) new tab=False; wait exit=0 (5.1s) new tab=False; next snapshot exit=0
+integration-4.txt run dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261206-091040 #34=PASS popup=1 requests=1

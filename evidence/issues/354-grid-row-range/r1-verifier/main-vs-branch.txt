@@ -1,0 +1,60 @@
+$ python3 compare.py proof-main/results.jsonl proof-branch/results.jsonl
+== table.html fresh load v0
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e167]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e167]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html fresh load v1
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e766]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e766]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html fresh load v2
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e1365]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e1365]']
+   expected_before (page DOM): rows 1-30 of 500
+   expected_after (page DOM): rows 1, 64-92 of 500
+   snapshot_before: branch with ranges undone == main: True
+   snapshot_after: branch with ranges undone == main: True
+== table.html scrolled to the end 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- grid "Players" (rows 1, 472-500 of 500) [e1365]']
+   expected (page DOM): rows 1, 472-500 of 500
+== table.html text, --find Ada, --all 
+   exits main [0, 0, 0, 0] branch [0, 0, 0, 0]
+   all_grid: main ['- table "Season scoring" [e2010]', '- grid "Players" [e2168]'] | branch ['- table "Season scoring" [e2010]', '- grid "Players" (rows 1-30 of 500) [e2168]']
+   text: branch with ranges undone == main: True
+   find: branch with ranges undone == main: True
+== nested.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- grid "Orders" (rows 1-5, 900-902 of 100) [e2410]', '    - grid "Lines" (rows 900-902 of 1000) [e2417]']
+   snapshot: branch with ranges undone == main: True
+== kinds.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch ['- table "Ledger" (rows 1, 101-103 of 1000) [e2431]', '- grid "Unnumbered" (70 rows) [e2471]', '- grid "CellIndexed" (rows 7-8 of 40) [e2476]']
+   snapshot: branch with ranges undone == main: True
+== framed.html 
+   exits main [0, 0] branch [0, 0]
+   grid: main [] | branch []
+   snapshot: branch with ranges undone == main: True
+== cost big.html?count 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- table "Big" (rows 1-3001 of 3001) [e2544]']
+   snapshot wall s: main [0.484, 0.51, 0.498] | branch [0.572, 0.535, 0.54]; chars main [12022, 12022, 12022] | branch [12042, 12042, 12042]
+== cost big.html 
+   exits main [0] branch [0]
+   grid: main [] | branch []
+   snapshot wall s: main [0.484, 0.488, 0.493] | branch [0.493, 0.469, 0.476]; chars main [12018, 12018, 12018] | branch [12018, 12018, 12018]
+== cost twogrids.html 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- grid "Top" (rows 1 of 10) [e64577]']
+   snapshot wall s: main [0.479, 0.489, 0.459] | branch [0.55, 0.594, 0.535]; chars main [12012, 12012, 12012] | branch [12016, 12016, 12016]
+mismatches: 0
+[exit 0]

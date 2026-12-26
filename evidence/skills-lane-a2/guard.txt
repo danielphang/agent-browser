@@ -1,0 +1,19 @@
+$ ABX_IT_CDP_PORT=9222 uv run --project abx python stealth-check/t_abx.py
+scratch runs before:      358
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/lane-a2/stealth-check/t_abx.py", line 58, in <module>
+    assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: refusing CDP port 9222
+exit=1
+scratch runs after:      358
+$ ABX_IT_CDP_PORT=8773 uv run --project abx python stealth-check/t_abx.py   (inside default web range)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: refusing CDP port 8773
+exit=1
+$ ABX_IT_BASE=~/.agent-chrome/x uv run --project abx python stealth-check/t_abx.py
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ABX_IT_BASE is inside a real profile
+exit=1
+~/.agent-chrome/x not created
+Python listeners on 9222 or 8771 afterwards:        0

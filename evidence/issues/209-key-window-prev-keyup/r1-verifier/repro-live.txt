@@ -1,0 +1,22 @@
+[excerpt: 20 of 63 lines; full file: issues/209-key-window-prev-keyup/r1-verifier/repro-live.txt in the raw evidence folder, or that name plus .5e97ca2b50b7 (see slim.py); sha256 5e97ca2b50b7d6d5da9778cae89193d92c92433e722faa813a82a3fab3fa724d]
+start 2026-12-19 07:30:23  HEAD d7d42dca999cbedd1bd55e395e60946a7055639f
+$ uv run --project abx python evidence/issues/209-key-window-prev-keyup/r1-verifier/repro_v1_rv1.py <origin/main 31d5d8b6 stealth-check/t_abx.py, git archive copy> $TMPDIR/abx-209-repro 12
+branch harness /Users/dphang/dev/agent-browser-wt/issue-209/stealth-check/t_abx.py
+main harness   /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-tree/stealth-check/t_abx.py
+probe log      /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-209-repro/run-20261219-073023/probe.jsonl
+[… 43 lines cut …]
+check 113: exit=0 typed=True gap_prev_key_to_t0=367 ms first_own_key_after_t0=763 ms  main PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]  branch PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]
+check 114: exit=0 typed=True gap_prev_key_to_t0=361 ms first_own_key_after_t0=858 ms  main PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  branch PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]
+--- repeat 12 of 12; load { 4.61 4.94 5.11 }
+check 112: exit=0 typed=True gap_prev_key_to_t0=1615 ms first_own_key_after_t0=1025 ms  main PASS keys[:4]=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield')]  branch PASS keys[:4]=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield')]
+check 113: exit=0 typed=True gap_prev_key_to_t0=381 ms first_own_key_after_t0=930 ms  main PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]  branch PASS keys[:4]=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2')]
+check 114: exit=0 typed=True gap_prev_key_to_t0=402 ms first_own_key_after_t0=774 ms  main PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  branch PASS keys[:4]=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]
+
+tally (check, main, branch): count
+  ('112', 'PASS', 'PASS'): 12
+  ('113', 'FAIL', 'PASS'): 4
+  ('113', 'PASS', 'PASS'): 8
+  ('114', 'FAIL', 'PASS'): 4
+  ('114', 'PASS', 'PASS'): 8
+[exit 0]
+end 2026-12-19 07:31:56

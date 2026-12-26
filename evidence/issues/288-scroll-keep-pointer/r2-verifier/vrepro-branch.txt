@@ -1,0 +1,22 @@
+[excerpt: 20 of 310 lines; full file: issues/288-scroll-keep-pointer/r2-verifier/vrepro-branch.txt in the raw evidence folder, or that name plus .df4a4607a854 (see slim.py); sha256 df4a4607a85422d6a91954e47f196982615bc1cee8cae7473ea1c155b987b324]
+$ CODE=/Users/dphang/dev/agent-browser-wt/issue-288/abx bash vrepro.sh   (branch HEAD 07a60246)
+code: /Users/dphang/dev/agent-browser-wt/issue-288/abx   home: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v288r2/home-42f60b24
+715:                    or await self.tab.off_pane(*self.tab.mouse)):
+== A panes run 1: hover Result 3, scroll down 1500 twice
+$ abx hover e11
+[… 290 lines cut …]
+ok
+url=http://127.0.0.1:8841/panes.html?tag=k3 title=panes
+exit=0
+$ abx scroll down 1500
+ok
+url=http://127.0.0.1:8841/panes.html?tag=k3 title=panes
+exit=0
+list=0 rows=20 zoom=-6 mapwheels=16
+== F no saved pointer: keys.html, scroll down 2000
+$ abx scroll down 2000
+ok
+url=http://127.0.0.1:8841/keys.html title=keys
+exit=0
+scrollY=2000
+exit=0

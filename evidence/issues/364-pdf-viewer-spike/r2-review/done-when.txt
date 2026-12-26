@@ -1,0 +1,22 @@
+[excerpt: 20 of 86 lines; full file: issues/364-pdf-viewer-spike/r2-review/done-when.txt in the raw evidence folder, or that name plus .ad5b119b4bbc (see slim.py); sha256 ad5b119b4bbcc9376dfe7e4bc44c3402d089abb87ad0eb95187e2e6798a933e8]
+$ grep -c Browser r1-coder/run/chrome-version.txt; grep Browser r1-coder/run/chrome-version.txt
+ "Browser": "Chrome/159.0.8154.112",
+
+$ grep -n "^\$ abx\|^\[exit\|title=\|kiwis\|(current)" r1-coder/run/transcript.txt (Done-when 1: snapshot/text/wait --text after each click)
+1:$ abx open http://127.0.0.1:8872/pdflink.html
+[… 66 lines cut …]
+
+$ sed -n 1,9p REPORT.md (findings note)
+# Reading a PDF in Chrome's viewer: spike report (#364)
+
+## Findings
+
+No allowlisted call on a session abx attaches to today returns the PDF's text. The text sits in a third frame, the PDF
+content frame inside the viewer's `<embed>`, and abx has never attached to such a frame. The spike stopped at that
+attach, as the issue rules, so whether that frame's AX tree holds the text is not measured. The follow-up issue asks
+the owner to rule on the attach (#393, labels `enhancement`, `cuj`, `needs-user`). Today an agent sees the PDF's words
+only in `abx screenshot`, as pixels: both screenshots show both sentences.
+$ gh issue view 393 --json title,labels,state
+title: Let abx read a PDF's text in Chrome's viewer by attaching to the viewer's PDF content frame (owner to rule)
+state: OPEN
+labels: enhancement, needs-user, cuj

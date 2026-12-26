@@ -191,3 +191,71 @@ def test_tab_kept_open_by_leave_site_is_handed_to_the_user_not_reported_closed(h
     assert not any(l.startswith("closed tab:") for l in run.lines)
     assert run.tab.target_id == "B"
     assert json.loads(run.state_path.read_text())["targetId"] == "B"
+
+
+def command(home, argv, pages, guarded=()):
+    """Run one command against `pages` from the saved agent state; returns (run, `ok` or the Fail, cdp)."""
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(home), "ABX_PACE": "0"})
+    run.state = json.loads(run.state_path.read_text())
+    run.cdp = cdp = FakeCDP(pages, guarded)
+
+    async def go():
+        await run.attach()
+        try:
+            await getattr(run, "cmd_" + argv[0])()
+            return "ok"
+        except cli.Fail as e:
+            return e
+        finally:
+            await run.close()
+    return run, asyncio.run(go()), cdp
+
+
+def test_tab_that_closes_after_the_leave_site_hand_off_leaves_the_next_command_in_its_opener(home, monkeypatch):
+    """#146: `back` handed the tab to the user (exit 3: "Leave site?", or a close slower than its wait), and the tab
+    closed afterwards (the user chose Leave, or the close finished). The next command continues in the opener, not in
+    a new agent window. The hand-off message names both causes."""
+    async def no_wait(s):
+        pass
+    monkeypatch.setattr(cli.asyncio, "sleep", no_wait)
+    pages = [page("A"), page("B", opener="A")]
+    FakeTab.history = {"A": 2, "B": 0}
+    (home / "agents" / "main.json").write_text(json.dumps({"targetId": "A", "seen": ["A"]}))
+    run, _, _ = command(home, ["text"], pages)
+    assert run.lines[0] == "new tab: http://x/B"  # B, which A opened, became the agent's tab
+
+    _, err, _ = command(home, ["back"], pages, guarded={"B"})
+    assert err.code == 3 and "Leave site?" in str(err) and "slow" in str(err)
+    del pages[1]  # the user chose Leave
+
+    run, _, cdp = command(home, ["text"], pages)
+    assert run.tab.target_id == "A"
+    assert "closed tab: http://x/B" in run.lines
+    assert not cdp.sent("Target.createTarget")
+    assert json.loads(run.state_path.read_text())["targetId"] == "A"
+
+
+def test_back_goes_to_the_entry_before_the_current_one_as_the_history_stands_after_the_pacer_wait(home, monkeypatch):
+    """R106-1: a page can add history entries (an SPA's pushState) while `back` waits for its pacing turn. Back goes
+    to the entry before the current one as the history is then, not as it was before the wait."""
+    pages = [page("A"), page("B", opener="A")]
+    FakeTab.history = {"A": 2, "B": 1}
+    monkeypatch.setattr(cli.pace.Pacer, "before", lambda self, domain: FakeTab.history.update(B=3) or 0.0)
+    run, line1, cdp = back(home, "B", pages)
+
+    assert line1 == "ok"
+    assert cdp.sent("Page.navigateToHistoryEntry") == [({"entryId": 2}, "S-B")]
+
+
+def test_back_loads_nothing_once_the_page_went_back_on_its_own_during_the_pacer_wait(home, monkeypatch):
+    """R106-1: the entry is read again after the pacing wait. A page that goes back on its own meanwhile can reach the
+    oldest entry: then no entry is left that way, and abx loads none rather than another one, and closes no tab."""
+    pages = [page("A"), page("B", opener="A")]
+    FakeTab.history = {"A": 2, "B": 1}
+    monkeypatch.setattr(cli.pace.Pacer, "before", lambda self, domain: FakeTab.history.update(B=0) or 0.0)
+    run, line1, cdp = back(home, "B", pages)
+
+    assert line1 == "error: no previous page in this tab"
+    assert not cdp.sent("Page.navigateToHistoryEntry")
+    assert not cdp.sent("Page.close")
+    assert run.tab.target_id == "B"

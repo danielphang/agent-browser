@@ -1,0 +1,22 @@
+[excerpt: 20 of 198 lines; full file: issues/288-scroll-keep-pointer/r3-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .99cb32c1d32e (see slim.py); sha256 99cb32c1d32e0473a237bfbb6af2286886991fe670399a1a4e5fd8e78b2fc96a]
+$ git log -p --first-parent --no-merges cd129630..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www   (HEAD d60740b6)
+# merge commits on branch since cd129630:
+# removed or changed lines (lines starting with '-' not '---'):
+       0
+# added lines:
+[… 178 lines cut …]
++<div id=list></div>
++<div id=map></div>
++<script>
++ let wheels = 0;
++ for (let i = 1; i <= 20; i++) {
++   list.insertAdjacentHTML('beforeend', `<button>Result ${i}</button>`);
++   if (i === 5) list.insertAdjacentHTML('beforeend', '<input id=guests type=number aria-label=Guests min=1 max=20>');
++ }
++ const show = () => st.textContent = `list=${Math.round(list.scrollTop)} guests=${guests.value} mapwheels=${wheels}`;
++ list.addEventListener('scroll', show);
++ addEventListener('input', show);
++ map.addEventListener('wheel', e => { e.preventDefault(); wheels++; show(); }, {passive: false});
++</script>
++<script src=probe.js></script>
++</body>

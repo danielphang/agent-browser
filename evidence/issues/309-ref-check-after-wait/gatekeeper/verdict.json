@@ -1,0 +1,43 @@
+{
+  "stage": "09-gatekeeper",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaf prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 309; gh pr view 422",
+    "every verdict.json under evidence/issues/309-ref-check-after-wait; rvf1-verifier/unit.txt, tests-diff.txt, report-tables-match.txt; r2-review/unit.txt, tests-diff.txt, probe-upload-page-ref.txt; r1-verifier/red.txt, green.txt, main-vs-branch.txt",
+    "abx/abx/cli.py act and check_ref; abx/tests/test_stale_ref.py ACTS; abx/abx/pace.py Pacer.before",
+    "git show --remerge-diff of the merge of origin/main -- abx/tests stealth-check/t_abx.py"
+  ],
+  "checks": [
+    {
+      "name": "gates: every round's verdict.json gives pass or pass-with-fixes; the last verifier (rvf1-verifier) passes and the last reviewer (r2-review) gives pass-with-fixes with one should-fix about REPORT.md text, no blocking finding and no failed check",
+      "result": "pass",
+      "evidence": "gates.txt"
+    },
+    {
+      "name": "spot check: the raw files the last verifier and reviewer cite say what their verdicts claim, and the issue's Done-when files (red, green, main-vs-branch) say what REPORT.md states",
+      "result": "pass",
+      "evidence": "spot-check.txt"
+    },
+    {
+      "name": "full unit suite after git merge origin/main (DECISIONS.md conflict, both sides appended; kept both): 1047 passed, exit 0",
+      "result": "pass",
+      "evidence": "rebased-tests.txt"
+    },
+    {
+      "name": "tests-untouched: the branch's own commits change no test line after the tests commit 910bdf48; the merge commit's remerge-diff changes no test line; the tests commit adds 72 lines and removes none, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py on the merged branch, focus checks included",
+      "result": "not-exercised",
+      "evidence": "not run: the merge rule's test gate is the local unit suite, and the screen is locked now (com.apple.loginwindow frontmost), so the focus checks would not run. The integration runs at 6e1a0b43 and 17485f0d (r1-coder/integration.txt, r1-verifier/integration.txt) ran the same abx code as the branch side of the merge: 267 PASS, 0 FAIL, 12 not exercised for the locked screen"
+    }
+  ],
+  "findings": [],
+  "summary": "Merge rule holds. No blocking finding or failed check in the last verifier and reviewer verdicts; the reviewer read the final code diff (the merge of origin/main changes only DECISIONS.md on this branch's side); 1047 unit tests pass after the merge; REPORT.md proves the Done-when with the unit red/green runs and the real-Chrome page run. The review's should-fix (R2-1) concerned REPORT.md text, which this round rewrote; the empty .log files (R2-4) are deleted; three nits go to follow-up #424."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 671 lines; full file: issues/283-date-field-type/rvf1-verifier/recheck.txt in the raw evidence folder, or that name plus .ce4076382a45 (see slim.py); sha256 ce4076382a45f6089c82f9c5157dbc0908cbf0d3bf80b7ff853ca5206463908a]
+# HEAD 4c553f91; python3 recheck.py <wt>/abx www 3
+
+### trip.html run 1: SKILL recipe on 'Depart', want 2029-05-12
+$ abx open http://127.0.0.1:8793/trip.html
+[exit 0]
+[… 651 lines cut …]
+  - spinbutton "Year Year" = "2030" (focused) [e210]
+  - button "Show date picker Show date picker" [e201]
+- textbox "Notes" [e189]
+
+ROW {"page": "stretch.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+
+RESULTS
+{"page": "trip.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "trip.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "trip.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 2, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+{"page": "stretch.html", "run": 3, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2030-12-07", "got": "2030-12-07", "before_field_unchanged": true}
+SET-AS-WANTED 6/6
+exit=0

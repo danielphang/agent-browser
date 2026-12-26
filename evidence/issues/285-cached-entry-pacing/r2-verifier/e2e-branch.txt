@@ -1,0 +1,22 @@
+[excerpt: 20 of 71 lines; full file: issues/285-cached-entry-pacing/r2-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .d636ca01a1f7 (see slim.py); sha256 d636ca01a1f73651f6ae7a1190e6a534e0ca3c53f24f999ce23ce9b6ecf615ea]
+$ python3 ../r1-coder/repro/e2e.py /Users/dphang/dev/agent-browser-wt/issue-285   # branch, Tue Dec  8 14:39:33 PST 2026
+tree: /Users/dphang/dev/agent-browser-wt/issue-285 c19571e9 | abx/abx/cli.py sha1: 0cf5ba9a6e2d
+
+# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
+$ abx open http://[::1]:8842/busy   [exit 0, 1.2s]
+[… 51 lines cut …]
+$ abx click e20   [exit 0, 2.3s]
+   out: ok
+   out: url=http://[::1]:8842/ok2-ns title=list
+   server hits during click: []
+   pacing.json: {'next (s from now)': {'::1': 6, 'x.localhost': -26}, 'backoff': {'::1': 1}}
+
+# S4. a fresh empty-body 429 (Chrome's own error page, transferSize 0): must still hold ::1
+   (test) hold on ::1 lifted; backoff kept: {'::1': 1}
+$ abx open http://[::1]:8842/empty-ns   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8842/empty-ns title=[::1]
+   out: backoff: HTTP 429 from ::1; the next act there waits 243s
+   server hits during open: ['/empty-ns']
+   pacing.json: {'next (s from now)': {'::1': 243, 'x.localhost': -27}, 'backoff': {'::1': 2}}
+exit 0

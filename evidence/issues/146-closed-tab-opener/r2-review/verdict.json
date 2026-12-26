@@ -1,0 +1,51 @@
+{
+ "stage": "issue-146-review",
+ "round": 2,
+ "role": "code-reviewer",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+  "gh issue view 146 --comments; gh pr view 232 (live body, after rvf1)",
+  "git diff origin/main...HEAD (code, tests, docs, probe pages); origin/main 826c34a == merge-base, no merges on the branch",
+  "abx/abx/cli.py 198-300 (main, close, attach, act), 320-370 (adopt_new_tab, switch_to, remember, to_opener, settle), 396-411 (check_status), 704-745 (cmd_back, close_to_opener)",
+  "abx/abx/page.py TabClosed, Tab.send, Tab.read, Tab.location; abx/abx/cdp.py; abx/abx/pace.py Pacer.response; abx/abx/chrome.py pick_new_tab",
+  "abx/tests/test_tab_closes.py, test_tabs.py and test_back_close.py additions",
+  "DECISIONS.md #146 entries, DESIGN-abx.md agent-target/closed-tab/back bullets, TELLS.md B11, skills/browser/SKILL.md 90-95, 105-112, 211-216, 234-242",
+  "r1-review/verdict.json, rvf1-verifier/verdict.json, r2-verifier/integration-4.txt, r2-verifier/main-vs-branch.txt, r2-verifier/repro-branch.txt"
+ ],
+ "checks": [
+  {"name": "unit suite at HEAD 17dd04e: 604 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+  {"name": "tests-untouched diff vs tests commit 3d15ce5 (first-parent, no merges, 0 merge commits): the only removed/changed test line is t_abx.py check 132 (3fc62ab), ruled Accepted by the r1 verifier in DECISIONS.md '#146 test-change ruling'; a406ec4 adds lines only", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue Done-when proof, raw files opened (not rerun; no code/test/doc change since 03e490d, code-since-03e490d.txt): t_abx.py #146 checks 128/129 PASS (closing click 1.0 s, `closed tab:` + opener url=, next snapshot opener with picked seat and notes, no page added; late close continues in the opener), 132 PASS / 0 FAIL; unit cases opener / no opener / chain present and green", "result": "pass", "evidence": "done-when-excerpt.txt"},
+  {"name": "main-vs-branch regression run, raw file opened (not rerun, same code): closing click main 26.19 s settle timeout + about:blank next snapshot, branch 1.12 s closed tab: + opener url=", "result": "pass", "evidence": "done-when-excerpt.txt"},
+  {"name": "integration run (t_abx.py) rerun by this role", "result": "not-exercised", "evidence": "reviewer role: browser behaviour unchanged since r2-verifier/integration-4.txt at identical code (code-since-03e490d.txt is empty)"}
+ ],
+ "findings": [
+  {
+   "id": "R2-1", "severity": "should-fix", "lens": "correctness",
+   "location": "abx/abx/cli.py:298 (act: check_status(doc)) with cli.py:364 (settle: return await self.to_opener()) and cli.py:400-411 (check_status)",
+   "claim": "When the act's tab closes during settle, abx switches to the opener and act then runs check_status(doc) with `doc` read from the CLOSED tab before the action. The opener's document identity always differs, so check_status treats the opener's old document as one this act loaded: it prints the opener's original HTTP status (SKILL.md:95 tells the agent `HTTP 404` means the act's page returned an error), logs it as the act's `status` in actions.jsonl, and feeds it to Pacer.response, which on 429/503 holds the domain again and on any other status clears the backoff streak of the popup's domain (pace.py:126-144; inferred from code, the repro runs with pacing off). Reproduced with the PR's own fake Chrome, only the opener's responseStatus set to 404: branch prints `ok / closed tab: … / url=…seat / HTTP 404` and logs status 404; main on the same script prints no HTTP line and logs status null. DESIGN-abx.md ('challenge and status checks there') reads as intended, but check_status's contract is 'If the act loaded a new document'.",
+   "evidence": "repro-status-branch.txt (OUT line ends \"HTTP 404\"; ROW status 404), repro-status-main.txt (no HTTP line; status null), repro_status.py",
+   "reproduced": true,
+   "fix": "Run check_status only when the act ends on its starting tab or on a tab it adopted (one not in `before`): e.g. keep `start = self.tab.target_id` and guard line 298 with `if self.tab.target_id == start or self.tab.target_id not in {t['targetId'] for t in before}`. Add an additive test like repro_status.py (opener served 404, closing press, no `HTTP 404` line). Keep the challenge check on the opener."
+  },
+  {
+   "id": "R2-2", "severity": "nit", "lens": "docs",
+   "location": "skills/browser/SKILL.md:240-242",
+   "claim": "Carry-over of r1 R146-3, still open: SKILL.md says `error: this tab closed; …` means the tab closed while abx was reading it (wait/snapshot). The same error also ends an act whose action all arrived: `type`/`scroll` with no settle (DECISIONS.md '#146 rf1' Residuals) and a click whose adopted tab closes before ready_tab (adopt_new_tab cli.py:333 runs outside act's inner `except TabClosed`, so it reaches Run.main). An agent may retry an action that happened.",
+   "evidence": "SKILL.md:240-242; DECISIONS.md '#146 rf1' Residuals bullet; cli.py:283-290 vs 333",
+   "reproduced": false,
+   "fix": "Add to that SKILL.md entry: 'after an act it may have happened: snapshot to check before repeating it'."
+  },
+  {
+   "id": "R2-3", "severity": "nit", "lens": "minimize-reader-load",
+   "location": "abx/abx/cli.py:337 (switch_to)",
+   "claim": "Carry-over of r1 R146-2, still open: switch_to fetches Target.getTargets only to look up the info for `tid`, although each caller already holds a fresh list (attach 254, adopt_new_tab's `after`, to_opener 352, close_to_opener 721). One more browser round-trip per tab switch and a second source for the same fact.",
+   "evidence": "cli.py:254, 325, 337, 352, 721",
+   "reproduced": true,
+   "fix": "Pass the caller's info dict into switch_to and call remember(info); delete the extra getTargets."
+  }
+ ],
+ "summary": "Whole-diff review of PR #232 at 17dd04e (code unchanged since 03e490d; origin/main 826c34a is the merge-base, no merges). The fix is correct on the paths traced: TabClosed only for -32001 on the page's own session; settle continues in the opener and the act ends ok; a TabClosed before settle switches and never says ok; attach continues in an open opener, opens a window only when none is left; the chain works through each opener's own openerId; old state files fall back to main's behaviour. No new CDP method or page-visible call. Docs (SKILL.md, DESIGN-abx.md, TELLS B11, DECISIONS.md) match the code; R146-1 (PR body V146-3) is fixed in the live body. Tests drive cli.main/Run against fake Chrome and assert output, exit codes, saved state and methods Chrome received: behavioural. One new should-fix, reproduced: after a self-closing tab the act reports the opener's old HTTP status as its own (HTTP 404 line, logged status, pacer streak), which main does not print. Two r1 nits remain open. Unit 604 pass here; Done-when and main-vs-branch evidence opened and match."
+}

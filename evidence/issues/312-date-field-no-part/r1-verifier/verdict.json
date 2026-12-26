@@ -1,0 +1,27 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 312",
+    "git diff origin/main..HEAD (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, stealth-check/t_abx.py, stealth-check/www/hiddendate.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/page.py STYLE_JS, Tab.hidden, _parts, Tab.first_part",
+    "abx/abx/cli.py Run.act, Run.cmd_type",
+    "stealth-check/www/probe.js (posts every 1 s)",
+    "evidence/issues/312-date-field-no-part/REPORT.md",
+    "evidence/issues/312-date-field-no-part/r1-coder/repro/repro.py, main-vs-branch.txt, red.txt, red-hidden-field.txt, tests-untouched.txt, integration/integration.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at 3eb7e9ec: 1016 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 3eb7e9ec, lane A (CDP 9335, web 8771, ABX_IT_BASE=$TMPDIR/abx-it-312v), screen locked, load 3.83: 256 PASS, 0 FAIL, 11 not exercised, exit 0", "result": "pass", "evidence": "integration/integration.txt"},
+    {"name": "focus and frontmost checks of the integration run (11 NOT-EXERCISED lines, each `screen locked (frontmost=loginwindow)`)", "result": "not-exercised", "evidence": "screen locked: integration/screen-state.txt shows com.apple.loginwindow frontmost"},
+    {"name": "issue proof, integration check 258 (integration.txt line 183): hiddendate.html Trip date and Trip time each exit 1 `cannot type into <ref> (date or time field shows no part)`, no mousemove, mousedown or key, values stay 2027-01-02 and 10:05", "result": "pass", "evidence": "integration/integration.txt"},
+    {"name": "issue proof, the issue's own reproduction re-run by the verifier (coder's repro.py, hidden-parts.html, 3 fresh loads): on main Noedit date/time, Noparts date and Unseen date print ok with 1 mousedown and 13-14 keydowns and keep the value; on the branch each exits 1 with the refusal, 0 events, value kept", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main vs branch regression, 3 fresh loads per field on 17 fields (issue-repro and edge pages): the branch matches main where main worked (Shown date, Ink date with transparent text color, Zerow date with a 0-width datetime-edit, Readonly date, Gone date); refuses with 0 events where main printed ok and kept the value (Wrap date, Noedit month, week and datetime-local, Far date 1600 px down, Framed date in an iframe); refuses Clear date and Faint date (parts at opacity <= 0.1) where main printed ok and set 162029-01-02 in 2 of 3 runs each", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests-untouched: against tests commit d9a47551 the tests diff adds 11 lines and removes none; commit 24d7486d changes 2 docstring lines of a case added after the tests commit, ruled in DECISIONS.md by this verifier; no merge commits; test_allowlist.py untouched; no CDP method string added in abx/abx", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [],
+  "summary": "The issue's Done-when holds at 3eb7e9ec. On every local page where main printed ok and left the date unchanged, the branch exits 1 with `cannot type into <ref> (date or time field shows no part)` and the page sees no mousemove, mousedown or keydown. That covers date, time, month, week and datetime-local, plus a field below the fold and one in an iframe (main-vs-branch.txt). The branch types like main where main worked: a shown field, transparent text color, and a 0-width datetime-edit. A hidden field still gets `not clickable (hidden)`. Parts at opacity 0.1 or less are refused; on those, main set 162029-01-02 in 2 of 3 runs, and DECISIONS.md records the choice. No new CDP method and no page script, so no new tell. Unit suite 1016 passed. Integration 256 PASS, 0 FAIL; its 11 focus checks were not exercised because the screen was locked. The verifier ruled the one changed test docstring in DECISIONS.md. No findings."
+}

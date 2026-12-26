@@ -38,7 +38,8 @@ final report.
 
 Do not do, and do not wait for — label the issue `needs-user`, record the question, move on: a real website beyond
 the acceptance budget or any new external site or service; credentials, logins, personal data; anything touching
-the everyday Chrome or its profiles; deleting anything not re-derivable (unpushed work, evidence, the agent profile);
+the everyday Chrome or its profiles; deleting anything not re-derivable (unpushed work, evidence, the raw evidence
+folder, the agent profile);
 force-push or history rewrite on any pushed branch (on `main`, undo with a revert commit); changes to this skill, `gate.py` or
 `.claude/settings*.json` (proposed as a diff in the ledger, applied only after an independent reviewer accepts it —
 see "Learning").
@@ -72,8 +73,11 @@ issue, continue. The final report lists these commands as one block.
 
 ## Project rules (every agent's brief includes these)
 
-- Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q`. Integration:
-  `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page).
+- Python via `uv` only; never pip. Unit tests: `cd abx && uv run pytest -q -n 12`. A failure there is rerun
+  without `-n`: the serial result decides, and a test that fails only in parallel becomes an issue. Integration:
+  `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page on 8771).
+  Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871
+  ABX_IT_BASE=$TMPDIR/abx-it-a2`. Lane B never runs it.
 - All iteration happens against the local probe (`stealth-check/`). A real website is used only in an acceptance
   run, at most 2 per task, never to "check something" mid-build. New external sites need the user's OK.
 - Never touch the user's everyday Chrome or its profiles. The agent Chrome (`~/.agent-chrome`, port 9222) is for
@@ -102,7 +106,18 @@ evidence/
       verdict.json                 per references/verdict.schema.json
       *.txt *.jsonl *.png          raw outputs the verdict points at
     REPORT.md                      the evidence report: proof it works, checks table, unproven items
+    MANIFEST.tsv                   written by slim.py: the files it moved out of git or cut to an excerpt
 ```
+
+**Raw files stay out of git.** Save raw output in the round folder, then run
+`python3 ${CLAUDE_SKILL_DIR}/scripts/slim.py evidence/issues/<N>-<slug>` before every commit, and commit everything
+it changed, `MANIFEST.tsv` included. It moves each round's subfolders and every file over 100 KB to the raw folder
+(`<main checkout>-evidence/`, beside the main checkout and shared by every worktree), cuts a log over 60 lines to an
+excerpt that keeps its FAIL, NOT-EXERCISED, focus-check and summary lines, and lists both kinds in `MANIFEST.tsv`.
+A verdict cites the same path either way: `gate.py` counts a moved file while the raw folder holds it unchanged.
+A cited file missing from its round folder is at `<main checkout>-evidence/<its path below evidence/>`; the issue's
+`MANIFEST.tsv` lists it, and an excerpt's first line gives the full file's path. A reader on GitHub sees only what
+is committed, so quote the lines that prove a claim in `REPORT.md`. Never delete from the raw folder.
 
 `REPORT.md` is for the user and for you: what changed, then a `| check | result | evidence file |` table where
 every row links a raw file, then what is unproven or `not-exercised`. It is a committed evidence file; the PR description is a
@@ -122,6 +137,12 @@ says what the verdict claims; write the ledger line.
 (b) abx reports success for something that did not happen or happened to a different element; (c) the issue's own
 Done-when proof fails; (d) a new automation tell or a CDP method off the allowlist; (e) a test line removed or
 changed after the tests commit with no ruling in `DECISIONS.md`. Anything else worth changing is `should-fix`.
+When a PR's only blocking finding is one (a) finding that falls under no other class, it is `should-fix` if both
+runs of its reproduction, on the commit being merged, show: the same exit code, `url=`, value in every field of the
+page, and pressed element (or none in both runs); no false line in the branch's stdout or stderr; no input event
+reaching the page from the branch beyond those from main; and the branch at most 10 s slower. Save both runs and
+quote each compared line from both, with its path, in `DECISIONS.md`. The gatekeeper opens both runs before merging.
+A PR gets this once.
 A defect's reproduction is the finding's `evidence`, not a `check`. `checks` are only what must hold for any merge:
 unit suite, integration run, tests-untouched diff, the issue's proof, the main-vs-branch regression run.
 
@@ -133,15 +154,22 @@ commits) plus `git show --remerge-diff <merge-commit> -- abx/tests stealth-check
 resolution). Test lines main changed are not this PR's changes; a removed or changed test line in a conflict
 resolution is ruled like any other.
 
+**Integration flakes.** Save `sysctl -n vm.loadavg` beside `screen-state.txt` for each integration run. Repeat a FAIL
+that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too.
+0 of 3 failing is a flake, not a finding: comment on the check's open flake issue with the lane and load average, or
+return a proposed issue `t_abx.py flake: <check>` when it has none. Otherwise it is a finding.
+
 **Merge rule.** Squash-merge when all hold: (1) no open `blocking` finding and no failed check in the last verifier
 and last reviewer verdicts; (2) a reviewer has read the final diff — if the verify loop reached its cap with only
 `should-fix` open, run one reviewer round before deciding; (3) the full unit suite is green on the branch after `git merge origin/main` (conflicts resolved keeping both
 intents; non-trivial conflict → left open),
-run locally on macOS, saved as `rebased-tests.txt` (CI on Ubuntu is advisory; one safety test only runs on macOS);
-(4) `REPORT.md` exists and its table proves the Done-when. Before a loop cap, `should-fix` goes to a fix wave. At
-the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merge: first file ONE follow-up issue
-(`Follow-up to #N: …`; each finding's id, claim, evidence path, suggested fix), cite its number under "Deferred" in
-`REPORT.md` and the PR body, and record the deferral in `DECISIONS.md`. A `blocking` finding at the cap → draft PR,
+run locally on macOS, saved as `rebased-tests.txt` (this local run is the only test gate; GitHub Actions runs only when started by hand);
+(4) `REPORT.md` exists and its table proves the Done-when; (5) after `git merge origin/main`, `slim.py --check` on
+every `evidence/issues/` folder the PR changes exits 0. Before a loop cap, `should-fix` goes to a fix wave. At the cap, open `should-fix`, `nit` and `not-exercised`
+items do not stop the merge. Nits go under "Nits" in `REPORT.md` and into no issue. When a `should-fix` item is open,
+or a `not-exercised` item other than the focus checks a locked screen forces, first file ONE follow-up issue
+(`Follow-up to #N: …`; each such finding's id, claim, evidence path, suggested fix), cite its number under "Deferred"
+in `REPORT.md` and the PR body, and record the deferral in `DECISIONS.md`. A `blocking` finding at the cap → draft PR,
 `POSTMORTEM.md`, issue comment (Abandon).
 
 ## Issue mode (one issue → one PR)
@@ -157,15 +185,16 @@ the cap, open `should-fix`, `nit` and `not-exercised` items do not stop the merg
    under Gates).
 5. **Verifier** (fresh agent) tries to break it and produces the **proof**: exercises the real behaviour (local probe
    page, throwaway Chrome), saves raw output. Round 1 hunts for paths the tests miss. Rounds 2 and later check only
-   the given findings, a regression run and the fix wave's own diff; anything new and non-blocking they find goes
-   on the follow-up list and does not fail the round. Fail → back to 4 (loop cap 3).
+   the given findings, a regression run and the fix wave's own diff; a new `should-fix` goes on the follow-up list
+   and a new `nit` stays in the verdict; neither fails the round. Fail → back to 4 (loop cap 3).
 6. **Reviewer** (fresh agent) reads the diff: correctness, readability, deletions preferred, docs (`SKILL.md`,
-   `README.md`) updated when behaviour changed. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
+   `README.md`) updated when behaviour changed, prose written per `dev-skills/crisp-writing/SKILL.md`. `blocking`/`should-fix` → coder fixes, verifier re-checks only those
    findings plus a regression run.
 7. **Acceptance** only when the issue changes what an agent using the skill experiences on real sites, and only with
    the real-site budget: a naive agent that reads only `skills/browser/SKILL.md` runs a task from `ACCEPTANCE.md`.
-8. **Report, PR, merge.** Write `REPORT.md`, commit evidence with the change, push, open the PR: title,
-   `Closes #N`, the report, and "Decisions made without you". Merge under the merge rule (Gates); the user reviews
+8. **Report, PR, merge.** Write `REPORT.md`, run `slim.py`, commit evidence with the change, push, open the PR: title,
+   `Closes #N`, the report, and "Decisions made without you". Write the report and PR text per
+   `dev-skills/crisp-writing/SKILL.md` (add no facts). Merge under the merge rule (Gates); the user reviews
    merged PRs afterwards and can revert any.
 
 Tier scaling: *small* = coder (test first) → verifier → one reviewer. *standard* adds the test-writer.
@@ -195,8 +224,9 @@ runs) → 9 outcome → 10 retro. Role briefs: `references/roles.md` (read its `
    then large ones. Post the planned order to the user (step 0).
 2. Run Issue mode for each, one PR per issue, until `--max` issue attempts (default 20, carry-overs included;
    `merge-refused` and `blocked` outcomes don't count) or the backlog is empty. Work issues one at a time on `main`
-   unless two touch disjoint files — then they may run in parallel worktrees. Only one lane may run
-   `stealth-check/t_abx.py` at a time (fixed ports).
+   unless two touch disjoint files — then they may run in parallel worktrees. Lanes A and A2 may each run one
+   `stealth-check/t_abx.py` at a time, on their own ports and scratch folder (`ABX_IT_CDP_PORT`, `ABX_IT_WEB_PORT`,
+   `ABX_IT_BASE`); lane B never runs it.
 3. Merging follows the merge rule under Gates; it keeps later PRs from conflicting.
 4. **New problems found along the way:** fix inline only if it is inside the current issue's scope and small
    (it would have been part of a correct fix anyway). Otherwise it becomes a new issue (title, what you saw, evidence

@@ -1,0 +1,22 @@
+[excerpt: 20 of 119 lines; full file: issues/273-wait-text-whitespace/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .486cbb8dc906 (see slim.py); sha256 486cbb8dc906ac4a437026568ca3557d9d5bea269256e4e0610fac6c9a6ddca8]
+$ uv run --project abx python /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/repro.py <worktree> <scratch>  # code = branch: tests commit 67ce3d98 + uncommitted fix in abx/abx/cli.py; same script and page as repro-main.txt
+git HEAD: 67ce3d98263de4e9a3c64641cb1e0539a255a563
+$ abx 'open' 'http://127.0.0.1:8781/spaces.html'
+[exit 0] [1.28s]
+--- stdout
+[… 99 lines cut …]
+--- stdout
+ok
+warning: the Chrome on port 9347 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-201622/profile, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-202044/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+url=http://127.0.0.1:8781/spaces.html title=Spaces
+--- stderr
+
+$ abx 'wait' '--text' 'Price: $46' '--timeout' '2'
+[exit 1] [2.32s]
+--- stdout
+error: timeout: text 'Price: $46' not on the page after 2 s
+warning: the Chrome on port 9347 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-201622/profile, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-202044/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273/run-20261207-202044/home/runs/2026-12-07/202049-wait.png
+--- stderr
+
+[exit 0]

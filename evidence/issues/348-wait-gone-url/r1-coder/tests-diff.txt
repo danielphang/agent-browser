@@ -1,0 +1,22 @@
+[excerpt: 20 of 88 lines; full file: issues/348-wait-gone-url/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .2fadc6af6328 (see slim.py); sha256 2fadc6af6328d1212a2b719c3c96990ae325e5e3f75c8e882a3518cbfa5bffc5]
+$ git diff 7b87118a -- abx/tests stealth-check/t_abx.py   (7b87118a = first tests commit; HEAD 4a15322e)
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index 5862cc47..e9d97c32 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+[… 68 lines cut …]
++                               and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
+                                for r in runs),
+           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
+           f"wait began before the push)", "#348 wait --url")
+
+$ git diff 7b87118a -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   (removed or changed test lines)
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+
+$ git log --oneline 7b87118a~1..HEAD
+4a15322e feat(wait): --gone and --url (#348)
+c69d5554 test(#348): time the wait --url check from the page's pushState
+b0a44bbc tests for #348: a wait's action-log row names only its option
+2615488a tests for #348: wait --gone and listed frames
+7b87118a tests for #348: wait --gone and --url

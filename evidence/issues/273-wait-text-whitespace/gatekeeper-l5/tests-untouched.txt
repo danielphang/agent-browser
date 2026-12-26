@@ -1,0 +1,22 @@
+[excerpt: 20 of 66 lines; full file: issues/273-wait-text-whitespace/gatekeeper-l5/tests-untouched.txt in the raw evidence folder, or that name plus .2515ff80b3de (see slim.py); sha256 2515ff80b3de49b59df2167a6d115745f5bbfc716e7c3e955d6e734fbf4029a3]
+# head 53596f7bea2a00599eb47958f56add1e93201ef3; tests commit 67ce3d98
+$ git log --first-parent --no-merges --format=%h 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py  (per commit: removed/changed lines)
+== b04b7bb4 test(wait): a space typed at the edge of the wanted string is kept (#273 RV2-1)
+removed-lines=0
+== d8783c10 test(slow_page): the fake finds wait's string wherever the expression puts it (#273)
+[… 46 lines cut …]
+           f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
+           f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
+
+$ grep -n rulings in DECISIONS.md
+2258:  changed line in 2a11bfc2: the FakeChrome reader finds wait's string with `\.includes\(("…")` and no longer requires
+2265:  2a11bfc2 together with 319efa6a.
+2267:  changed lines in d8783c10. Main's #235 fake Chrome answered wait's expression only when it starts with
+2274:  no `.includes(` of its own, so the first one is wait's. No assertion changed. Undo: revert d8783c10 together with
+2277:  resolution in merge eca30258. The #273 check name moves from `ALL_CHECKS[176]` to the end of the list, and
+== merge 135bfa6e (origin/main b99fa780): git show --remerge-diff 135bfa6e -- abx/tests stealth-check/t_abx.py
+[end; empty = no conflict resolution in test files]
+
+== ALL_CHECKS[230] at 135bfa6e:
+"wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps apart, and two table cells' text joined by a space (#273)"
+len 231

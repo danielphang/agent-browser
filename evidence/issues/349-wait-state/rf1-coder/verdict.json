@@ -1,0 +1,47 @@
+{
+  "stage": "06-code-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 349 (no comments); gh pr view 446",
+    "evidence/issues/349-wait-state/INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/stale-now/output.txt, repro.py, bigen.html, r1-coder/bench/bench.py, summary.txt",
+    "abx/abx/cli.py cmd_wait; abx/tests/test_wait_state.py; DESIGN-abx.md wait --ref paragraph; TELLS.md B14; DECISIONS.md #349"
+  ],
+  "checks": [
+    {
+      "name": "red run: the two new unit cases (0.2 s reads, the node changes 0.5 s before a 3 s timeout) fail at 579abe9f + the tests: the enabled wait exits 1, the expanded wait's timeout names `(disabled)`; the other 49 pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite with the fix (cli.py as committed in 0eb31ec2): 1169 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: since the tests commit bc9226a3, abx/tests and t_abx.py gain 19 lines and lose 0 (git log -p --first-parent --no-merges shows no removed line); no merge commits, so no test line needs a ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 0eb31ec2, lane ports 9341/8781, screen locked (load 8.98 at start): 299 PASS, 0 FAIL, 23 not exercised, exit 0. The issue's proof, checks 299 to 302: the three waits began 1.6 to 3.2 s before the page's logged change and exited 0 69 to 357 ms after it, 3 of 3 fresh loads; timeouts exit 1 naming the state; a ref from before a reload is refused by wait --ref and click; the probe counts no input during the waits",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "TELLS B14, no larger tell: worker-tick gaps on a 16 000-element page during a 12 s wait (r1-coder/bench/bench.py, 3 fresh loads): wait --ref 1.6 to 2.1 s in 2 or 3 gaps, the two read gaps 761 to 926 ms (r1: 1.8 to 2.0 s); wait --text 0 to 305 ms",
+      "result": "pass",
+      "evidence": "bench/summary.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [],
+  "summary": "Fix wave for r1-verifier V1 (should-fix): on a big page the paced AX read was scheduled past the deadline, so a change shortly before the timeout was missed and the timeout named a stale state. Reproduced in unit tests first (two new cases, red.txt), then fixed in cmd_wait with two lines: the read that would be the last paced read before the timeout now comes at the timeout. The verifier's min(end, ...) also passed the new cases, but it read the tree 0.6 s after the read before it and failed the existing stall-bound test (min-end-tried.txt), so it was not used; DECISIONS.md '#349 rf1' records why and the costs. On real Chrome the verifier's own repro (16 000-element page, Continue enabled about 3 s before an 8 s timeout) now exits 0 in 3 of 3 loads, 3.8 to 4.0 s after the change, where r1 exited 1 naming (disabled) (stale-now/output.txt). The TELLS B14 stall of a 12 s wait is 1.6 to 2.1 s (r1: 1.8 to 2.0 s), and the docs now state the two read gaps and the third gap separately, which also covers nit V2. Unit 1169 passed; integration 299 PASS, 0 FAIL; test lines since bc9226a3 are additions only. DESIGN-abx.md, TELLS.md B14, DECISIONS.md, the cmd_wait docstring and REPORT.md state the new rule. Nits V3 and V4 are left as they are."
+}

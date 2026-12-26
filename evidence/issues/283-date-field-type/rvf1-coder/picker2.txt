@@ -1,0 +1,22 @@
+[excerpt: 20 of 216 lines; full file: issues/283-date-field-type/rvf1-coder/picker2.txt in the raw evidence folder, or that name plus .8c7e8d315fa7 (see slim.py); sha256 8c7e8d315fa7e84f66cea2bd7409ec6173d39a3429660ab88646f2c478188311]
+# branch 50f8fb70; www=r1-verifier/edge/www
+
+### click the field's ref, then press ['ArrowRight', 'Enter']
+$ abx open http://127.0.0.1:8792/edge.html
+[exit 0]
+[… 196 lines cut …]
+url=http://127.0.0.1:8792/edge.html title=edge dates
+
+$ abx press ArrowUp
+[exit 0]
+ok
+url=http://127.0.0.1:8792/edge.html title=edge dates
+
+$ abx snapshot --all --find Stretch date
+[exit 0]
+ok
+http://127.0.0.1:8792/edge.html · edge dates
+- Date "Stretch date" = "2027-02-03" [e244]
+
+VALUE 2027-02-03
+exit=0

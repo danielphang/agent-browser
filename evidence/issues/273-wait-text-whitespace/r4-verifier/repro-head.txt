@@ -1,0 +1,22 @@
+[excerpt: 20 of 733 lines; full file: issues/273-wait-text-whitespace/r4-verifier/repro-head.txt in the raw evidence folder, or that name plus .bd328a2d574a (see slim.py); sha256 bd328a2d574aabeee8e3243e6098dd6dd75e272da895a079b7844d8886cd0009]
+$ uv run --project <export of head fbb7c19e>/abx python repro.py <export of head>/abx <www: head stealth-check/www + r1-verifier/edges*.html + r2-verifier/literal.html + c2-coder/spots.html> <scratch> head
+Using CPython 3.13.13
+Creating virtual environment at: head/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/head/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/head/abx
+[… 713 lines cut …]
+{"page": "spots.html", "src": "text", "text": "Price: $45 \u00b7 14 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "text", "text": "Total: $450", "exit": 0, "secs": 0.13}
+{"page": "spots.html", "src": "text", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-negative", "text": " 4 spots", "exit": 1, "secs": 3.24}
+{"page": "spots.html", "src": "edge-negative", "text": "Total: $45 ", "exit": 1, "secs": 3.26}
+{"page": "spots.html", "src": "edge-negative", "text": "$4 ", "exit": 1, "secs": 3.23}
+{"page": "spots.html", "src": "edge-negative", "text": " 45", "exit": 1, "secs": 3.27}
+{"page": "spots.html", "src": "edge", "text": "$45 ", "exit": 0, "secs": 0.14}
+{"page": "spots.html", "src": "edge", "text": " 14 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": "Total: $450 ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge", "text": "Book now ", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-newline", "text": "\n14 spots", "exit": 0, "secs": 0.12}
+{"page": "spots.html", "src": "edge-newline-negative", "text": "\n4 spots", "exit": 1, "secs": 3.27}
+{"page": "spots.html", "src": "edge-blank", "text": " ", "exit": 0, "secs": 0.14}
+[exit 0]

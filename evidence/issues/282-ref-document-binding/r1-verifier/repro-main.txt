@@ -1,0 +1,22 @@
+[excerpt: 20 of 414 lines; full file: issues/282-ref-document-binding/r1-verifier/repro-main.txt in the raw evidence folder, or that name plus .10260d562c65 (see slim.py); sha256 10260d562c651e051f9b2e6a35ae7cc425580c0ea65d11d1c9415df06da350aa]
+# abx = main f988e02ebaa5ced509aefa1a678f2e40dd3df470 (git archive of origin/main abx/); pages = branch stealth-check/www + r1-verifier/repro-pages; vrepro.py
+## A page case (issue): list, link to the other site, open of the same list URL, then an old ref
+$ abx open http://a.localhost:8861/rows.html
+[exit 0]
+ok
+[… 394 lines cut …]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-xk6i_42l/home/runs/2026-12-08/090146-click.png
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v282/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+
+$ abx text
+[exit 0]
+ok
+Frame steps
+- iframe "Steps" -> http://127.0.0.1:8861/ip-in.html?n=2
+Frame step 2
+Pay 2 Cancel 2
+
+clicked: nothing
+warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v282/main/abx/.venv` and will be ignored; use `--active` to target the active environment instead
+

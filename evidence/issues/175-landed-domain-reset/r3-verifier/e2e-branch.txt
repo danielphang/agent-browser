@@ -1,0 +1,22 @@
+[excerpt: 20 of 98 lines; full file: issues/175-landed-domain-reset/r3-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .ac8dc86b677a (see slim.py); sha256 ac8dc86b677a0c3927a3938d835f60ba32517be5b3b58da23615857666f2f231]
+$ python3 r1-verifier/e2e.py --abx <worktree>/abx (at 6df3e51) --cdp 9371 --pa 8831 --pb 8833 --label branch
+=============== scenario click (branch) ===============
+$ abx open http://a.localhost:8831/   [t0=1796493334.942 t1=1796493339.425 took=4.5s exit=0]
+--- stdout
+ok
+[… 78 lines cut …]
+
+$ abx open http://[::1]:8833/busy-empty   [t0=1796493624.273 t1=1796493629.460 took=5.2s exit=0]
+--- stdout
+ok
+url=http://[::1]:8833/busy-empty title=[::1]
+backoff: HTTP 429 from ::1; the next act there waits 269s
+--- stderr
+paced: waiting 3.7s
+--- pacing.json backoff={'::1': 2} next-minus-t1={'a.localhost': -1.4, '::1': 269.5}
+
+RESULT open: first 429 wait=128s; backoff after back={'::1': 1}; second 429 wait=269s (from ::1); ::1 held 269.5s after exit; streak now={'::1': 2}; Done-when (240-288 s) PASS
+
+b-server document hits: [(1796493346.244, '/busy'), (1796493489.847, '/busy'), (1796493493.197, '/busy-empty'), (1796493628.118, '/busy-empty')]
+SUMMARY branch: click=PASS open=PASS
+exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 191 lines; full file: issues/284-leave-guard-handoff/r1-verifier/repro-main.txt in the raw evidence folder, or that name plus .8d81084e92a2 (see slim.py); sha256 8d81084e92a2abe67c09e62ba38928e2740d138a65ab35450437141062ecce8f]
+$ uv run --project <main-tree>/abx python verify284.py <main-tree> <www-main>   # main-tree = git archive origin/main
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v284/main-tree/abx
+[… 171 lines cut …]
+- button "Alert" [e9]
+- button "Confirm" [e11]
+- button "Prompt" [e13]
+- StaticText "Result" [e16]
+- textbox "Result" (readonly) [e2]
+- StaticText "Open ms" [e18]
+- textbox "Open ms" (readonly) [e3]
+
+$ abx click e11
+[exit 0] [4.1s]
+ok
+dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
+url=http://127.0.0.1:8791/jsdialog.html title=Dialogs
+
+exit=0

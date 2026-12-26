@@ -1,0 +1,22 @@
+[excerpt: 20 of 124 lines; full file: issues/181-clipped-click-point/g5-gatekeeper/merge-tests-diff.txt in the raw evidence folder, or that name plus .7956fe280c22 (see slim.py); sha256 7956fe280c22e26f181df824c143bd626374bad103e98af318f23da3f177500a]
+$ git show --remerge-diff 17418e5b -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 17e82573..2814a5d0 100644
+--- a/stealth-check/t_abx.py
+[… 104 lines cut …]
+                 [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
+     time.sleep(1.2)
+     pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
+-    check(ALL_CHECKS[246], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
++    check(ALL_CHECKS[249], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+           and all(len(downs(pl, el)) == 3 for el in mirrored),
+           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
+           f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
+
+removed/changed lines: 17  (conflict markers excluded)
+
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+216	0	abx/tests/test_clipped_click.py
+133	0	stealth-check/t_abx.py
+removed lines vs origin/main: 0

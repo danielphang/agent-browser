@@ -1,0 +1,8 @@
+$ uv run --project abx python evidence/issues/288-scroll-keep-pointer/rf2-coder/it_subset.py check_scroll_after_click   (HEAD cb350365: tests commit, code as r2 07a60246)
+Wed Dec  9 03:09:50 PST 2026
+open: exit=0 ok
+FAIL scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then `scroll down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 runs, a fresh load each (#288 V288-2) — runs (exits open/snapshot/click/snapshot/hover/scroll, Result 5 focused, state)=[([0, 0, 0, 0, 0, 0], True, {'list': '0', 'rows': '20', 'mapwheels': '16'}), ([0, 0, 0, 0, 0, 0], True, {'list': '0', 'rows': '20', 'mapwheels': '15'}), ([0, 0, 0, 0, 0, 0], True, {'list': '0', 'rows': '20', 'mapwheels': '15'})]  [abx scroll: a focused button in the pane does not stop the wheel there; #288]
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261209-030950
+exit=1
+Wed Dec  9 03:10:20 PST 2026

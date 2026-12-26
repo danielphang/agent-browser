@@ -1,0 +1,23 @@
+[excerpt: 21 of 384 lines; full file: issues/201-lone-orphan-tab/r1-verifier/suite-branch-m1.txt in the raw evidence folder, or that name plus .a96f9cb7e65b (see slim.py); sha256 a96f9cb7e65bfd8e1aa15f7a76b8a5869d73cd64a0e834d37891d8dae0a4c4f1]
+$ cd abx && uv run pytest -q   # tree: branch-m1
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m1/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v201/full/branch-m1/abx
+[… 363 lines cut …]
+FAILED tests/test_cdp.py::test_pick_none_when_ambiguous_or_foreign - Assertio...
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
+FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
+FAILED tests/test_download.py::test_a_click_that_downloads_nothing_prints_no_download_line
+FAILED tests/test_hung_page.py::test_open_loads_the_url_in_a_crashed_tab - As...
+FAILED tests/test_hung_page.py::test_open_in_a_crashed_tab_turns_focus_emulation_on_right_after_navigating
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_where_hover_left_the_pointer
+FAILED tests/test_move.py::test_scroll_after_hover_on_a_page_loaded_since_wheels_mid_page
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame]
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_paced_refusal.py::test_open_on_a_site_held_for_an_hour_is_refused_at_once
+FAILED tests/test_paced_refusal.py::test_abx_max_wait_sets_the_limit - Assert...
+14 failed, 755 passed in 72.35s (0:01:12)
+exit: 1

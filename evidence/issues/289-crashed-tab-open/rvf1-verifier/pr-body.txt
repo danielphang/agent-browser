@@ -1,0 +1,59 @@
+$ gh pr view 328 --repo danielphang/agent-browser --json body,title,isDraft,headRefOid
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/328 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+title: fix(open): load the URL in a crashed tab; other commands say it crashed (#289)
+isDraft: false
+head: abd6f68410a76c11224be401340e3768a51687ea
+----- body -----
+Closes #289
+
+## Why
+When a heavy page crashes the agent's tab ("Aw, Snap!"), `abx open` should load the URL there, as a person would. On main every command, `open` included, waited 15 s and exited 3 blaming a JS dialog. `Run.act` read the old page and readied the tab before `open` sent `Page.navigate`, and all of that needs the renderer. The browser answers `Page.navigate` alone.
+
+## What changed
+- `Tab.crashed()`: Chrome 158 refuses `Page.captureScreenshot` at once only for a dead renderer. A page that a dialog or a busy script holds never answers it. It is sent only after a 15 s timeout.
+- `Run.act`: on a timeout, an `open` goes on in a crashed tab, and `cmd_open` readies the tab right after navigating. Without that, the new page starts hidden with a 0x0 window (TELLS A12).
+- Other commands in a crashed tab exit 1: `error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again`.
+- A tab a JS dialog holds keeps the exit-3 hand-off, `open` included. Chrome's navigation would close the dialog unseen.
+- Docs: SKILL.md, DESIGN-abx.md, TELLS.md A12, DECISIONS.md. No new CDP method.
+
+## Scope
+`open` only. `back` in a crashed tab says it crashed and points at `open`.
+
+## Tradeoffs
+- `open` in a crashed tab takes about 15 s longer, because the old page's read times out first. A dialog hand-off takes 1–2 s longer.
+- Decided without you (DECISIONS.md): crash and dialog are told apart, not "any timeout" as the issue proposed, which would dismiss an alert the user never saw. A crash gets its own error with exit 1, so the exit-3 text is unchanged. The unit fake also refuses the screenshot, as Chrome does.
+- Check 213 changed after the tests commit, and the r1 verifier ruled it Accepted (DECISIONS.md, "Ruling: #289 test lines changed after the tests commit"). With no DevTools session on the tab, Chrome answers a background window's alert at once, so the check now raises the alert during `abx wait`.
+
+## Blast Radius
+`Run.act` (every act) now reads the old page and readies the tab inside one `try`. The order is unchanged. `Run.main`'s timeout path makes one 1 s screenshot probe before it prints an error.
+
+## Verification
+- Unit: 760 passed at the head (`rvf1-coder/unit.txt`). The crash tests are red on main's code (`r1-coder/red.txt`, `r1-verifier/red-on-main.txt`).
+- t_abx.py, two coder runs and one verifier run: checks 211–213 pass, and so do A4 and B5. Each run's one FAIL is a known flake this diff does not touch (#209 keyup, #149 popup). Focus checks were not exercised (screen locked).
+- The issue's own kill, a SIGKILL of every renderer: `open` loads the URL and main exits 3 (`r1-verifier/e2e-branch.txt` P4).
+- Main vs branch on the same real-CLI runs: main does better on no step (`r1-coder/main-vs-branch.txt`, `r1-verifier/main-vs-branch.txt`).
+- Report: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/289-crashed-tab-open/evidence/issues/289-crashed-tab-open/REPORT.md)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+----- checks -----
+body lines: 25 non-blank, 33 total (limit 40)
+stale 'awaits the r1 verifier' in body: 0
+ruling cited: 1
+REPORT.md linked: 1
+headings in order:
+## Why
+## What changed
+## Scope
+## Tradeoffs
+## Blast Radius
+## Verification

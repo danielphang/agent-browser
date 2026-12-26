@@ -1,0 +1,22 @@
+[excerpt: 20 of 359 lines; full file: issues/282-ref-document-binding/r1-verifier/repro-branch.txt in the raw evidence folder, or that name plus .d5ec861cfdcf (see slim.py); sha256 d5ec861cfdcff26617f905a84ff599df4de6c4d3f1fbed115c4a8f7a56c72575]
+# abx = branch worktree c1d925c37255dafdf2099c406027d9ff93dd6a74 (issue/282-ref-document-binding); pages = branch stealth-check/www + r1-verifier/repro-pages; vrepro.py
+## A page case (issue): list, link to the other site, open of the same list URL, then an old ref
+$ abx open http://a.localhost:8861/rows.html
+[exit 0]
+ok
+[… 339 lines cut …]
+$ abx click f1e6
+[exit 1]
+error: stale ref, run snapshot
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v282-zdnv8wtw/home/runs/2026-12-08/090231-click.png
+
+$ abx text
+[exit 0]
+ok
+Frame steps
+- iframe "Steps" -> http://127.0.0.1:8861/ip-in.html?n=2
+Frame step 2
+Pay 2 Cancel 2
+
+clicked: nothing
+

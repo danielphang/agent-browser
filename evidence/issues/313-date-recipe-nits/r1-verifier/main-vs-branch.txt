@@ -1,0 +1,25 @@
+[excerpt: 22 of 63 lines; full file: issues/313-date-recipe-nits/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .fa0f6c5ca764 (see slim.py); sha256 fa0f6c5ca764570b80e3449cb52abe930cb0c201b9edc10062ffe7786bb7c1d0]
+# main-vs-branch: origin/main e1c1234988cff4d3d12bd72f7d43fba23f73620a code (git archive) + branch HEAD f7396cb6ae7de09417cbc56c8dee4b19dfb1d5a2 tests/test_type.py and tests/test_allowlist.py
+$ diff <(git show origin/main:abx/abx/cli.py) /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/313-main/abx/abx/cli.py  (main code untouched)
+[exit 0]
+$ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/313-main/abx && uv run pytest -q tests/test_type.py tests/test_allowlist.py
+
+[… 37 lines cut …]
+FAILED tests/test_type.py::test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part
+1 failed, 37 passed in 0.30s
+[… 4 lines cut …]
+......................................                                   [100%]
+38 passed in 0.21s
+[exit 0]
+
+# main's own full suite (main-unit.txt)
+# origin/main e1c1234988cff4d3d12bd72f7d43fba23f73620a, its own code and tests (git archive of the tree minus evidence/ into scratch)
+$ cd <main export>/abx && uv run pytest -q
+........................................................................ [ 93%]
+..................................................                       [100%]
+770 passed in 74.24s (0:01:14)
+[exit 0]
+
+# CDP calls of type on a date and a time field, main vs branch (cdp-trace.py; cdp-trace-main.txt, cdp-trace-branch.txt)
+$ diff cdp-trace-main.txt cdp-trace-branch.txt
+[exit 0] (0 = identical CDP calls and input events, main vs branch)

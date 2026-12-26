@@ -1,0 +1,60 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 270 (body; no comments)",
+    "gh issue view 340 (flake tracker); gh issue list --state all --limit 200 (dedup: #209, #149 already track the #164 V1 and #34 checks)",
+    "git diff origin/main...HEAD (stealth-check/t_abx.py, abx/tests/test_it_status.py, README.md, DECISIONS.md)",
+    "stealth-check/t_abx.py (check, record, fail_unreported, main, ALL_CHECKS, run_checks, every check_* function's check() calls, check_focus)",
+    "abx/tests/test_it_status.py",
+    "evidence/issues/270-unreported-checks/INTENT.md, REPORT.md",
+    "evidence/issues/270-unreported-checks/r1-coder/verdict.json, integration.txt (head/tail), scratch-removed-calls.txt (head/tail), scratch-unreported-check.txt, scratch-removed-calls.diff, unreported.py, tests-untouched.txt, unit.txt, screen-state.txt, loadavg.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at branch head 1c0e2f22 (cd abx && uv run pytest -q): 844 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run t_abx.py on the branch, lane A2, screen locked: repeats 1 and 2 of the same command score 220 PASS, 0 FAIL, 6 not exercised, exit 0, all 222 ALL_CHECKS names reported verbatim, no 'not reported' row. Run 1 FAILed #164 V1, #164 RV1 and #34 wait; RV1 and #34 passed 3 of 3 repeats (flakes, reported on #340); #164 V1 failed 1 of 3 repeats and on main too (finding V3, pre-existing, #209). None of the three is a check the diff touches", "result": "pass", "evidence": "integration-branch-repeat1.txt"},
+    {"name": "tests diff after the tests commit 69d1b061: abx/tests unchanged, no merge commits, 3 removed/changed t_abx.py lines (return ok moved; ALL_CHECKS[70] name suffix moved into its detail); ruled accepted by this verifier in DECISIONS.md ('#270: r1 verifier rules the three t_abx.py lines changed after the tests commit'); the tests commit removes 0 lines", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when): branch scratch tree with 31 check_* calls removed from run_checks (a set disjoint from the coder's: removed-calls.diff) exits 1 with 82 'FAIL ... not reported' rows, exactly the 82 ALL_CHECKS names those 31 functions report; every removed function has each of its names FAILed; the only other FAIL is the #164 V1 flake (V3)", "result": "pass", "evidence": "analysis-scratch-branch.txt"},
+    {"name": "main-vs-branch regression run, same reproduction: origin/main dd3b3f3b scratch tree with the same 31 calls removed exits 0 (139 PASS, 0 FAIL) with all 82 names absent and no FAIL naming them; the branch scratch exits 1 naming each (analysis-scratch-branch.txt). Main does worse", "result": "pass", "evidence": "analysis-scratch-main.txt"},
+    {"name": "main-vs-branch regression run, unmodified trees: main reports 221 of 222 ALL_CHECKS names verbatim ([70] only with its ' --max N' suffix), branch reports 222; same 6 NOT-EXERCISED rows; main's only FAIL is #164 V1, the branch's FAILs are the flakes in flakes.txt", "result": "pass", "evidence": "analysis-main.txt"},
+    {"name": "focus checks of the branch runs", "result": "not-exercised", "evidence": "screen locked for every run: screen-state*.txt show com.apple.loginwindow; the 6 lock NOT-EXERCISED rows match main's run"}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "test coverage",
+      "location": "abx/tests/test_it_status.py (the #270 tests); stealth-check/t_abx.py:107 fail_unreported",
+      "claim": "No test pins the exact-name match, the PR's one deviation from the issue. Replacing `if name not in reported` with the issue's suggested prefix match (`not any(r.startswith(name) for r in reported)`) keeps all of test_it_status.py green, although a reported `back: ...` row (ALL_CHECKS[75..78], [192]) would then hide an unreported `back` (ALL_CHECKS[26]), and likewise `screenshot` [29] / [102] and `delayed render: wait --text` [21] / [22]. A later 'simplification' back to prefix matching would ship silently.",
+      "evidence": "mutations.txt (mutation `prefix`: test_it_status.py all pass; mutation `lenient` is killed, so the suite does exercise fail_unreported)",
+      "reproduced": true,
+      "fix": "Add one test: report every ALL_CHECKS name except ALL_CHECKS[26] ('back'), so the `back: ...` names are reported, call fail_unreported(), and assert exactly one new row, ('FAIL', 'back')."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "test coverage",
+      "location": "stealth-check/t_abx.py:2872 (run_checks' `fail_unreported()` call)",
+      "claim": "Deleting the `fail_unreported()` call from run_checks keeps the whole #270 unit test file green; the tests call fail_unreported() directly. Only a scratch integration run catches the dropped call, the same class of gap #270 closes for check_* calls.",
+      "evidence": "mutations.txt (mutation `nocall`: test_it_status.py all pass)",
+      "reproduced": true,
+      "fix": "Optional. A test that drives run_checks with abx stubbed is heavy; leaving it to the integration run is defensible."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "pre-existing (main), out of scope",
+      "location": "stealth-check/t_abx.py check 'type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1)'",
+      "claim": "Main already has this: the #164 V1 check FAILed in main's run and in 3 of 6 branch-code runs today, each time with the previous field's last keyup ('u','e','latefield') inside its key window. Open issue #209 tracks this mechanism. The #270 diff does not touch the check or abx.",
+      "evidence": "flakes.txt; integration-main.txt and integration-branch-repeat3.txt (FAIL line with keys=[('u', 'e', 'latefield'), ...])",
+      "reproduced": true,
+      "fix": "None in this PR; #209."
+    }
+  ],
+  "summary": "The Done-when holds end to end on local pages. With 31 check_* calls removed from run_checks (a set disjoint from the coder's two), the branch exits 1 and prints a 'FAIL <name> — not reported' line for exactly the 82 ALL_CHECKS names those functions report. Main's tree with the same 31 calls removed exits 0 with 0 FAIL and the 82 names silently missing. A static scan shows that every one of the 38 check_* functions run_checks calls reports at least one ALL_CHECKS name, and that none is reported only under an if (check-funcs.txt, conditional-checks.txt). So dropping any single check_* call fails the run. On the unmodified tree, the branch reports all 222 names verbatim, including the two ALL_CHECKS[70] rows, and adds no FAIL. Unit suite: 844 passed. No abx code, CDP method or allowlist entry changed, so no new automation tell. The three t_abx.py lines changed after the tests commit are ruled accepted in DECISIONS.md. One should-fix: no test pins the exact-name match, and the issue's prefix match survives the #270 tests (V1). Integration FAILs in branch run 1: #164 RV1 and #34 passed 3 of 3 repeats (flakes, commented on #340). #164 V1 also fails on main and is tracked in #209 (V3). Focus checks were not exercised because the screen was locked."
+}

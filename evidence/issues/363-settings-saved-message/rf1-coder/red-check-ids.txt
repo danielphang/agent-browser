@@ -1,0 +1,27 @@
+# merge of origin/main 7b34b0c6 into 788857b9, both conflicts resolved by keeping both sides (main first), before renumbering check_settings
+$ grep -n "ALL_CHECKS\[23[3-6]\]" stealth-check/t_abx.py
+1755:    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+1763:    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+3074:    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+3081:    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+$ cd abx && uv run pytest -q tests/test_it_check_ids.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_no_two_call_sites_report_the_same_check _________________
+
+    def test_no_two_call_sites_report_the_same_check():
+        used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
+                       if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
+                       and isinstance(node.slice, ast.Constant))
+>       assert {i: n for i, n in used.items() if n > 1} == {}
+E       assert {233: 2, 234: 2} == {}
+E         
+E         Left contains 2 more items:
+E         {233: 2, 234: 2}
+E         Use -v to get more diff
+
+tests/test_it_check_ids.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+1 failed in 0.05s
+exit=1

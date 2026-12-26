@@ -1,0 +1,50 @@
+# rf2 coder: mutations A-G of FRAMES_SEEN_JS against the rf1 tests, with IMAGE_OBJECT's type set to "" (Chrome's value for <object data=_logo.png> with no type attribute: r2-verifier/contentwindow.txt). abx/ of f754dd40 copied to scratch, test_frames.py from the working tree
+# test diff:
+diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
+index d28b5cf7..5862cc47 100644
+--- a/abx/tests/test_frames.py
++++ b/abx/tests/test_frames.py
+@@ -693,7 +693,7 @@ def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
+ # elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
+ # its document when page script may read it (same origin), else null, and `type` is what the page wrote
+ # (rf1-coder/svg-probe.txt).
+-IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
++IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+ EMBED = {"localName": "embed", "type": ""}
+ FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
+ HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}
+$ evidence/issues/301-frame-owner-roles/rf2-coder/scripts/mutations.sh <scratch>/after/abx
+## mutation A: an <embed> counts while the document has any child frame
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe]
+1 failed, 8 passed, 55 deselected in 8.59s
+## mutation B: an <embed> never counts (its contentWindow is undefined)
+FAILED tests/test_frames.py::test_text_and_wait_read_the_frames_objects_and_embeds_hold[embed alone]
+1 failed, 8 passed, 55 deselected in 8.42s
+## mutation C: the fix reverted: every rendered owner counts
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+7 failed, 2 passed, 55 deselected in 8.49s
+## mutation D: an SVG counts like any frame
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+3 failed, 6 passed, 55 deselected in 8.45s
+## mutation E: an element's image `type` is ignored
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[cross-site svg embed]
+2 failed, 7 passed, 55 deselected in 8.43s
+## mutation F: an SVG document page script can read is ignored
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[svg object]
+1 failed, 8 passed, 55 deselected in 8.50s
+## mutation G: an <object> counts whatever its contentWindow (the V1 fix's own clause)
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+2 failed, 7 passed, 55 deselected in 8.43s
+## unmutated
+9 passed, 55 deselected in 8.47s
+exit=0

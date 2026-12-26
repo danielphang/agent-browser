@@ -1,0 +1,22 @@
+[excerpt: 20 of 103 lines; full file: issues/286-contenteditable-textbox/rf2-coder/lost-lines-main-vs-fix.txt in the raw evidence folder, or that name plus .a8dea560a51b (see slim.py); sha256 a8dea560a51b8b9b262ca53d1dd911f9ba387213516e26730f28ee5869dec479]
+$ uv run --project abx python evidence/issues/286-contenteditable-textbox/rf1-coder/lost_lines.py <origin/main f1447eba page.py> <fix: working tree page.py> evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_rte-long.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_bodyce.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_edges.html.json evidence/issues/286-contenteditable-textbox/r1-verifier/edges/ax_designmode.html.json evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_nested.html.json evidence/issues/286-contenteditable-textbox/rf1-coder/caps/ax_long.html.json evidence/issues/286-contenteditable-textbox/r1-coder/ax_fields_286.json evidence/issues/286-contenteditable-textbox/r1-coder/ax_shapes.json
+ax_rte-long.html.json all=False: main 5 lines, fix 6; main lines the fix lacks:
+ax_rte-long.html.json all=True: main 6 lines, fix 6; main lines the fix lacks:
+  - generic "Rich Text Area" = "Opening hours We are open Monday to Friday from nine to five, and on Saturday mornings from ten unti…" [f1e16]   <- not StaticText
+ax_bodyce.html.json all=False: main 6 lines, fix 7; main lines the fix lacks:
+[… 83 lines cut …]
+  - generic "Rich Text Area" [f1e141]   <- not StaticText
+ax_shapes.json all=False: main 7 lines, fix 8; main lines the fix lacks:
+  - StaticText "para editable" [e5]   <- in a whole textbox value; --find on the fix: - textbox "" = "para editable" [e4]
+  - heading "" = "heading editable" [e6]   <- not StaticText
+  - StaticText "section editable" [e9]   <- in a whole textbox value; --find on the fix: - textbox "Named section" = "section editable" [e8]
+  - StaticText "tabindex minus one" [e10]   <- in a whole textbox value; --find on the fix: - textbox "" = "tabindex minus one" [e17]
+  - StaticText "nested inner" [e11]   <- in a whole textbox value; --find on the fix: - textbox "" = "nested inner" [e18]
+ax_shapes.json all=True: main 8 lines, fix 8; main lines the fix lacks:
+  - StaticText "para editable" [e5]   <- in a whole textbox value; --find on the fix: - textbox "" = "para editable" [e4]
+  - heading "" = "heading editable" [e6]   <- not StaticText
+  - region "Named section" = "section editable" [e8]   <- not StaticText
+  - StaticText "section editable" [e9]   <- in a whole textbox value; --find on the fix: - textbox "Named section" = "section editable" [e8]
+  - StaticText "tabindex minus one" [e10]   <- in a whole textbox value; --find on the fix: - textbox "" = "tabindex minus one" [e17]
+  - StaticText "nested inner" [e11]   <- in a whole textbox value; --find on the fix: - textbox "" = "nested inner" [e18]
+exit=0

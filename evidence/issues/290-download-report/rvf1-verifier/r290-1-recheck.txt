@@ -1,0 +1,22 @@
+[excerpt: 20 of 65 lines; full file: issues/290-download-report/rvf1-verifier/r290-1-recheck.txt in the raw evidence folder, or that name plus .6cfd9e197c30 (see slim.py); sha256 6cfd9e197c304d7bd21ca9f8e00e9c37e62596cf42fbd39d6842bd8e02dc3bd1]
+## R290-1 re-check at 01d4e88b
+
+$ git diff origin/main...HEAD -- DECISIONS.md TELLS.md DESIGN-abx.md skills | grep -ci deprecat   (review saw 0)
+2
+
+[… 45 lines cut …]
+                await self._read_until(match, timeout)
+        return next((r["params"] for r in self.events if match(r)), None)
+$ grep -n 'timeout.*default=15' abx/abx/cli.py
+156:    s.add_argument("--timeout", type=float, default=15)
+$ sed -n 615,618p abx/abx/cli.py   (open's success rests on isDownload, not on the events)
+            # it loaded, and the act's status check reports it (and backs off on 429/503). isDownload (with
+            # ERR_ABORTED): Chrome saves the URL as a file and the tab keeps its page; the act reports it (#290)
+            if r.get("errorText") not in (None, "", "net::ERR_HTTP_RESPONSE_CODE_FAILURE") and not r.get("isDownload"):
+                raise Fail(f"navigation failed: {r['errorText']}")
+
+## 't_abx.py checks 214/215' = 0-based positions in ALL_CHECKS (1-based 215/216)
+index 214 (1-based 215): download: a click on dl.html's link to statement.csv (sent as an attac
+index 215 (1-based 216): download: `abx open` of statement.csv prints ok, `download: statement.
+$ sed -n 1098p stealth-check/t_abx.py   (the check needs the download line)
+              and "download: statement.csv (completed)" in r.out.splitlines() and f"url={page} " in r.out

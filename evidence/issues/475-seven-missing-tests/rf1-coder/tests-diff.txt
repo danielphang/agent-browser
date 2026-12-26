@@ -1,0 +1,22 @@
+[excerpt: 20 of 73 lines; full file: issues/475-seven-missing-tests/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .914f496e1b82 (see slim.py); sha256 914f496e1b824282ca287892b6b25ec522e4ca95f2bef5513309f1250f14b36b]
+$ git log -p --first-parent --no-merges c2cbe625..efa4b8fe -- abx/tests stealth-check/t_abx.py   # the branch's own test changes after the tests commit; no merge commit on the branch
+commit efa4b8fe3d5a9b4a92fe332ec14323f5cf2afc3a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 04:21:57 2026 -0800
+
+[… 53 lines cut …]
++          "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+           all(len(r["moved"]) == 2 and r["moved"][0] == r["moved"][1] for r in runs), f"runs={runs}",
+           "abx type --settle: settle sends no input; #372")
+ 
+$ git log --merges --oneline origin/main..efa4b8fe
+(none)
+$ git diff --numstat c2cbe625 efa4b8fe -- abx/tests stealth-check/t_abx.py
+9	8	stealth-check/t_abx.py
+$ git diff --numstat origin/main efa4b8fe -- abx/tests stealth-check/t_abx.py   # origin/main = 8cd9cdc3; against main the branch adds test lines only
+31	0	abx/tests/test_challenge_count.py
+14	0	abx/tests/test_cover.py
+21	0	abx/tests/test_leave_site.py
+17	0	abx/tests/test_paced_refusal.py
+7	0	abx/tests/test_status.py
+23	0	stealth-check/t_abx.py

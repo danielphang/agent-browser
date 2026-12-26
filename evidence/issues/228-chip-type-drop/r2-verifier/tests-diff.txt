@@ -1,0 +1,22 @@
+[excerpt: 20 of 184 lines; full file: issues/228-chip-type-drop/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .c31e69ed8c89 (see slim.py); sha256 c31e69ed8c89a9d5298dfef62d89adf49bae5a2baff9a488c9c078c74c40aff0]
+$ git log --merges --oneline 9d3947b0..HEAD
+$ git log -p --first-parent --no-merges 9d3947b0..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/chip.html
+commit 14b4cbf170a6979b8512a5732471e9401138bb9b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 10:36:49 2026 -0800
+[… 164 lines cut …]
+@@ -12,7 +15,14 @@ border:1px solid #888;font-size:20px;padding:2px 0} .ed span{background:#e3ecfa}
+ <div class=row><div id=note class=ed contenteditable role=textbox aria-label="Note"><span contenteditable=false>@Bob</span> see you at the golf course</div></div>
+ <div id=chip contenteditable role=textbox aria-label="Chip" style="width:7em;border:1px solid #888">Hi there <span contenteditable=false>@Bob</span></div>
+ <div id=host></div>
++<div class=row><div id=keys class=ed contenteditable role=textbox aria-label="Keys">Hi <span contenteditable=false>@Robert Johnson-Smith</span></div></div>
+ <script>
++const keys = document.getElementById('keys');
++keys.addEventListener('keydown', e => {
++  if (e.key.length !== 1 || e.metaKey) return;
++  e.preventDefault();
++  keys.append(e.key === ' ' ? '\u00a0' : e.key);
++});
+ const root = document.getElementById('host').attachShadow({mode: 'open'});
+ root.innerHTML = '<style>' + document.querySelector('style').textContent + '</style>'
+   + '<div class=row><div class=ed contenteditable role=textbox aria-label="Shadow reply">Hi <span contenteditable=false>'

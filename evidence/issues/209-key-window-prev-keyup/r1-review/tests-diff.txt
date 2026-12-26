@@ -1,0 +1,20 @@
+$ git diff 31cadfe5..HEAD -- abx/tests stealth-check/t_abx.py; git log --merges --oneline 31cadfe5..HEAD
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5073a8dd..5b25fb5d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -220,7 +220,7 @@ def latest_per_page():
+ 
+ 
+ def in_window(items, r, pad_ms=300):
+-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
++    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+ 
+ 
+ def clicks_in(r):
+--- merges:
+--- tests commit stat:
+31cadfe5 tests for #209: a command's key and click windows open at its start
+
+ abx/tests/test_it_key_window.py | 58 +++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 58 insertions(+)

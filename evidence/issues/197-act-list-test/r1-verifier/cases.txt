@@ -1,0 +1,44 @@
+[excerpt: 34 of 215 lines; full file: issues/197-act-list-test/r1-verifier/cases.txt in the raw evidence folder, or that name plus .0fb405ce027d (see slim.py); sha256 0fb405ce027d613f40afcc88ed737c909aad7ce02a9ea65abc22a7f679227ed1]
+$ python3 -I evidence/issues/197-act-list-test/r1-verifier/verify.py <worktree> $WORK   # worktree HEAD 2aae58b3, origin/main a70bcc17
+== case branch-head: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: pass
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/branch-head/abx/abx/cli.py
+.                                                                        [100%]
+1 passed in 0.02s
+[… 5 lines cut …]
+1 passed in 0.03s
+[… 21 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 27 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 27 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 26 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 18 lines cut …]
+1 passed in 0.02s
+[… 27 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 29 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
+1 failed in 0.03s
+[… 1 lines cut …]
+
+== case second-list-sentence: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: probe
+--- HEAD:skills/browser/SKILL.md
++++ edited:skills/browser/SKILL.md
+@@ -365 +365,3 @@
+ logins): stop and tell the user. Never point abx at the user's everyday Chrome profile; abx refuses it.
++
++Every act command (`open click`) is stale here.
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/second-list-sentence/abx/abx/cli.py
+.                                                                        [100%]
+1 passed in 0.03s
+exit=0 result=pass expected=probe OK
+
+ALL-AS-EXPECTED
+exit=0

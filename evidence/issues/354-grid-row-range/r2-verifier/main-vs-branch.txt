@@ -1,0 +1,22 @@
+[excerpt: 20 of 68 lines; full file: issues/354-grid-row-range/r2-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .370039d8f76f (see slim.py); sha256 370039d8f76f4f3782e679ba16f480271a880ecee2db1528a4e5f968d6750164]
+$ python3 compare.py proof-main/results.jsonl proof-branch/results.jsonl
+== table.html fresh load v0
+   exits main [0, 0, 0, 0, 0] branch [0, 0, 0, 0, 0]
+   grid_before: main [] | branch ['- grid "Players" (rows 1-30 of 500) [e167]']
+   grid_after: main [] | branch ['- grid "Players" (rows 1, 64-92 of 500) [e167]']
+[… 48 lines cut …]
+   snapshot: branch with ranges undone == main: True
+== cost big.html?count 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- table "Big" (rows 1-3001 of 3001) [e2581]']
+   snapshot wall s: main [0.47, 0.476, 0.471] | branch [0.572, 0.531, 0.532]; chars main [12022, 12022, 12022] | branch [12042, 12042, 12042]
+== cost big.html 
+   exits main [0] branch [0]
+   grid: main [] | branch []
+   snapshot wall s: main [0.473, 0.473, 0.469] | branch [0.464, 0.494, 0.476]; chars main [12018, 12018, 12018] | branch [12018, 12018, 12018]
+== cost twogrids.html 
+   exits main [0] branch [0]
+   grid: main [] | branch ['- grid "Top" (rows 1 of 10) [e64614]']
+   snapshot wall s: main [0.51, 0.455, 0.502] | branch [0.548, 0.566, 0.543]; chars main [12012, 12012, 12012] | branch [12016, 12016, 12016]
+mismatches: 0
+exit=0

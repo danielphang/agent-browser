@@ -1,0 +1,54 @@
+{
+  "stage": "issue-283-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 283 (body; no comments); gh pr view 310 (body, commits); git diff origin/main...HEAD for code, docs, abx/tests and stealth-check/t_abx.py",
+    "abx/abx/cli.py on_ref, click_ref, cmd_type, cmd_press; abx/abx/page.py STYLE_JS, DATE_FIELD_JS, _spinbuttons, Tab.hidden, Tab.first_part; abx/abx/human.py _NAMED keys; abx/tests/test_allowlist.py:20",
+    "skills/browser/SKILL.md:50-70 (Date fields bullet after fix wave 229735a8); DESIGN-abx.md type and allowlist; TELLS.md B13; DECISIONS.md #283 entries",
+    "evidence: REPORT.md; r1-review/verdict.json; rvf1-coder/verdict.json; rvf1-verifier/verdict.json; r1-verifier/verdict.json (V1-V3); r2-verifier/integration.txt, main-vs-branch.txt, screen-state-integration.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD e244d33f (cd abx && uv run pytest -q): 724 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: no merge commits since 1cdfdd9a; net diff 43 added, 0 removed (test_type.py); per commit, b18d4c88 changes 2 lines that 880e3fe8 added after the tests commit, ruled accepted in DECISIONS.md by the r2 verifier; the review fix wave (50f8fb70..HEAD) touches skills/browser/SKILL.md only outside evidence", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (opened the raw file): t_abx.py check 190 sets 5/5 dates from the Date ref with --clear, each ok; check 191 the Month part ref sets the full date with and without --clear; SUMMARY 191 PASS 0 FAIL at 8044f652, and abx/ and stealth-check/ are unchanged since then (tests-untouched.txt, last block)", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "main vs branch (opened the raw file): issue repro main 3/5 right with each wrong run ok, branch 5/5; 15 edge cases x 3 loads, no case where main is right more often than the branch", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "focus/frontmost checks of t_abx.py", "result": "not-exercised", "evidence": "reviewer ran no integration run; every integration run on this branch had the screen locked (../r2-verifier/screen-state-integration.txt: com.apple.loginwindow). The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:58-60",
+      "claim": "The new sentence `type on the field's ref starts at its first part, so type every part in the order the field shows them` covers all native date and time fields, but for type=month and datetime-local no text reaches the later parts and abx prints ok with a wrong value (r1 verifier V3, on main too). An agent following the line on such a field gets ok and a wrong date. Not a regression; the line adds a promise the code keeps only for date, time and week.",
+      "evidence": "nits-at-head.txt (SKILL lines and r2-verifier main-vs-branch rows: Season branch 0/3 `ok -> 2027-03`, Local when branch 0/3 `ok -> 202910-02-16T03:00`)",
+      "reproduced": true,
+      "fix": "Append `then check the value with snapshot --all` to that sentence (as the covered-by recipe already does), or say month and date-and-time fields may need their parts set one by one. File V3 as its own issue (see new_issues)."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/283-date-field-type/REPORT.md:15-17",
+      "claim": "r1 review R5 still open and now also inaccurate: REPORT.md stops at rf1-coder (no r2-verifier, r1-review, rvf1 rounds or the SKILL covered-by recipe), and says `Every test change since 1cdfdd9a adds lines only` while b18d4c88 changed two lines (ruled in DECISIONS.md). The Done-when table itself still holds.",
+      "evidence": "nits-at-head.txt (`grep -c r2-verifier|rvf1|r1-review REPORT.md` = 0; the `adds lines only` line); tests-untouched.txt (2 removed lines in b18d4c88)",
+      "reproduced": true,
+      "fix": "Gatekeeper: rerun scripts/report.py on the folder and reword that line to `net 43 added; b18d4c88 changed 2 lines added in rf1, ruled in DECISIONS.md`."
+    },
+    {
+      "id": "R2-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_allowlist.py:20; abx/tests/test_type.py:225; abx/abx/cli.py:599",
+      "claim": "r1 review nits R2 (allowlist comment names only #9 for DOM.describeNode), R4 (test comment narrates `Main asks none ...`) and R3 (part looked up before act, `node` beside `ref.node`) are unchanged at HEAD. None affects behaviour; they belong on the follow-up list with RV1.",
+      "evidence": "nits-at-head.txt (grep lines for each)",
+      "reproduced": true,
+      "fix": "As in r1-review/verdict.json R2, R3, R4."
+    }
+  ],
+  "summary": "Round 2 read the whole diff, with the review fix wave (229735a8, SKILL.md Date fields bullet only) in focus. The code is unchanged since r1 review: `type` on a date or time input presses its first shown spinbutton part (DOM.describeNode depth -1 pierce, already allowlisted since #9; DESIGN, TELLS, DECISIONS updated), else the box. The new SKILL text matches measured behaviour: the covered-by error, the (hidden) refusal of the picker button, and a Tab-and-arrows route that set the date 6/6 on two local pages (rvf1-verifier/recheck.txt); `press` takes no digit keys (human._NAMED), so arrows are the only key route. R1 is fixed. Done-when holds in the raw files (t_abx.py 190/191 PASS, main 3/5 vs branch 5/5, no edge case where main beats the branch). Unit 724 passed at HEAD. The two test lines changed after the tests commit are ruled in DECISIONS.md. Nothing blocking or should-fix. Three nits: the new SKILL sentence overpromises for month and datetime-local (pre-existing V3, not filed yet), REPORT.md is stale, and r1 nits R2-R4 remain."
+}

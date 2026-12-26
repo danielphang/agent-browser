@@ -1,0 +1,24 @@
+[excerpt: 21 of 196 lines; full file: issues/235-slow-page-not-hung/c2-coder/tests-diff.txt in the raw evidence folder, or that name plus .244c1dd242dd (see slim.py); sha256 244c1dd242dd712b74f5cfea1500cb993951997551768cd37233135d2749c89c]
+$ git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+]" | grep -v "^+++\|^---"   # branch own commits: removed lines (prefix -)
+added lines: 398  removed or changed lines: 0
+
+$ git show --remerge-diff 483e43fe -- abx/tests stealth-check/t_abx.py   # the loop-5 merge of origin/main 84774172: its conflict resolution
+commit 483e43fec924e143bdc8a25af2bd97cf1ae41fc3
+[… 11 lines cut …]
+    texts and conditions are as they were. Unit suite on the merge: 856 passed.
+[… 164 lines cut …]
+-    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+-    check_slow_page()
+-    check_leave_loading()
+-=======
+     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
+     check_prerender()
+     # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
+     check_tabs()
+->>>>>>> 84774172 (feat(tabs): list the agent's own tab chain, current tab marked (#350) (#375))
++    # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
++    check_slow_page()
++    check_leave_loading()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)

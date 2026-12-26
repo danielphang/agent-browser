@@ -1,0 +1,22 @@
+[excerpt: 20 of 99 lines; full file: issues/356-autocomplete-journey/gatekeeper/remerge-diff.txt in the raw evidence folder, or that name plus .42bd04ceaefd (see slim.py); sha256 42bd04ceaefd2be5c8a2ad4115e7213078f5a7c5e39fc51e0e01682d366d585c]
+commit baaffb0a5e06e2c61bd2b828c6630f381549784c
+Merge: 1948c6d0 cb1bcdd0
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 12:52:26 2026 -0800
+
+[… 79 lines cut …]
+                     "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
+-    check(ALL_CHECKS[268], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
++    check(ALL_CHECKS[272], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
+           "#356 autocomplete journey, datalist")
+     time.sleep(1.5)  # the last load's probe post
+@@ -2312,7 +2309,7 @@ def check_autocomplete():
+         r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
+         r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
+             and all(e["tr"] for e in x.get("inputEv", []))
+-    check(ALL_CHECKS[269], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
++    check(ALL_CHECKS[273], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+                                and r["after"] == r["pick"] for r in loads),
+           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
+           "#356 autocomplete journey; C1")

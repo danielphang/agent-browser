@@ -1,0 +1,22 @@
+[excerpt: 20 of 92 lines; full file: issues/281-loopback-no-proxy/r1-verifier/proof-rerun.txt in the raw evidence folder, or that name plus .16437ec77421 (see slim.py); sha256 16437ec77421c332ef4e48ecd2505262bec0f57dbd532d1388522769500a207b]
+$ evidence/issues/281-loopback-no-proxy/r1-coder/proof.sh origin/main   # coder's script, re-run by the verifier
+# abx code: origin/main = a30e58b1, exported to /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T//abx-main.4U0H9U
+-- mode=none abx code=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-main.4U0H9U/abx/abx
+   proxies urllib sees={} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51392, its websocket on ws://127.0.0.1:51391/devtools/browser/fake
+ok
+[… 72 lines cut …]
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+-- mode=no_proxy abx code=/Users/dphang/dev/agent-browser-wt/issue-281/abx/abx
+   proxies urllib sees={'http': 'http://127.0.0.1:51567', 'https': 'http://127.0.0.1:51567', 'no': '127.0.0.1'} system lookup patched=False; fake Chrome /json/version on 127.0.0.1:51566, its websocket on ws://127.0.0.1:51565/devtools/browser/fake
+ok
+warning: the Chrome on port 51566 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmpzllawesn/profile; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json
+http://127.0.0.1/x · t
+exit=0 after 0.1s
+proxy saw: []
+Chrome launches abx ran: []
+
+exit=0
+

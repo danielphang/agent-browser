@@ -1,0 +1,38 @@
+# rvf1 verifier: R345-1 re-check. Scratch copy of abx/ at HEAD ba479142 (rsync, no .venv), lever mutate.sh + test_zz_rvf1v.py beside this file.
+# test_new = the committed test_settle_waits_for_suggestions_shown_up_to_1_5_s_after_the_last_key[1250|1500], imported from test_type, 300 runs each.
+# test_old900 = the pre-existing 900 ms settle test, 300 runs. mutate.sh rewrites cli.py:668, clears __pycache__, runs, restores.
+$ mutate.sh <scratch>
+## cli.py:668 = await self.settle(nav_s=1.5)
+  summary: 1200 passed in 2.06s
+  failed test_new\[1250-: 0/300
+  failed test_new\[1500-: 0/300
+  failed test_old900\[: 0/300
+## cli.py:668 = await self.settle()
+  summary: 564 failed, 636 passed in 4.42s
+  failed test_new\[1250-: 271/300
+  failed test_new\[1500-: 293/300
+  failed test_old900\[: 0/300
+## cli.py:668 = await self.settle(nav_s=0.6)
+  summary: 579 failed, 621 passed in 4.45s
+  failed test_new\[1250-: 285/300
+  failed test_new\[1500-: 294/300
+  failed test_old900\[: 0/300
+## cli.py:668 = await self.settle(nav_s=1.0)
+  summary: 251 failed, 949 passed in 3.19s
+  failed test_new\[1250-: 0/300
+  failed test_new\[1500-: 251/300
+  failed test_old900\[: 0/300
+## restored: await self.settle(nav_s=1.5)
+
+# why the rate is under 100% (polls from test_pause_sample, the 900 ms page, 300 runs per row):
+## settle(nav_s=1.5): 300 runs of the 900 ms page; pause after the last key (first poll - 300 ms)
+  min 72  p5 93  median 175  p95 509  max 867 ms
+  last poll, ms after the last key: min 1572  median 1698  max 2411
+## settle(): 300 runs of the 900 ms page; pause after the last key (first poll - 300 ms)
+  min 53  p5 98  median 183  p95 471  max 893 ms
+  last poll, ms after the last key: min 1506  median 1662  max 1799
+  predicted miss for a list at 1250 ms: pause < 350 ms in 275/300 runs
+  predicted miss for a list at 1500 ms: pause < 600 ms in 290/300 runs
+## settle(nav_s=0.6): 300 runs of the 900 ms page; pause after the last key (first poll - 300 ms)
+  min 65  p5 101  median 182  p95 418  max 897 ms
+  last poll, ms after the last key: min 1501  median 1658  max 1799

@@ -1,0 +1,85 @@
+{
+  "stage": "issue-475-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 475 --json title,body,comments",
+    "evidence/issues/475-seven-missing-tests/INTENT.md",
+    "evidence/issues/475-seven-missing-tests/REPORT.md",
+    "r1-coder/verdict.json, red.txt, replay.txt, mutants.py, replay.py, code-diff.txt, tests-diff.txt",
+    "git diff origin/main..HEAD (abx/tests, stealth-check/t_abx.py)",
+    "abx/abx/page.py name_cover",
+    "abx/abx/cli.py check_challenge, on_dialog",
+    "abx/abx/pace.py MAX_WAIT_S, Pacer.response",
+    "stealth-check/t_abx.py (setup, check, lines, in_window, keys_in, doc_request, nav_headers_checks, check_type_settle, run_checks sections 8-9, main, run_only)",
+    "stealth-check/www/probe.js (counters, post, kick)",
+    "stealth-check/www/typesettle.html",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_coverage.py",
+    "agent-browser-evidence/issues/{149-wait-popup-flake/r1-verifier,149-wait-popup-flake/rvf1-verifier,374-check-by-name/r1-verifier/integration-main,456-only-sigterm-ports/r1-verifier,456-only-sigterm-ports/r2-verifier,456-only-sigterm-ports/rvf1-verifier}/integration*/ (transcript.txt, headers.jsonl, probe-abx.jsonl)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch HEAD 8f01ec29, uv run pytest -q -n 12: 1227 passed",
+      "result": "pass",
+      "evidence": "unit-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: main 8cd9cdc3's suite gives 1221 passed (unit-main.txt); main's abx code with the branch's five test files gives 1227 passed, and the six new test cases pass on main's code as on the branch (the branch changes no abx code, so abx behaves the same on both)",
+      "result": "pass",
+      "evidence": "new-tests-on-main.txt"
+    },
+    {
+      "name": "no abx code, dependency, skill, probe page, probe server, DESIGN/TELLS/DECISIONS or allowlist change, and no CDP method string in the abx diff: no new automation tell possible from this branch",
+      "result": "pass",
+      "evidence": "code-diff.txt"
+    },
+    {
+      "name": "tests-untouched: the tests commit c2cbe625 adds 112 lines and removes 0 under abx/tests and stealth-check/t_abx.py; no test change after it and no merge commit on the branch, so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, unit tests: on a throwaway copy of the branch with no bytecode cache, each of the five new unit tests passes unmutated and fails under the coder's mutants (ZeroDivisionError in name_cover, looked[:1], MAX_WAIT_S 0/3/3000, hand-off only for back and open, start_status (0, 429)) and under the verifier's own (name_cover re-raises, forgetting loop never forgets, MAX_WAIT_S 530/550/600, no hand-off for click alone, no hand-off for press alone, start_status (0,)); MAX_WAIT_S 541 and looked[-1:] are not caught, as expected",
+      "result": "pass",
+      "evidence": "mutants-v.txt"
+    },
+    {
+      "name": "issue proof, the two t_abx.py checks: run with t_abx.py's own check() on the recorded logs of six integration runs (149 r1/rvf1, 374 r1 main, 456 r1/r2/rvf1): both PASS in all six, the stale open follows a click that left the tab on page2.html in all six; on broken copies of 456 rvf1 the nav check alone FAILs with a Referer added (Sec-Fetch-Site still none) and the settle check alone FAILs with a scroll posted 600 ms after the last key and with a mousemove posted 250 ms after type returned; the two check names map one to one onto ALL_CHECKS[312] and [313] (check-names.txt)",
+      "result": "pass",
+      "evidence": "replay-v.txt"
+    },
+    {
+      "name": "integration stealth-check/t_abx.py with the two new checks live",
+      "result": "not-exercised",
+      "evidence": "Not run: the kickoff reserves t_abx.py for lane A's ports (unit tests only). replay-v.txt runs both checks' code on six recorded runs instead; no Chrome was launched, so no screen-state.txt or loadavg.txt."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V475-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py check_type_settle, moved() (baseline: `after[:1]`)",
+      "claim": "The settle check (#372) takes its baseline from the probe's first line at or after the last key. In 10 of the 18 recorded settle runs that line came 202-219 ms after the last key, so a mousemove, wheel or scroll sent in the first ~200 ms of the settle folds into the baseline and the check passes. replay-v.txt's variant `three-mousemoves-before-the-first-line-after-the-last-key` adds 3 mousemoves there and the check reads [[26,0,0],[26,0,0]] and PASSes. In all 18 recorded runs the probe's last line before the last key has the same counts as the first line after it (e.g. 456 rvf1 settle1: [19,0,0] and [19,0,0]), so that line is a baseline that passes on every recorded run and catches the variant ([23,0,0] vs [26,0,0]).",
+      "evidence": "replay-v.txt (per-run `settleN: lines in window …; first … ms after the last key; … counts last line before the last key …` lines, and the `=> three-mousemoves-before-the-first-line-after-the-last-key` block)",
+      "reproduced": true,
+      "fix": "Take the baseline from the last line of the `tag` load posted before the last key's wall time and compare it with the last line by r.t1*1000+300; added and changed lines in t_abx.py after the tests commit need a verifier ruling, so add the stricter comparison as its own condition rather than editing the existing line, or have the round-2 verifier rule the change."
+    },
+    {
+      "id": "V475-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py ALL_CHECKS[313] and its check() call",
+      "claim": "The check name says the counts match in the probe's last line `before \\`type\\` returned`, but moved() reads lines up to 300 ms after type returned (`r.t1 * 1000 + 300`), as its own docstring says. In replay-v.txt the `one-mousemove-posted-250ms-after-type-returned` variant fails the check, so the name understates what it covers.",
+      "evidence": "replay-v.txt (`=> one-mousemove-posted-250ms-after-type-returned: new check FAIL`)",
+      "reproduced": true,
+      "fix": "Say `by the end of type (+300 ms)` in the name, as the docstring does."
+    }
+  ],
+  "summary": "Re-ran everything independently. Unit: 1227 passed on the branch, 1221 on main, 1227 with the branch's tests on main's code; the six new cases pass on main's code. Each new unit test fails under the coder's mutants and under 8 further mutants of the verifier's, all on a throwaway copy. A first mutant run showed MAX_WAIT_S 530/550/600 as not caught; that was a stale .pyc (same-length source rewritten within one second), and with bytecode off all three are caught (mutants-v.txt; the coder's mutants all change the line's length, so red.txt stands). The two t_abx.py checks pass with t_abx.py's own check() on six recorded integration runs, not one, and each fails alone on broken copies different from the coder's. No abx code changes, so no new tell and no main-vs-branch difference is possible; no test line was removed or changed, so DECISIONS.md needs no ruling. One should-fix: the settle check's baseline line can come ~200 ms into the settle, a blind span the coder disclosed; a baseline from the line before the last key holds on all 18 recorded settle runs and closes it. Live t_abx.py is not-exercised per the kickoff."
+}

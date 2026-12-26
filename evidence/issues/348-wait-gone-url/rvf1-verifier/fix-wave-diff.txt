@@ -1,0 +1,22 @@
+[excerpt: 20 of 66 lines; full file: issues/348-wait-gone-url/rvf1-verifier/fix-wave-diff.txt in the raw evidence folder, or that name plus .725a9fe868e8 (see slim.py); sha256 725a9fe868e83f469101c361fe57edc4ed601c37d892e07eb003f2dfae1329b4]
+$ git diff 02dda6b7..HEAD -- . ":(exclude)evidence"
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 26ab3c33..b7e4c603 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 46 lines cut …]
+diff --git a/stealth-check/www/spinner.html b/stealth-check/www/spinner.html
+index 79e8a619..cda8bb59 100644
+--- a/stealth-check/www/spinner.html
++++ b/stealth-check/www/spinner.html
+@@ -37,7 +37,7 @@ $('sort').addEventListener('click', ev => {
+     q.set('sort', 'price');
+     history.pushState(null, '', '?' + q);
+     log('url changed');
+-  }, 2000);
++  }, 4000);
+ });
+ </script>
+ <script src=probe.js></script>
+$ git diff --stat 02dda6b7..HEAD -- abx/abx skills DESIGN-abx.md abx/tests
+[empty stat means no abx code, skill, design or unit-test change]

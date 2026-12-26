@@ -1,90 +1,10 @@
+[excerpt: 20 of 102 lines; full file: issues/6-native-select/c2-coder/repro.txt in the raw evidence folder, or that name plus .422af29caf20 (see slim.py); sha256 422af29caf20dac3e78ed9231b50c1c916198cef7ee6ea1c3cd11a4ad2858db0]
 $ repro.sh <scratch>/c2   (Fri Dec  4 22:09:07 PST 2026)
 $ abx open http://127.0.0.1:8802/jump.html?tag=jc1
 ok
 url=http://127.0.0.1:8802/jump.html?tag=jc1 title=Jump menu
 [exit 0]
-=== V8 run 1: Go -> Canada (the wanted option navigates)
-$ abx select e3 Canada
-ok
-selected: "Canada"
-url=http://127.0.0.1:8802/jump.html?tag=jumped&v=ca title=Jump menu
-[exit 0]
-landed None go field 
-probe jc1 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/jump.html?tag=jc2
-ok
-url=http://127.0.0.1:8802/jump.html?tag=jc2 title=Jump menu
-[exit 0]
-=== V8 run 2: Go -> Canada (the wanted option navigates)
-$ abx select e41 Canada
-ok
-selected: "Canada"
-url=http://127.0.0.1:8802/jump.html?tag=jumped&v=ca title=Jump menu
-[exit 0]
-landed None go field 
-probe jc2 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/jump.html?tag=jc3
-ok
-url=http://127.0.0.1:8802/jump.html?tag=jc3 title=Jump menu
-[exit 0]
-=== V8 run 3: Go -> Canada (the wanted option navigates)
-$ abx select e80 Canada
-ok
-selected: "Canada"
-url=http://127.0.0.1:8802/jump.html?tag=jumped&v=ca title=Jump menu
-[exit 0]
-landed None go field 
-probe jc3 fields {'go': 'ca'} keydowns [('Shift', 'go'), ('C', 'go')] changes [('input', 'go', 'ca', True), ('change', 'go', 'ca', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/jump.html?tag=ju
-ok
-url=http://127.0.0.1:8802/jump.html?tag=ju title=Jump menu
-[exit 0]
-=== V4: Go -> United States (United Kingdom, passed on the way, navigates)
-$ abx select e117 United States
-error: the page changed while selecting (now http://127.0.0.1:8802/jump.html?tag=jumped&v=gb); run snapshot
-[exit 1]
-probe ju fields {'go': 'gb'} keydowns [('Shift', 'go'), ('U', 'go')] changes [('input', 'go', 'gb', True), ('change', 'go', 'gb', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/edge3.html?tag=rr1
-ok
-url=http://127.0.0.1:8802/edge3.html?tag=rr1 title=Select edges r3
-[exit 0]
-=== V7 run 1: Rerender -> United States (United Kingdom re-renders the select)
-$ abx select e159 United States
-error: the page replaced the dropdown while selecting; run snapshot
-[exit 1]
-probe rr1 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'gb'} keydowns [('Shift', 'rer'), ('U', 'rer')] changes [('input', 'rer', 'gb', True), ('change', 'rer', 'gb', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/edge3.html?tag=rr2
-ok
-url=http://127.0.0.1:8802/edge3.html?tag=rr2 title=Select edges r3
-[exit 0]
-=== V7 run 2: Rerender -> United States (United Kingdom re-renders the select)
-$ abx select e231 United States
-error: the page replaced the dropdown while selecting; run snapshot
-[exit 1]
-probe rr2 fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'gb'} keydowns [('Shift', 'rer'), ('U', 'rer')] changes [('input', 'rer', 'gb', True), ('change', 'rer', 'gb', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/edge3.html?tag=rc
-ok
-url=http://127.0.0.1:8802/edge3.html?tag=rc title=Select edges r3
-[exit 0]
-=== V7 reached: Rerender -> Canada (the wanted option re-renders the select)
-$ abx select e302 Canada
-ok
-selected: "Canada"
-url=http://127.0.0.1:8802/edge3.html?tag=rc title=Select edges r3
-[exit 0]
-probe rc fields {'shirt': '', 'color': 'Blue', 'lock': 'One', 'rer': 'ca'} keydowns [('Shift', 'rer'), ('C', 'rer')] changes [('input', 'rer', 'ca', True), ('change', 'rer', 'ca', True)] progFocus 0
-$ abx open http://127.0.0.1:8802/edge3.html?tag=ed
-ok
-url=http://127.0.0.1:8802/edge3.html?tag=ed title=Select edges r3
-[exit 0]
-=== V9: Color -> Cobalt (display:none)
-$ abx select e371 Cobalt
-error: option 'Cobalt' is disabled or hidden
-[exit 1]
-=== V10: Lock -> Two (fieldset disabled)
-$ abx select e372 Two
-error: cannot select (disabled)
-[exit 1]
+[… 82 lines cut …]
 === regression: Shirt -> Medium (placeholder disabled selected hidden)
 $ abx select e370 Medium
 ok

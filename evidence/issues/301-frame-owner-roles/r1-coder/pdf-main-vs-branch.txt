@@ -1,0 +1,22 @@
+[excerpt: 20 of 182 lines; full file: issues/301-frame-owner-roles/r1-coder/pdf-main-vs-branch.txt in the raw evidence folder, or that name plus .b2f087a89b53 (see slim.py); sha256 b2f087a89b5307a16d07c34fb5b4174b2a14fdd8a33dde31fc1429a95336b183]
+# PDFs: which frames abx records (and so attaches to) on main 995b2111 and on the branch (fix with the PDF-plugin <embed> left out, uncommitted at run time). Headless Chrome 159.0.8154.112 on 9343; server.py on 127.0.0.1:8785 serving a copy of stealth-check/www plus _edge.html (source in probe-owners.txt).
+
+########## main: PDF tab (doc.pdf, as after a click in pdflink.html)
+$ abx open http://127.0.0.1:8785/doc.pdf
+ok
+[… 162 lines cut …]
+
+not clicked
+
+nothing typed
+exit=0
+# frames the snapshot recorded (agent state file): url of each from Target.getTargets when out of process
+f1 parent=f0 oopif=False url=(in process)
+f2 parent=f0 oopif=False url=(in process)
+f3 parent=f0 oopif=False url=(in process)
+f4 parent=f0 oopif=False url=(in process)
+f5 parent=f0 oopif=False url=(in process)
+f6 parent=f0 oopif=False url=(in process)
+f7 parent=f2 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+f8 parent=f3 oopif=True url=chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+frames recorded: 8

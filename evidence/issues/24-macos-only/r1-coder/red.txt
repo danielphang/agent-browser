@@ -1,89 +1,10 @@
+[excerpt: 20 of 101 lines; full file: issues/24-macos-only/r1-coder/red.txt in the raw evidence folder, or that name plus .b0e535f20e10 (see slim.py); sha256 b0e535f20e109b3116e0369c1720ff68ce157493c967e4cd2aed09c283d02e66]
 $ cd abx && uv run pytest -q tests/test_platform.py
 Using CPython 3.13.13
 Creating virtual environment at: .venv
    Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-24/abx
       Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-24/abx
-Installed 7 packages in 6ms
-FF                                                                       [100%]
-=================================== FAILURES ===================================
-______________________ test_main_refuses_non_macos[linux] ______________________
-
-platform = 'linux'
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108c1a3f0>
-capsys = <_pytest.capture.CaptureFixture object at 0x108b3e120>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-71/test_main_refuses_non_macos_li0')
-
-    @pytest.mark.parametrize("platform", ["linux", "win32"])
-    def test_main_refuses_non_macos(platform, monkeypatch, capsys, tmp_path):
-        monkeypatch.setattr(cli.sys, "platform", platform)
-        monkeypatch.setenv("ABX_HOME", str(tmp_path))
-        monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on an unsupported OS"))
-        with pytest.raises(SystemExit) as e:
->           cli.main(["snapshot"])
-
-tests/test_platform.py:13: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-abx/cli.py:314: in main
-    out, code = asyncio.run(go())
-                ^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:311: in go
-    return await run.main()
-           ^^^^^^^^^^^^^^^^
-abx/cli.py:94: in main
-    url = chrome.ensure(self.port, profile)
-          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-a = (9222, PosixPath('/Users/dphang/.agent-chrome'))
-
->   monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on an unsupported OS"))
-                                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E   Failed: Chrome touched on an unsupported OS
-
-tests/test_platform.py:11: Failed
-______________________ test_main_refuses_non_macos[win32] ______________________
-
-platform = 'win32'
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108b17100>
-capsys = <_pytest.capture.CaptureFixture object at 0x108adf4d0>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-71/test_main_refuses_non_macos_wi0')
-
-    @pytest.mark.parametrize("platform", ["linux", "win32"])
-    def test_main_refuses_non_macos(platform, monkeypatch, capsys, tmp_path):
-        monkeypatch.setattr(cli.sys, "platform", platform)
-        monkeypatch.setenv("ABX_HOME", str(tmp_path))
-        monkeypatch.setattr(chrome, "ensure", lambda *a: pytest.fail("Chrome touched on an unsupported OS"))
-        with pytest.raises(SystemExit) as e:
->           cli.main(["snapshot"])
-
-tests/test_platform.py:13: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-abx/cli.py:314: in main
-    out, code = asyncio.run(go())
-                ^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:311: in go
-    return await run.main()
-           ^^^^^^^^^^^^^^^^
-abx/cli.py:94: in main
-    url = chrome.ensure(self.port, profile)
+[… 81 lines cut …]
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
 

@@ -1,0 +1,22 @@
+[excerpt: 20 of 101 lines; full file: issues/313-date-recipe-nits/r1-coder/tests-commit.txt in the raw evidence folder, or that name plus .19263d5cbda8 (see slim.py); sha256 19263d5cbda8943423adef71cde3350694d3c4d67f90c55102ec00d0bfd73a0f]
+$ git show --stat --patch 8f8d785d -- abx/tests
+commit 8f8d785d4befdadc9b28ac9d38c0ab7d09d7566b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 09:30:29 2026 -0800
+
+[… 81 lines cut …]
++
++    monkeypatch.setattr(cli.Run, "act", act)
++    monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
++    run = cli.Run(cli.parser().parse_args(["type", "e7", "01/15/2028", "--clear"]), {"ABX_HOME": str(tmp_path)})
++    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
++    asyncio.run(run.cmd_type())
++    x, y, w, h = DATE_PARTS[0][2]
++    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
++    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"
++
++
+ def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, tmp_path):
+     cdp = DateFieldCDP("date", [])
+     run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
+[exit 0]

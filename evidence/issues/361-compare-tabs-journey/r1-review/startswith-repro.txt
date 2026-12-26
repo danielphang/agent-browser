@@ -1,0 +1,10 @@
+$ python3 evidence/issues/361-compare-tabs-journey/r1-review/startswith_repro.py .
+deal_ok source:
+def deal_ok(start, k, d):
+        page = f"{BASE}/tabsdetail.html?id={k + 1}"
+        return (d["exits"] == [0] * 5 and (d["new tab"] or "").startswith(f"new tab: {page}") and d["read"] == deals[k]
+                and len(d["back"]) == 2 and d["back"][0].startswith(f"closed tab: {page}")
+                and d["back"][1].startswith(f"url={start} "))
+output the run saw (post-redirect ?id=3&r=1): deal_ok -> True
+pre-redirect URL ?id=3 in new tab: and closed tab: -> True
+exit=0

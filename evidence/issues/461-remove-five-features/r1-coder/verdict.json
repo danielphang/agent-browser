@@ -1,0 +1,85 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/slim.py and scripts/report.py (usage)",
+    "dev-skills/crisp-writing/SKILL.md; memory: writing-house-rules.md",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/refactoring.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "gh issue view 461; gh issue view 377, 439, 441, 443, 436, 449, 429; gh pr view 480 (check-by-name, open, held for a fix wave)",
+    "abx/abx/cli.py (parser, Run.act, cmd_snapshot, cmd_tabs, cmd_wait, cmd_back/cmd_forward/step_history, close_to_opener, main), abx/abx/page.py (HOLDER_JS, _attrs, HEADERS/SORTS, has_value, format_snapshot, Tab._holder/sorts/rows/location)",
+    "abx/tests/test_forward.py, test_tabs.py, test_wait_gone_url.py, test_wait_state.py, test_snapshot.py (#353 and #354 blocks), test_back_close.py, test_skill_act_list.py, test_it_check_ids.py, test_it_coverage.py, test_it_status.py, test_frames.py (log-row test), CONTRACT.md",
+    "stealth-check/t_abx.py (docstring, check, ALL_CHECKS, every index form, check_forward, check_tabs, check_spinner, check_table_sort, check_grid_rows, check_wait_state, check_tabs_journey, run_checks), stealth-check/server.py, www/table.html, spinner.html, tabs.html, tabs2/3.html, hist-a/b/c.html, chain.html, tabsdetail.html, leaveguard.html",
+    "skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md (recent entries)",
+    "evidence/issues/456-only-sigterm-ports (REPORT.md, r1-coder/verdict.json, r2-verifier/integration.txt in the raw folder)"
+  ],
+  "checks": [
+    {
+      "name": "red: test_removed_commands.py on main's code at the tests commit ddbb02dc: 6 failed (abx accepted forward, tabs, wait --url and wait --ref --value; the two-option cases gave argparse's 'not allowed with' message), 1222 passed",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite on the fix (working tree identical to e45bd795): 1189 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on the fix, CDP 9335 / web 8771, screen locked: SUMMARY: 300 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0. Against main's last full run (456 r2-verifier at 1fffd083, 308 PASS, 0 FAIL, 23 not exercised): the nine removed names and check_tabs's two new-tab focus lines are gone, and the seven renamed checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (20 NOT-EXERCISED lines)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow, so the run records them as NOT-EXERCISED"
+    },
+    {
+      "name": "tests diff from the tests commit (git diff ddbb02dc e45bd795 -- abx/tests stealth-check/t_abx.py): it removes and changes only the lines listed with a reason in REPORT.md 'Deleted and changed tests', which await the r1 verifier's ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof: forward, tabs, wait --url and wait --ref --value each exit 2 with argparse's own message on the branch (invalid choice: 'forward' / 'tabs'; one of the arguments --text --gone --state is required; unrecognized arguments: --url / --value), before any run starts",
+      "result": "pass",
+      "evidence": "usage.txt"
+    },
+    {
+      "name": "issue proof: no handler code remains: rg for cmd_forward, cmd_tabs, step_history, history_entry, has_value, SORTS, HEADERS, sorts, aria-sort, --url, --value, \"forward\", \"tabs\" and location(0) in abx/abx/ finds nothing (exit 1); the same pattern on main finds 37 lines in cli.py and page.py",
+      "result": "pass",
+      "evidence": "no-handler-grep.txt"
+    },
+    {
+      "name": "issue proof, main-vs-branch regression: the same 45 commands on main's pages, main 8cd9cdc3 then the branch, CDP 9340 / web 8790: 37 same (back in history and out of an adopted tab, wait --text, wait --gone, wait --ref --state, the table's open, clicks and text), 3 differ only by the sorted mark, 4 are the removed commands (main exit 0, branch exit 2), 1 is a usage error whose message no longer lists --url and --value; 0 other differences; the branch was at most 2.74 s slower on one command (wait --gone on an overlay that lasts a random 3 to 8 s)",
+      "result": "pass",
+      "evidence": "regression-compare.txt"
+    },
+    {
+      "name": "the rewritten form check guards HOLDER_JS: on a mutant of e45bd795 whose HOLDER_JS reads n.parentNode and e.shadowRoot directly, `t_abx.py --only check_table_sort` fails it (shadowRoot form: snapshot exit 1 CDPError; parentNode form: exit 3 page not responding) while the rows check passes",
+      "result": "pass",
+      "evidence": "mutant-form-check.txt"
+    },
+    {
+      "name": "ALL_CHECKS: relist.py on t_abx.before-relist.py removes 9 names, moves the 9 that ended the list into their slots, renames 7, asserts that each of the 275 constant-index call sites reads its old name or its new one, and gives a file identical to t_abx.py at e45bd795; test_it_check_ids, test_it_coverage and test_it_status pass",
+      "result": "pass",
+      "evidence": "relist.txt"
+    },
+    {
+      "name": "skill text: skills/browser/SKILL.md goes from 8581 to 8216 words (333 removed, 11 added)",
+      "result": "pass",
+      "evidence": "skill-words.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C461-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_wait_gone_url.py:16-17, 85-86",
+      "claim": "The fake page text SEARCHING and RESULTS still ends in 'Sort by price', which spinner.html no longer shows, and the log-row test's docstring still names a null url. Both describe main's page and reason; neither affects what the tests assert. Left as is to keep the changed test lines to what the removal needs.",
+      "evidence": "abx/tests/test_wait_gone_url.py at e45bd795"
+    }
+  ],
+  "summary": "Removed forward, tabs, wait --url, wait --ref --value and the sorted mark with their code, tests, checks, pages, skill text, help lines, README rows and design entries; DECISIONS.md records it. Each removed command or option exits 2 with argparse's message. Unit 1189 passed, integration 300 PASS 0 FAIL (20 lock-forced not exercised), and the main-vs-branch regression shows no difference beyond the removals and the sorted mark. Deleted and changed test lines are listed in REPORT.md for the r1 verifier's ruling."
+}

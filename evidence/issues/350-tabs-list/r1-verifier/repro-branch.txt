@@ -1,0 +1,22 @@
+[excerpt: 20 of 190 lines; full file: issues/350-tabs-list/r1-verifier/repro-branch.txt in the raw evidence folder, or that name plus .ed1d34451535 (see slim.py); sha256 ed1d3445153514f3a3c9c3cbc62b4376fac8db5c94c8a535c61b24677d930604]
+# tree=/Users/dphang/dev/agent-browser-wt/issue-350 head=c5f32e66 cdp=9340 web=8780 run=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-350v-issue-350-1797639545
+# frontmost at start: [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+[… 170 lines cut …]
+ok
+- about:blank · about:blank (current)
+
+# page targets before/after: 10 / 11
+
+## S6 a title with a newline and the marker text in it
+$ ABX_AGENT=t abx open http://127.0.0.1:8780/v-title.html   [exit 0, 1.2s]
+ok
+url=http://127.0.0.1:8780/v-title.html title=line one line two (current)
+
+$ ABX_AGENT=t abx tabs   [exit 0, 0.1s]
+ok
+- http://127.0.0.1:8780/v-title.html · line one line two (current) (current)
+
+# done

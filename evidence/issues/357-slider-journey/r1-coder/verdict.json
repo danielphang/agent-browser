@@ -1,0 +1,98 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 357 (body and the coordinator comment); gh issue view 346 (closed; merged as dd3b3f3b, #373); gh pr list --state open (files touching t_abx.py or SKILL.md: #302 only, which uses index 186)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, docs/harness/claude-code.md, architect/SKILL.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (header, helpers, REF/ref/refs, ALL_CHECKS tail, thumb_boxes, check_type_settle, check_range_thumb, check_autocomplete, run_checks, probe-wide section, the C6 key-timing check), www/probe.js, www/rangethumb.html, www/fields.html, www/autocomplete.html",
+    "skills/browser/SKILL.md (whole file), DECISIONS.md (format, #356 entries)",
+    "abx/abx/human.py (_NAMED, _MAC_COMMANDS, press_key_events), abx/abx/page.py (INTERACTIVE, _extra, _parts, RANGE_JS, Tab.keys), abx/abx/cli.py cmd_press; abx/tests/test_it_check_ids.py, test_it_coverage.py, test_skill_act_list.py",
+    "evidence/issues/356-autocomplete-journey (INTENT.md, REPORT.md, r1-coder/verdict.json, spike.py, run_check.py)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 8b309e17: 1037 passed; abx/ has no diff against the merge base a47d5775",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 8b309e17, screen locked: 275 PASS, 0 FAIL, 12 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, ARIA slider (check 274, integration.txt line 212): `click` the Minimum distance thumb, `press Home`, `press PageUp` until its snapshot value reads 100; `click` Maximum distance, `press Home` (it stops at 100, the low thumb's value), `press PageUp` three times to 400: every command exits 0, the last snapshot reads 100 and 400, and #state reads min=100 max=400, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, native range (check 275, line 213): `click` Max price leaves it at 500 in each load (the click presses the thumb, #346); `press Home` then `PageUp` twice reaches 200; #state reads price=200, the value the snapshot reads, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, keys (check 276, line 214): in all 3 loads untrustedInput is false and every click and input/change event is trusted; the keydowns are exactly the 9 keys pressed, in order, each on the slider being set, each with its own keyup 57.9 to 131.9 ms later (27 keys) and no repeat, hold times varying (sd > 5 ms); the page logs one value change per key, each `by keydown <that key>`, none by a mousedown",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "no scroll from the keys (check 277, line 215): the sliders sit below the first screen, `click` wheels the page to scrollY 1226, and the probe counts 0 scrolls without a wheel in each load",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "probe-wide gates read the 3 slider loads: A1, B1, C1, B2, B5, C7/C11, C10, A4, A11 and B3 pass (lines 246-257); B5 lists 3 /slider.html rows with 0 hidden and 0 unfocused inputs, A11 and B3 list slider0 to slider2",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: a Sliders page pattern (click the thumb's ref, set the value with Home, End, PageUp, PageDown and the arrows, read the value from a snapshot after each key, two thumbs may stop at each other's value) and a line under `press` that a focused slider moves on those keys",
+      "result": "pass",
+      "evidence": "fixture-and-docs-diff.txt"
+    },
+    {
+      "name": "red first: at the tests commit b245a8bf, with no slider.html in the tree, checks 274-277 all fail (404 page, every click exits 1, no probe line)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff b245a8bf -- abx/tests stealth-check/t_abx.py` is empty at 8b309e17; the tests commit adds 83 lines and removes none; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ (abx-vs-main.txt), so main and the branch run the same abx; the branch's full integration run runs every check main has, and the 4 new checks need the new fixture"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C357-1",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py check_slider: `key = \"PageUp\" if goal - now >= 100 else \"ArrowRight\"`",
+      "claim": "From Home, PageUp alone reaches the issue's goals (200, 100, 400), so the gated checks never press ArrowRight, and none presses End, PageDown or ArrowLeft. The two spikes press all four on all three sliders, spike2 on the tall page with no scroll without a wheel. SKILL.md's recipe names all of these keys.",
+      "evidence": "spike.txt, spike2.txt",
+      "reproduced": true,
+      "fix": "Give one slider a goal that is not a multiple of 100 from Home (for example 230), or leave as is: the issue fixes the goals."
+    },
+    {
+      "id": "C357-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand: the diff adds one docstring (check_slider, in t_abx.py's style) and one inline comment (`# the last load's probe post`, the wording check_range_thumb and check_autocomplete use for the same sleep); slider.html has none."
+    }
+  ],
+  "summary": "Tests first (b245a8bf, 83 added lines in t_abx.py, none removed): checks 274-277 drive stealth-check/www/slider.html and fail with no fixture in the tree (red.txt). The fixture (8b309e17) puts its filters below a block taller than the window: Max price, a native range 0-1000 step 10 at 500, and Distance, two role=slider thumbs at 200 and 800 that move 10 on an arrow, 100 on PageUp/PageDown and to the end of their range on Home/End, each bounded by the other. #state shows the values 300 ms after the last change, and the page logs each change with the event that caused it. #346 is merged (dd3b3f3b), so the click on Max price keeps 500 in every load. No abx code changes. Proof: full lane A2 run 275 PASS, 0 FAIL, 12 not exercised on a locked screen, exit 0, with checks 274-277 green (lines 212-215) and the probe-wide checks reading the 3 slider loads. Two fixture mutants each fail the check aimed at them and nothing else: thumbs that do not preventDefault keep the values right but `press Home` scrolls the page (check 277, 37 scrolls without a wheel); a mousedown that moves Max price to 730 is reset by Home, so checks 274 and 275 pass and 276 fails on the page log's mousedown change. SKILL.md gets a Sliders recipe and a `press` line; DECISIONS.md records the tall page, the fourth check and the keys pressed. The Write tool refused REPORT.md as a report file, so it was written with a shell redirect, as devel-workflow SKILL.md says to. Unit suite 1037 passed."
+}

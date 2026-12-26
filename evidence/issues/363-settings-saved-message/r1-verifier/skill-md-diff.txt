@@ -1,0 +1,15 @@
+diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
+index d2bf9ca6..3aea12be 100644
+--- a/skills/browser/SKILL.md
++++ b/skills/browser/SKILL.md
+@@ -83,6 +83,10 @@ Common page patterns:
+   a mail-style list), `abx hover` one of its rows first, then scroll: a plain scroll wheels mid-page, not there.
+   This does not work for a list inside an iframe (refs like `f2e5`), where scroll still wheels mid-page: if the count
+   stops changing there, say the list may be incomplete.
++- **Settings with a Save button:** `snapshot` marks a `switch` line `(checked)` when the switch is on. Click the
++  switch, `abx snapshot` to see `(checked)`, then click Save. Confirm the save by its message with
++  `abx wait --text "Saved"` (use the page's own words) as the next command after that click. A page may remove the
++  message a few seconds after it shows it, so a `wait` that runs after other commands can miss it.
+ 
+ Example (illustrative refs):
+ ```

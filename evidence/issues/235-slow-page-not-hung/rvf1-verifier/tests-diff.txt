@@ -1,0 +1,22 @@
+[excerpt: 20 of 504 lines; full file: issues/235-slow-page-not-hung/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .cd1a37d6e5ca (see slim.py); sha256 cd1a37d6e5cab45c274f1f53fac147a0368e8b374a4667c824ec859c677d52d8]
+$ git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py
+commit 6f03fdfb9b6963e079cd9016a9133ef1161fd651
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Wed Dec 9 10:22:36 2026 -0800
+
+[… 484 lines cut …]
++    check_slow_page()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)
+
+$ git log --merges --oneline b6c6578e~1..HEAD   # merge commits on the branch (none means no --remerge-diff to check)
+--- removed or changed test lines (lines starting with a single "-", excluding "---" headers):
+0
+--- added lines:
+288
+--- this fix wave (af22959a..HEAD) only:
+ abx/tests/test_hung_page.py | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+0
+--- all removed lines including blank ones (excluding "--- a/" headers): 0

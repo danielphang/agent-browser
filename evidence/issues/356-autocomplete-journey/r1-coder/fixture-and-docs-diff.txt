@@ -1,0 +1,22 @@
+[excerpt: 20 of 218 lines; full file: issues/356-autocomplete-journey/r1-coder/fixture-and-docs-diff.txt in the raw evidence folder, or that name plus .b3ea90adbcd3 (see slim.py); sha256 b3ea90adbcd3993989e3f4fb0e85fa6d40a315d5957a2f1e09baedd1c45572a6]
+$ git diff 279d5de56a909bfec78ad4b899814f3bb2ef6147 HEAD -- stealth-check/www skills DECISIONS.md   (HEAD d0f8910364599c080df51e6f2a53a712da5b804b)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 5e28fe5d..296105e9 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 198 lines cut …]
++menu.addEventListener('click', e => {
++  const i = [...menu.children].findIndex(div => div.contains(e.target));
++  if (i < 0) return;
++  to.value = '';
++  $('to-single').textContent = label(toShown[i]);
++  commit('to', toShown[i]);
++  showTo(null);
++});
++
++const via = $('via');
++$('airports').replaceChildren(...AIRPORTS.map(a => Object.assign(document.createElement('option'), {value: label(a)})));
++via.addEventListener('input', () => commit('via', AIRPORTS.find(a => label(a) === via.value)));
++</script>
++<script src=probe.js></script>
++</body>

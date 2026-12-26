@@ -1,86 +1,10 @@
+[excerpt: 20 of 98 lines; full file: issues/182-horizontal-strip-wheel/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .875a5458ec02 (see slim.py); sha256 875a5458ec02d6a586a138e210f8d7843a683dc5231303bc0aa8bc582c22ccf8]
 $ git diff 24f540f -- abx/tests stealth-check/t_abx.py   # tests commit 24f540f; HEAD f73fc05
 diff --git a/abx/tests/test_strip_click.py b/abx/tests/test_strip_click.py
 index f34e46d..9cc20a6 100644
 --- a/abx/tests/test_strip_click.py
 +++ b/abx/tests/test_strip_click.py
-@@ -166,3 +166,86 @@ def test_strip_with_no_part_on_screen_is_refused_without_moving_the_pointer_off_
-     assert str(e.value) == "off-screen"
-     assert fake.presses == [] and all(dx == 0 for dx, _ in fake.wheels)
-     assert all(0 <= x < VW and 0 <= y < VH for x, y in fake.moves)
-+
-+
-+class WideStrip(FakeStrip):
-+    """FakeStrip whose strip is 1000 px wide, wider than the 800 px viewport."""
-+
-+    def strip_rect(self):
-+        return [self.sx, self.top - self.scroll, 1000, 40]
-+
-+
-+def test_item_past_the_viewports_edge_inside_a_strip_wider_than_the_viewport_is_wheeled_sideways():
-+    """Page x 850..930: still inside the strip's box, but past the part of it a person can see."""
-+    fake = WideStrip(850, sx=0)
-+    click(fake)
-+    assert pressed_where_it_shows(fake)
-+    assert fake.inner > 0 and fake.scroll == 0
-+
-+
-+class FakeFrameStrip:
-+    """An in-process iframe (owner node 14, frame FA) whose content box sits at page x 100..700, y 50..450, holding a
-+    300x40 strip at frame x 20, y 40 (page x 120..420, y 90..130) scrolled to `inner`; element 9, 80x30, at content x
-+    `left` in it. Quads and hit tests are in the page's viewport, as for a frame that shares the page's session. A
-+    wheel's deltaX scrolls the strip only with the pointer over it."""
-+
-+    def __init__(self, left):
-+        self.left, self.inner, self.at, self.presses = left, 0, (400.0, 300.0), []
-+
-+    def el_box(self):
-+        return [120 + self.left - self.inner, 95, 80, 30]
-+
-+    def shows(self, vx, vy):
-+        x, y, w, h = self.el_box()
-+        return x <= vx < x + w and y <= vy < y + h and 120 <= vx < 420 and 90 <= vy < 130
-+
-+    async def send(self, method, params=None, **kw):
-+        if method == "Page.createIsolatedWorld":
-+            return {"executionContextId": params["frameId"]}
-+        if method == "DOM.resolveNode":
-+            return {"object": {"objectId": str(params["backendNodeId"])}}
-+        if method == "Page.getLayoutMetrics":
-+            return {"cssVisualViewport": {"clientWidth": VW, "clientHeight": VH, "pageX": 0, "pageY": 0}}
-+        if method == "DOM.getContentQuads":
-+            x, y, w, h = self.el_box()
-+            return {"quads": [[x, y, x + w, y, x + w, y + h, x, y + h]]}
-+        if method == "DOM.getNodeForLocation":
-+            x, y = params["x"], params["y"]
-+            if self.shows(x, y):
-+                return {"backendNodeId": 9, "frameId": "FA"}
-+            if 100 <= x < 700 and 50 <= y < 450:
-+                return {"backendNodeId": 40, "frameId": "FA"}
-+            return {"backendNodeId": 30, "frameId": "T"}
-+        if method == "Accessibility.getFullAXTree":
-+            return {"nodes": []}
-+        if method == "Runtime.callFunctionOn":
-+            fn, node = params["functionDeclaration"], int(params["objectId"])
-+            if fn == page.FRAME_BOX_JS and node == 14:
-+                return {"result": {"value": [100, 50, 600, 400]}}
-+            if fn == STRIP_JS and node == 9:
-+                return {"result": {"value": [20, 40, 300, 40]}}
-+            if fn in (page.SCROLLER_JS, STRIP_JS):
-+                return {"result": {"value": None}}
-+            if fn == page.COVER_JS:
-+                return {"result": {"value": "covered by div"}}
-+            if fn == page.SPANS_JS:
-+                return {"result": {"value": True}}
-+            return {"result": {"value": ""}}
-+        if method == "Input.dispatchMouseEvent":
-+            if params["type"] == "mouseMoved":
-+                self.at = (params["x"], params["y"])
-+            if params["type"] == "mouseWheel" and 120 <= self.at[0] < 420 and 90 <= self.at[1] < 130:
-+                self.inner = max(0, min(3000, self.inner + params["deltaX"]))
-+            if params["type"] == "mousePressed":
-+                self.presses.append((params["x"], params["y"]))
-+            return {}
-+        raise AssertionError(method)
+[… 78 lines cut …]
 +
 +
 +def test_item_scrolled_out_of_a_strip_inside_an_iframe_is_wheeled_sideways_then_clicked():

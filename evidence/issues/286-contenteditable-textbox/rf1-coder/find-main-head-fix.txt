@@ -1,0 +1,22 @@
+[excerpt: 20 of 102 lines; full file: issues/286-contenteditable-textbox/rf1-coder/find-main-head-fix.txt in the raw evidence folder, or that name plus .c4ad710e8f7b (see slim.py); sha256 c4ad710e8f7b50389fc1dcd37faaede8feb205dbec10ae0a46ca938d25ef0c2d]
+######## old = main (origin/main f1447eba) page.py, new = fix 4e5fb688 page.py
+$ find.py <main page.py> <fix page.py> r1-verifier/edges/ax_rte-long.html.json 'closed on public'
+--find 'closed on public' old:
+  - iframe "Rich Text Area" -> about:srcdoc
+    - StaticText "Closed on public holidays; the last entry is thirty minutes before closing." [f1e11]
+[… 82 lines cut …]
+--find 'heron' old:
+  (nothing matches "heron")
+--find 'heron' new:
+  - textbox "Role box" = "Paragraph one is long enough that, together with the next one, it passes the hundred character cut o…" [e12]
+    - StaticText "Paragraph one is long enough that, together with the next one, it passes the hundred character cut of a value. The role box ends with the word heron." [e13]
+$ find.py <r1 page.py> <fix page.py> r1-coder/ax_fields_286.json 'has text' 'san jose'
+--find 'has text' old:
+  (nothing matches "has text")
+--find 'has text' new:
+  - textbox "" = "has text" [e109]
+--find 'san jose' old:
+  (nothing matches "san jose")
+--find 'san jose' new:
+  - combobox "City" = "San Jose" [e7]
+exit 0

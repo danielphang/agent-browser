@@ -1,0 +1,28 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 349 (no comments)",
+    "evidence/issues/349-wait-state/INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/stale-now/output.txt, repro.py, r1-verifier/proof/proof.py, r1-verifier/regress/regress.py, rf1-coder/verdict.json, rf1-coder/min-end-tried.txt, rf1-coder/stale-now/output.txt, rf1-coder/bench/summary.txt, r1-coder/bench/bench.py",
+    "fix wave diff 579abe9f..b124ca05: abx/abx/cli.py cmd_wait, abx/tests/test_wait_state.py, DESIGN-abx.md, TELLS.md B14, DECISIONS.md #349 rf1",
+    "abx/abx/page.py Tab.ax_node, Tab.ax_tree; git diff origin/main HEAD -- abx/abx/cli.py"
+  ],
+  "checks": [
+    {"name": "full unit suite at HEAD b124ca05: 1169 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at b124ca05, lane CDP 9343 / web 8783, screen locked: 299 PASS, 0 FAIL, 23 not exercised, exit 0; the #349 checks (wait --ref within 0.5 s of the change 3 of 3 loads, timeouts naming the state, stale ref after reload, no input) pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests untouched: since the tests commit bc9226a3 the branch's own commits add 19 test lines and remove 0 (one commit, 4bc9db30); no merge commits, so no test line needs a ruling", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof at HEAD, independent of t_abx.py (r1 proof.py, 3 fresh loads of waitstate.html): From --value, Continue --state enabled and Fare details --state expanded each start 0.7 to 2.9 s before the page's logged change and exit 0 53 to 359 ms after it; timeouts exit 1 naming the state (`now: button \"Fare details\" (expanded, focused)`, `now: textbox \"From\" = \"SFO\"`); after a reload wait --ref and click both print `error: stale ref, run snapshot`; probe input counts stay 0 during the waits and change only by the click; no page-visible CDP flag in 34 rows", "result": "pass", "evidence": "proof/branch/result.json"},
+    {"name": "V1 (the finding this fix wave addressed), same Chrome and page: r1-verifier's repro (16 000-element page, Continue enabled about 3 s before an 8 s timeout) exits 0 at HEAD in 3 of 3 loads, 4.07 to 4.09 s after the change; at r1's head 5d82ec02 it exits 1 naming `(disabled)` in 3 of 3 loads", "result": "pass", "evidence": "stale-now/output.txt"},
+    {"name": "main vs branch, same reproductions: main (9d4d943a) exits 2 (usage) on every wait --ref of proof.py where the branch proves the Done-when; the existing --text, --url, --gone and --text-timeout waits give the same exits and lines on both, 3 loads each; with main and branch alternating, the --text wait ends 32 to 55 ms (main) and 48 to 125 ms (branch) after the page's logged change, inside the 0.3 s poll interval, so the one 5.07 s branch wait in regress.py comes from when `open` returned, not from the wait; main does better on nothing", "result": "pass", "evidence": "regress/wait-modes-main-vs-branch.txt"},
+    {"name": "fix wave pacing on the unit tests' fake Chrome (0.1 s reads), r1 head vs HEAD: HEAD reads at the start and at the timeout when the timeout is under 20 reads, keeps the reads past the first to at most 0.09 of a wait of 10 reads or more, and sees a change 0.1 s before a 3 s timeout (r1: exit 1); the costs DECISIONS #349 rf1 records show up as stated (a 0.5 s wait reads twice, busy 0.25 of it; a change at 2.0 s of a 3 s wait is seen at 3.33 s, r1 at 2.72 s)", "result": "pass", "evidence": "pacing/pacing.txt"},
+    {"name": "TELLS B14 numbers the fix wave wrote, re-measured at the committed HEAD (r1-coder bench.py, 3 trials, load 5.6 to 7.1): wait --ref read gaps 0.73 to 0.96 s (docs: 0.76 to 0.93), third gap 0.27 to 0.34 s in 2 of 3 trials (docs: 0.26 to 0.36), 1.75 to 2.16 s in all (docs: 1.6 to 2.1). A --text trial with no AX read logged 1.95 s of gaps at this load, so the noise floor is as large as the spread; the docs' ranges hold within it", "result": "pass", "evidence": "bench/summary.txt"},
+    {"name": "no new CDP method: the fix wave changes two lines of cmd_wait's read scheduling and adds no call", "result": "pass", "evidence": "unit.txt"},
+    {"name": "focus and frontmost checks of the integration run", "result": "not-exercised", "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); 23 NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."}
+  ],
+  "findings": [],
+  "summary": "Narrowed round 2 at b124ca05. V1 is fixed: on the same Chrome and page, r1-verifier's repro exits 0 at HEAD in 3 of 3 loads and exits 1 naming (disabled) at r1's head in 3 of 3. V2's numbers now match the raw bench, and my re-run at the committed HEAD lands within the noise floor of the stated ranges. The fix wave's diff does what DECISIONS #349 rf1 says, costs included (fake-Chrome trace, pacing/pacing.txt). Unit 1169 passed; integration 299 PASS, 0 FAIL, 23 not exercised (screen locked); the issue's proof holds at HEAD on waitstate.html; main does better on nothing. The tests diff adds 19 lines and removes none, so nothing needs a ruling. V3 and V4 stay open as nits, as the coder left them. No new findings."
+}

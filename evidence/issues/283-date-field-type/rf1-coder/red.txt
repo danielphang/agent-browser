@@ -1,0 +1,22 @@
+[excerpt: 20 of 87 lines; full file: issues/283-date-field-type/rf1-coder/red.txt in the raw evidence folder, or that name plus .e6e0ed22b477 (see slim.py); sha256 e6e0ed22b477ae638bb55765feea3a8415cc78900729bee1acef711f795891b9]
+$ cd abx && uv run pytest -q tests/test_type.py
+HEAD=9f9d150f6e8b13cfba9003e8d48b4de51295c566 (fix e38c3137, before this wave's fix; new tests in the working tree)
+..............................F.                                         [100%]
+=================================== FAILURES ===================================
+_ test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part _
+[… 67 lines cut …]
+
+    async def on_ref(self, aw):
+        """Await `aw`, which acts on a snapshot ref; a node or frame that is gone, or a node that can't be clicked,
+        becomes the agent's error."""
+        try:
+            return await aw
+        except NotClickable as e:
+>           raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
+E           abx.cli.Fail: not clickable (hidden)
+
+abx/cli.py:455: Fail
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part
+1 failed, 31 passed in 0.11s
+exit=1

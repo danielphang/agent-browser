@@ -1,0 +1,22 @@
+[excerpt: 20 of 346 lines; full file: issues/273-wait-text-whitespace/r1-verifier/repro-proto-fix.txt in the raw evidence folder, or that name plus .80f7986ac024 (see slim.py); sha256 80f7986ac0249c89b6dae59f1f2aaaa86913859615f42452d9ab2f5ae4987737]
+$ python repro.py <branch export + proto-fix.diff (wanted string collapsed in JS with the same regex)>/abx <www> <scratch> proto
+label: proto abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273v/proto/abx
+$ abx 'open' 'http://127.0.0.1:8782/spaces.html'
+[exit 0] [4.07s]
+--- stdout
+[… 326 lines cut …]
+{"page": "edges.html", "src": "snapshot", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "snapshot", "text": "Seat 12A", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "text", "text": "Gift\ufeffcard", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "text", "text": "Next", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "line", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Unit\u001fsep", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "text", "text": "Two  spaces", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "text", "text": "Total 4\u00a0spots", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Book now", "exit": 0, "secs": 0.12}
+{"page": "edges.html", "src": "text", "text": "Seat\u00a012A", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "hand-cross-block", "text": "spots Book", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "hand-frame", "text": "Seat 12A", "exit": 0, "secs": 0.13}
+{"page": "edges.html", "src": "hand-negative", "text": "Seat 12B", "exit": 1, "secs": 3.3}
+{"page": "edges.html", "src": "hand-blank", "text": "   ", "exit": 0, "secs": 0.13}
+[exit 0]

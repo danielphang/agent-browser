@@ -1,0 +1,22 @@
+[excerpt: 20 of 61 lines; full file: issues/282-ref-document-binding/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .fbe7b2cce0f9 (see slim.py); sha256 fbe7b2cce0f97531738055e9c9505f013b8cdb5e365886171261bd48f5652e08]
+$ git diff 1b72c51b -- abx/tests stealth-check/t_abx.py   # after the tests commit, at 6ec5c9af
+diff --git a/abx/tests/test_stale_ref.py b/abx/tests/test_stale_ref.py
+index d6e7feb1..302c7069 100644
+--- a/abx/tests/test_stale_ref.py
++++ b/abx/tests/test_stale_ref.py
+[… 41 lines cut …]
+277	0	abx/tests/test_stale_ref.py
+3	2	abx/tests/test_type.py
+44	0	stealth-check/t_abx.py
+12	0	stealth-check/www/booking.html
+29	0	stealth-check/www/rows.html
+31	0	stealth-check/www/step.html
+
+$ git diff -U0 origin/main 1b72c51b -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'   # the 7 existing lines it changes (ruling asked in DECISIONS.md #282)
+-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+-    run.tab, run.state = tab, {"snapshot": {"targetId": "T", "url": URL}}
+-    assert run.state["snapshot"] == {"targetId": "T1", "url": URL}, "refs printed by --find stay valid"
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}
+-    run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL}}

@@ -1,0 +1,60 @@
+$ git log -p --first-parent --no-merges 25ff6544..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git log --merges --format=%H 25ff6544..HEAD
+62d3fe721bd424a02ac46444ad029626ac5c37bd
+
+$ git show --remerge-diff 62d3fe72 -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index ceb13353..3dacb8ae 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -634,15 +634,12 @@ ALL_CHECKS = [
+     "opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was added (#146)",
+     "close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues in its "
+     "opener with the picked seat, and no page was added (#146)",
+-<<<<<<< 788857b9 (test(stealth-check): r1 verifier evidence for the settings journey (#363))
++    "pacing: back-to-back acts on one site wait (waited_s > 0)",
++    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+     "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+     "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+     "change in #saved, 3 of 3 fresh loads per switch (#363)",
+     "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+-=======
+-    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+-    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1755,7 +1752,7 @@ def check_settings():
+             runs.append({"switch": name, "exits": [x.code for x in (o, s, c, a, v, w, t)],
+                          "before": states(s.out, name), "after": states(a.out, name),
+                          "wait": [w.line1, round(w.secs, 2)], "stored": stored in t.out})
+-    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
++    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+                                and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+                                and r["wait"][1] < 1 and r["stored"] for r in runs),
+           f"runs={runs}", "#363 settings journey")
+@@ -1763,7 +1760,7 @@ def check_settings():
+     s = abx("snapshot")
+     c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
+     w = abx("wait", "--text", "Saved", "--timeout", "3")
+-    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
++    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+           f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
+           "#363 settings journey")
+ 
+exit=0
+
+$ git diff origin/main...HEAD --stat
+ .../rf1-coder/verdict.json                         |    61 +
+ skills/browser/SKILL.md                            |     4 +
+ stealth-check/t_abx.py                             |    42 +
+ stealth-check/www/settings.html                    |    38 +
+ 79 files changed, 49386 insertions(+)
+$ git diff origin/main HEAD --stat -- abx/
+exit=0
+$ git diff origin/main HEAD -- stealth-check/t_abx.py | grep "^-" | grep -v "^---"  (removed lines vs main)
+removed-lines-exit=1 (1 = none)

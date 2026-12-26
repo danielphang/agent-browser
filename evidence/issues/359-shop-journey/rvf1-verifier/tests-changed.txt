@@ -1,0 +1,22 @@
+[excerpt: 20 of 128 lines; full file: issues/359-shop-journey/rvf1-verifier/tests-changed.txt in the raw evidence folder, or that name plus .bd494afecaa7 (see slim.py); sha256 bd494afecaa715766572f44dc8ab339d685949c45a8ac7dfa4e39c7778b7582d]
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+commit caf4b711e0e0629dd3e048980fd3618b19af70d7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:36:30 2026 -0800
+
+[… 108 lines cut …]
+-    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
++    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
+ 
+ 
+
+$ git log --merges --oneline cab03eb7..HEAD
+ea00e946 Merge origin/main into issue/359-shop-journey; shop checks move to 261-264
+
+$ git diff --stat origin/main HEAD -- abx stealth-check/server.py stealth-check/t_abx.py
+ stealth-check/t_abx.py | 91 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 91 insertions(+)
+$ git diff origin/main HEAD -- stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+origin/main=2f200b32d2e3f6eb842f0cd29848b1da93e987a0

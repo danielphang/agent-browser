@@ -1,0 +1,22 @@
+[excerpt: 20 of 67 lines; full file: issues/285-cached-entry-pacing/r1-verifier/extra-main-bfc.txt in the raw evidence folder, or that name plus .89ed275f5501 (see slim.py); sha256 89ed275f5501362d130c89c35c9801df894decd636a81bae58757fb86e4b5c9b]
+$ uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-285/evidence/issues/285-cached-entry-pacing/r1-verifier/extra.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285/main bfc   (main)
+tree: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v285/main | cli.py sha1: a20728bb6b89 | chrome flags: []
+
+# P2 open of a max-age 200 page Chrome already holds
+$ abx open http://[::1]:8852/page-max   [exit 0, 1.2s]
+[… 47 lines cut …]
+   err: paced: waiting 10.1s
+$ abx back   [exit 0, 1.1s]
+   out: ok
+   out: url=http://[::1]:8852/a-fwd title=page
+   (test) streak set to {'::1': 1} before the forward click
+$ abx snapshot   [exit 0, 0.1s]
+   out: ok
+   out: http://[::1]:8852/a-fwd · page
+   out: - StaticText "page" [e39]
+   out: - button "Go forward" [e40]
+$ abx click e40   [exit 0, 2.7s]
+   out: ok
+   out: url=http://[::1]:8852/b title=page
+   [P4 history.forward()] server hits: []  backoff after: {}
+exit 0

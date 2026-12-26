@@ -1,0 +1,22 @@
+[excerpt: 20 of 69 lines; full file: issues/312-date-field-no-part/tests-untouched.txt in the raw evidence folder, or that name plus .8ab3990568fe (see slim.py); sha256 8ab3990568feb4ddd8d86e834cab8064d9942e350ca8c388bf29f4c24514fe9a]
+# #312 gatekeeper: test lines changed by the branch's own commits since tests commit d9a47551 (no merge commits on the branch)
+$ git log -p --first-parent --no-merges d9a47551..HEAD -- abx/tests stealth-check/t_abx.py
+commit 24d7486d4ad741fbbddff01ada0fdfa1ee34be8b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:00:40 2026 -0800
+[… 49 lines cut …]
++    """A date field the page hides as a whole (opacity 0, or inside a box 0 px tall) hides its parts too. `type` names
++    the field hidden, as `click` does and as main did, before any input."""
++    cdp = HiddenPartsCDP("date", DATE_PARTS, {7} | {n for n, _, _ in DATE_PARTS})
++    with pytest.raises(cli.Fail) as e:
++        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    assert str(e.value) == "not clickable (hidden)"
++    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
++
++
+ class SpinbuttonDateFieldCDP(DateFieldCDP):
+     """DateFieldCDP whose page gave the input itself role=spinbutton. Chrome lists the input's own attributes in its
+     describeNode answer (evidence/issues/346-range-thumb-click/r1-coder/describe-range.txt)."""
+exit 0
+$ git log --merges --oneline d9a47551..HEAD
+exit 0

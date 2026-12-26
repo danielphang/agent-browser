@@ -1,0 +1,22 @@
+[excerpt: 20 of 227 lines; full file: issues/181-clipped-click-point/c2-coder/red-merge-strip.txt in the raw evidence folder, or that name plus .fcde9d7e41d9 (see slim.py); sha256 fcde9d7e41d9d715552331882212226b0d8a3b403928f61a86feab3244814cce]
+$ cd abx && uv run pytest -q tests/test_clipped_click.py tests/test_strip_click.py   (merge resolution staged, no sideways fallback in _shown yet; the two new FakeStrip tests appended to test_clipped_click.py, unstaged)
+..........F...........FF.                                                [100%]
+=================================== FAILURES ===================================
+_ test_button_wholly_past_the_end_of_a_strip_that_scrolls_sideways_is_wheeled_into_it_and_pressed _
+
+[… 207 lines cut …]
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            if not (shown := _shown((x, y, w, h), await self.cuts(backend_id))):
+>               raise NotClickable("scrolled out of its container")
+E               abx.page.NotClickable: scrolled out of its container
+
+abx/page.py:924: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_clipped_click.py::test_button_wholly_past_the_end_of_a_strip_that_scrolls_sideways_is_wheeled_into_it_and_pressed
+FAILED tests/test_strip_click.py::test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways
+FAILED tests/test_strip_click.py::test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame
+3 failed, 22 passed in 56.72s
+exit=1

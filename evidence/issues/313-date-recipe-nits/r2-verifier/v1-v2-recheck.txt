@@ -1,0 +1,22 @@
+[excerpt: 20 of 83 lines; full file: issues/313-date-recipe-nits/r2-verifier/v1-v2-recheck.txt in the raw evidence folder, or that name plus .41e47edc0568 (see slim.py); sha256 41e47edc05680f7f9f9878e94dc6e8b29872781d4b82af23743f16362a04491c]
+# V1/V2 re-check: each route the rf1 SKILL.md text names, read from #283 raw files (not from rf1-coder/repro.txt)
+
+## Route A: click the text field before the covered date, then Tab (rvf1-verifier recheck, rvf1-coder recipe)
+$ grep -n "SET-AS-WANTED\|^ROW" evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt
+110:ROW {"page": "trip.html", "run": 1, "type_err": "error: not clickable (covered by button \"Show date picker Show date picker\")", "button_err": "error: not clickable (hidden)", "want": "2029-05-12", "got": "2029-05-12", "before_field_unchanged": true}
+[… 63 lines cut …]
+$ sed -n 830p evidence/issues/283-date-field-type/rvf1-coder/recipe.txt
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]
+
+## V2: the text no longer admits a checkbox, radio, button or select as the start
+$ grep -c "click the nearest field before it that" skills/browser/SKILL.md; grep -c "nearest text field (a \`textbox\` line) before it" skills/browser/SKILL.md
+0
+1
+$ grep -c "Shift+Tab" skills/browser/SKILL.md; git show origin/main:skills/browser/SKILL.md | grep -c "Shift+Tab"
+1
+1
+
+## Not run anywhere: trip.html Return (a covered date right after another covered date)
+$ grep -rln "\"Return\"\|, \"Return\"" evidence/issues/283-date-field-type --include=*.py --include=*.txt
+evidence/issues/283-date-field-type/rvf1-verifier/recheck.txt
+[exit 0]

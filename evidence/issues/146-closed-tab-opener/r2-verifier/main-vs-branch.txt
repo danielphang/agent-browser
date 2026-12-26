@@ -1,0 +1,22 @@
+[excerpt: 20 of 87 lines; full file: issues/146-closed-tab-opener/r2-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .03f9e64ebd30 (see slim.py); sha256 03f9e64ebd305cde2a13c14a4ab354d414d570d10eaa63a8260dab6f04426149]
+# r2 verifier: the same scripts on main 826c34a (git archive origin/main) and the branch ad69c4e (git archive HEAD),
+# run one after the other in this round. Generated from repro-*/results.json, s10-*/results.json, fw-*/results.json.
+# repro_v.py / repro_v2.py: r1-verifier's scripts, unchanged. repro_fw.py: this round's probes of the rf1 line.
+
+== S1.0
+[… 67 lines cut …]
+== F2.2
+main   {"act": [1, 5.74, "error: CDPError: Input.dispatchMouseEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [13, 13]}
+branch {"act": [1, 0.8, "error: the tab closed before click finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090022-click.png"], "opener_got": ["got: mousedown"], "next_text": [0, "ok", "FW opener"], "pages": [8, 7]}
+
+== F3.0
+main   {"act": [1, 6.76, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [15, 15]}
+branch {"act": [1, 2.0, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090030-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [9, 8]}
+
+== F3.1
+main   {"act": [1, 6.95, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [17, 17]}
+branch {"act": [1, 1.95, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090037-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [10, 9]}
+
+== F3.2
+main   {"act": [1, 6.98, "error: CDPError: Input.dispatchKeyEvent: Session with given id not found."], "opener_got": [], "next_text": [0, "ok", ""], "pages": [19, 19]}
+branch {"act": [1, 1.87, "error: the tab closed before type finished: it may have happened in part or not at all; snapshot to check", "closed tab: http://127.0.0.1:8773/fw-popup.html", "screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v146-7vgu58n6/home/runs/2026-12-06/090045-type.png"], "opener_got": ["got: hello"], "next_text": [0, "ok", "FW opener"], "pages": [11, 10]}

@@ -6,8 +6,13 @@ from contextlib import suppress
 from websockets.asyncio.client import connect
 
 
+SESSION_GONE = -32001  # Chrome's error code on a session whose target closed: "Session with given id not found."
+
+
 class CDPError(Exception):
-    pass
+    def __init__(self, message, code=None):
+        super().__init__(message)
+        self.code = code
 
 
 class CDP:
@@ -18,7 +23,7 @@ class CDP:
 
     @classmethod
     async def connect(cls, ws_url, *, timeout=15.0):
-        return cls(await connect(ws_url, max_size=None, open_timeout=timeout), timeout)
+        return cls(await connect(ws_url, max_size=None, open_timeout=timeout, proxy=None), timeout)
 
     async def post(self, method, params=None, *, session_id=None):
         """Send without waiting for the answer (safe inside an event handler; the answer is skipped)."""
@@ -33,7 +38,7 @@ class CDP:
         mid = await self.post(method, params, session_id=session_id)
         r = await self._read_until(lambda r: r.get("id") == mid, timeout)
         if "error" in r:
-            raise CDPError(f"{method}: {r['error'].get('message')}")
+            raise CDPError(f"{method}: {r['error'].get('message')}", r["error"].get("code"))
         return r["result"]
 
     async def _read_until(self, done, timeout):
@@ -61,11 +66,11 @@ class CDP:
             return True
         return False
 
-    async def event(self, method, *, session_id=None, timeout=None):
-        """Params of the first `method` event for the session (one already read, or the next to arrive); None after
-        `timeout`."""
+    async def event(self, method, *, session_id=None, timeout=None, where=lambda params: True):
+        """Params of the first `method` event for the session whose params pass `where` (one already read, or the next
+        to arrive); None after `timeout`."""
         def match(r):
-            return r.get("method") == method and r.get("sessionId") == session_id
+            return r.get("method") == method and r.get("sessionId") == session_id and where(r["params"])
         if not any(map(match, self.events)):
             with suppress(TimeoutError):
                 await self._read_until(match, timeout)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 132 lines; full file: issues/175-landed-domain-reset/r4-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .63dbc0816fef (see slim.py); sha256 63dbc0816fef26ed9315bf666b59d062293297c579520ae25c4a63315439c06b]
+## git log -p --first-parent --no-merges 36abbb9..HEAD -- abx/tests stealth-check/t_abx.py
+commit 14e4c7d680b44e4903e15e5a815ee0e800494677
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 18 19:30:56 2026 -0800
+
+[… 112 lines cut …]
+     assert run.status == 200
+     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == left
+-=======
++
++
+ class EntryCDP(FakeCDP):
+     """#285: also answers a read of the navigation entry's transferSize: 0 when Chrome took the document from its cache
+     and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt). And a read of the document's
+@@ -297,4 +294,3 @@ def test_a_429_fetched_into_a_renderer_whose_clock_lags_still_holds_the_site(tmp
+     asyncio.run(run.check_status(2.0))
+     assert json.loads((tmp_path / "pacing.json").read_text())["backoff"] == {"busy.test": 2}
+     assert any(l.startswith("backoff: HTTP 429 from busy.test") for l in run.lines)
+->>>>>>> 149e4ccf (fix(abx): a page still loading from a slow site is not handed off as hung (#235) (#333))
+## git show --remerge-diff 7683f3fe -- abx/tests stealth-check/t_abx.py
+7683f3fef1a8bf700082a1ab41d1cb42bb4e9c6f Merge remote-tracking branch 'origin/main' into issue/175-landed-domain-reset

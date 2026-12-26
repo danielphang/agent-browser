@@ -1,0 +1,22 @@
+[excerpt: 20 of 106 lines; full file: issues/233-prerender-frame-id/r1-coder/red.txt in the raw evidence folder, or that name plus .616add79afdd (see slim.py); sha256 616add79afddeea8db5782c45ef02364ce506b5c42e8f94b369282f115afbaa0]
+$ cd abx && uv run pytest -q   (at tests commit b87c3c7d: main's abx code + the #233 tests)
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+[… 86 lines cut …]
+E       AssertionError: ['settle: timeout', 'url=? (page still loading; run snapshot)']
+E       assert ['settle: tim...un snapshot)'] == ['url=http://...ender detail']
+E         
+E         At index 0 diff: 'settle: timeout' != 'url=http://127.0.0.1:8771/prerender-detail.html title=Prerender detail'
+E         Left contains one more item: 'url=? (page still loading; run snapshot)'
+E         Use -v to get more diff
+
+tests/test_prerender.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_prerender.py::test_text_reads_the_page_chrome_showed_from_a_prerender
+FAILED tests/test_prerender.py::test_snapshot_heads_with_the_shown_pages_url_and_title
+FAILED tests/test_prerender.py::test_click_on_a_ref_of_the_shown_page_presses_it
+FAILED tests/test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page
+4 failed, 765 passed in 74.71s (0:01:14)
+[exit 1]

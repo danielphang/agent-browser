@@ -1,0 +1,22 @@
+[excerpt: 20 of 344 lines; full file: issues/146-closed-tab-opener/r4-verifier/tests-diff.txt in the raw evidence folder, or that name plus .6b558b6b439d (see slim.py); sha256 6b558b6b439d40995822c22c1a31338ce05dec3cbf16118cf96bc1224c8b9dfe]
+# branch's own commits since tests commit 3d15ce5 (first-parent, no merges)
+commit e751399d59252768c11c24a5f2888e1dfafd86b2
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 01:41:53 2026 -0800
+
+[… 324 lines cut …]
+-    check_self_close()
+-=======
+     # 12c a block page served with 429 (#276): own agent and ABX_HOME, after the action-log check -------------------------
+     check_429_challenge()
+     # 12d a page whose title only mentions "Access denied" (#280): own agent and ABX_HOME, after the action-log check ----
+@@ -3076,7 +3068,8 @@ def run_checks():
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+     check_slow_page()
+     check_leave_loading()
+->>>>>>> c83809f4 (fix(wait): match --text with any run of whitespace as one space (#273) (#291))
++    # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
++    check_self_close()
+ 
+     # 13 probe-wide --------------------------------------------------------------------------------------------------------
+     time.sleep(1.5)

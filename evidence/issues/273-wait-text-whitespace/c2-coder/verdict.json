@@ -1,0 +1,63 @@
+{
+  "stage": "06-code",
+  "round": 4,
+  "role": "coder (fresh, burn-down loop 5 carry-over: RV2-1 fix wave)",
+  "model": "opus-5.5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 273 with comments (loop 4 gatekeeper comment)",
+    "evidence/issues/273-wait-text-whitespace/REPORT.md, INTENT.md",
+    "evidence/issues/273-wait-text-whitespace/r2-review/verdict.json, proto-pad.txt, trim-repro.py",
+    "evidence/issues/273-wait-text-whitespace/r2-verifier/repro.py, compare.py, compare.txt",
+    "abx/abx/cli.py cmd_wait, abx/abx/page.py TEXT_JS",
+    "abx/tests/test_wait_text.py, abx/tests/test_slow_page.py, abx/tests/test_frames.py",
+    "stealth-check/t_abx.py (ALL_CHECKS, check_wait_spaces)",
+    "DECISIONS.md #273 entry, DESIGN-abx.md wait line, skills/browser/SKILL.md wait line",
+    "gh pr view 291"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at cda09b30 (origin/main 4b17a7a6 merged in eca30258): 893 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at cda09b30, lane ports CDP 9335 / web 8771: SUMMARY 228 PASS, 0 FAIL, 9 not exercised, exit 0; the #273 check (now ALL_CHECKS[230]) PASS at line 155",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch restore, prerender #233, tabs #350, no focus steal, 5 new-tab restores)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lines 5, 190, 194, 243, 250-254 are the 9 NOT-EXERCISED lines, each 'screen locked (frontmost=loginwindow)'. The diff touches no launch or focus code."
+    },
+    {
+      "name": "RV2-1 red then green: test_wait_keeps_a_space_typed_at_the_edge_so_a_longer_word_does_not_match['$4 ', ' 45'] fail with the trimming code (exit 0 where 1 is expected), the other 18 pass; at cda09b30 all 20 pass (unit.txt)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "issue proof and main-vs-branch regression run in real Chrome (throwaway Chrome on 9340, local pages on 8780; spaces.html, edges.html, literal.html, spots.html; 67 waits): head cda09b30 vs main 4b17a7a6: 0 worse, 19 better, 48 the same. The 6 RV2-1 rows (' 4 spots', 'Total: $45 ', '$4 ', ' 45' on spots.html; '$4 ', ' 45' on spaces.html) exit 1 on main, 0 before this fix (b04b7bb4, false success) and 1 at the head. The snapshot names on spaces.html exit 0 in 0.12 s at the head and 1 after 3.2 s on main",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit 67ce3d98: b04b7bb4 adds 10 lines only; two changes need a verifier ruling: d8783c10 changes 3 lines of main's #235 fake in test_slow_page.py, and the merge eca30258 moves the #273 name to the end of ALL_CHECKS and changes check_wait_spaces' ALL_CHECKS[176] to [230]",
+      "result": "not-exercised",
+      "evidence": "the coder may not rule a test change (SKILL.md: that round's verifier rules it in DECISIONS.md). Diffs: tests-untouched.txt. For test_slow_page.py, the old fake fails the wait test at the merge head and the new fake passes all 9 tests on main's code and at the merge head: test-change-slow-page.txt. For t_abx.py, main's checks 176-229 use those indices, so the #273 name had to move: integration.txt reports every check under its own name, 0 FAIL"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/tests/test_frames.py:93, abx/tests/test_slow_page.py:90",
+      "claim": "Two fake Chromes find wait's string by parsing the expression cmd_wait sends. Each change to that expression's shape broke one of them (2a11bfc2 on this branch, d8783c10 after the merge). test_wait_text.py runs the expression in node instead.",
+      "evidence": "test-change-slow-page.txt; r2-verifier/test-change.txt"
+    }
+  ],
+  "summary": "Merged origin/main (eca30258; conflicts in cli.py, SKILL.md, DECISIONS.md and t_abx.py resolved keeping both sides; the #273 check name moved to ALL_CHECKS[230] because main's checks use 176-229). After the merge, main's #235 test fake no longer recognised wait's expression, so d8783c10 changes its 3 lines (needs a verifier ruling). RV2-1 fixed in cda09b30: cmd_wait pads the page text with a space at each end and no longer trims the wanted string, so an edge space the agent typed matches whitespace or the page's start or end, never the middle of a word. New test b04b7bb4 (added lines only) is red with the trim and green after. Real Chrome, 67 waits: the 6 RV2-1 rows time out as on main; 0 waits worse than main. Unit 893 passed; integration 228 PASS, 0 FAIL, 9 not exercised (screen locked). DECISIONS.md and DESIGN-abx.md updated; SKILL.md's sentence is now true at the edges and is unchanged. No new CDP method or tell. Comment Sicko not spawned: the fix wave adds no comment. The ALL_CHECKS index collision is #374."
+}

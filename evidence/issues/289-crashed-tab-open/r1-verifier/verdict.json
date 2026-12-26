@@ -1,0 +1,98 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue 289 (body, comments)",
+    "evidence/issues/289-crashed-tab-open/INTENT.md",
+    "evidence/issues/289-crashed-tab-open/REPORT.md",
+    "evidence/issues/289-crashed-tab-open/r1-coder/verdict.json",
+    "evidence/issues/289-crashed-tab-open/r1-coder/integration.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/integration-1.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/main-vs-branch.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/e2e.py",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_late.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_late_wait.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_shot.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/repro/spike_headed.txt",
+    "evidence/issues/289-crashed-tab-open/r1-coder/crashopen-probe.txt",
+    "git diff origin/main...29549565 (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_hung_page.py, stealth-check/t_abx.py, stealth-check/www/latealert.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md)",
+    "abx/abx/cli.py (Run.main, Run.act, ready_tab, cmd_open)",
+    "abx/abx/page.py (Tab.read, Tab.crashed)",
+    "abx/abx/chrome.py (pick_new_tab)",
+    "stealth-check/www/probe.js",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 29549565: 760 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof Done-when 1 (unit), red on main: HEAD's test_hung_page.py against main's abx code (git archive a154b241): the 3 crash tests fail (open in a crashed tab never sends Page.navigate / exits 3), the dialog test and the old hung-page tests pass; at HEAD all pass",
+      "result": "pass",
+      "evidence": "red-on-main.txt"
+    },
+    {
+      "name": "integration t_abx.py at 29549565, lane A, screen locked: 212 PASS, 1 FAIL, 5 not exercised. The one FAIL is #34 'tab the page opened during wait --text is adopted' (the popup never opened, new tab=False), the open flaky-check issue #149, with the same FAIL line in 64 earlier evidence files (7 of them runs of main); this diff touches no wait/click/adoption code (raw run: integration.txt)",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "issue proof Done-when 2 (integration check 212): after the harness crashes the agent tab (Page.crash), `abx open <probe url>` prints ok and url=, the server gets the request, the next snapshot reads that page (16.2 s) [integration.txt line 179]",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof Done-when 2, real CLI on a headed Chrome: same-host reopen after Page.crash (P1) and after SIGKILL of every renderer process (P4, an OOM-style kill the coder did not run): open ok url=, request sent, snapshot reads it; probe outer 1200x1546 > inner, visible, cdpEver false",
+      "result": "pass",
+      "evidence": "e2e-branch.txt"
+    },
+    {
+      "name": "issue proof Done-when 3: a real JS dialog still gets the exit-3 hand-off and the tab is not navigated: integration check 213, and the e2e with the agent tab in the BACKGROUND of its window (P3) [integration.txt line 180; e2e: e2e-branch.txt P3]",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof: the crash is named (exit 1 'the tab crashed (\"Aw, Snap!\") — run abx open <url>') on snapshot and back, and SKILL.md's errors list says abx open reloads a crashed tab (check 211) [integration.txt line 178; e2e: e2e-branch.txt P1, P4]",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (repro/v_e2e.py on main a154b241 and on 29549565, headed Chrome 158): main does better on no step; hand-offs are 1.6-2 s slower on the branch",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "no new automation tell: no new CDP method (Page.captureScreenshot is allowlisted, sent only after a 15 s timeout); probe A4 (outer > inner) and B5 pass; the screenshot probe on a hung page caused no focus/blur/visibilitychange (P2), same as main [probe: integration.txt lines 185, 190]",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched since aa39b890: abx/tests added lines only; stealth-check/t_abx.py check 213 changed (8 removed/changed, 12 added), ruled Accepted by this verifier in DECISIONS.md ('Ruling: #289 test lines changed after the tests commit')",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before and after the runs; integration.txt lists the 5 focus checks as not exercised"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V289-1",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/289-crashed-tab-open/REPORT.md, 'Unproven or not exercised'",
+      "claim": "REPORT.md lists 'A SIGKILL of the renderer process was not run' as unproven. r1-verifier ran it: every renderer pid of a headed throwaway Chrome SIGKILLed, then snapshot says the tab crashed and open loads the URL (P4). The REPORT should move it to the proof table.",
+      "evidence": "e2e-branch.txt (P4); main-vs-branch.txt",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with report.py and drop the SIGKILL line from 'Unproven'; cite r1-verifier/e2e-branch.txt P4."
+    }
+  ],
+  "summary": "The fix holds end to end. At 29549565 the unit suite passes (760), the new crash tests are red on main's code, and the integration run passes checks 211-213. Its one FAIL is the known #34 popup flake (#149), which this diff does not touch. A real-CLI run on a headed Chrome 158 matches the issue: after Page.crash and after a SIGKILL of every renderer, `open` on the same host loads the URL (16.2 s) and the next snapshot reads it, while main exits 3 on every step. Paths the tests miss, checked here with no defect: a dialog in a background tab, a busy page with no dialog, `back` in a crashed tab, and a same-host reopen. Hung or dialog pages keep the exit-3 hand-off and are not navigated. The screenshot probe caused no focus or visibility event on a hung page. No new CDP method and no new tell (A4/B5 pass, recovered page reads outer > inner, visible). The one test change, check 213, is ruled Accepted in DECISIONS.md. Focus checks are not-exercised because the screen was locked. One nit: REPORT.md still lists SIGKILL as unproven."
+}

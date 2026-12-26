@@ -1,0 +1,22 @@
+[excerpt: 20 of 360 lines; full file: issues/283-date-field-type/r2-verifier/repro-branch.txt in the raw evidence folder, or that name plus .fd020c4ce380 (see slim.py); sha256 fd020c4ce38066c7ef6c5fa29f3c3c8da4d47edee2aa0edb47e14c38015f1f66]
+# branch: /Users/dphang/dev/agent-browser-wt/issue-283
+git: 8044f652 evidence for #283: rf1 coder (V1 repro, red/unit, t_abx.py, main vs branch on the edge pages)
+
+$ abx open http://127.0.0.1:8791/dates.html
+[exit 0]
+[… 340 lines cut …]
+  - spinbutton "Minutes Minutes" = "5" [e315]
+  - spinbutton "AM/PM AM/PM" = "1" [e317]
+  - button "Show time picker Show time picker" [e292]
+- DateTime "Season" = "2027-01" [e262]
+  - spinbutton "Month Month" = "1" [e320]
+  - spinbutton "Year Year" = "2027" [e322]
+  - button "Show month picker Show month picker" [e294]
+
+RESULTS
+('01/15/2028', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2028-01-15" [e2]', ['- spinbutton "Month Month" = "1" [e43]', '- spinbutton "Day Day" = "15" [e45]', '- spinbutton "Year Year" = "2028" (focused) [e47]'])
+('02/16/2029', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2029-02-16" [e68]', ['- spinbutton "Month Month" = "2" [e107]', '- spinbutton "Day Day" = "16" [e109]', '- spinbutton "Year Year" = "2029" (focused) [e111]'])
+('03/17/2030', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2030-03-17" [e132]', ['- spinbutton "Month Month" = "3" [e171]', '- spinbutton "Day Day" = "17" [e173]', '- spinbutton "Year Year" = "2030" (focused) [e175]'])
+('04/18/2031', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2031-04-18" [e196]', ['- spinbutton "Month Month" = "4" [e235]', '- spinbutton "Day Day" = "18" [e237]', '- spinbutton "Year Year" = "2031" (focused) [e239]'])
+('05/19/2032', 0, 'ok\nurl=http://127.0.0.1:8791/dates.html title=dates', '- Date "Tee date" = "2032-05-19" [e260]', ['- spinbutton "Month Month" = "5" [e299]', '- spinbutton "Day Day" = "19" [e301]', '- spinbutton "Year Year" = "2032" (focused) [e303]'])
+exit=0

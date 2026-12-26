@@ -1,0 +1,22 @@
+[excerpt: 20 of 240 lines; full file: issues/273-wait-text-whitespace/r1-review/diff.txt in the raw evidence folder, or that name plus .201f514b0b51 (see slim.py); sha256 201f514b0b512b22c912d273b5e7e8b2fb7b28c71dfdaf511dc53894987d296b]
+$ git diff origin/main...HEAD -- . ':!evidence'   # head 35d66c43, merge-base ce6ca774
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 02cd40fa..22b440d5 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 220 lines cut …]
+index 00000000..61c98115
+--- /dev/null
++++ b/stealth-check/www/spaces.html
+@@ -0,0 +1,11 @@
++<!doctype html><meta charset=utf-8><title>Spaces</title>
++<!-- #273: words innerText keeps apart with a no-break space, a line break or the tab between two table cells;
++     `abx snapshot` prints each name with one space between the words. -->
++<style>body{font-family:-apple-system,sans-serif;margin:16px}</style>
++<body>
++<h1>Tee times<br>Monday</h1>
++<p>Price:&nbsp;$45 &middot; 4&nbsp;spots</p>
++<button>Book<br>now</button>
++<table><tr><td>7:05 AM</td><td>$45</td></tr></table>
++<script src=probe.js></script>
++</body>

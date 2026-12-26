@@ -1,0 +1,51 @@
+$ git log --merges --oneline c6348fb..HEAD   (merge commits on the branch since the tests commit)
+(end; exit=0)
+
+$ git diff --numstat 3a3423c..HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave: r1-review head .. HEAD)
+14	0	stealth-check/t_abx.py
+
+$ removed or changed test lines in this wave (lines starting with "-" other than the file header):
+(end: count=0)
+
+$ git log -p --first-parent --no-merges c6348fb..HEAD -- abx/tests stealth-check/t_abx.py | grep "^-" removed lines since the tests commit:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}
+
+$ git diff 3a3423c..HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index a8090e4..4ca8b22 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -451,6 +451,8 @@ ALL_CHECKS = [
+     "clicked, from 3 fresh loads (#181)",
+     "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
+     "from 3 fresh loads (#181)",
++    "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
++    "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -846,6 +848,18 @@ def check_clipped():
+           f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
+           f"frame text={[m and m[0] for m in said]}", "#181")
+ 
++    o = abx("open", BASE + "/clipped.html?tag=clipzoom")
++    s = abx("snapshot")
++    sized = {el: tries("button", name, 3) for el, name in
++             [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
++    time.sleep(1.2)
++    pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
++    check(ALL_CHECKS[145], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
++          and all(len(downs(pl, el)) == 3 for el in sized),
++          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
++          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
++          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
++
+ 
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,

@@ -1,0 +1,22 @@
+[excerpt: 20 of 264 lines; full file: issues/288-scroll-keep-pointer/rf1-coder/repro-before.txt in the raw evidence folder, or that name plus .4ea2e86c5ae7 (see slim.py); sha256 4ea2e86c5ae7a3a76485c107df46b6e0801fcb9a3d5b80588daa3065d5657f3d]
+862c8680
+code: /Users/dphang/dev/agent-browser-wt/issue-288/abx   home: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c288rf1/home-42f60b24
+145:    s = sub.add_parser("scroll", help="wheel-scroll the page (after hover: the pane under the hovered element)",
+612:            self.state["hovered"] = list(self.tab.mouse)
+713:            if self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered"):
+[… 244 lines cut …]
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[224.81024993705756, 318.50329006035406] hovered=[224.81024993705756, 318.50329006035406] kept=True
+$ abx hover f2e3
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+$ abx scroll down 300
+ok
+url=http://127.0.0.1:8840/frames.html?tag=h3 title=Frames
+exit=0
+pointer: mouse=[68.32052173611405, 318.7427069369744] hovered=[68.32052173611405, 318.7427069369744] kept=True
+script exit=0

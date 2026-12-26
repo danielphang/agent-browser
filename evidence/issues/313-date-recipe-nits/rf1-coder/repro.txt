@@ -1,0 +1,22 @@
+[excerpt: 20 of 136 lines; full file: issues/313-date-recipe-nits/rf1-coder/repro.txt in the raw evidence folder, or that name plus .a6ff117a30ba (see slim.py); sha256 a6ff117a30bad822bc3cccb3c45efc3c81165b54bdc1143e46f98afd943885d0]
+# V1/V2 reproduction at f9529e08: what the shipped text says, and which #283 runs measured it
+
+$ sed -n 62,66p skills/browser/SKILL.md
+  field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+  parts by keyboard: click the nearest field before it that `click` does not refuse, then `abx press Tab` until
+[… 116 lines cut …]
+        results.append(("Shift+Tab", value()))
+$ sed -n 830p evidence/issues/283-date-field-type/rvf1-coder/recipe.txt
+RESULTS [('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Tab', '2029-02-16'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03'), ('Shift+Tab', '2041-01-03')]
+# want 2029-02-16 from 2027-01-02 (Year +2, Day +14, Month +1). Got 2041-01-03: Year +14, Day +1, Month +0, so the
+# first Shift+Tab reached no part (its 2 ArrowUp changed nothing), the second reached Year, the third Day.
+$ grep -o "Shift+Tab. from the field after was not reliable[^)]*)" evidence/issues/283-date-field-type/rvf1-coder/verdict.json
+Shift+Tab` from the field after was not reliable (2041-01-03 3/3 for target 2029-02-16, recipe.txt)
+
+## "before you click anything": a refused type or click dispatches no mouse press (NotClickable raises before move_to/press)
+$ grep -n "raise NotClickable(reason)\|await top.move_to(px, py, w)\|return await top.press(px, py)" abx/abx/page.py | head -5
+794:            raise NotClickable(reason)
+825:                        raise NotClickable(reason)
+828:                await top.move_to(px, py, w)
+833:                    raise NotClickable(reason)
+834:                return await top.press(px, py) if press else None

@@ -1,0 +1,22 @@
+[excerpt: 20 of 127 lines; full file: issues/270-unreported-checks/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .23bade50df57 (see slim.py); sha256 23bade50df57736a1d93514fd0b54486bed252544efb4936dfd272a375723775]
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+1c0e2f2285ef02e19377be19c6cdb6aba6feab02
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+$ git log --oneline --first-parent origin/main..HEAD
+[… 107 lines cut …]
+               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
+         check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
+               gating=False)
++    fail_unreported()
+     return exit_code(RESULTS)
+ 
+ 
+$ git diff --numstat 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py
+17	3	stealth-check/t_abx.py
+$ git diff 69d1b061 HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  (removed/changed test lines)
+-    return ok
+-        check(ALL_CHECKS[70] + f" --max {cap}",
+-              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
+$ git diff --stat origin/main...HEAD -- abx/abx abx/tests/test_allowlist.py TELLS.md  (abx code, allowlist, tells)
+[end; empty stat = untouched]

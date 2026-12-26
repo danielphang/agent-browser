@@ -1,0 +1,45 @@
+Loop 5 gatekeeper spot-check, 2026-12-19T18:26:04Z
+
+== last verifier rvf1-verifier (round 5) cites pytest.txt: 916 passed
+$ tail -3 rvf1-verifier/pytest.txt
+....................................................                     [100%]
+916 passed in 99.70s (0:01:39)
+exit 0
+
+== last integration verifier r4-verifier cites integration.txt lines 136-137 (waited_s 7.77/7.87, gaps 8.948/9.806, keydown 9.806) and 232 PASS 0 FAIL exit 0
+$ grep -n '^PASS pacing:' r4-verifier/integration.txt; grep -n SUMMARY r4-verifier/integration.txt
+136:PASS pacing: back-to-back acts on one site wait (waited_s > 0) — exits=[0, 0, 0] rows=[('open', 0), ('press', 7.77), ('press', 7.87)]  [D1; ACCEPTANCE 11]
+137:PASS pacing: acts on one site >= FLOOR_S apart (action log and page keydowns) — floor=1.0 log start gaps=[8.948, 9.806] page keydown gap=9.806  [D1; ACCEPTANCE 11]
+1038:SUMMARY: 232 PASS, 0 FAIL, 11 not exercised, 791 INFO; exit 0
+
+== r4-verifier cites main-vs-branch.txt: 0 shared checks main passes and the branch fails
+$ grep -n 'shared checks' r4-verifier/main-vs-branch.txt
+6:shared checks main passes and branch fails: 0
+7:shared checks branch passes and main fails: 1
+
+== r4-verifier screen-state.txt: focus checks not exercised (locked)
+3:    bundleID="com.apple.loginwindow"
+
+== last reviewer r2-review cites pytest.txt: 916 passed at 24d6d2ed
+$ tail -3 r2-review/pytest.txt
+....................................................                     [100%]
+916 passed in 100.55s (0:01:40)
+exit=0
+
+== r2-review cites trial-merge-pytest.txt: 919 passed on a trial merge with origin/main 68cbe694
+$ tail -3 r2-review/trial-merge-pytest.txt
+.......................................................                  [100%]
+919 passed in 99.95s (0:01:39)
+exit=0
+
+== r2-review read the final diff: since its head 24d6d2ed the branch adds only r2-review evidence, then the merge of origin/main 68cbe694
+$ git diff --stat 24d6d2ed 66d3d44d
+ .../issues/17-pacing-check/r2-review/code-refs.txt |  42 ++++
+ evidence/issues/17-pacing-check/r2-review/gate.txt |   3 +
+ .../17-pacing-check/r2-review/pr-diff-code.txt     | 216 +++++++++++++++++++++
+ .../issues/17-pacing-check/r2-review/pytest.txt    |   7 +
+ .../17-pacing-check/r2-review/tests-diff.txt       | 212 ++++++++++++++++++++
+ .../r2-review/trial-merge-pytest.txt               |   7 +
+ .../17-pacing-check/r2-review/trial-merge-tree.txt |  10 +
+ .../issues/17-pacing-check/r2-review/verdict.json  | 104 ++++++++++
+ 8 files changed, 601 insertions(+)

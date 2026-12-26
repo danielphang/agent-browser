@@ -1,0 +1,22 @@
+[excerpt: 20 of 96 lines; full file: issues/273-wait-text-whitespace/r1-coder/red.txt in the raw evidence folder, or that name plus .a6727ad87e4f (see slim.py); sha256 a6727ad87e4fc1f7353bb7a166a541c259a8510eafaae8db351ab40f7e079c64]
+$ cd abx && uv run pytest -q tests/test_wait_text.py   # at tests commit 67ce3d98, code = main
+FFFFF...F...                                                             [100%]
+=================================== FAILURES ===================================
+_________ test_wait_finds_text_as_snapshot_prints_it[Tee times Monday] _________
+
+[… 76 lines cut …]
+E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_wait_text.py:52: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Tee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45 \xb7 4 spots]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Book now]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[7:05 AM $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book  \n now]
+6 failed, 6 passed in 11.59s
+[exit 1]

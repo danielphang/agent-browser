@@ -1,0 +1,38 @@
+{
+  "stage": "05-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 360 (body; no comments)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/360-press-chords/r1-verifier/verdict.json, repro.py, edge_cases.py",
+    "evidence/issues/360-press-chords/rf1-coder/verdict.json, repro.py, repro-after.txt",
+    "git diff 45b67164..cb540527 (abx/abx/human.py, abx/tests/test_human.py, DESIGN-abx.md, skills/browser/SKILL.md, TELLS.md C19, DECISIONS.md #360 fix wave 1 entry)",
+    "abx/abx/human.py key_for_char and press_key_events"
+  ],
+  "checks": [
+    {"name": "full unit suite at cb540527: 994 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at cb540527, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; #360 checks pass (lines 177-179)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks: screen locked, frontmost com.apple.loginwindow", "result": "not-exercised", "evidence": "screen-state.txt shows com.apple.loginwindow; integration.txt lines 4, 200, 251, 260-266 are lock-forced NOT-EXERCISED; the fix wave touches no launch or focus code"},
+    {"name": "tests-untouched diff 33361a38..HEAD (no merge commit): the only changed test line is c460f8c4, already ruled in DECISIONS.md by the r1 verifier; the fix wave (19a19582) adds 13 lines and removes none", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof at cb540527 on shortcuts.html: k, ?, /, Meta+k, Delete, Control+Shift+T show the expected key, code and keyCode, trusted; ? in Shift; keypress only for k; with focus on body / focuses search, ? opens help, Meta+k opens the palette dialog, Delete removes the row; Meta+b and Meta+i bold and italicise; the eight reserved chords, Meta+t, Shift+Meta+T and Foo exit 2 and the page records no keydown", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "RV1-2 fixed on the page: Meta+漢, Shift+漢, Control+😀 and Alt+NBSP each exit 2 'unknown key' and the page records no keydown; Meta+k right after reaches the page; a lone 漢 still goes out (keydown 漢, code '', keyCode 0, as type sends it)", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run, same repro.py and fixture: main (d5b01e16) exits 2 'unknown key' on every new key, changes nothing on the page and fails Meta+b/Meta+i; the branch passes every step; main does better on no step", "result": "pass", "evidence": "repro-main.txt"},
+    {"name": "main-vs-branch event equality at cb540527: 845 specs main accepts give identical events; 94 lone printable ASCII characters equal type's char_key_events", "result": "pass", "evidence": "edge-cases.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV1-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/human.py press_key_events (`name.isascii() and name.isalpha()`)",
+      "claim": "Carried over from r1, not addressed by fix wave 1 (it was a nit): after Meta an accented capital adds Shift (`Meta+É` sends Meta, Shift, key 'É') while an ASCII capital names its key (`Meta+E` is Cmd+E), unlike the rule SKILL.md and DESIGN-abx.md state.",
+      "evidence": "edge-cases.txt ('Meta+É' line)",
+      "reproduced": true,
+      "fix": "For the follow-up list at the cap: drop the isascii() test, or say the rule holds for A-Z."
+    }
+  ],
+  "summary": "Fix wave 1 holds at cb540527. RV1-2 is fixed: a modifier on a character no key types (Meta+漢, Shift+漢, Control+😀, Alt+NBSP) exits 2 'unknown key' and the page sees no keydown, while a lone 漢 still sends what type sends. RV1-1 is closed by the smaller fix the r1 verifier proposed: TELLS C19 records that a Mac types another character with Option and that the key a Mac reports for Option and Cmd+Shift character chords is unmeasured (#224); DECISIONS.md records why Alt with a character stays accepted. The fix diff is 2 code lines plus docs; it adds 13 test lines and removes none, so no new ruling is needed. The issue's Done-when holds end to end on shortcuts.html; main does better on no step of the same reproduction; 845 old specs send identical events; unit 994 pass; full integration 237 PASS, 0 FAIL, 11 not exercised (screen locked, load 13.56 at start). Only the r1 nit RV1-3 stays open."
+}

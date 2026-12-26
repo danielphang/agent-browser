@@ -1,0 +1,22 @@
+[excerpt: 20 of 78 lines; full file: issues/346-range-thumb-click/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .80147a67868d (see slim.py); sha256 80147a67868decc028690670f52cc837f8e7bf501765e393d4524c589a71efa1]
+$ git log --oneline --merges 37b7043c..HEAD   (merge commits since the tests commit)
+$ git diff --stat 37b7043c HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_range_click.py | 56 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 56 insertions(+)
+$ git diff 37b7043c HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed test lines)
+[… 58 lines cut …]
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(seed)
++    asyncio.run(tab.click_node(INPUT))
++    assert [(p["type"], on_shown_thumb(p["x"], p["y"])) for p in buttons(cdp)] == [
++        ("mousePressed", True), ("mouseReleased", True)], buttons(cdp)
++
++
++@pytest.mark.parametrize("seed", range(20))
++def test_hover_on_a_range_whose_thumb_is_cropped_rests_where_the_thumb_shows(seed):
++    cdp = ClippedRangeCDP()
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(seed)
++    asyncio.run(tab.hover_node(INPUT))
++    last = [p for m, p in cdp.sent if m == "Input.dispatchMouseEvent"][-1]
++    assert buttons(cdp) == [] and last["type"] == "mouseMoved" and on_shown_thumb(last["x"], last["y"]), last

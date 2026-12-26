@@ -1,0 +1,31 @@
+$ uv run --project abx python r1-coder/render_diff.py <origin/main f1447eba abx/abx/page.py> abx/abx/page.py
+== ax_dates.json all=False: 22 lines main, 22 lines branch, IDENTICAL
+
+== ax_dates.json all=True: 26 lines main, 26 lines branch, IDENTICAL
+
+== ax_editors.json all=False: 45 lines main, 48 lines branch, DIFFERS
+@@ -44,2 +44,5 @@
+ - textbox "Focus box" = "typed" (focused) [e14]
+-- StaticText "has text" [e98]
++- textbox "" = "has text" [e109]
++- textbox "" [e138]
++- iframe "Rich Text Area" -> about:srcdoc
++  - textbox "Rich Text Area" [f1e141]
+== ax_editors.json all=True: 47 lines main, 48 lines branch, DIFFERS
+@@ -44,4 +44,5 @@
+ - textbox "Focus box" = "typed" (focused) [e14]
+-- StaticText "has text" [e98]
++- textbox "" = "has text" [e109]
++- textbox "" [e138]
+ - iframe "Rich Text Area" -> about:srcdoc
+-  - generic "Rich Text Area" [f1e141]
++  - textbox "Rich Text Area" [f1e141]
+== ax_fields.json all=False: 31 lines main, 31 lines branch, IDENTICAL
+
+== ax_fields.json all=True: 31 lines main, 31 lines branch, IDENTICAL
+
+== ax_roles.json all=False: 22 lines main, 22 lines branch, IDENTICAL
+
+== ax_roles.json all=True: 26 lines main, 26 lines branch, IDENTICAL
+
+exit 0

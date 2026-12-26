@@ -1,0 +1,43 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-prove-it-works/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-explain-the-number/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md (Verifier)",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/gate.py",
+    "gh issue 181 (body, Done when; no comments), gh issue 209",
+    "../r1-verifier/verdict.json, ../r1-verifier/vrepro.py, ../r1-verifier/pages/v-shell.html",
+    "../rf1-coder/verdict.json, ../rf1-coder/shas.txt, ../rf1-coder/vrepro-branch.txt, ../rf1-coder/integration-run1.txt",
+    "../r1-coder/repro.py",
+    "fix wave diff c47b8ba..1d5241e (abx/abx/page.py CLIPS_JS/_shown, abx/tests/test_clipped_click.py, stealth-check/t_abx.py check_clipped 142-144, stealth-check/www/clipped.html, clipped-frame.html, DESIGN-abx.md, DECISIONS.md #181)",
+    "abx/abx/page.py Tab.clips, Tab.click_node, Tab._wheel_toward at 1d5241e"
+  ],
+  "checks": [
+    {"name": "full unit suite at 1d5241e (cd abx && uv run pytest -q): 675 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration run, full t_abx.py at 1d5241e, twice: each run 143 PASS, 1 FAIL, 5 not exercised. The one FAIL differs per run (run 1 #164 V1, run 2 #164 RV1). Each is the open #209 key-window flake: the key list starts with the previous command's keyup. Main fails both checks the same way (V1 in #209 at 8495ad2, RV1 at 363e48b). The PR changes no key code. Every one of the 144 non-focus checks passed in at least one run, and all clipped checks 137-144 passed in both. Recorded as pass on that basis, with the analysis in flakes.txt", "result": "pass", "evidence": "flakes.txt"},
+    {"name": "focus/frontmost checks in t_abx.py (5)", "result": "not-exercised", "evidence": "screen locked: frontmost com.apple.loginwindow before the unit run, before the repro runs and before the rerun (screen-state.txt); t_abx.py counts them as not exercised"},
+    {"name": "issue proof (Done-when), real Chrome at 1d5241e: t_abx.py clipped checks 137-144 pass in both runs (li/td 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline clicked, dropdown below overflow-x:clip 6/6, shell deep link wheeled in and clicked 3/3, card-frame deep button wheeled in and clicked trusted 3/3); issue repro on clipped.html, 8 clicks per target: li, td, Edge, Escaped, Fixed, Badge, inline 8/8 with 0 wheels, Beyond refused 'scrolled out of its container' 8/8 with 0 wheels", "result": "pass", "evidence": "issue-repro-branch.txt"},
+    {"name": "r1 findings F1-F3 re-checked, same script (r1-verifier/vrepro.py) and page, 3 fresh loads per target: branch lands near/deep/ftop/fdeep/ddlink 3/3 each (deep and fdeep wheeled 6 times, as on main); main f69465b 3/3 each. F1 (deep), F2 (fdeep), F3 (ddlink) fixed", "result": "pass", "evidence": "vrepro-branch.txt"},
+    {"name": "main-vs-branch regression run, same scripts at origin/main f69465b (git archive) and branch 1d5241e. vrepro.py: both 3/3 on all five targets (vrepro-main.txt). Issue repro: main lands li 3/8, td 3/8, Edge 6/8, Badge 4/8 and Beyond 0/8 after 55 wheels, with 160 wheels in total; the branch lands each 8/8 and refuses Beyond with 0 wheels (issue-repro-main.txt). The new page v2-extra.html covers the fix wave's own changes. Its flyout beside an overflow-y:clip sidebar, the mirror of F3, lands 3/3 on both. Its link below an inner scroller inside a box that clips, inside an outer scroller, fails 0/3 'off-screen' on both (vrepro2-main.txt). Main beats the branch on no target", "result": "pass", "evidence": "issue-repro-main.txt"},
+    {"name": "tests-untouched: this wave c47b8ba..1d5241e adds test lines only (+24 test_clipped_click.py, +33 t_abx.py, 0 removed or changed); no merge commits on the branch; the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md, so nothing new to rule", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V2-1",
+      "severity": "nit",
+      "lens": "correctness (pre-existing, not this PR)",
+      "location": "abx/abx/page.py:Tab.click_node / _wheel_toward",
+      "claim": "Main and the branch both fail a link below an inner scroller's fold when that scroller sits in a box that clips and does not scroll, below an outer scroller's fold. Each refuses it 0/3 'not clickable (off-screen)' after 2-3 wheels. Main does no better, so this is not a regression. It goes to new_issues.",
+      "evidence": "vrepro2-main.txt and vrepro2-branch.txt '== ndeep'; page pages/v2-extra.html #outer/#mid/#inner",
+      "reproduced": true
+    }
+  ],
+  "summary": "Narrowed round 2 for #181 at 1d5241e. The rf1 fix wave closes r1's three blocking findings. On r1's own page and script, the deep link in the overflow:hidden shell (F1), the deep button in the framed card (F2) and the dropdown below an overflow-x:clip header (F3) land 3/3, as on main. The wave's diff is small and matches its docs. _shown now cuts the height only by clips before the first wheel row (takewhile) and the width by every clip. CLIPS_JS gives a visible axis the extent -1e9..1e9. Test lines were added only, so no new ruling is needed. Done-when holds in real Chrome: clipped checks 137-144 pass in both integration runs, and on the issue repro the branch lands every truncated or partly shown target 8/8 where main lands 3-6/8. Main beats the branch on no target in any regression run. The overflow-y:clip mirror of F3 also lands 3/3 on both. Unit suite: 675 passed. Each integration run has exactly one FAIL, a different #164 typing check each time. Both are the open #209 key-window flake, which main shows on both checks. The 5 focus checks were not exercised because the screen was locked. New non-blocking discovery, already on main: nested scrollers with a clipping box between them are refused 'off-screen' on both (new_issues)."
+}

@@ -1,0 +1,15 @@
+$ git diff bc9226a3 HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git log -p --first-parent --no-merges bc9226a3..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --stat bc9226a3
+bc9226a30a6cdf1652a7b35ef67cb19f06e5c762 tests for #349: wait --ref on a control's state or value
+
+ abx/tests/test_wait_state.py     | 257 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py           |  76 ++++++++++++
+ stealth-check/www/waitstate.html |  32 +++++
+ 3 files changed, 365 insertions(+)
+$ removed or changed test lines in the tests commit vs its parent (lines starting with "-", excluding headers):
+(count: 0)
+$ git log --merges bc9226a3..HEAD
+(none above = no merge commits)

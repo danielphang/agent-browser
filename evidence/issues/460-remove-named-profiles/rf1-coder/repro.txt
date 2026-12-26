@@ -1,0 +1,22 @@
+[excerpt: 20 of 280 lines; full file: issues/460-remove-named-profiles/rf1-coder/repro.txt in the raw evidence folder, or that name plus .e9a37af982a1 (see slim.py); sha256 e9a37af982a161844702e22ab29b2beafbe12e4daf673c37743659c464e4fdc5]
+$ python3 rf1-coder/repro.py <scratch> stealth-check/www main=<abx at 6ce90c93> before=<abx at fbf5dc35> after=<abx: worktree with the fix on 24fe1134>
+launch 9340: exit=0 ['ok', 'url=http://127.0.0.1:8790/fields.html title=fields']; pid 73685; --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/other in its command line: True
+launch 9341: exit=0 ['ok', 'url=http://127.0.0.1:8790/fields.html title=fields']; pid 73749; --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/.agent-chrome in its command line: True
+chrome.user_data_dir(9340) x20: median 40.5 ms, max 43.8 ms, result /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/other
+chrome.user_data_dir(9342) x20: median 38.1 ms, max 46.1 ms, result None 
+[… 260 lines cut …]
+$ ABX_PORT='9343' abx snapshot --max 8
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: … truncated (1 more lines; use --max)
+  agent state files: ['main.json']; listener on 9342: none
+
+[after] 10b forwarder, ABX_PORT + ABX_PROFILE=Chrome B's own dir
+$ ABX_PORT='9343' ABX_PROFILE='/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460rf1/r/fakehome/.agent-chrome' abx snapshot --max 8
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: … truncated (1 more lines; use --max)
+  agent state files: ['main.json']; listener on 9342: none
+
+after cleanup: listeners on 9340, 9341, 8790: none, none, none
+exit=0

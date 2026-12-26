@@ -1,0 +1,22 @@
+[excerpt: 20 of 93 lines; full file: issues/289-crashed-tab-open/rvf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .e67f3e469809 (see slim.py); sha256 e67f3e469809065c03b9d64d85602d62bb43ac1c2de7702901ac5dc18ac710d9]
+$ git log --merges --oneline aa39b890..HEAD   (merge commits on the branch since the tests commit)
+[exit 0]
+
+$ git log -p --first-parent --no-merges aa39b890..HEAD -- abx/tests stealth-check/t_abx.py
+commit d04509771d52a7507432e24dd6ce506cde951438
+[… 73 lines cut …]
++    w = abx("wait", "--text", "never on this page", "--timeout", "8", env=env)  # the page alerts 4 s after loading
+     r = abx("open", BASE + "/page2.html?tag=pastalert", env=env)
+     t = page_target(tid)
+-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
++    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
+           and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")
+           and t.get("title") == "Late alert" and t.get("url", "").endswith("/latealert.html")
+           and doc_request("/page2.html?tag=pastalert") is None,
+-          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "
++          f"first open exit={o.code} out={o.out.strip()[:120]!r}; wait exit={w.code} ({w.secs:.1f}s) line1={w.line1!r}; "
++          f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
+           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
+     with suppress(OSError):  # test cleanup only
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+[exit 0]

@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Carousel nav page</title>
-<body><h1>Golf</h1><p id=slide>Welcome</p><button id=late>Go late</button> <button id=soon>Go soon</button>
-<script>
-// Verifier rH hunt: carousel forever; a button navigates by JS after 2.5 s ("Go late", past click's nav_s=1.5) or 1.0 s ("Go soon").
-const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
-let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
-document.getElementById('late').onclick = () => setTimeout(() => { location.href = 'landed.html?from=late'; }, 2500);
-document.getElementById('soon').onclick = () => setTimeout(() => { location.href = 'landed.html?from=soon'; }, 1000);
-</script></body>

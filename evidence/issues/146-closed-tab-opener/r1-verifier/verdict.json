@@ -1,0 +1,48 @@
+{
+ "stage": "issue-146-verify",
+ "round": 1,
+ "role": "verifier",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue view 146 --comments",
+  "git diff origin/main...HEAD (abx/abx/cdp.py, cli.py, page.py, DESIGN-abx.md, TELLS.md, DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/selfclose*.html)",
+  "abx/tests/test_tabs.py (3d15ce5 additions)", "evidence/issues/146-closed-tab-opener/INTENT.md",
+  "evidence/issues/146-closed-tab-opener/r1-coder/verdict.json", "r1-coder/tests-diff.txt", "r1-coder/repro.py",
+  "r1-coder/self-close-only.txt", "r1-coder/self-close-only-main.txt"
+ ],
+ "checks": [
+  {"name": "unit suite at c86e2fa (602 passed in 38.37s, exit 0)", "result": "pass", "evidence": "unit.txt"},
+  {"name": "integration t_abx.py at c86e2fa (132 PASS, 0 FAIL, 7 not exercised; exit 0); checks 131/132 PASS (click 1.1 s; late close 2.3 s click, next snapshot `closed tab:` + opener)", "result": "pass", "evidence": "integration.txt"},
+  {"name": "tests-untouched diff vs tests commit 3d15ce5: tests commit adds lines only; abx/tests untouched after it; one t_abx.py line changed in 3fc62ab (check 132), ruled Accepted in DECISIONS.md by this verifier; no merges", "result": "pass", "evidence": "tests-diff.txt"},
+  {"name": "issue Done-when proof, end to end on local pages (repro_v.py S1 x3, S2): closing click 1.07/1.13/1.11 s with `closed tab:` and opener url=; next snapshot is the opener with picked seat and typed notes, pages -1; late close: next command `closed tab:` + opener header, pages unchanged, then an act in the opener adopts a new tab; unit cases in test_tabs.py (opener -> no Target.createTarget; opener gone -> new window; chain) pass", "result": "pass", "evidence": "repro-branch.txt"},
+  {"name": "main-vs-branch regression run, same repro_v.py S1-S9 and repro_v2.py S10: branch better on S1-S6, S8, S10, equal on S9; S7 (tab closes mid-type) main exits 1 with an error while the branch exits 0 `ok` with only 2 of 5 characters typed (V146-1)", "result": "fail", "evidence": "repro-main.txt"},
+  {"name": "focus/frontmost checks of t_abx.py", "result": "not-exercised", "evidence": "screen locked (com.apple.loginwindow) before every run: screen-state-integration.txt, screen-state-repro-main.txt, screen-state-repro-branch.txt, screen-state-s10-*.txt"}
+ ],
+ "findings": [
+  {
+   "id": "V146-1", "severity": "blocking", "lens": "correctness",
+   "location": "abx/abx/cli.py Run.act (except TabClosed around fn()), abx/abx/page.py Tab.send",
+   "claim": "Severity (b), and (a) on this reproduction: when the tab closes while the action itself is still being sent (here `type` mid-text; equally a user closing the tab during a click's pointer move), act catches TabClosed from fn(), switches to the opener and ends `ok`. `abx type e26 hello` printed `ok / closed tab: ...d=31 / url=...d=30` (exit 0, 1.0 s) but the page got only `he` (opener shows `got: he`); `llo` never happened anywhere. The instrumented run shows TabClosed came from Input.dispatchKeyEvent inside type_text, not from settle. Main exits 1 on the same step (`error: CDPError: Input.dispatchKeyEvent: Session with given id not found.`). SKILL.md tells the agent `closed tab:` means the picker closed 'once you pick', so the agent will take the type as done. No unit test covers an action interrupted by the close; the click cases pass only because their TabClosed comes from settle after the click was sent.",
+   "evidence": "repro-branch/transcript.txt lines 737-742 and 757 (`got: he`); repro-main/transcript.txt lines 597-600; probe-origin/transcript.txt line 622-634 (traceback: act -> type_text -> keys -> Input.dispatchKeyEvent -> TabClosed); www-extra/chain.html (Code input closes after 2 chars)",
+   "reproduced": true,
+   "fix": "Keep the continue-in-opener, but when TabClosed is raised by the action's own input dispatch (before fn's settle), do not end `ok`: e.g. let the Input-sending helpers (Tab.keys / mouse dispatch) mark the TabClosed as mid-action, and have act raise Fail('the tab closed during <command>; it may not have finished — snapshot and check', after printing `closed tab:` and switching). Add a test_tab_closes.py case where the fake Chrome returns -32001 on the 3rd Input.dispatchKeyEvent and assert a non-ok exit with `closed tab:`."
+  },
+  {
+   "id": "V146-2", "severity": "should-fix", "lens": "fit",
+   "location": "abx/abx/cli.py Run.main generic except; skills/browser/SKILL.md 'Errors you will see'",
+   "claim": "A non-act command whose tab closes while it runs prints the internal `error: TabClosed: Runtime.evaluate: Session with given id not found.` (S8: `wait`, exit 1 in 2.6 s; main timed out in 17.4 s). The next command does continue in the opener. The text is not in SKILL.md, so an agent cannot tell it means 'your tab closed, just continue'. (Coder listed it as C146-2 nit, out of scope.)",
+   "evidence": "repro-branch.txt S8; repro-branch/transcript.txt (ABX_AGENT=s8 abx wait); repro-main.txt S8",
+   "reproduced": true,
+   "fix": "Catch TabClosed in Run.main: `error: this tab closed; your next command continues in the tab that opened it` and list it in SKILL.md errors (or call to_opener there)."
+  },
+  {
+   "id": "V146-3", "severity": "nit", "lens": "fit",
+   "location": "abx/abx/cli.py Run.act",
+   "claim": "A click whose handler opens a new tab and closes its own (picker handing off) ends `closed tab: ... / url=<opener>`; the new tab is announced only by the next command (`new tab: ...d=62`). Better than main (26 s, then a new blank window), but the act's own url= names a tab the agent will leave on its next command.",
+   "evidence": "s10-branch.txt; s10-main.txt",
+   "reproduced": true,
+   "fix": "After to_opener, run adopt_new_tab once for a tab whose opener was the closed tab, or leave as is."
+  }
+ ],
+ "summary": "The issue's Done-when holds end to end: closing click 1.1 s (n=3, spread 0.06 s; main 26.2-26.3 s, n=2, settle 10 s + three 5 s reads) with `closed tab:` and the opener's url=, next snapshot the opener with pick and notes; late close, user close, and a 3-tab chain all continue in the opener with no page added; opener gone -> error then a new window as before; a stale ref from the closed tab is refused and nothing is clicked in the opener. Unit 602 pass, integration 132 PASS/0 FAIL. No new CDP method or tell (extra Target.getTargets is browser-level). Check 132's changed line is ruled Accepted in DECISIONS.md. Blocking V146-1: a tab closing mid-action (type) reports `ok` though most of the action never happened, where main fails. Pre-existing, not this PR: `back` in the opener after the close goes to about:blank (#145). chain.html gained its 'Open next and close' button after S1-S9 ran (only S10 uses it)."
+}

@@ -1,0 +1,13 @@
+diff --git a/abx/abx/page.py b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2rev181-fixprobe/abx/abx/page.py
+index 140aa9d..7909393 100644
+--- a/abx/abx/page.py
++++ b/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2rev181-fixprobe/abx/abx/page.py
+@@ -107,7 +107,7 @@ CLIPS_JS = """function () {
+   const tilted = e => {
+     for (; e; e = up(e)) {
+       const t = getComputedStyle(e), m = new DOMMatrix(t.transform === 'none' ? undefined : t.transform);
+-      if (t.rotate !== 'none' || m.b || m.c) return true;
++      if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;
+     }
+     return false;
+   };

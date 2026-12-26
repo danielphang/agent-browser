@@ -1,0 +1,22 @@
+[excerpt: 20 of 84 lines; full file: issues/235-slow-page-not-hung/r1-coder/red.txt in the raw evidence folder, or that name plus .11e53498a892 (see slim.py); sha256 11e53498a8921a53b147badc53314756870ec45abd3c182b69b7b1e519212111]
+$ cd abx && uv run pytest -q tests/test_slow_page.py   (HEAD ec78c30a = origin/main, new tests only, before the fix)
+FFFFF.                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_back_to_a_page_whose_site_answers_after_the_call_timeout_reports_that_page _
+
+[… 64 lines cut …]
+    def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_chrome, capsys):
+        fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
+        code, out = run_abx(["snapshot"], capsys)
+>       assert code == 1
+E       assert 3 == 1
+
+tests/test_slow_page.py:161: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_slow_page.py::test_back_to_a_page_whose_site_answers_after_the_call_timeout_reports_that_page
+FAILED tests/test_slow_page.py::test_click_on_a_link_to_a_slow_page_is_not_handed_off
+FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
+FAILED tests/test_slow_page.py::test_wait_on_a_page_that_never_arrives_ends_in_its_own_timeout
+FAILED tests/test_slow_page.py::test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading
+5 failed, 1 passed in 4.29s
+exit 1

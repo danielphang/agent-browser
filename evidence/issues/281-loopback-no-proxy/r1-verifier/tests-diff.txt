@@ -1,0 +1,9 @@
+# HEAD 4f1fc982, tests commit 0aad8021
+$ git log -p --first-parent --no-merges 0aad8021..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty above = no test line added, removed or changed after the tests commit)
+
+$ git log --merges --oneline 0aad8021..HEAD
+(no merge commits)
+
+$ git diff origin/main...0aad8021 -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"   # lines the tests commit itself removed/changed vs main
+-from abx import chrome, cli

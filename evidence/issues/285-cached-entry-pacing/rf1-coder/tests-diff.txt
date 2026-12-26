@@ -1,0 +1,22 @@
+[excerpt: 20 of 170 lines; full file: issues/285-cached-entry-pacing/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .9ef07dd1c3bb (see slim.py); sha256 9ef07dd1c3bba51a6a4ddebc4b237038101cb7fe35289b9b57cfd130f9dc61a2]
+$ git log -p --first-parent --no-merges 35334b98..HEAD -- abx/tests stealth-check/t_abx.py  # tests commit 35334b98; no merge commits on the branch
+commit 5cdb075c2b64a3b405e7aae5226566e13eb306d6
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 14:17:43 2026 -0800
+
+[… 150 lines cut …]
+-              f"back={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
++              f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
+         before, n = lift(), len(CACHED_HITS)
+         e = abx("open", site + "/empty", env=env)
+         st = json.loads(pacing.read_text())
+
+$ git log --merges --oneline 35334b98..HEAD
+(none above = no merge commits)
+
+$ git diff e355b704 HEAD --numstat -- abx/tests stealth-check/t_abx.py   # this fix wave only
+23	3	abx/tests/test_status.py
+$ git diff e355b704 HEAD -- abx/tests | grep "^-[^-]"   # removed or changed lines in this wave
+-    and sent nothing (evidence/issues/285-cached-entry-pacing/r1-coder/repro/entries.txt)."""
+-    def __init__(self, href, doc, transfer):
+-    run = run_in(tmp_path, argv, EntryCDP("http://busy.test/list", doc=(0.5, 200), transfer=324))

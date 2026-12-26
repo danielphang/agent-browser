@@ -1,0 +1,22 @@
+[excerpt: 20 of 108 lines; full file: issues/285-cached-entry-pacing/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .572d576f2784 (see slim.py); sha256 572d576f2784401d77b58307956c6d0b8eed15c30d3b64d0eabcf8296c23f00e]
+# main (export of origin/main 10e374c1, cli.py sha1 a20728bb6b89) vs branch (HEAD 5cb75b88, cli.py sha1 cde853b2ed45), same scripts, local servers, throwaway Chrome
+# raw: e2e-{main,branch}.txt (r1-coder/repro/e2e.py, headless), extra-{main,branch}-{bfc,nobfc}.txt (extra.py, headless), replay195-{main,branch}.txt (r1-coder/repro/replay195-cacheable.py, headed)
+
+== e2e-main.txt
+# S1. back to a 429 page Chrome kept in its HTTP cache (no cache header): nothing is sent
+[… 88 lines cut …]
+   server hits during back []
+$ abx text [exit 0] ok | restored from the back/forward cache
+   backoff: {'::1': 1}
+
+# verdict per step (branch vs main):
+# S1 cached 429 on back: branch no backoff line, streak 1 kept, no hold; main prints backoff, streak 2, holds 250 s. Better.
+# S2 back to bfcache-restored 200: branch keeps {::1: 1}; main {}. Better.
+# S3 page's own history.back(): branch keeps {::1: 1}; main {}. Better.
+# S4 fresh empty-body 429: both print backoff and hold (branch streak 2 since it kept S3's streak; main 1). Same or better.
+# P1 back to an HTTP-cached 200 (bfcache off): branch keeps {::1: 1}; main {}. Better.
+# P2 open of a max-age 200 Chrome already holds (no request): branch keeps {::1: 1}; main {}. Better (nothing was sent).
+# P3 open of a fetched no-store 200: both end the streak. Same (guard holds).
+# P4 page script history.forward() restoring a newer 200: both end the streak. Same (documented blind spot, nit V285-3).
+# replay195 (headed, the changed check 195's sequence): branch {::1: 1}; main {}. Better.
+# Main does better on no step.

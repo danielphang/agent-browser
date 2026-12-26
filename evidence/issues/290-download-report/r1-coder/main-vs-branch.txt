@@ -1,0 +1,22 @@
+[excerpt: 20 of 78 lines; full file: issues/290-download-report/r1-coder/main-vs-branch.txt in the raw evidence folder, or that name plus .d9a25b86e307 (see slim.py); sha256 d9a25b86e3079622e09eb1f009233821099ec4422dca4b9f67bb859d8e950d80]
+# main = origin/main 8c9f07af abx code (git archive); branch = working tree on 54030360 + uncommitted fix
+[main] abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main290/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-290-e2e/main-063910; ~/Downloads statement* before: []
+[main] S1 click a link to an attachment: abx click e6 -> exit 0 (2.3s)
+    ok
+    url=http://127.0.0.1:8863/dl.html title=Downloads
+[… 58 lines cut …]
+    new files=['slow.csv'] GETs of /slow.csv=1 (listed after a further 4s)
+[branch] S7 open that slow attachment URL: abx open http://127.0.0.1:8863/slow.csv -> exit 0 (4.1s)
+    ok
+    download: slow.csv (completed)
+    url=http://127.0.0.1:8863/dl.html title=Downloads
+    new files=['slow (1).csv'] GETs of /slow.csv=1
+[branch] S8 click a plain link (regression): abx click e38 -> exit 0 (2.2s)
+    ok
+    url=http://127.0.0.1:8863/page2.html title=Page two
+    new files=[] GETs of /page2.html=1
+[branch] S9 open a plain page (regression): abx open http://127.0.0.1:8863/dl.html -> exit 0 (1.1s)
+    ok
+    url=http://127.0.0.1:8863/dl.html title=Downloads
+    new files=[] GETs of /dl.html=1
+[branch] ~/Downloads statement* after: [] (unchanged: True); run download folder: ['slow (1).csv', 'slow.csv', 'statement (1).csv', 'statement (2).csv', 'statement.csv']

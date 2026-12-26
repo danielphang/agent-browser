@@ -1,0 +1,22 @@
+[excerpt: 20 of 155 lines; full file: issues/309-ref-check-after-wait/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .65f6924bb297 (see slim.py); sha256 65f6924bb2971f1d8ca3861cbeeff3399cde97004c2f35d59547c19d25f887d0]
+# abx = this branch (/Users/dphang/dev/agent-browser-wt/issue-309/abx, tests commit 910bdf48 + the fix, uncommitted); pages = /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 13:04:41 PST 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8793/rows.html
+[exit 0]
+ok
+[… 135 lines cut …]
+ok
+url=http://a.localhost:8793/rows.html title=Tee times
+paced: waiting 7.9s
+
+$ ABX_AGENT=run4 abx text
+[exit 0]
+ok
+Your tee times
+8:10 AM details Cancel 8:10 AM
+9:20 AM details Cancel 9:20 AM
+10:30 AM details Cancel 10:30 AM
+Show 9:20 AM only
+
+clicked: Cancel 9:20 AM
+

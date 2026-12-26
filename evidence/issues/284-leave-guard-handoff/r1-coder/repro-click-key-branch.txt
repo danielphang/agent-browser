@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/284-leave-guard-handoff/r1-coder/repro-click-key-branch.txt in the raw evidence folder, or that name plus .f1a03611b636 (see slim.py); sha256 f1a03611b6363e557dada4ae06f9a6c368416799c68f4a6d4c8a91a29a4b7c12]
+NOTE (coder): ran on the working tree that became commit 35d18cd1 (the fix), before it was committed; the head
+printed below is the tests commit under it. leavelink.html (this folder) is a scratch page served from a copy of
+stealth-check/www, not a test fixture.
+----
+tree=/Users/dphang/dev/agent-browser-wt/issue-284 head=35f8ac9a
+[… 42 lines cut …]
+$ abx click e9
+[exit 3] [1.8s]
+error: this page asks before leaving ("Leave site?") and abx stayed on it — ask the user whether to leave (changes made there may not be saved), then continue
+dialog: beforeunload "" -> dismissed
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx284k-1atgk62z/home/runs/2026-12-08/115135-click.png
+
+$ abx snapshot
+[exit 0] [0.1s]
+ok
+http://127.0.0.1:8791/leavelink.html · Leave link
+- heading "Leave link" [e5]
+- textbox "Query" = "draft" [e3]
+- link "Go to page two" (focused) [e9] -> http://127.0.0.1:8791/page2.html
+
+exit=0

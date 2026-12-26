@@ -1,0 +1,26 @@
+[excerpt: 22 of 63 lines; full file: issues/175-landed-domain-reset/rvf1-verifier/report-prose.txt in the raw evidence folder, or that name plus .f863d255b639 (see slim.py); sha256 f863d255b639499279940295ca0a8a42364df85e9ccdc1bb7c07eb9cd0120c0e]
+# #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
+
+Status: coder round 1, verifier round 1 (V1 blocking), fix wave rf1, verifier round 2 (V2 blocking), fix wave rf2,
+verifier round 3 (pass, no findings), reviewer round 1 (pass-with-fixes: RV1, this report and the PR body were stale)
+and fix wave rvf1 (RV1) done. The code is unchanged since the r3-verified head 6df3e51
+[… 32 lines cut …]
+| Done-when, unit: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, the four `Run.act` cases | | 10 passed | `rvf1-coder/donewhen-tests.txt` |
+[… 5 lines cut …]
+| full unit suite at d3a19d4 | | 506 passed | `rvf1-coder/unit.txt` |
+[… 4 lines cut …]
+  the local probe cannot reach this code. The diff adds no CDP call and touches no launch or focus code. The screen
+  was locked during the verifier runs (`r3-verifier/screen-state.txt`), so no focus check was exercised.
+- Review nits RV2 (DESIGN-abx.md wording) and RV3 (DECISIONS.md: the first #175 heading states the superseded rule,
+  and the r3 ruling credits the CONTRACT.md row change to d0a573a, which 09e6919 made) are open. This wave fixed RV1
+  only (`r1-review/verdict.json`).
+
+## Decisions made without you
+
+- The `open` clause stays, although the r2 verifier suggested dropping it. With the start page's status alone, an
+  `open` that leaves the landing site's 429 page brings V1's growth back (`r3-verifier/mutants.txt`, M2).
+- A `back` or click from a page with no HTTP status (Chrome's page for a load with no response, or an unreadable
+  timing entry) keeps the paced domain's streak, as from a 429 page. That errs toward waiting longer, the direction
+  TELLS D12 accepts (DECISIONS.md, "A normal status ends the act's own domain's streak unless the act left that
+  domain's error page").
+

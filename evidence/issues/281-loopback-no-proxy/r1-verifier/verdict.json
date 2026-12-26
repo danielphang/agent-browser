@@ -1,0 +1,92 @@
+{
+  "stage": "issue-281-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 281 (body; no comments)",
+    "git diff origin/main...HEAD (abx/abx/chrome.py, abx/abx/cdp.py, abx/pyproject.toml, abx/uv.lock, abx/tests/test_launch.py, README.md, DESIGN-abx.md, DECISIONS.md)",
+    "r1-coder: verdict.json, red.txt, red-order-dependence.txt, green.txt, mutants.txt, unit.txt, proof.sh, proxy_cli.py, proof-main.txt, proof-branch.txt, real-chrome.sh, real-chrome.txt, integration.txt, tests-diff.txt, tests-amend.diff, websockets-proxy-arg.txt",
+    "websockets 17.4 asyncio/client.py (open_tcp_connection), proxy.py (get_proxy)",
+    "stealth-check/t_abx.py (urlopen / connect call sites)",
+    "git reflog of HEAD and origin/issue/281-loopback-no-proxy"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 4f1fc982 (cd abx && uv run pytest -q): 707 passed, exit 0; 707 = main's 703 + the 4 new #281 cases",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 4f1fc982 (screen locked): 186 PASS, 0 FAIL, 5 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus checks in the integration run (front restored after launch, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen-state.txt: frontmost com.apple.loginwindow (screen locked) before the run; integration.txt lines 5, 199, 204-206. The diff touches no launch or focus code"
+    },
+    {
+      "name": "tests-untouched diff: git log -p --first-parent --no-merges 0aad8021..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits; the one changed line vs main (import widened to cdp) is inside the tests commit and is ruled in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, red half: the branch's tests on main's abx/abx (scratch copy, code diff-identical to origin/main) fail all 4 #281 cases for the issue's reasons, alone and in the whole file: [closed] ensure launches Chrome while one answers (the Done-when's 'on main the same test launches'), [refusing] port-in-use, websocket ConnectionRefused at the proxy port / InvalidProxyStatus",
+      "result": "pass",
+      "evidence": "red-on-main.txt"
+    },
+    {
+      "name": "issue proof, green half: the same 4 cases pass at HEAD (closed-port proxy: ensure returns the websocket URL with no launch, the websocket connects and answers Target.getTargets), also with websockets pinned to the new floor 15.0; uv lock --check clean",
+      "result": "pass",
+      "evidence": "websockets-floor.txt"
+    },
+    {
+      "name": "main-vs-branch regression, verifier's own repro (abx snapshot via cli.main, fake Chrome serving /json/version and the websocket on one port, open faked) over 6 env variants (lower, UPPER, http only, https only, ws_proxy only, all_proxy socks5h) x {refusing, closed} proxy: branch ok in 12/12, proxy saw 0 requests, 0 launches; main (next check) fails 10/12 (port-in-use x3, stray launch + 15 s timeout x3, raw InvalidProxyStatus x2, ConnectionRefused x2) and is ok only for all_proxy (neither urllib nor websockets reads it). Branch worse than main in 0 cases",
+      "result": "pass",
+      "evidence": "env-matrix-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, the same env matrix on origin/main a30e58b1 (the baseline the branch is compared with): 10/12 fail, ok only for all_proxy; recorded for the comparison",
+      "result": "pass",
+      "evidence": "env-matrix-main.txt"
+    },
+    {
+      "name": "main-vs-branch regression, coder's proof.sh re-run by the verifier incl. the simulated macOS system proxy: main fails 403 / down / system, branch ok in all 5 modes",
+      "result": "pass",
+      "evidence": "proof-rerun.txt"
+    },
+    {
+      "name": "real throwaway Chrome (port 9348, scratch profile, stealth-check/www pages) under a LIVE refusing proxy in http_proxy/https_proxy: branch open/snapshot/text/click (new tab)/back all ok, proxy log 0 lines, probe reads webdriver=false cdpEver=false untrustedInput=false; main's abx against the same healthy Chrome: `error: port 9348 is in use by another program (pid P: .../Google Chrome ...)` and the proxy logged GET /json/version; branch again ok; 0 Chrome processes left",
+      "result": "pass",
+      "evidence": "real-chrome-403.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/t_abx.py:586, 588, 623, 646-648, 790-792, 824-826, 1754",
+      "claim": "The integration harness's own /json/list, /json/close urlopen calls and its sync websocket connect still honour http_proxy/https_proxy, so t_abx.py itself would fail on a machine with a proxy set and no no_proxy. Not shipped; out of #281's scope. Proposed as a new issue (dedup: only #281 mentions proxy).",
+      "evidence": "grep -n 'urlopen\\|connect(' stealth-check/t_abx.py (lines listed in location); same mechanism shown for abx in env-matrix-main.txt",
+      "reproduced": false,
+      "fix": "One ProxyHandler({}) opener for the harness's /json calls and proxy=None on its sync connect, in its own PR."
+    },
+    {
+      "id": "V2",
+      "severity": "nit",
+      "lens": "coverage",
+      "location": "abx/tests/test_launch.py proxied_chrome",
+      "claim": "The unit tests set only lowercase http_proxy+https_proxy together; uppercase, https-only and ws_proxy-only variants (each of which broke main differently: env-matrix-main.txt) are untested. The fix covers them by construction (ProxyHandler({}), proxy=None) and env-matrix-branch.txt shows all ok, so this is coverage only.",
+      "evidence": "env-matrix-main.txt, env-matrix-branch.txt",
+      "reproduced": true,
+      "fix": "Optional: parametrize the fixture over the env names; not needed for merge."
+    }
+  ],
+  "summary": "The fix holds. abx at 4f1fc982 reaches its Chrome on 127.0.0.1 directly in every proxy environment tried (12 env variants, a simulated macOS system proxy, and a real throwaway Chrome behind a live refusing proxy that logged 0 requests from abx), while main fails 10 of 12 variants with a false port-in-use error, a stray launch and a 15 s timeout, or a raw proxy error. The Done-when holds: the closed-proxy test launches on main and gets the websocket URL with no launch, with a websocket that connects, on the branch; the unit suite passes (707 = 703 + 4). Integration 186 PASS, 0 FAIL; focus checks not exercised (screen locked). No CDP method, flag or allowlist change; the probe page reads no tell. The single changed test line (an import inside the tests commit) is ruled in DECISIONS.md. Not exercised: a real macOS system web proxy (it would change machine settings). Two nits: the harness's own proxy exposure (new issue proposed) and env-variant test coverage. CI did not run (account billing; main has the same)."
+}

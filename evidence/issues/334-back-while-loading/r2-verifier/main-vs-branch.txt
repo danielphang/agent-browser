@@ -1,0 +1,22 @@
+[excerpt: 20 of 317 lines; full file: issues/334-back-while-loading/r2-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .3726eefc704e (see slim.py); sha256 3726eefc704e6277207ac710f93efe1b2f0ca379f3ce4cd79b91b09ed7bb2f6a]
+# #334 r2 verifier: main (origin/main 401d9d0d, abx/ via git archive) vs branch HEAD 125f9b95 through the CLI on a real Chrome.
+# Script repro/repro.py (CDP 9346, web 8795), screen locked (repro/screen-state-*.txt), load repro/loadavg-*.txt.
+# Raw rows repro/repro-{main,branch}.jsonl, transcripts beside them.
+# repro/repro-branch-run.txt holds 3 BrokenPipeError tracebacks from the harness server: a /never request wakes after
+# 600 s and writes its headers to a connection Chrome already closed (the try covers only the body write). Harness
+[… 297 lines cut …]
+- harness: Page.crash
+    main  : {"result": ["TIMEOUT", 2.265]}
+    branch: {"result": ["TIMEOUT", 2.24]}
+- abx back
+    main  : exit 1 in 15.1s  error: the tab crashed ("Aw, Snap!") — run abx open <url> to  
+    branch: exit 0 in 16.3s  ok  url=http://c.localhost:8795/bf/a title=/bf/a
+- harness: page: [href, age ms, entry type, transferSize]
+    main  : {"page": ["TIMEOUT", 5.005]}
+    branch: {"page": ["http://c.localhost:8795/bf/a", 1078, "back_forward", 0]}
+- harness: pacing.json backoff[c.localhost]
+    main  : {"backoff": 2, "result": []}
+    branch: {"backoff": 2, "result": []}
+- harness: after the act
+    main  : {"json_list_url": "http://c.localhost:8795/bf/b", "page": ["TIMEOUT", 5.007], "history": [2, ["about:blank", "http://c.localhost:8795/bf/a", "http://c.localhost:8795/bf/b"]]}
+    branch: {"json_list_url": "http://c.localhost:8795/bf/a", "page": ["http://c.localhost:8795/bf/a", true, 1200, 1546], "history": [1, ["about:blank", "http://c.localhost:8795/bf/a", "http://c.localhost:8795/bf/b"]]}

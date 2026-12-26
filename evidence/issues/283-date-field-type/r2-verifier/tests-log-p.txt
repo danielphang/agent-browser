@@ -1,0 +1,22 @@
+[excerpt: 20 of 100 lines; full file: issues/283-date-field-type/r2-verifier/tests-log-p.txt in the raw evidence folder, or that name plus .049815936ec4 (see slim.py); sha256 049815936ec40590b84e04530aa2ad40031a0b6cad074aae4650827b761576e4]
+$ git log -p --first-parent --no-merges 1cdfdd9a..HEAD -- abx/tests stealth-check/t_abx.py
+commit b18d4c8847056d791d58d8a08ec3d90d07e55870
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Tue Dec 8 10:24:48 2026 -0800
+
+[… 80 lines cut …]
++def test_date_field_whose_first_part_is_hidden_is_pressed_in_its_first_shown_part(monkeypatch, tmp_path):
++    """r1-verifier/edge/main/edge.txt: main sets 2029-01-16 from "16/2029" when the page hides the Month part."""
++    cdp = HiddenPartsCDP("date", DATE_PARTS, {35})
++    run_type(monkeypatch, tmp_path, cdp, "16/2029", "--clear")
++    x, y, w, h = DATE_PARTS[2][2]
++    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
++    assert "".join(k.get("text", "") for k in keys(cdp)) == "16/2029"
++
++
++def test_date_field_with_no_part_is_pressed_in_its_box_then_typed(monkeypatch, tmp_path):
++    cdp = DateFieldCDP("date", [])
++    run_type(monkeypatch, tmp_path, cdp, "01/15/2028", "--clear")
++    x, y, w, h = BOX
++    assert [(x <= p["x"] < x + w, y <= p["y"] < y + h) for p in presses(cdp)] == [(True, True)], presses(cdp)
++    assert "".join(k.get("text", "") for k in keys(cdp)) == "01/15/2028"

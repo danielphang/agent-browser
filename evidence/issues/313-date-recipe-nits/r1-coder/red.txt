@@ -1,0 +1,22 @@
+[excerpt: 20 of 91 lines; full file: issues/313-date-recipe-nits/r1-coder/red.txt in the raw evidence folder, or that name plus .400be31589b3 (see slim.py); sha256 400be31589b3f5369960b0e12b8ae9055f5d160c1dbdeece7a2ac79971a8d5ac]
+# branch issue/313-date-recipe-nits, tests only on e1c12349 (origin/main e1c12349) + uncommitted tests
+$ cd abx && uv run pytest -q
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+[… 71 lines cut …]
+        becomes the agent's error."""
+        try:
+            return await aw
+        except NotClickable as e:
+            raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
+        except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
+            if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:505: Fail
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part
+1 failed, 770 passed in 74.28s (0:01:14)
+[exit 1]

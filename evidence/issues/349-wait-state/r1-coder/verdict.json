@@ -1,0 +1,95 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 349 (no comments)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (parser, Ref, Run, check_ref, frame_tab, on_ref, read_frames, cmd_snapshot, cmd_wait, cmd_select, log_row, main), abx/abx/page.py (STATES, _props, _extra, _name, _rendered, format_snapshot, Tab.send/ax_tree/_world/call/read/location/settle/expanded, STYLE_JS), abx/abx/cdp.py",
+    "abx/tests/test_wait_text.py, test_wait_gone_url.py, test_allowlist.py, test_it_check_ids.py, test_it_coverage.py, test_it_caps.py, test_it_scripts.py, test_skill_act_list.py, test_select.py (its fake expanded), CONTRACT.md, ax_*.json (state property formats)",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS, check_spinner, check_grid_rows, run_checks, main), www/spinner.html, www/frames.html, www/probe.js",
+    "skills/browser/SKILL.md, DESIGN-abx.md (refs, wait), README.md (commands table), TELLS.md (B14), DECISIONS.md (format)",
+    "evidence/issues/348-wait-gone-url/ (verdict, REPORT.md, integration transcript, repeat-34 harness), evidence/issues/167-frame-shadow-text/rf1-coder/bench (gap method)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 8e7da5a2: 1167 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "red run on the tests commit bc9226a3 with origin/main's abx: 38 new tests fail on parsing (`one of the arguments --text --gone --url is required`); the 11 usage-error cases and the existing wait tests pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests untouched since the tests commit: `git diff bc9226a3 -- abx/tests stealth-check/t_abx.py` at 8e7da5a2 is empty",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at f4a33311 (8e7da5a2 changes only docs and a docstring), lane A ports 9341/8781, screen locked: 298 PASS, 1 FAIL, 23 not exercised. The FAIL is the #34 popup-during-wait check: it passed 3 of 3 repeats alone (load 6.6 to 9.3), so by the flake rule it is a flake, commented on #340",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "flake repeats of the #34 check: 3 PASS of 3",
+      "result": "pass",
+      "evidence": "repeat-34/tally.txt"
+    },
+    {
+      "name": "issue proof, check 299: wait --ref --value SFO, --state enabled and (after click) --state expanded on waitstate.html each began 1.6 to 3.2 s before the page's logged change and exited 0 50 to 362 ms after it, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 300: timeouts exit 1 naming the state (`now: button \"Fare details\" (expanded, focused)`, `now: textbox \"From\" = \"SFO\"`); `wait --ref` with neither --state nor --value exits 2",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 301: after a reload, wait --ref and click on a ref from before it both print `error: stale ref, run snapshot` (exit 1)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, check 302: the probe counts no click, key, mouse move or wheel during any wait --ref, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main vs branch: the same unit tests on origin/main's abx fail every new behaviour on parsing and pass the existing --text/--gone/--url tests, as the branch does; main does better on nothing",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "TELLS B14 stall: worker-tick gaps on a 16 000-element page during a 12 s wait: wait --ref 1.8 to 2.0 s in 2 or 3 gaps (one read at the start, one 9x its time later); wait --text 0 to 475 ms; docs state the bound past the first read",
+      "result": "pass",
+      "evidence": "bench/summary.txt"
+    },
+    {
+      "name": "frame refs on real Chrome: a removed same-origin or cross-site iframe ends the wait with `stale ref, run snapshot` (ad hoc, frames.html)",
+      "result": "pass",
+      "evidence": "prototype2/frame-gone.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (frontmost com.apple.loginwindow, screen-state.txt); 23 NOT-EXERCISED lines in integration.txt. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "test cost",
+      "location": "abx/tests/test_wait_state.py",
+      "claim": "The 49 new tests add about 43 s to the unit suite: most wait for a 1 s change or a 1 s timeout, the pacing test for 3 s.",
+      "evidence": "unit.txt (1167 passed in 253.7 s)"
+    }
+  ],
+  "summary": "abx wait --ref <ref> --state enabled|disabled|expanded|collapsed|checked|unchecked and --value <text> wait on the ref's AX node as snapshot reads it; the ref is checked as acts check it before the wait and on each poll; a removed node or gone frame is a stale ref; timeouts name the node's state. No new CDP method; AX reads paced at 9x their time (TELLS B14, measured on a 16 000-element page). Tests first (bc9226a3, red for the right reason), implementation f4a33311, doc wording 8e7da5a2. The integration check was prototyped against a draft implementation before the tests commit; that run caught a wrong expectation ((expanded, focused)) and two frame-ref defects, fixed before the commit. Fixture deviates from the issue (new page waitstate.html, timers 5 s and 4 s after the click), recorded in DECISIONS.md. Skipped in Claude Code: the no-comments Comment Sicko spawn and /deslop (no Agent tool or cursor-team-kit in this session); no code comments were added."
+}

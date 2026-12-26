@@ -1,16 +1,10 @@
-# Unit tests on every PR and on main. Ubuntu, not macOS: the unit tests mock every macOS call, and hosted
-# macOS runners were often never acquired (job cancelled after ~15 min, reported as a failure; #79). The integration test (stealth-check/t_abx.py) needs a real
-# Chrome and an unlocked display, so it stays local; see README "Development".
+# Unit tests on Ubuntu, started by hand only (Actions tab -> test -> Run workflow, or `gh workflow run test`).
+# The gate is the local macOS run every merge requires (rebased-tests.txt, devel-workflow merge rule). Running this
+# on every PR push spent the account's Actions budget for one real catch in 582 runs (2026-12-08). The integration
+# test (stealth-check/t_abx.py) needs a real Chrome and an unlocked display, so it stays local; see README "Development".
 name: test
 on:
-  pull_request:
-    paths-ignore: ['evidence/**', '**/*.md']
-  push:
-    branches: [main]
-    paths-ignore: ['evidence/**', '**/*.md']
-concurrency:  # a new push to the same PR cancels the superseded run (#79)
-  group: test-${{ github.head_ref || github.ref }}
-  cancel-in-progress: true
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

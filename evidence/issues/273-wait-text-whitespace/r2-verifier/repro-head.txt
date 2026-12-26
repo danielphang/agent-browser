@@ -1,0 +1,22 @@
+[excerpt: 20 of 499 lines; full file: issues/273-wait-text-whitespace/r2-verifier/repro-head.txt in the raw evidence folder, or that name plus .302d5eb6fb1d (see slim.py); sha256 302d5eb6fb1de62bc565e3e82514319e0dc3d7cf01742c10f73401a98d65db03]
+$ python3 repro.py <head export: branch head 4a2c9dbf (code = 319efa6a)>/abx <www: branch stealth-check/www + r1-verifier/edges*.html + r2-verifier/literal.html> <scratch> head
+label: head abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/i273v2/head/abx
+$ abx 'open' 'http://127.0.0.1:8783/spaces.html'
+[exit 0] [4.15s]
+--- stdout
+[… 479 lines cut …]
+{"page": "literal.html", "src": "snapshot", "text": "Say \"hi\" \\ back", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "snapshot", "text": "Calc a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "snapshot", "text": "Line sep", "exit": 0, "secs": 0.13}
+{"page": "literal.html", "src": "snapshot", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Say \"hi\" \\ back", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Calc a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "Line", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "sep", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "text", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-padded", "text": "  Say \"hi\" \\ back \n", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-specials", "text": "a+b*c (x) $1", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-u2028-as-space", "text": "Line sep", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-bom-padded", "text": "\ufeffLead bom", "exit": 0, "secs": 0.12}
+{"page": "literal.html", "src": "hand-negative", "text": "Say 'hi'", "exit": 1, "secs": 3.31}
+[exit 0]

@@ -1,0 +1,22 @@
+Gatekeeper spot check (burn-down loop 5) of the last verifier (r4-verifier, gate pass) and last reviewer (r3-review, gate pass) at HEAD 3cbebb1e.
+
+r4-verifier/flows.txt: merge-main "click-home: ... backoff after the middle act={}; second 429 wait=139s ... FAIL";
+  merge-branch "click-home: ... ={'::1': 1}; second 429 wait=270s ... PASS"; issue-back PASS on both (270 s / 282 s);
+  hostless-main and hostless-branch PASS on all three paths (281/286/260 s; 287/250/258 s). Matches the verdict's
+  main-vs-branch and RW1 checks.
+r4-verifier/integration-summary.txt: runs at c1deefd9 end "226 PASS, 1 FAIL", "227 PASS, 0 FAIL", "225 PASS, 2 FAIL",
+  "227 PASS, 0 FAIL"; every FAIL is check 113 or 114 (#164 V1/RV1) with a leading ('u','e','latefield*') keyup (#209);
+  9 NOT-EXERCISED focus/frontmost lines per run (screen locked). Matches the verdict's integration check and V4-1.
+r3-review/donewhen.txt: branch 37a89a24 "11 passed ... exit=0"; main 5d0b1f89 abx/abx with the branch's tests
+  "6 failed, 5 passed ... exit=1", failing the two Done-when params and test_a_page_with_no_host_ends_no_streak[file].
+  Matches the verdict's issue-proof check.
+r3-review/code-since-c1deefd9.txt: only DECISIONS.md changed after c1deefd9; cdp-methods.txt: no CDP method string
+  added or removed, test_allowlist.py diff 0 lines. git diff --stat 37a89a24 HEAD (this gatekeeper): 10 files, all
+  under evidence/issues/175-landed-domain-reset/r3-review/, so the reviewer read the final code.
+
+Test-change rule (tests-untouched.txt, tests commit 093d37ae): removed or changed test lines appear only in
+  09e69192 (test_status.py Run.act test, CONTRACT.md row) -> DECISIONS.md "Ruling: the #175 V2 fix wave's test lines" (r3 verifier);
+  3d9856d2 (CONTRACT.md row) -> "Ruling: the Pacer.response row of abx/tests/CONTRACT.md, again" (r2 verifier);
+  merge 8df2d85 (CONTRACT.md row kept over main's) -> "Ruling: merge 8df2d85's Pacer.response row" (r4 verifier);
+  merge 6bbc869 (test_status.py: conflict markers only, both sides kept) -> covered by the same r4 ruling;
+  merge 7683f3f: empty remerge diff. 14e4c7d6 and 0b7ce24b add lines only. No unruled test change.

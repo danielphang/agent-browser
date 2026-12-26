@@ -1,0 +1,21 @@
+$ grep -rn -E "abx (forward|tabs)|wait --url|--value|sorted (ascending|descending|other)" skills/ README.md DESIGN-abx.md TELLS.md abx/tests/CONTRACT.md abx/abx ACCEPTANCE.md WORKFLOW.md stealth-check/t_abx.py
+exit=1 (1 = no match)
+
+$ grep -n "Sort by price\|or url" abx/tests/test_wait_gone_url.py
+16:SEARCHING = "Flights from SFO\nSearching…\nSort by price"
+17:RESULTS = "Flights from SFO\n3 flights\nSort by price"
+85:    """In the action log, args.url is the url `open` was given; a wait's row has no null text, gone or url, which a
+
+$ grep -n "sort" stealth-check/www/table.html (lines 57, 121: the ?sort= handler)
+// ?sort=<key>: the page clicks that column's button once on load, so the table starts sorted by it, ascending.
+if (params.has('sort')) document.querySelector(`thead button[data-key=${params.get('sort')}]`).click();
+$ grep -rn "sort=" stealth-check/t_abx.py abx/tests
+abx/tests/test_removed_commands.py:13:    (["wait", "--url", "sort=price"], "one of the arguments --text --gone --state is required"),
+abx/tests/test_removed_commands.py:14:    (["wait", "--text", "3 flights", "--url", "sort=price"], "unrecognized arguments: --url sort=price"),
+
+$ grep -n "await the r1 verifier\|need the r1 verifier" evidence/issues/461-remove-five-features/REPORT.md
+106:this PR removes. These lines need the r1 verifier's ruling in `DECISIONS.md`.
+168:- The deleted and changed test lines await the r1 verifier's ruling.
+187:| tests diff from the tests commit (git diff ddbb02dc e45bd795 -- abx/tests stealth-check/t_abx.py): it removes and changes only the lines listed with a reason in REPORT.md 'Deleted and changed tests', which await the r1 verifier's ruling | pass | `r1-coder/tests-diff.txt` |
+$ grep -n "^## Ruling: the #461" DECISIONS.md
+5372:## Ruling: the #461 removed and changed test lines (2026-12-26, #461, burn-down loop 6, r1 verifier)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 93 lines; full file: issues/175-landed-domain-reset/r3-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .228d470e7da6 (see slim.py); sha256 228d470e7da61eb81f90335c2011c53f233582052273f21d1672353813dc845e]
+$ git log --merges --oneline 093d37a..HEAD
+(end merges)
+
+$ git diff --numstat 093d37a..HEAD -- abx/tests stealth-check/t_abx.py
+1	1	abx/tests/CONTRACT.md
+[… 73 lines cut …]
++    which answers 200; twitter.test answered too, with the redirect, so its streak ends, even when the open left
++    twitter.test's own 429 page. V2 (r2-verifier/newtab-main.txt vs newtab-branch.txt): a click on twitter.test's
++    normal page that lands on x.test may have gone through twitter.test, as a 429 there would have assumed, so its
++    streak ends too. A `back` or click from twitter.test's own 429 page got no answer from it, so its streak goes on."""
+     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
+     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
+     (tmp_path / "pacing.json").write_text(json.dumps({"backoff": {"twitter.test": 1, "x.test": 1}}))
+-    cdp = ActCDP("http://twitter.test/")
++    cdp = ActCDP("http://twitter.test/", (1.0, start))
+     run = run_in(tmp_path, ["snapshot"], cdp)
+     run.state = {}
+ 
+
+$ removed lines (-) in the full branch tests diff 093d37a..HEAD:
+-| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None) -> float` | issue #13: HTTP status of a new document after an act paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n only for the domain that answered, `landed_domain or domain` (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |

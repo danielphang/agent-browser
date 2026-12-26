@@ -1,0 +1,32 @@
+$ git show --numstat --format="commit %H%n%s" 06fbda81
+commit 06fbda813dc6af36d29ca37ee271ca1f89776302
+tests for #201
+
+1	0	abx/tests/test_cdp.py
+exit: 0
+
+$ git show 06fbda81 -- abx/tests stealth-check/t_abx.py
+diff --git a/abx/tests/test_cdp.py b/abx/tests/test_cdp.py
+index 905b23bd..94937ed6 100644
+--- a/abx/tests/test_cdp.py
++++ b/abx/tests/test_cdp.py
+@@ -223,6 +223,7 @@ def test_pick_new_tab_by_opener():
+ def test_pick_none_when_ambiguous_or_foreign():
+     before = [T("A")]
+     assert chrome.pick_new_tab(before, before, "A") is None
++    assert chrome.pick_new_tab(before, before + [T("N1")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("N1"), T("N2")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("X", opener="OTHER-AGENT")], "A") is None
+     assert chrome.pick_new_tab(before, before + [T("I", typ="iframe")], "A") is None
+exit: 0
+
+$ git log -p --first-parent --no-merges 06fbda81..HEAD -- abx/tests stealth-check/t_abx.py   (empty = untouched after the tests commit)
+exit: 0
+
+$ git log --merges --oneline origin/main..HEAD   (empty = no merge commits to remerge-diff)
+exit: 0
+
+$ git diff --stat origin/main...HEAD -- abx/abx abx/tests/test_allowlist.py skills TELLS.md DECISIONS.md   (empty = no production, allowlist, skill or tell change)
+exit: 0
+
+HEAD=e121dde67c036fb092189150a3d93bb74a5514f4 origin/main=41c5f953a3c137b324108aee6ef1a9cddd1b9443 merge-base=41c5f953a3c137b324108aee6ef1a9cddd1b9443

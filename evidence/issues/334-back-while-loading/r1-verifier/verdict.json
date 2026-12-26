@@ -1,0 +1,74 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves: prove-it-works, explain-the-number",
+    "gh issue view 334 (body, no comments); gh pr view 417; gh issue view 340 and 149 (flake history); gh issue list --state all (dedup: #145, #318, #285)",
+    "git diff 2f200b32..661c52da: abx/abx/cli.py (Run.act, check_status, cmd_open, cmd_back, close_to_opener), abx/tests/test_slow_page.py, abx/tests/test_hung_page.py, stealth-check/t_abx.py (check 261, run order), skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md A12, DECISIONS.md #334 entry",
+    "abx/abx/pace.py (pace_skipped, Pacer.response)",
+    "evidence/issues/334-back-while-loading/INTENT.md, REPORT.md, r1-coder/verdict.json, main-vs-branch.txt, repro/repro.py, repro/spike_back.txt, integration.txt (head, tail), flake34/run_check.py, flake34/repeats.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 661c52da: 1030 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 661c52da, lane A (CDP 9340, web 8771), screen locked: 258 PASS, 1 FAIL, 12 not exercised, exit 1. The FAIL is the #34 wait-popup check (#149), which runs before check 261 and in code the diff does not touch; 0 of 3 repeats of it fail (flake34/repeats.txt), so it is a flake by the workflow rule, commented on #340",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost; integration.txt lists the 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration check 261 (#334): open /a, /b, /never exits [0, 0, 1] (30.3 s); back exits 0 in 31.3 s with url=http://127.0.0.1:8779/a",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, unit: the three new cases fail on main's code (origin/main 2f200b32 with the branch's two test files copied in): 3 failed, 18 passed",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "main vs branch through the CLI on a real Chrome, 11 flows (repro/repro.py, repro/repro_slowback.py). Pending open, pending link click, pending back, crashed tab, pending open after a same-document entry: main's back exits 1 in each; the branch's exits 0 and /json/list confirms the tab shows the url= it printed (/a, /a, /a, /a, /h), each landing page reading outerWidth 1200 (no A12 0x0). New tab still loading and first page still loading: identical on both. Back from a loading tab to an entry that never answers: both exit 1 still loading. No flow where main does better on the user-visible result",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 57468723..HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 80 lines and removes or changes none; no merge commits, so no ruling is needed in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V334-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:507 (check_status restore test), reached through abx/abx/cli.py:352 (act sets doc to None for back in a loading or crashed tab)",
+      "claim": "A back from a loading or crashed tab to a page Chrome restores without asking the site counts as an answer from the site and ends that site's 429/503 backoff streak. act passes doc_before=None, and the #285 restore test needs doc_before, so `restored` is False. In the repro the branch's back landed on p.localhost/bf/a with no request to the server and the streak went from 2 to none; the same restore from a loaded tab (ctl flow) kept it at 2. A site's next 429 then waits 2 min instead of 8. The coder named this residual in REPORT.md; the branch adds the path (main's back exits 1 there).",
+      "evidence": "main-vs-branch.txt (## streak: branch backoff 2 -> null; ## ctl: 2 -> 2); repro/repro-branch.jsonl server_gets has no p.localhost GET after /never",
+      "reproduced": true,
+      "fix": "When doc_before is None, test the restore with the document's age alone: restored = (doc_before is None or doc < doc_before) and AGE_JS > elapsed. A new document `open` loads begins after self.started, so open is unaffected. The fake in test_hung_page.py then needs to answer AGE_JS with a number."
+    },
+    {
+      "id": "V334-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md (abx back bullet)",
+      "claim": "A back from a loading tab to an entry whose site does not answer either exits 1 `the page is still loading` after 45.4 s although Chrome dropped the first navigation and is now loading the back entry (history currentIndex moved from /c to /once). The message is true, and `open` behaves the same, but the back bullet does not say that a still-loading error after `back` means the back went through.",
+      "evidence": "main-vs-branch.txt (## slowback: branch exit 1 in 45.4 s, history currentIndex 3 -> 2)",
+      "reproduced": true,
+      "fix": "Optional: one clause in the back bullet, or leave it to #236 (the line a pending back should print)."
+    }
+  ],
+  "summary": "The Done-when holds. Unit 1030 passed at 661c52da; the three new cases fail on main's code. Integration check 261 passes (back exits 0 in 31.3 s on /a); the one FAIL is the #34 wait-popup flake (0 of 3 repeats fail; commented on #340); 12 focus checks are not exercised on a locked screen. My own main-vs-branch run of 11 flows reproduces the coder's four results (exit 1 on main; on the branch exit 0 on /a, confirmed by /json/list) and adds paths the tests miss: a same-document previous entry (branch lands on /h and the pending navigation is dropped), a new tab still loading and a first page still loading (identical on both), a back to an entry that never answers (both exit 1), and a back to a back/forward-cache restore. Every page the branch's back lands on reads outerWidth 1200, so no A12 0x0 tell; no new CDP method. Tests diff adds lines only, so nothing to rule in DECISIONS.md. One should-fix (V334-1): the restore case ends the site's backoff streak with no request sent, reproduced through pacing.json. Pre-existing on main: back from the agent window's first page goes to about:blank (repro/main-back-to-blank.txt, tracked in #145)."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 81 lines; full file: issues/362-wizard-journey/r1-verifier/journey-branch-1.txt in the raw evidence folder, or that name plus .e94adf44d917 (see slim.py); sha256 e94adf44d917af3a6d7f59deddd58a13c45ff66f3b2c364203097b47ce0c52d8]
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8881 ABX_IT_BASE=$TMPDIR/abx-it-a2-v uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/r1-verifier/hunt.py:journey   (fresh Chrome 1 of 2, HEAD 474a2ad3)
+{ 9.74 7.58 6.76 }
+--- step 1 snapshot before any choice: $ abx snapshot exit=0
+ok
+http://127.0.0.1:8881/wizard.html?tag=vjourney · Apply
+[… 61 lines cut …]
+Email: ada@example.test
+Country: United States
+State: California
+Heard about us: Other (A podcast)
+Email me updates: Yes
+Terms: Agreed
+Submit application
+RESULT exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+RESULT State in snapshot before/after United States: [False, True]
+RESULT Tell us where in snapshot before/after Other: [False, True]
+RESULT request log paths for /wizard*: ['/wizard.html?tag=vjourney']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v/run-20261219-195105
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v/run-20261219-195105/transcript.txt
+exit=0

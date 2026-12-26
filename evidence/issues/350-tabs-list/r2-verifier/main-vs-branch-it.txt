@@ -1,0 +1,16 @@
+# main-vs-branch, integration: branch 32344542 run (it-branch/integration.txt, it-branch/it/results.json), lane A CDP 9335 web 8771, screen locked
+# result counts in results.json: {'PASS': 223, 'NOT-EXERCISED': 9, 'INFO': 758}
+# FAIL entries: []
+# The branch fails no check, so main cannot pass a check the branch fails: no regression is possible in this run.
+# abx/abx and stealth-check/ (apart from the tests commit 6bf2a45f additions) are unchanged since the r1 verifier compared main per check (r1-verifier/main-vs-branch-it.txt); the fix wave 11327f3f touches only DECISIONS.md, DESIGN-abx.md and INTENT.md.
+# NOT-EXERCISED (screen locked):
+#   launch: frontmost app restored after launch
+#   prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation rules); `click` on that link prints the detail page's url and title with no `settle:` line, and the page says it was prerendered and activated; then `text` prints its list, `snapshot` heads with its url and title, and `click` on its Save button lands as a trusted click (#233; main: `settle: timeout`, `url=?`, empty text, `stale ref`)
+#   tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)
+#   focus: no focus steal during commands (lsappinfo)
+#   focus: frontmost app restored after new-tab click
+#   focus: frontmost app restored after new-tab click
+#   focus: frontmost app restored after new-tab click
+#   focus: frontmost app restored after new-tab click
+#   focus: frontmost app restored after new-tab click
+# (empty stat above = abx/ and stealth-check/ identical between the r1-verified code commit 108be077 and HEAD)

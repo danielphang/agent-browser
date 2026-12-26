@@ -1,0 +1,22 @@
+[excerpt: 20 of 100 lines; full file: issues/289-crashed-tab-open/r1-review/tests-untouched.txt in the raw evidence folder, or that name plus .a40084bb2a48 (see slim.py); sha256 a40084bb2a48385fb35e142b71d7f57b38c20b275393b4ae48e541e784e097f5]
+$ git log -p --first-parent --no-merges aa39b890..HEAD -- abx/tests stealth-check/t_abx.py
+commit d04509771d52a7507432e24dd6ce506cde951438
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Wed Dec 9 05:07:00 2026 -0800
+
+[… 80 lines cut …]
++          f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
+           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
+     with suppress(OSError):  # test cleanup only
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+
+$ git log --merges --oneline aa39b890..HEAD
+$ removed/changed test lines (excluding headers):
+-    "crash: a JS alert a page opens on its own between commands still hands `abx open` off (exit 3, `page not "
+-    "responding`): the alert stays up, and the tab neither navigates nor sends the request (#289)",
+-    """#289: a JS alert the page opens on its own, after the act that loaded it ended, is no crash. Chrome's navigation
+-    would close it unseen, so `open` still hands it to the user and sends nothing. Own agent and ABX_HOME, after the
+-    action-log check; its window is closed afterwards."""
+-    time.sleep(5.5)  # the page alerts 4 s after it loads, after that open has returned
+-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
+-          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "

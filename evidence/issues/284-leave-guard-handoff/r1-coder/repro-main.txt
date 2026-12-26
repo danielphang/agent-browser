@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/284-leave-guard-handoff/r1-coder/repro-main.txt in the raw evidence folder, or that name plus .e49a8d41c745 (see slim.py); sha256 e49a8d41c7454801f404dde83d432c10f5f38c7694755a4940c95a14839e0d8f]
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-284/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-284/abx
+Installed 7 packages in 7ms
+[… 92 lines cut …]
+[exit 0] [2.8s]
+ok
+url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
+
+$ abx back --dialog accept
+[exit 0] [2.2s]
+ok
+dialog: beforeunload "" -> accepted
+url=http://127.0.0.1:8791/page2.html title=Page two
+
+harness: /json/list url=http://127.0.0.1:8791/page2.html
+harness: last committed entry=http://127.0.0.1:8791/page2.html
+harness: renderer answers location.href={'result': {'type': 'string', 'value': 'http://127.0.0.1:8791/page2.html'}}
+
+exit=0

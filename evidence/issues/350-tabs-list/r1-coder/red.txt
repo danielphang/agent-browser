@@ -1,0 +1,22 @@
+[excerpt: 20 of 599 lines; full file: issues/350-tabs-list/r1-coder/red.txt in the raw evidence folder, or that name plus .3b62ca65ae41 (see slim.py); sha256 3b62ca65ae411a018ed0326794b754009fbb45ae121d236e9fc79dd05f941d23]
+$ git archive 6bf2a45f (tests commit: main's abx code + the #350 tests) | tar -x -C <scratch>/red; cd <scratch>/red/abx
+$ PYTHONPATH=. <worktree abx/.venv>/bin/python -m pytest -q -p no:cacheprovider   (uv's venv for this project; the export has none)
+abx imported from <scratch>/red/abx/abx/cli.py
+........................................................................ [  8%]
+........................................................................ [ 17%]
+[… 579 lines cut …]
+E       SystemExit: 2
+
+/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'tabs' (choose from snapshot, text, screenshot, open, click, hover, type, select, press, scroll, upload, back, wait)
+=========================== short test summary info ============================
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[three deep]
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[after back closed the third]
+FAILED tests/test_tabs.py::test_tabs_lists_the_chain_root_first_with_the_current_tab_marked[the agent window alone]
+FAILED tests/test_tabs.py::test_tabs_lists_the_tabs_a_chain_tab_opened_under_it_and_no_other
+FAILED tests/test_tabs.py::test_tabs_is_not_paced_and_sends_nothing_to_any_page
+5 failed, 841 passed in 74.13s (0:01:14)
+pytest exit 1

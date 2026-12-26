@@ -1,0 +1,40 @@
+[excerpt: 29 of 313 lines; full file: issues/197-act-list-test/r1-coder/mutants.txt in the raw evidence folder, or that name plus .f5f5e6c170bc (see slim.py); sha256 f5f5e6c170bcb8d39bbc4585db5817b6a713fc624a8d01772f65c47b666a39b0]
+$ bash r1-coder/mutate.sh /Users/dphang/dev/agent-browser-wt/issue-197 $WORK   # every case
+== case control: git archive HEAD (b8ea805d) + abx/tests/test_skill_act_list.py from the working tree
+abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut197b/control.QGlr/abx/abx/cli.py
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/mut197b/control.QGlr/abx/.venv/bin/python
+[… 6 lines cut …]
+============================== 1 passed in 0.03s ===============================
+[… 40 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AssertionError: assert ['open', 'click', 'hover', 'type', 'press', 'scroll', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back']
+[… 16 lines cut …]
+============================== 1 failed in 0.03s ===============================
+[… 51 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AssertionError: assert ['open', 'click', 'hover', 'type', 'press', 'scroll', 'upload', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back']
+[… 16 lines cut …]
+============================== 1 failed in 0.04s ===============================
+[… 51 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AssertionError: assert ['open', 'click', 'hover', 'select', 'type', 'press', 'scroll', 'upload', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back']
+[… 16 lines cut …]
+============================== 1 failed in 0.03s ===============================
+[… 50 lines cut …]
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AssertionError: assert ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back'] == ['open', 'click', 'hover', 'type', 'select', 'press', 'scroll', 'upload', 'back', 'reload']
+[… 16 lines cut …]
+============================== 1 failed in 0.03s ===============================
+[… 22 lines cut …]
+
+=================================== FAILURES ===================================
+______________ test_skill_lists_every_act_command_in_parser_order ______________
+
+    def test_skill_lists_every_act_command_in_parser_order():
+>       documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AttributeError: 'NoneType' object has no attribute 'group'
+
+tests/test_skill_act_list.py:14: AttributeError
+=========================== short test summary info ============================
+FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order - AttributeError: 'NoneType' object has no attribute 'group'
+============================== 1 failed in 0.03s ===============================
+exit=1
+

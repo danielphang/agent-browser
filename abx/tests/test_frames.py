@@ -5,6 +5,7 @@ evidence/issues/9-iframes/r1-coder/spike-1.txt and spike-2.txt."""
 import asyncio
 import json
 import re
+import subprocess
 import time
 
 import pytest
@@ -90,7 +91,7 @@ class FakeChrome:
                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
                 return {"result": {"value": ["Frame", frames]}}
             if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
-                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
+                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")', expr)
                 text = self.texts.get(fid, "")
                 return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
             if "scroll" in expr:
@@ -104,6 +105,8 @@ class FakeChrome:
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX[(sid, int(bid))]}}
             if fn == page.SCROLLER_JS:
+                return {"result": {"value": None}}
+            if fn == getattr(page, "CHIP_CARET_JS", None):
                 return {"result": {"value": None}}
             if fn == page.COVER_JS and params["arguments"][0]["objectId"].endswith("|99"):
                 return {"result": {"value": "covered by div"}}
@@ -186,7 +189,7 @@ def test_snapshot_lists_in_process_and_out_of_process_frames(tmp_path):
 def test_snapshot_records_frames_for_later_acts(tmp_path):
     run, code, _ = snapshot(tmp_path, FakeChrome())
     snap = run.state["snapshot"]
-    assert snap["targetId"] == "T" and snap["url"] == MAIN_URL
+    assert snap["targetId"] == "T" and snap["doc"] == 1.0
     frames = snap["frames"]
     assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in frames] == [("FA", 14, 0, False),
                                                                                   ("FB", 15, 0, True)]
@@ -211,9 +214,9 @@ def test_captcha_frame_never_listed_and_hands_off(tmp_path):
 
 
 # ---- act ----------------------------------------------------------------------------------------------------------
-STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "frames": [
+STATE = {"targetId": "T", "snapshot": {"targetId": "T", "url": MAIN_URL, "doc": 1.0, "frames": [
     {"frame": "FA", "owner": 14, "parent": 0, "oopif": False},
-    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True}]}}
+    {"frame": "FB", "owner": 15, "parent": 0, "oopif": True, "doc": 1.0}]}}
 
 
 def pressed(fake):
@@ -598,3 +601,210 @@ def test_presentational_iframe_is_listed_read_and_waited_on(tmp_path):
     assert observe(tmp_path, ["text"], fake) == (0, [*TEXT_OUT[:2], line, *TEXT_OUT[3:]])
     assert observe(tmp_path, ["wait", "--text", "same frame text", "--timeout", "2"], fake) == (
         0, [f"url={MAIN_URL} title=Frames"])
+
+
+# ---- a frame is listed whatever AX role its owner element has (#301) -------------------------------------------------
+HELD = {14: "FA", 15: "FB"}  # owner element (backend id in the page) -> the frame it holds; 16 holds none (an image)
+
+
+class OwnersChrome(FakeChrome):
+    """Chrome gives an <iframe> with an ARIA role that role in the AX tree, and an <object>/<embed> PluginObject or
+    EmbeddedObject (evidence/issues/278-presentational-iframe/r1-coder/ax-roles.txt, ax-raw.txt). Page script finds the
+    owner elements themselves (page.OWNERS_JS): `owners` maps a document's frame id to their backend ids in document
+    order. An owner left out is one page script cannot reach, as inside a closed shadow root. The page also holds an
+    <object> showing an image (16): an owner element with no frame."""
+
+    def __init__(self, owners, roles=("Iframe", "Iframe")):
+        super().__init__()
+        self.owners, self.texts = owners, dict(TEXTS)
+        self.frames["S"][None] = [n(1, "RootWebArea", "Frames", 2, [2, 3, 4, 5], MAIN_URL), MAIN[1],
+                                  n(3, roles[0], "Booking", 14), n(4, roles[1], "Checkout", 15),
+                                  n(5, "PluginObject", "Logo", 16)]
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        params, js = params or {}, getattr(page, "OWNERS_JS", None)
+        if method == "Runtime.evaluate" and js and (nth := re.fullmatch(re.escape(js) + r"\[(\d+)\]",
+                                                                        params["expression"])):
+            self.sent.append((session_id, method, params))
+            found, i = self.owners.get(params["contextId"][4:], []), int(nth.group(1))
+            return {"result": {"type": "object", "subtype": "node", "objectId": f"{session_id}|owner|{found[i]}"}
+                    if i < len(found) else {"type": "undefined"}}
+        if method == "DOM.describeNode" and "objectId" in params:
+            self.sent.append((session_id, method, params))
+            bid = int(params["objectId"].split("|")[2])
+            node = {"backendNodeId": bid, "nodeName": "IFRAME" if bid in HELD else "OBJECT"}
+            return {"node": {**node, "frameId": HELD[bid]} if bid in HELD else node}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+OWNER_ROLES = ["region", "application", "button", "PluginObject", "EmbeddedObject"]
+ROLE_TEXT_OUT = ["Frames", "Top button", f'- iframe "Booking" -> {SAME_URL}', "same frame text",
+                 f'- iframe "Checkout" -> {CROSS_URL}', "cross frame text"]
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_snapshot_lists_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    run, code, out = snapshot(tmp_path, OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application")))
+    assert code == 0, out
+    lines = out.split("\n")
+    assert f'- iframe "Booking" -> {SAME_URL}' in lines and f'- iframe "Checkout" -> {CROSS_URL}' in lines, out
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9"
+    assert ref_of(out, "button", "cross frame button").group(4) == "f2e3"
+    assert '"Booking" [e14]' not in out and '"Checkout" [e15]' not in out, "an owner is an iframe line, not a control"
+    assert [(f["frame"], f["owner"], f["parent"], f["oopif"]) for f in run.state["snapshot"]["frames"]] == [
+        ("FA", 14, 0, False), ("FB", 15, 0, True)]
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_text_and_wait_read_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+    assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+    for needle in ("same frame text", "cross frame text"):
+        assert observe(tmp_path, ["wait", "--text", needle, "--timeout", "2"], fake) == (
+            0, [f"url={MAIN_URL} title=Frames"])
+
+
+@pytest.mark.parametrize("role", OWNER_ROLES)
+def test_click_reaches_a_frame_whatever_role_its_owner_has(tmp_path, role):
+    fake = OwnersChrome({"T": [16, 14, 15]}, roles=(role, "application"))
+    state = snapshot(tmp_path, fake)[0].state
+    for ref in (cli.Ref(1, 9), cli.Ref(2, 3)):
+        asyncio.run(run_with(tmp_path, ["click", str(ref)], fake, json.loads(json.dumps(state))).click_ref(ref))
+    (s1, p1), (s2, p2) = pressed(fake)
+    assert s1 == s2 == "S"
+    assert 25 <= p1["x"] <= 152 and 118.375 <= p1["y"] <= 139.875, p1
+    x0, y0, x1, y1 = CROSS_BUTTON
+    assert x0 <= p2["x"] <= x1 and y0 <= p2["y"] <= y1, p2
+
+
+def test_an_iframe_page_script_cannot_reach_is_still_listed(tmp_path):
+    """An <iframe> inside a closed shadow root: page script finds no owner, and AX still calls it an Iframe."""
+    fake = OwnersChrome({})
+    out = snapshot(tmp_path, fake)[2]
+    assert ref_of(out, "button", "same frame button").group(4) == "f1e9"
+    assert ref_of(out, "button", "cross frame button").group(4) == "f2e3"
+    assert observe(tmp_path, ["text"], fake) == (0, ROLE_TEXT_OUT)
+
+
+# ---- text and wait read no AX tree when a page's <object> or <embed> shows an image, an SVG one too (#301 rf1, V1) ---
+# The abx world's view of each element, as Chrome 159 gives it: an <iframe> or an <object> that holds a frame has a
+# contentWindow, an <object> that shows an image has null, and an <embed> has no contentWindow property
+# (evidence/issues/301-frame-owner-roles/r1-verifier/contentwindow.txt). window.length counts the frames held by
+# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt). An SVG is a frame: getSVGDocument() returns
+# its document when page script may read it (same origin), else null, and `type` is what the page wrote
+# (rf1-coder/svg-probe.txt).
+IMAGE_OBJECT = {"localName": "object", "type": "", "contentWindow": None, "contentDocument": None}
+EMBED = {"localName": "embed", "type": ""}
+FRAME_OBJECT = {"localName": "object", "type": "text/html", "contentWindow": {}, "contentDocument": {}}
+HIDDEN_IFRAME = {"localName": "iframe", "contentWindow": {}, "contentDocument": {}, "shown": False}
+SVG_OBJECT = {"localName": "object", "type": "", "contentWindow": {}, "contentDocument": {}, "svg": True}
+CROSS_SVG_OBJECT = {"localName": "object", "type": "image/svg+xml", "contentWindow": {}, "contentDocument": None}
+CROSS_SVG_EMBED = {"localName": "embed", "type": "image/svg+xml"}
+
+
+class SeenChrome(OwnersChrome):
+    """OwnersChrome whose page runs page.FRAMES_SEEN_JS in node, on a document holding `elements` (none in a shadow
+    root) with `child_frames` as window.length."""
+
+    def __init__(self, owners, elements, child_frames, **kw):
+        super().__init__(owners, **kw)
+        self.dom = (f"const els = {json.dumps(elements)}"
+                    ".map(e => ({...e, checkVisibility: () => e.shown !== false, "
+                    "getSVGDocument: () => e.svg ? {} : null}));\n"
+                    "const document = {querySelectorAll: s => els.filter(e => s === '*' || "
+                    "s.split(',').some(t => t.trim().split(':')[0] === e.localName))};\n"
+                    f"const window = {{length: {child_frames}}};\n")
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if method == "Runtime.evaluate" and params["expression"] == page.FRAMES_SEEN_JS:
+            self.sent.append((session_id, method, params))
+            js = f"{self.dom}process.stdout.write(JSON.stringify({params['expression']}));"
+            out = subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout
+            return {"result": {"value": json.loads(out)}}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+@pytest.mark.parametrize("elements, child_frames", [([IMAGE_OBJECT], 0), ([EMBED], 0),
+                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1),
+                                                    ([SVG_OBJECT], 1), ([CROSS_SVG_OBJECT], 1), ([CROSS_SVG_EMBED], 1)],
+                         ids=["object", "embed", "object and embed", "embed and a hidden iframe", "svg object",
+                              "cross-site svg object", "cross-site svg embed"])
+def test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images(tmp_path, elements, child_frames):
+    fake = SeenChrome({}, elements, child_frames)
+    fake.texts, fake.frames["S"][None] = {"T": "Frames\nTop button"}, FRAMELESS
+    assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
+    assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "1"], fake) == (
+        1, ["error: timeout: text 'nowhere' not on the page after 1 s"])
+    assert ax_reads(fake) == []
+
+
+@pytest.mark.parametrize("owners, elements, child_frames, out", [
+    ([16, 14, 15], [IMAGE_OBJECT, FRAME_OBJECT, EMBED], 2, ROLE_TEXT_OUT),
+    ([15], [EMBED], 1, ROLE_TEXT_OUT[:2] + ROLE_TEXT_OUT[4:])], ids=["object and embed beside an image", "embed alone"])
+def test_text_and_wait_read_the_frames_objects_and_embeds_hold(tmp_path, owners, elements, child_frames, out):
+    fake = SeenChrome({"T": owners}, elements, child_frames, roles=("PluginObject", "EmbeddedObject"))
+    assert observe(tmp_path, ["text"], fake) == (0, out)
+    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "2"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+# ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
+class HeldFrame(FakeChrome):
+    """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the
+    out-of-process frame FB's renderer busy, so nothing on FB's session answers before the client's call timeout."""
+
+    def __init__(self):
+        super().__init__()
+        self.handlers = {}
+
+    async def attach(self, tid):
+        return "S" if tid == "T" else await super().attach(tid)
+
+    async def send(self, method, params=None, *, session_id=None, timeout=None):
+        if session_id == "S-FB":
+            raise TimeoutError(f"{method}: no answer")
+        if method == "Page.captureScreenshot":
+            return {"data": ""}
+        return await super().send(method, params, session_id=session_id, timeout=timeout)
+
+
+def test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading(monkeypatch, tmp_path):
+    """#235 R2-235-1: the page's screenshot says nothing about an out-of-process frame's renderer, so a frame that
+    stops answering is a hung frame: the exit-3 hand-off, never `the page is still loading`, which an agent waits out."""
+    fake = HeldFrame()
+
+    async def connect(url, **kw):
+        return fake
+    monkeypatch.setattr(cli.chrome, "ensure", lambda port, profile: "ws://fake")
+    monkeypatch.setattr(cli.chrome, "user_data_dir", lambda port: None)
+    monkeypatch.setattr(cli.CDP, "connect", connect)
+    (tmp_path / "agents").mkdir()
+    (tmp_path / "agents" / "it.json").write_text(json.dumps({"targetId": "T"}))
+    run = cli.Run(cli.parser().parse_args(["text"]), {"ABX_HOME": str(tmp_path), "ABX_PORT": "9399", "ABX_AGENT": "it"})
+    lines, code = asyncio.run(run.main())
+    assert code == 3, lines
+    assert lines[0].startswith("error: page not responding (JS dialog open, or page hung)")
+
+
+# ---- wait --gone counts the listed frames as wait --text does (#348) -----------------------------------------------
+def test_wait_gone_keeps_waiting_while_a_frame_still_shows_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "cross frame text", "--timeout", "1.5"], fake) == (
+        1, ['error: timeout: "cross frame text" still on the page after 1.5 s'])
+
+
+def test_wait_gone_returns_once_neither_the_page_nor_a_frame_shows_the_text(tmp_path):
+    fake = FakeChrome()
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "3"], fake) == (
+        0, [f"url={MAIN_URL} title=Frames"])
+
+
+def test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read(tmp_path):
+    """A frame between two documents may show the text again once it answers, as an unreadable page may: neither ends
+    a wait."""
+    fake = FakeChrome(gone={"FA"})
+    fake.texts = dict(TEXTS)
+    assert observe(tmp_path, ["wait", "--gone", "Searching…", "--timeout", "1.5"], fake) == (
+        1, ['error: timeout: "Searching…" still on the page after 1.5 s'])

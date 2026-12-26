@@ -1,0 +1,22 @@
+[excerpt: 20 of 68 lines; full file: issues/289-crashed-tab-open/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .ef8cfa04a461 (see slim.py); sha256 ef8cfa04a4618d1ecb78cdfff575fb24d435f3d2631b926b61732f983973cae1]
+$ git diff aa39b890 -- abx/tests stealth-check/t_abx.py   # at d0450977
+diff --git a/abx/tests/test_hung_page.py b/abx/tests/test_hung_page.py
+index a453b65e..1615a7db 100644
+--- a/abx/tests/test_hung_page.py
++++ b/abx/tests/test_hung_page.py
+[… 48 lines cut …]
+-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and r.code == 3
++    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
+           and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")
+           and t.get("title") == "Late alert" and t.get("url", "").endswith("/latealert.html")
+           and doc_request("/page2.html?tag=pastalert") is None,
+-          f"first open exit={o.code} out={o.out.strip()[:120]!r}; open with the alert up exit={r.code} ({r.secs:.1f}s) "
++          f"first open exit={o.code} out={o.out.strip()[:120]!r}; wait exit={w.code} ({w.secs:.1f}s) line1={w.line1!r}; "
++          f"open with the alert up exit={r.code} ({r.secs:.1f}s) "
+           f"line1={r.line1!r}; tab after: title={t.get('title')!r} url={t.get('url')!r}", "#289; #11")
+     with suppress(OSError):  # test cleanup only
+         urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
+$ git diff --numstat aa39b890 -- abx/tests stealth-check/t_abx.py
+8	0	abx/tests/test_hung_page.py
+12	8	stealth-check/t_abx.py
+# abx/tests: added lines only. stealth-check/t_abx.py: check 213 (8 lines removed or changed, 12 added), awaiting the r1 verifier's ruling (DECISIONS.md #289 entry, Tests)

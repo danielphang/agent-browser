@@ -1,0 +1,10 @@
+$ git merge-base HEAD origin/main; git diff --stat $(git merge-base HEAD origin/main) HEAD -- abx/
+401d9d0d4651fbf6e21f2634f41957a217d47d93
+(no stat output = the branch changes no file under abx/)
+
+$ git diff --stat $(git merge-base HEAD origin/main) HEAD
+ DECISIONS.md                        |  16 ++++
+ skills/browser/SKILL.md             |  24 ++++--
+ stealth-check/t_abx.py              | 108 +++++++++++++++++++++++++++
+ stealth-check/www/autocomplete.html | 145 ++++++++++++++++++++++++++++++++++++
+ 4 files changed, 286 insertions(+), 7 deletions(-)

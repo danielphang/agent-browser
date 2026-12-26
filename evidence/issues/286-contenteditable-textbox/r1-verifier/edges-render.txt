@@ -1,0 +1,22 @@
+[excerpt: 20 of 371 lines; full file: issues/286-contenteditable-textbox/r1-verifier/edges-render.txt in the raw evidence folder, or that name plus .8952c4a4e9c7 (see slim.py); sha256 8952c4a4e9c7ecf7b986f785671d247597a077a7e4d3052a12730eb74e93f7be]
+$ uv run --project abx python edges_probe.py <origin/main f1447eba page.py> abx/abx/page.py edges/ edges.html bodyce.html designmode.html
+127.0.0.1 - - [08/Dec/2026 15:53:09] "GET /edges.html HTTP/1.1" 200 -
+127.0.0.1 - - [08/Dec/2026 15:53:09] code 404, message File not found
+127.0.0.1 - - [08/Dec/2026 15:53:09] "GET /favicon.ico HTTP/1.1" 404 -
+127.0.0.1 - - [08/Dec/2026 15:53:11] "GET /bodyce.html HTTP/1.1" 200 -
+[… 351 lines cut …]
+--- main
+- StaticText "Top text outside." [e5]
+- iframe "Design mode" -> about:srcdoc
+  - StaticText "design mode text" [f1e7]
+--- branch
+- StaticText "Top text outside." [e5]
+- iframe "Design mode" -> about:srcdoc
+  - textbox "" [f1e12]
+    - StaticText "design mode text" [f1e7]
+--- diff main -> branch
+@@ -4 +4,2 @@
+-  - StaticText "design mode text" [f1e7]
++  - textbox "" [f1e12]
++    - StaticText "design mode text" [f1e7]
+exit 0

@@ -1,0 +1,30 @@
+# #289 r1 verifier, main vs branch: the same real-CLI script (repro/v_e2e.py), a throwaway HEADED Chrome 158 on port
+# 9557 (temp profile), this worktree's stealth-check/www on 127.0.0.1:8897, screen locked (screen-state.txt).
+# main = git archive origin/main a154b241 (e2e-main.txt); branch = 29549565 (e2e-branch.txt).
+# (repro/e2e-main-try1.txt is a first main run with a broken setup: P2's loop had not started when `open` ran and P3's
+#  extra tab landed in another window. The script was fixed, then both trees ran the fixed script.)
+step                                              main                                   branch
+P1 open page2 (127.0.0.1)                         ok 1.2 s                               ok 1.2 s
+   harness Page.crash; screenshot of the tab      Internal error (both)                  Internal error
+P1 snapshot                                       exit 3 "page not responding (JS        exit 1 'the tab crashed ("Aw, Snap!") — run
+                                                  dialog..." 15.1 s                      abx open <url>...' 15.1 s
+P1 back                                           exit 3, 15.1 s                         exit 1 crashed, 15.1 s
+P1 open index.html?tag=v1after (SAME host)        exit 3, 15.1 s, no request, tab        ok url=...v1after 16.2 s, request sent,
+                                                  stays on page2                         tab on v1after
+P1 snapshot                                       exit 3, 15.1 s                         ok 0.1 s, reads the probe page
+P1 probe rows of v1after                          (none: never loaded)                   outer 1200x1546 > inner, visible at t=63,
+                                                                                         230 ms; cdpEver/webdriver false
+P2 busy page (24 s main-world loop), open         exit 3 15.1 s, no request, tab stays   exit 3 17.1 s, no request, tab stays
+P2 page's focus/blur/visibilitychange log         none (only loopend), hidden            none (only loopend), hidden
+P3 alert during wait, agent tab in BACKGROUND     wait exit 3 18.2 s; title Late alert   wait exit 3 19.8 s; title Late alert
+   (another tab in front, same windowId)
+P3 open page2?tag=v3after                         exit 3 15.1 s; tab latealert, alert    exit 3 17.1 s; tab latealert, alert up,
+                                                  up, no request                         no request
+P4 SIGKILL all renderer pids; screenshot          Internal error                         Internal error
+P4 snapshot                                       exit 3, 15.1 s                         exit 1 crashed, 15.1 s
+P4 open index.html?tag=v4after                    exit 3, 15.1 s, no request             ok url=...v4after 16.2 s, request sent
+P4 snapshot                                       exit 3, 15.1 s                         ok 0.1 s
+P4 probe rows of v4after                          (none)                                 outer 1200x1546, visible at t=240
+Main does better on no step. The branch's dialog/hung hand-offs take 1.6-2 s longer (the 1-s screenshot probes),
+which the coder recorded (C289-4). The screenshot probe sent to a hung page caused no focus, blur or visibilitychange
+in that page (P2), on main or the branch.

@@ -1,0 +1,24 @@
+# gatekeeper at HEAD 7b8bafa8: removed or changed test lines since tests commit cbad2941 (branch's own commits; no merge commits)
+$ git log --merges --oneline cbad2941..HEAD
+(end merges)
+$ git log -p --first-parent --no-merges --format="COMMIT %h %s" cbad2941..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^(COMMIT|-[^-])"
+COMMIT 12de61fa test(frames): snapshot of a PDF records only the viewer's frame (#301 rvf1)
+COMMIT ad5511fa test(frames): pin the <object> contentWindow clause with an untyped image <object> (#301 rf2)
+-IMAGE_OBJECT = {"localName": "object", "type": "image/png", "contentWindow": None, "contentDocument": None}
+COMMIT 946ab2f1 test(frames): no AX read when a page's <object> or <embed> shows an SVG (#301 rf1)
+-# ---- an <object> or <embed> that shows an image holds no frame, so text and wait read no AX tree (#301 rf1, V1) ------
+-# elements outside shadow roots, hidden ones too (rf1-coder/seen-after.txt).
+-IMAGE_OBJECT = {"localName": "object", "contentWindow": None, "contentDocument": None}
+-EMBED = {"localName": "embed"}
+-FRAME_OBJECT = {"localName": "object", "contentWindow": {}, "contentDocument": {}}
+-                    ".map(e => ({...e, checkVisibility: () => e.shown !== false}));\n"
+-                                                    ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
+-                         ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
+COMMIT f89b9ec3 test(frames): no AX read when a page's <object> or <embed> shows an image (#301 rf1)
+$ git diff --stat cbad2941 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_frames.py | 63 ++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py   | 24 ++++++++++++++++++
+ 2 files changed, 87 insertions(+)
+# rulings in DECISIONS.md:
+4869:## Ruling: the #301 fix wave's changed lines in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r2 verifier)
+4885:## Ruling: the #301 rf2 fix wave's changed line in abx/tests/test_frames.py (2026-12-21, #301, burn-down loop 5, r3 verifier)

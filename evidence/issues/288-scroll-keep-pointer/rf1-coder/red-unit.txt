@@ -1,0 +1,22 @@
+[excerpt: 20 of 99 lines; full file: issues/288-scroll-keep-pointer/rf1-coder/red-unit.txt in the raw evidence folder, or that name plus .3058cd2eb8a0 (see slim.py); sha256 3058cd2eb8a0c144b85138d161a6350fc66fce97d77a2d1eba8b3120082d55a6]
+$ cd abx && uv run pytest -q tests/test_move.py   (abx/abx at HEAD 862c8680, the r1 fix; new tests in the working tree)
+........FFF                                                              [100%]
+=================================== FAILURES ===================================
+_ test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page] _
+
+[… 79 lines cut …]
+            if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.OFF_PANE_JS:
+                return {"result": {"value": why}}
+            return await send(method, params, session_id, **kw)
+        monkeypatch.setattr(hoverable, "send", page_says)
+        moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", "600")
+>       assert moves and in_central_half(*moves[-1])
+E       assert ([])
+
+tests/test_move.py:247: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[page]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[focused]
+FAILED tests/test_move.py::test_scroll_after_hover_wheels_mid_page_unless_over_a_pane_clear_of_the_focus[frame]
+3 failed, 8 passed in 2.06s
+exit=1
