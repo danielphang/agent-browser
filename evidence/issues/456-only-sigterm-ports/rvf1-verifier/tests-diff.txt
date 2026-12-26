@@ -1,0 +1,22 @@
+[excerpt: 20 of 82 lines; full file: issues/456-only-sigterm-ports/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .5ca3886a8cec (see slim.py); sha256 5ca3886a8cec00fcd5545529aa9b84c0ff65c995f4444b2b6dd81bf086175a8c]
+$ git log --merges --oneline 65035faa..HEAD
+(merge commits: 0)
+
+$ git diff --numstat b1471d61 HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave
+37	0	abx/tests/test_it_run.py
+[… 62 lines cut …]
++    finally:
++        p.kill()
++        subprocess.run(["pkill", "-9", "-f", str(tmp_path)], capture_output=True)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index e7081183..68472789 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -363,6 +363,7 @@ def main():
+         print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+         return run_only(only) if only else run_checks()
+     finally:
++        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+         _stop.set()
+         subprocess.run(["pkill", "-f", f"user-data-dir={PROFILE}"], capture_output=True)
+         srv.terminate()
