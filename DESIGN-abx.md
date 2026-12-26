@@ -148,20 +148,15 @@ Observe (never paced):
   100 chars) and ` (<states>)` for the AX properties checked/selected/pressed/expanded/disabled/readonly/required/invalid/
   focused that are set (#105; tristate "mixed" prints as `mixed`; Chrome sends aria-invalid "spelling" and "grammar" as
   `invalid` "true", so they print `invalid` too; #274: a submit Chrome's form check refuses leaves the url and shows
-  only in `required` and `invalid`). Then `sorted <value>` for a column or row header of the page whose `aria-sort`
-  is `ascending`, `descending` or `other`, which Chrome's AX tree does not report (#353). When the AX tree has a
-  column or row header, one script in the abx isolated world returns the deepest node that holds every element with
-  `aria-sort` (open shadow roots included), and one `DOM.describeNode` of that node reads their values. The state
-  goes on the header's line, or, when the header is not listed, on the first line listed inside it (its sort
-  button, or its text). Headers inside iframes show none.
+  only in `required` and `invalid`).
   A `grid`, `treegrid` or `table` of the page that sets `aria-rowcount` is listed, also without `--all`, its
   contents one level under it, and its states end in the rows it has drawn (#354): the `aria-rowindex` values in it,
   none from inside a grid in it that sets its own `aria-rowcount`, as runs, out of its count, `rows 1, 64-92 of 500`
   (`of unknown` for -1; `500 rows` when no index is a number).
-  Chrome's AX tree reports neither attribute. When the AX tree has a grid, treegrid or table, the same script,
-  asked for `aria-rowcount`, returns the node that holds every such element, and one `DOM.describeNode` of it reads
-  each count and the row indexes below it. A count that is no whole number from -1 up prints nothing. Grids inside
-  iframes show none. `text` is unchanged.
+  Chrome's AX tree reports neither attribute. When the AX tree has a grid, treegrid or table, one script in the abx
+  isolated world returns the deepest node that holds every element with `aria-rowcount` (open shadow roots
+  included), and one `DOM.describeNode` of it reads each count and the row indexes below it. A count that is no
+  whole number from -1 up prints nothing. Grids inside iframes show none. `text` is unchanged.
   An editing host with no control role (AX `editable` and `focusable` both set: a role-less contenteditable, Quill's
   editor, a TinyMCE/CKEditor 4 iframe's `<body>`, a designMode document's body; not the document itself) is listed as
   `textbox`, with its text as the value (#286). Something focusable inside an editor (a tabindex child) has both set
@@ -182,13 +177,6 @@ Observe (never paced):
   holding a frame that may show text (an `<object>` or `<embed>` that shows an image holds no frame, and an SVG frame
   shows no text, #301; TELLS B14).
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
-- `abx tabs` (#350) → one `Target.getTargets`. From the current tab, follow `openerId` while it names an open page
-  target, up to the topmost tab still open. Closing a tab in between does not cut the chain: Chrome then reports the
-  closed tab's opener as the `openerId` of the tabs it opened. Print one line per tab, `- <url> · <title>` as the target reports them: the chain's top first, then depth first, each tab indented two
-  spaces under its opener, siblings in `Target.getTargets` order, the current tab ending in ` (current)`. Besides the
-  chain, only page targets whose `openerId` is a chain tab are listed, not their own children; a tab with no opener
-  (the user's, another agent's window) never is. Not paced, and no input: besides `Target.getTargets` it sends only
-  the session attach every command makes. Switching to a listed tab is a non-goal (below).
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's
 `site_notes` list does not have that host yet — #109; before the url line, `download: <suggested name> (<state>)`
@@ -435,12 +423,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   the dialog is up); if it closes after all, the next command continues in the opener (`attach`, #146). No opener, or it is gone → `error: no previous page in this tab`, nothing closed. Not paced. No
   visibility check on the opener: `visibilityState` follows focus emulation and window occlusion, not which tab
   Chrome shows (`evidence/issues/106-close-tab-opener/r1-coder/spike-visibility-NOTE.md`; TELLS B11).
-- `abx forward` (#351) → the same calls with the entry after `currentIndex`, which a `back` left: paced on its
-  domain, settle, the usual act lines; a "Leave site?" it raises ends in the user's hand-off, as for `back`. At
-  the newest entry → exit 1 `error: no next page in this tab` before the act begins: no pacing turn, no
-  navigation. If the history read after the pacer's wait has no entry that way (the page navigated, dropping the
-  entries after it, or went back on its own to the oldest entry), `back` and `forward` load nothing and exit 1 with the
-  same errors. In a crashed tab or one Chrome holds while a page is on its way, `forward` exits 1 as other acts do.
+  If the history read after the pacer's wait has no entry before `currentIndex` (the page went back on its own to
+  the oldest entry), `back` loads nothing and exits 1 `error: no previous page in this tab`.
 - `abx upload <eN> <file>...` (#8) → `Page.setInterceptFileChooserDialog {enabled:true}` on the ref's session (Page is
   already enabled by the act, #11), guarded click on the ref (`file_ok`: a see-through file input over a non-file ref
   counts as the target; one file input over another does not), wait ≤ 3 s for `Page.fileChooserOpened` (else error),
@@ -459,19 +443,15 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   layout reads would be held too), so the wait ends within one held read of its `--timeout`.
   `wait --gone "<substring>"` (#348) polls the same reads and frame listings until neither the page's text nor any
   listed frame's has the substring; a page that cannot be read does not end it. Timeout: exit 1,
-  `timeout: "<substring>" still on the page after <n> s`. `wait --url "<substring>"` polls `Tab.location`'s url (the
-  `url=` line's, so `history.pushState` counts and Chrome's error page counts as the url it failed to load) every
-  0.3 s with no retry, so a page between documents ends no wait. Timeout: exit 1,
-  `timeout: "<substring>" not in the url <url> after <n> s`. Exactly one of `--text`, `--gone`, `--url`, `--state`
-  and `--value` (argparse, exit 2); `--state` and `--value` take `--ref`, and `--ref` takes one of them (checked in
-  `main` after parsing, exit 2); the parsed args hold only the options given, so a wait's action-log row has no null
-  `url` beside the url `open` rows log. Both make only the calls `--text` and `url=` already make: no new CDP method.
-  `wait --ref <ref> --state <state>` (#349) polls the ref's AX node until it is in the state, `wait --ref <ref>
-  --value "<substring>"` until its AX value contains the substring (each whitespace run of the substring one space,
-  as `--text` matches). A state is one AX property and the values that count (`page.WAIT_STATES`): `disabled`,
-  `expanded` and `checked` as `snapshot` prints them; `enabled` is `disabled` absent or false; `collapsed` and
-  `unchecked` need `expanded` false or `checked` "false", so a node with no such property (a plain button) is neither,
-  and a mixed checkbox is neither checked nor unchecked. `Tab.ax_node` reads the ref's frame's AX tree and takes the
+  `timeout: "<substring>" still on the page after <n> s`. Exactly one of `--text`, `--gone` and `--state` (argparse,
+  exit 2); `--state` takes `--ref`, and `--ref` takes `--state` (checked in `main` after parsing, exit 2); the parsed
+  args hold only the options given, so a wait's action-log row names only those. `--gone` makes only the calls
+  `--text` already makes: no new CDP method.
+  `wait --ref <ref> --state <state>` (#349) polls the ref's AX node until it is in the state. A state is one AX
+  property and the values that count (`page.WAIT_STATES`): `disabled`, `expanded` and `checked` as `snapshot` prints
+  them; `enabled` is `disabled` absent or false; `collapsed` and `unchecked` need `expanded` false or `checked`
+  "false", so a node with no such property (a plain button) is neither, and a mixed checkbox is neither checked nor
+  unchecked. `Tab.ax_node` reads the ref's frame's AX tree and takes the
   node with the ref's backend id; a node that is missing or ignored (display:none, aria-hidden) is hidden, in no
   state, when `isConnected` still holds for it in the abx world, and a stale ref when it does not. The ref is checked
   as an act checks it (`check_ref`) before the wait and on each poll after the read, so a document loaded during the
@@ -484,10 +464,9 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   wait reads the tree at its start and at its timeout. A 12 s wait on a 16 000-element page stalled it for 1.6 to
   2.1 s: two reads of 0.76 to 0.93 s, at its start and at its timeout, and in 2 of 3 trials a third gap of 0.26 to
   0.36 s between them. Timeout: exit 1,
-  `timeout: <ref> not <state> after <n> s; now: <role> "<name>" = "<value>" (<states>)` or
-  `timeout: "<substring>" not in the value of <ref> after <n> s; now: …`, `now: hidden` for a hidden node. Calls:
-  `Accessibility.getFullAXTree` (as `snapshot`), isolated-world reads (`check_ref`), and `DOM.resolveNode` with
-  `Runtime.callFunctionOn` only for a node missing from the tree: no new CDP method.
+  `timeout: <ref> not <state> after <n> s; now: <role> "<name>" = "<value>" (<states>)`, `now: hidden` for a hidden
+  node. Calls: `Accessibility.getFullAXTree` (as `snapshot`), isolated-world reads (`check_ref`), and
+  `DOM.resolveNode` with `Runtime.callFunctionOn` only for a node missing from the tree: no new CDP method.
 - Input commands send `Emulation.setFocusEmulationEnabled {enabled:true}` on their session first (B5 [TESTED] with
   patchright doing the same), then `Page.enable` so a JS dialog the act opens is reported to this session (#11): abx
   answers it after `human.dialog_ms` (0.7–4.3 s) per `--dialog accept|dismiss` (default dismiss; prompt accept =
@@ -502,8 +481,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   says `expanded`. Never sets the value from script. Then settle.
 
 ## Pacing (pace.py) — `$ABX_HOME/pacing.json`, `fcntl` lock
-- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, `back` and
-  `forward` on the domain of the history entry they load (#275, #351), other acts on the current URL's domain; if an act lands on a different
+- Per registrable-ish domain (host minus leading `www.`): `open` paces on the URL argument's domain, `back` on
+  the domain of the history entry it loads (#275), other acts on the current URL's domain; if an act lands on a different
   domain, set `next_allowed` for that domain too.
   Before an act command: sleep until `next_allowed[domain]`, and reserve the next turn there (`slot + gap`) under
   the lock, so agents on one domain take turns.
@@ -608,7 +587,7 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
   record result + any site notes in `sites/baylandsgolflinks.com.md`.
 
 ## Non-goals now
-1Password `--secret`, `batch`, switching tabs (`abx tabs` lists them; raising an earlier tab without closing the
-later ones needs `Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
+1Password `--secret`, `batch`, switching tabs (raising an earlier tab without closing the later ones needs
+`Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
 SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).

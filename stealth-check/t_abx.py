@@ -638,13 +638,15 @@ ALL_CHECKS = [
     "range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
     "range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, read from "
     "its user-agent shadow tree before the click (#346)",
-    "tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints three "
-    "lines, tabs.html first and each tab under the tab that opened it, tabs3.html marked (current); after one `back` "
-    "(it closes tabs3.html) it prints two, tabs2.html marked (current) (#350)",
-    "tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in neither "
-    "(#350)",
-    "tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx tabs` (#350)",
-    "tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)",
+    "drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 and the "
+    "page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347)",
+    "drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with buttons=1 "
+    "on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then one trusted "
+    "pointerup, and no pointercancel (#347)",
+    "drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset changes "
+    "by each delta within 10 px (#347)",
+    "drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its value goes "
+    "from 20 to 70 within one step (#347)",
     "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
     "a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
     "slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back "
@@ -776,10 +778,9 @@ ALL_CHECKS = [
     "\"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one "
     "first redirects with location.replace), and `back` prints `closed tab:` with the same URL and then url= of "
     "tabsjourney.html, 2 of 2 fresh loads (#361)",
-    "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next "
-    "chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page before it, the "
-    "last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to 1, the last one "
-    "marked (current) (#361)",
+    "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` and then url= of "
+    "the next chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page "
+    "before it, the last chain.html?n=1 (#361)",
     "focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s after "
     "it returns, and it is never the test Chrome",
     "tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) "
@@ -795,51 +796,12 @@ ALL_CHECKS = [
     "exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393)",
     "wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay shows "
     "and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh loads (#348)",
-    "wait --url: after `click` Sort by price, `wait --url \"sort=price\"` starts before the page's logged pushState "
-    "and exits 0 with url= the pushed ?sort=price URL 0 to 0.5 s after it, 3 of 3 fresh loads (#348)",
-    "wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, naming the "
-    "text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
-    "wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
-    "forward: open hist-a.html, click to hist-b.html, click to hist-c.html, `back`, `forward`: `back` prints url= of "
-    "hist-b, `forward` exits 0 with url= of hist-c, and hist-c then shows navigation type `back_forward`, 3 of 3 fresh "
-    "runs (#351)",
-    "forward: at the newest entry (hist-c) `forward` exits 1 `error: no next page in this tab`, Chrome requests no "
-    "page, the probe counts no input on hist-c, and the tab still shows hist-c (#351)",
-    "forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` exits 3 "
-    "with the \"Leave site?\" hand-off and no `ok`, and the next snapshot still reads leaveguard.html (#351)",
-    "table sort: on 3 of 3 fresh loads of table.html no snapshot line says sorted before any click; after one click on "
-    "the Points header's button only the Points button line says `sorted ascending`, after a second click only it says "
-    "`sorted descending` (#353)",
-    "table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the "
-    "second click fall from a value at least the largest the first click showed (#353)",
-    "table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named "
-    "shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says "
-    "`sorted ascending` (#353)",
-    "grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid (aria-rowcount=500) as "
-    "`- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
-    "grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the grid's line "
-    "shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354)",
-    "wait --ref: on waitstate.html, `wait --ref <From> --value SFO`, `wait --ref <Continue> --state enabled` and, "
-    "after `click` Fare details, `wait --ref <Fare details> --state expanded` each start before the page's logged "
-    "change and exit 0 at most 0.5 s after it, 3 of 3 fresh loads (#349)",
-    "wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded "
-    "Fare details the click focused, `--value LAX` on the filled From field); `wait --ref` with neither `--state` nor "
-    "`--value` exits 2 (#349)",
-    "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
-    "`error: stale ref, run snapshot` (#349)",
-    "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
-    "drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 and the "
-    "page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347)",
-    "drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with buttons=1 "
-    "on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then one trusted "
-    "pointerup, and no pointercancel (#347)",
-    "drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset changes "
-    "by each delta within 10 px (#347)",
-    "drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its value goes "
-    "from 20 to 70 within one step (#347)",
     "drag: in those loads `drag <Errand A> --to <Errand C>` on a list sorted with HTML5 drag-and-drop (draggable=true) "
     "exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`, and the probe saw no "
     "mousedown and no pointerdown during it (#347)",
+    "wait --gone: text that stays on the page times out with exit 1, naming the text; `wait` with no option, or with "
+    "two, exits 2 (#348)",
+    "wait --gone: the probe counts no click, key, mouse move or wheel during the wait (#348)",
     "drag: in those loads `drag <Meeting notes> --by 0 80` on a link exits 1 with `error: drag: Chrome …`; the probe "
     "saw one pointerdown, a pointercancel and no pointerup during it, and the next snapshot still reads drag.html (#347)",
     "drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm "
@@ -851,6 +813,24 @@ ALL_CHECKS = [
     "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
     "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` "
     "(#347 V347-1)",
+    "table sort: on 3 of 3 fresh loads of table.html the 10 Points values `text` prints after one click on the Points "
+    "header's button rise, and after a second click fall from a value at least the largest the first click showed "
+    "(#353)",
+    "grid rows: on table.html with its Season scoring table in a <form> holding two hidden inputs named shadowRoot, and "
+    "on another load one named parentNode (the table then sets aria-rowcount=121), the snapshot exits 0 and lists that "
+    "table as `(121 rows)` and the Players grid as `(rows 1-30 of 500)` (#353)",
+    "grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid (aria-rowcount=500) as "
+    "`- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
+    "grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the grid's line "
+    "shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354)",
+    "wait --ref: on waitstate.html, `wait --ref <Continue> --state enabled` and, after `click` Fare details, `wait "
+    "--ref <Fare details> --state expanded` each start before the page's logged change and exit 0 at most 0.5 s after "
+    "it, 3 of 3 fresh loads (#349)",
+    "wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded Fare "
+    "details the click focused); `wait --ref` without `--state` exits 2 (#349)",
+    "wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with "
+    "`error: stale ref, run snapshot` (#349)",
+    "wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -1096,62 +1076,6 @@ def check_leave_site_stays():
               f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
         tid = json.loads((RUN / "home-ls" / "agents" / "ls.json").read_text())["targetId"]
-        DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
-
-
-def check_forward():
-    """#351: `forward` loads the next page in the tab's history, as Cmd+] does. hist-a.html links to hist-b.html, which
-    links to hist-c.html; each shows its navigation entry's type, which a history step reads `back_forward` and a
-    fresh load `navigate`. Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
-    env = dict(ENV, ABX_AGENT="fw", ABX_HOME=str(RUN / "home-fw"))
-    runs = []
-    for i in range(3):
-        tag = f"fw{i}"
-        o = abx("open", f"{BASE}/hist-a.html?tag={tag}", env=env)
-        s = abx("snapshot", env=env)
-        c1 = abx("click", ref(s.out, "link", "Next: History B") or "e0", env=env)
-        s2 = abx("snapshot", env=env)
-        c2 = abx("click", ref(s2.out, "link", "Next: History C") or "e0", env=env)
-        b = abx("back", env=env)
-        f = abx("forward", env=env)
-        t = abx("text", env=env)
-        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c1, s2, c2, b, f, t)],
-                     "back": f"url={BASE}/hist-b.html?tag={tag} title=History B" in b.out,
-                     "forward": f.out.strip().splitlines()[-1:],
-                     "nav": re.findall(r"navigation type: .*", t.out)})
-    check(ALL_CHECKS[291], all(r["exits"] == [0] * 8 and r["back"]
-                               and r["forward"] == [f"url={BASE}/hist-c.html?tag={r['tag']} title=History C"]
-                               and r["nav"] == ["navigation type: back_forward"] for r in runs),
-          f"runs={runs}", "#351 forward")
-
-    gets = len(HDRLOG.read_text().splitlines())
-    before = page_line("/hist-c.html", "fw2") or {"inputs": None, "x": {}}
-    n = abx("forward", env=env)
-    time.sleep(1.5)  # the probe posts within 150 ms of an input
-    after = page_line("/hist-c.html", "fw2") or {"inputs": None, "x": {}}
-    t = abx("text", env=env)
-    counts = [[l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
-              for l in (before, after)]
-    new_gets = HDRLOG.read_text().splitlines()[gets:]
-    check(ALL_CHECKS[292], n.code == 1 and n.line1 == "error: no next page in this tab" and new_gets == []
-          and counts[0][0] is not None and counts[0] == counts[1] and t.code == 0
-          and t.out.splitlines()[1:2] == ["History C"],
-          f"exit={n.code} out={n.out.strip()[:200]!r} new GETs={new_gets[:3]} [inputs, mousemoves, wheels, keys] "
-          f"before/after={counts} then text={t.out.splitlines()[1:2]}", "#351 forward at the newest entry")
-
-    abx("open", BASE + "/leaveguard.html", env=env)
-    abx("open", BASE + "/page2.html", env=env)
-    lb = abx("back", env=env)
-    s = abx("snapshot", env=env)
-    abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: leaving now asks "Leave site?"
-    r = abx("forward", env=env)
-    on = abx("snapshot", env=env).out.splitlines()[1:2]
-    check(ALL_CHECKS[293], lb.code == 0 and r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
-          and on == [f"{BASE}/leaveguard.html · Leave guard"],
-          f"back exit={lb.code} forward exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}",
-          "#351 forward; #284")
-    with suppress(OSError, ValueError, KeyError):  # test cleanup only
-        tid = json.loads((RUN / "home-fw" / "agents" / "fw.json").read_text())["targetId"]
         DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 
 
@@ -2628,9 +2552,9 @@ def check_drag():
         r["h5_seen"] = [[c["el"], c["tr"]] for c in clicks_in(h5) if c["page"].endswith("/drag.html")] + \
             [h["ty"] for h in held(r["tag"], h5) if h["ty"] == "down"]
         r["lk_seen"] = [h["ty"] for h in held(r["tag"], lk) if h["ty"] != "move"]
-    check(ALL_CHECKS[303], all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
+    check(ALL_CHECKS[222], all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
           f"runs={[(r['tag'], r['exits'], r['order']) for r in loads]}", "abx drag --to; #347")
-    check(ALL_CHECKS[304], all(
+    check(ALL_CHECKS[223], all(
         (l := r["list"])["downs"] == 1 and l["ups"] == 1 and l["cancels"] == 0 and l["trusted"] and l["moves"] >= 10
         and l["off"] > 1 and l["span_ms"] >= 150 and l["px_s"] is not None and l["px_s"] < 3000 for r in loads),
         f"runs={[(r['tag'], r['list']) for r in loads]}", "abx drag; C1, C2, C4, C9")
@@ -2638,17 +2562,17 @@ def check_drag():
     def moved(offsets, want, after):
         return offsets[after] and offsets[after - 1] and all(
             abs(n - p - w) <= 10 for n, p, w in zip(offsets[after], offsets[after - 1], want))
-    check(ALL_CHECKS[305], all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
+    check(ALL_CHECKS[224], all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
                                and moved(r["offsets"], (150, -60), 1) and moved(r["offsets"], (-200, 40), 2)
                                for r in loads),
           f"runs={[(r['tag'], r['exits'][4:8], r['offsets']) for r in loads]}", "abx drag --by; #347")
-    check(ALL_CHECKS[306], all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
+    check(ALL_CHECKS[225], all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
                                and abs(r["volume"][1][0] - 70) <= 1 for r in loads),
           f"runs={[(r['tag'], r['exits'][8:10], r['volume']) for r in loads]}", "abx drag --by; #347")
-    check(ALL_CHECKS[307], all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
+    check(ALL_CHECKS[288], all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
                                                   "drive"] and r["h5_seen"] == [] for r in loads),
           f"runs={[(r['tag'], r['h5_out'], r['h5_seen']) for r in loads]}", "abx drag: HTML5 refused; #347")
-    check(ALL_CHECKS[308], all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
+    check(ALL_CHECKS[291], all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
                                and r["lk_seen"] == ["down", "cancel"] and r["exits"][11] == 0
                                and r["after"] and "/drag.html?tag=" in r["after"][0] for r in loads),
           f"runs={[(r['tag'], r['lk_out'], r['lk_seen'], r['after']) for r in loads]}", "abx drag: a link; #347")
@@ -2660,7 +2584,7 @@ def check_drag():
               "--dialog", "accept")
     b = abx("snapshot")
     asked = 'dialog: confirm "Move Task 3 here?" -> '
-    check(ALL_CHECKS[309], [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
+    check(ALL_CHECKS[292], [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
           and f"{asked}dismissed (to answer OK instead, rerun with --dialog accept)" in no.out
           and order(a.out) == "1, 2, 3, 4" and f"{asked}accepted" in yes.out and order(b.out) == "3, 1, 2, 4",
           f"exits={[x.code for x in (o, s, no, a, yes, b)]} dismissed={no.out.strip()!r} order={order(a.out)} "
@@ -2692,9 +2616,9 @@ def check_drop_target():
     for r in loads:
         held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
         r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
-    check(ALL_CHECKS[310], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
+    check(ALL_CHECKS[293], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
           f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
-    check(ALL_CHECKS[311], all(
+    check(ALL_CHECKS[294], all(
         r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
                                                r"nothing was pressed", r["tray_out"][1] or "")
         and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
@@ -2703,10 +2627,9 @@ def check_drop_target():
 
 
 def check_spinner():
-    """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
-    its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
-    `text` prints, so a wait's end (the harness's clock, the same machine's) is compared with the page's own times.
-    Each run is a fresh load."""
+    """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results.
+    The page logs each step with its Date.now(), which `text` prints, so a wait's end (the harness's clock, the same
+    machine's) is compared with the page's own times. Each run is a fresh load."""
 
     def logged(out, what):
         m = re.search(rf"{what} at (\d+)", out)
@@ -2727,54 +2650,35 @@ def check_spinner():
         t = abx("text")
         time.sleep(1.5)  # the probe posts within 150 ms of an input
         after_gone = counts(tag)
-        s2 = abx("snapshot")
-        k = abx("click", ref(s2.out, "link", "Sort by price") or "e0")
-        before_url = counts(tag)
-        u = abx("wait", "--url", "sort=price")
-        t2 = abx("text")
-        time.sleep(1.5)
-        after_url = counts(tag)
-        removed, clicked, pushed = logged(t.out, "overlay removed"), logged(t2.out, "sort clicked"), \
-            logged(t2.out, "url changed")
-        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, g, t, s2, k, u, t2)],
+        removed = logged(t.out, "overlay removed")
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, g, t)],
                      "gone": [g.line1, removed and round(g.t0 * 1000 - removed), removed and round(g.t1 * 1000 - removed)],
-                     "url": [u.line1, f"url={BASE}/spinner.html?tag={tag}&sort=price " in u.out,
-                             clicked and round(u.t1 * 1000 - clicked), pushed and round(u.t1 * 1000 - pushed),
-                             pushed and u.t0 * 1000 < pushed],
-                     "inputs": [before_gone, after_gone, before_url, after_url]})
-    check(ALL_CHECKS[287], all(r["exits"] == [0] * 9 and r["gone"][0] == "ok" and r["gone"][1] is not None
+                     "inputs": [before_gone, after_gone]})
+    check(ALL_CHECKS[287], all(r["exits"] == [0] * 5 and r["gone"][0] == "ok" and r["gone"][1] is not None
                                and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
           f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
           "#348 wait --gone")
-    check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
-                               and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
-                               and r["url"][4]
-                               for r in runs),
-          f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
-          f"wait began before the push)", "#348 wait --url")
-    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
-                               and r["inputs"][2] == r["inputs"][3] for r in runs),
+    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1] for r in runs),
           f"runs={[(r['tag'], r['inputs']) for r in runs]} ([inputs, mousemoves, wheels, keys] before and after "
-          f"wait --gone, then wait --url)", "#348 wait reads only")
+          f"wait --gone)", "#348 wait reads only")
     stay = abx("wait", "--gone", "Flights from SFO", "--timeout", "2")
-    never = abx("wait", "--url", "sort=nothing", "--timeout", "2")
-    none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--url", "sort=price")
-    check(ALL_CHECKS[289], [stay.code, never.code, none.code, two.code] == [1, 1, 2, 2]
-          and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s'
-          and never.line1 == f'error: timeout: "sort=nothing" not in the url {BASE}/spinner.html?tag=spin2&sort=price '
-                             f'after 2 s',
-          f"exits={[stay.code, never.code, none.code, two.code]} gone={stay.line1!r} url={never.line1!r} "
+    none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--text", "3 flights")
+    check(ALL_CHECKS[289], [stay.code, none.code, two.code] == [1, 2, 2]
+          and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s',
+          f"exits={[stay.code, none.code, two.code]} gone={stay.line1!r} "
           f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
 
 
 def check_table_sort():
-    """#353: table.html lists 120 players, 10 to a page. Team, Games, Goals, Assists and Points each hold a button and
-    start with aria-sort=none; Player has no aria-sort. A click on a header's button sorts the rows by that column,
-    ascending first, then descending on the next click, sets aria-sort on that header and none on the others. Each
-    load is fresh; `text` prints each row's cells tab-separated, Points last."""
+    """#353: table.html lists 120 players, 10 to a page. Team, Games, Goals, Assists and Points each hold a button. A
+    click on a header's button sorts the rows by that column, ascending first, then descending on the next click. Each
+    load is fresh; `text` prints each row's cells tab-separated, Points last. With ?form=<names>, the Season scoring
+    table sits in a <form> holding a hidden input of each name and sets aria-rowcount, so the snapshot's read of the
+    page's aria-rowcount elements (HOLDER_JS) climbs out of the form to reach the Players grid."""
 
-    def sorts(out):
-        return re.findall(r'^\s*- (\S+ ".*?")(?: = ".*?")? \((?:[a-z]+, )*(sorted [a-z]+)\) \[', out, re.M)
+    def row_range(out, role, name):
+        m = re.search(rf'^\s*- {role} "{name}" \((.*)\) \[e\d+\]$', out, re.M)
+        return m and m.group(1)
 
     def points(out):
         cells = [row.split("\t") for row in out.splitlines()]
@@ -2788,23 +2692,20 @@ def check_table_sort():
         cmds += [abx("snapshot"), abx("text")]
         cmds.append(abx("click", ref(cmds[-2].out, "button", "Points") or "e0"))
         cmds += [abx("snapshot"), abx("text")]
-        loads.append({"tag": tag, "exits": [c.code for c in cmds],
-                      "sorts": [sorts(cmds[k].out) for k in (1, 3, 6)],
-                      "points": [points(cmds[k].out) for k in (4, 7)]})
-    check(ALL_CHECKS[294], all(r["exits"] == [0] * 8 and r["sorts"] == [
-        [], [('button "Points"', "sorted ascending")], [('button "Points"', "sorted descending")]] for r in loads),
-          f"runs={[(r['tag'], r['exits'], r['sorts']) for r in loads]}", "#353 aria-sort in the snapshot")
+        loads.append({"tag": tag, "exits": [c.code for c in cmds], "points": [points(cmds[k].out) for k in (4, 7)]})
     check(ALL_CHECKS[295], all(len(up) == len(down) == 10 and up == sorted(up) and down == sorted(down, reverse=True)
                                and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
-          f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
-          "#353 the page sorted as the snapshot says")
+          f"runs={[(r['tag'], r['exits'], r['points']) for r in loads]} (exits; Points after the first click, then the "
+          f"second)", "#353 the page sorts on a header click")
     forms = []
     for i, names in enumerate(("shadowRoot,shadowRoot", "parentNode")):
-        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
-        forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),
+        cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}"), abx("snapshot")]
+        forms.append({"form": names, "exits": [c.code for c in cmds],
+                      "ranges": [row_range(cmds[1].out, "table", "Season scoring"),
+                                 row_range(cmds[1].out, "grid", "Players")],
                       "errors": [c.line1 for c in cmds if c.code]})
-    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
-                               for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
+    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["ranges"] == ["121 rows", "rows 1-30 of 500"] for r in forms),
+          f"runs={forms}", "#353 a form's controls shadow its DOM properties")
 
 
 def check_grid_rows():
@@ -2838,8 +2739,8 @@ def check_grid_rows():
 
 
 def check_wait_state():
-    """#349: waitstate.html fills its From field 3 s after load, enables its Continue button 5 s after load, and
-    expands its Fare details disclosure 4 s after a click on it. The page logs each change with its Date.now(), which
+    """#349: waitstate.html enables its Continue button 5 s after load and expands its Fare details disclosure 4 s after
+    a click on it. The page logs each change with its Date.now(), which
     `text` prints, so a wait's start and end (the harness's clock, the same machine's) are compared with the page's own
     times. Each run is a fresh load."""
 
@@ -2862,7 +2763,6 @@ def check_wait_state():
         field, go, details = (ref(s.out, *n) or "e0" for n in
                               (("textbox", "From"), ("button", "Continue"), ("button", "Fare details")))
         before = counts(tag)
-        f = abx("wait", "--ref", field, "--value", "SFO")
         c = abx("wait", "--ref", go, "--state", "enabled")
         time.sleep(1.5)  # the probe posts within 150 ms of an input
         after = counts(tag)
@@ -2871,25 +2771,22 @@ def check_wait_state():
         d = abx("wait", "--ref", details, "--state", "expanded")
         t = abx("text")
         time.sleep(1.5)
-        runs.append({"tag": tag, "exits": [x.code for x in (o, s, f, c, k, d, t)],
-                     "waits": [timing(f, logged(t.out, "from filled")), timing(c, logged(t.out, "continue enabled")),
-                               timing(d, logged(t.out, "details expanded"))],
+        runs.append({"tag": tag, "exits": [x.code for x in (o, s, c, k, d, t)],
+                     "waits": [timing(c, logged(t.out, "continue enabled")), timing(d, logged(t.out, "details expanded"))],
                      "inputs": [before, after, clicked, counts(tag)]})
-    check(ALL_CHECKS[299], all(r["exits"] == [0] * 7 and all(
+    check(ALL_CHECKS[299], all(r["exits"] == [0] * 6 and all(
               w[0] == "ok" and w[1] is not None and w[1] < 0 <= w[2] <= 500 for w in r["waits"]) for r in runs),
           f"runs={[(r['tag'], r['exits'], r['waits']) for r in runs]} (per wait: line1, its start and end in ms after "
-          f"the page's logged change; From, Continue, Fare details)", "#349 wait --ref")
+          f"the page's logged change; Continue, Fare details)", "#349 wait --ref")
     late = abx("wait", "--ref", details, "--state", "collapsed", "--timeout", "2")
-    full = abx("wait", "--ref", field, "--value", "LAX", "--timeout", "2")
     bare = abx("wait", "--ref", field)
     time.sleep(1.5)
     quiet = counts(tag)
-    check(ALL_CHECKS[300], [late.code, full.code, bare.code] == [1, 1, 2]
+    check(ALL_CHECKS[300], [late.code, bare.code] == [1, 2]
           and late.line1 == f'error: timeout: {details} not collapsed after 2 s; now: button "Fare details" '
-                            f'(expanded, focused)'
-          and full.line1 == f'error: timeout: "LAX" not in the value of {field} after 2 s; now: textbox "From" = "SFO"',
-          f"exits={[late.code, full.code, bare.code]} collapsed={late.line1!r} value={full.line1!r} "
-          f"bare={bare.err.strip()[-120:]!r}", "#349 wait --ref timeouts and usage")
+                            f'(expanded, focused)',
+          f"exits={[late.code, bare.code]} collapsed={late.line1!r} bare={bare.err.strip()[-120:]!r}",
+          "#349 wait --ref timeouts and usage")
     o2 = abx("open", f"{BASE}/waitstate.html?tag={tag}")
     w = abx("wait", "--ref", go, "--state", "enabled")
     k2 = abx("click", go)
@@ -2899,65 +2796,8 @@ def check_wait_state():
     check(ALL_CHECKS[302], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
                                and r["inputs"][2] == r["inputs"][3] for r in runs) and quiet == runs[-1]["inputs"][3],
           f"runs={[(r['tag'], r['inputs']) for r in runs]} last after the timeouts={quiet} ([inputs, mousemoves, "
-          f"wheels, keys] before and after the From and Continue waits, then after the click and the Fare details "
-          f"wait)", "#349 wait --ref reads only")
-
-
-def check_tabs():
-    """#350: `abx tabs` lists the agent's own tab chain. tabs.html opens tabs2.html in a new tab, which opens tabs3.html
-    in another; the harness opens a page with no opener through Chrome's /json/new. Own agent and ABX_HOME, after the
-    action-log check; its tabs and the foreign one are closed afterwards."""
-    env = dict(ENV, ABX_AGENT="tb", ABX_HOME=str(RUN / "home-tb"))
-    foreign = f"{BASE}/tabs.html?tag=foreign"
-
-    def pages():
-        return [t["url"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
-                                                         timeout=5).read()) if t.get("type") == "page"]
-
-    def counts():
-        l = page_line("/tabs3.html") or {"inputs": None, "x": {}}
-        return [l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
-
-    def front_kept(c):
-        pre = [fp_ for (t, fp_, _) in SAMPLES if t < c.t0][-1:]
-        during = [fp_ for (t, fp_, _) in SAMPLES if c.t0 <= t <= c.t1 + 0.3]
-        cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
-        return bool(pre and during and cpid) and pre[0] != cpid and set(during) == set(pre), (pre, during[:8], cpid)
-
-    o = abx("open", BASE + "/tabs.html", env=env)
-    s = abx("snapshot", env=env)
-    c2 = abx("click", ref(s.out, "link", "Open tab two") or "e0", env=env)
-    s = abx("snapshot", env=env)
-    c3 = abx("click", ref(s.out, "link", "Open tab three") or "e0", env=env)
-    DIRECT.open(urllib.request.Request(f"http://127.0.0.1:{CDP_PORT}/json/new?{foreign}", method="PUT"),
-                timeout=5).read()
-    wait_for(lambda: page_line("/tabs3.html"))
-    time.sleep(1.5)
-    before, open3 = counts(), pages()
-    t3 = abx("tabs", env=env)
-    time.sleep(1.5)  # the probe posts within 150 ms of an input
-    after = counts()
-    b = abx("back", env=env)
-    t2 = abx("tabs", env=env)
-    open2 = pages()
-    want3 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two",
-             f"    - {BASE}/tabs3.html · Tab three (current)"]
-    want2 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two (current)"]
-    check(ALL_CHECKS[222], [o.code, c2.code, c3.code, t3.code, b.code, t2.code] == [0] * 6
-          and t3.out.splitlines() == want3 and t2.out.splitlines() == want2,
-          f"exits={[o.code, c2.code, c3.code, t3.code, b.code, t2.code]} tabs={t3.out.splitlines()} "
-          f"back={b.out.strip()[-160:]!r} tabs after back={t2.out.splitlines()}", "abx tabs; #350")
-    check(ALL_CHECKS[223], foreign in open3 and foreign in open2 and foreign not in t3.out + t2.out,
-          f"foreign open: {foreign in open3}, {foreign in open2}; listed: {foreign in t3.out + t2.out}",
-          "abx tabs: only the chain; #350")
-    check(ALL_CHECKS[224], before[0] is not None and before == after, f"[inputs, mousemoves, wheels, keys] before={before} "
-          f"after={after}", "abx tabs sends no input; #350")
-    kept = [front_kept(c) for c in (t3, t2)]
-    check(ALL_CHECKS[225], all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
-          "abx tabs: no focus change; #350")
-    for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
-        if t.get("type") == "page" and re.search(r"/tabs[23]?\.html", t.get("url", "")):  # test cleanup only
-            DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/close/{t['id']}", timeout=5).read()
+          f"wheels, keys] before and after the Continue wait, then after the click and the Fare details wait)",
+          "#349 wait --ref reads only")
 
 
 def check_tabs_journey():
@@ -3006,28 +2846,20 @@ def check_tabs_journey():
                                for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
 
     chain = [f"{BASE}/chain.html?n={n}" for n in range(1, 6)]
-
-    def listing(k):
-        return ["ok"] + [f"{'  ' * n}- {chain[n]} · Chain {n + 1}" + (" (current)" if n == k - 1 else "")
-                         for n in range(k)]
-
     o = step("open", chain[0])
     got, want = [], []
     for n in range(1, 5):
         s = step("snapshot")
         c = step("click", ref(s.out, "link", "Next tab") or "e0")
-        t = step("tabs")
-        got.append({"exits": [s.code, c.code, t.code], "new tab": first(c, "new tab: "), "tabs": t.out.splitlines()})
-        want.append({"exits": [0, 0, 0], "new tab": f"new tab: {chain[n]}", "tabs": listing(n + 1)})
+        got.append({"exits": [s.code, c.code], "new tab": first(c, "new tab: "), "url": first(c, "url=")})
+        want.append({"exits": [0, 0], "new tab": f"new tab: {chain[n]}", "url": f"url={chain[n]} title=Chain {n + 1}"})
     for n in range(4, 0, -1):
         b = step("back")
-        t = step("tabs")
-        got.append({"exits": [b.code, t.code], "back": tab_lines(b), "tabs": t.out.splitlines()})
-        want.append({"exits": [0, 0], "back": [f"closed tab: {chain[n]}", f"url={chain[n - 1]} title=Chain {n}"],
-                     "tabs": listing(n)})
+        got.append({"exits": [b.code], "back": tab_lines(b)})
+        want.append({"exits": [0], "back": [f"closed tab: {chain[n]}", f"url={chain[n - 1]} title=Chain {n}"]})
     check(ALL_CHECKS[279], o.code == 0 and got == want,
           f"open exit={o.code} steps differing (got, want)={[(g, w) for g, w in zip(got, want) if g != w]}",
-          "#361 tab chain; abx tabs (#350)")
+          "#361 tab chain")
 
     cpid = next((cp_ for (_, _, cp_) in SAMPLES if cp_), None)
 
@@ -4604,8 +4436,6 @@ def run_checks():
     check_ordinary_title()
     # 12e "Leave site?" on back and open in the agent's own window (#284): own agent and ABX_HOME, after the log check
     check_leave_site_stays()
-    # 12e2 `forward` through history, at its newest entry, and on a page that asks "Leave site?" (#351): own agent
-    check_forward()
     # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
     check_cached_429()
     # 12g a crashed tab: `open` loads the URL in it again and other commands say it crashed; a JS alert the page left
@@ -4616,8 +4446,6 @@ def run_checks():
     check_download()
     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
     check_prerender()
-    # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
-    check_tabs()
     # 12j2 three deals compared in new tabs and a five-deep tab chain unwound with back (#361): own agent and ABX_HOME
     check_tabs_journey()
     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
