@@ -1,0 +1,22 @@
+[excerpt: 20 of 257 lines; full file: issues/456-only-sigterm-ports/r1-coder/red.txt in the raw evidence folder, or that name plus .64533da271c5 (see slim.py); sha256 64533da271c5e01df0ae9ab88dc220e1814558c951405c785c74e66ffca882df]
+$ cd abx && uv run pytest -q tests/test_it_run.py   # HEAD 5aee27cad8b716f02a1a6b67dd3f1245c2c7ee27 (main's t_abx.py, new tests only)
+FFFF.FF.FF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_only_runs_the_named_checks_alone_in_order_and_prints_their_seconds[True-0] _
+
+[… 237 lines cut …]
+E             At index 0 diff: -15 != 143
+E             Use -v to get more diff
+
+tests/test_it_run.py:173: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_run.py::test_only_runs_the_named_checks_alone_in_order_and_prints_their_seconds[True-0]
+FAILED tests/test_it_run.py::test_only_runs_the_named_checks_alone_in_order_and_prints_their_seconds[False-1]
+FAILED tests/test_it_run.py::test_only_refuses_a_name_that_is_no_check_function[check_nope]
+FAILED tests/test_it_run.py::test_only_refuses_a_name_that_is_no_check_function[port_open]
+FAILED tests/test_it_run.py::test_a_taken_web_port_stops_the_run_before_any_abx_command[3-::1]
+FAILED tests/test_it_run.py::test_a_taken_web_port_stops_the_run_before_any_abx_command[9-127.0.0.1]
+FAILED tests/test_it_run.py::test_a_cdp_port_among_the_ten_web_ports_is_refused
+FAILED tests/test_it_run.py::test_a_run_stopped_with_sigterm_leaves_nothing_listening
+8 failed, 2 passed in 8.45s
+exit=1
