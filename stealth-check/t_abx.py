@@ -336,7 +336,7 @@ def png_size(path):
 # ================================================================================================================
 def main():
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
-    only = args.only.split(",") if args.only else []
+    only = args.only.split(",") if args.only is not None else []
     unknown = [n for n in only if not (n.startswith("check_") and callable(globals().get(n)))]
     if unknown:
         print(f"SETUP ERROR: --only: not a check function in t_abx.py: {', '.join(unknown)}", flush=True)
