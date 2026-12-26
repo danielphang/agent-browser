@@ -277,17 +277,20 @@ def nav_headers_checks():
     typed = {"Sec-Fetch-Site": "none", "Sec-Fetch-Mode": "navigate", "Sec-Fetch-Dest": "document",
              "Sec-Fetch-User": "?1", "Upgrade-Insecure-Requests": "1", "Referer": None}
     opened = doc_request("/index.html?tag=it")
-    check(ALL_CHECKS[99], opened is not None and nav_profile(opened) == typed,
+    check("nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
+          opened is not None and nav_profile(opened) == typed,
           f"open={nav_profile(opened) if opened else None} want={typed}", "B8 hdr.fetch_meta (Fetch Metadata: user-typed)")
     clicks = {"/page2.html?tag=p2": BASE + "/index.html?tag=it",       # target=_blank link (new tab)
               "/index.html?tag=p2link": BASE + "/page2.html?tag=p2"}   # same-tab link
     got = {p: doc_request(p) for p in clicks}
     bad = {p: nav_profile(h) if h else None for p, h in got.items()
            if not h or nav_profile(h) != dict(typed, **{"Sec-Fetch-Site": "same-origin", "Referer": clicks[p]})}
-    check(ALL_CHECKS[100], not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
+    check("nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
+          not bad, f"mismatched={bad}", "B8 beh.nav.referer_broken")
     names = lambda h: [k.lower() for k, _ in h or [] if k.lower() != "referer"]
     same = opened is not None and all(h and names(h) == names(opened) for h in got.values())
-    check(ALL_CHECKS[101], same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
+    check("nav headers: open and link click send the same header names in the same order, apart from Referer",
+          same, f"open={names(opened)} clicks={[names(h) for h in got.values()]}",
           "B8 hdr.fetch_meta: same network stack for open and click")
     for label, h in [("open", opened)] + list(got.items()):
         check(f"nav headers (raw): {label}", True, json.dumps(h), "B8 evidence", gating=False)
@@ -869,7 +872,8 @@ def check_429():
         nxt = json.loads((HOME / "pacing.json").read_text())["next"].get("::1", 0)
         row = next((json.loads(l) for f in (HOME / "runs").glob("*/actions.jsonl") for l in f.read_text().splitlines()
                     if "/first" in l), {})
-        check(ALL_CHECKS[44], r.code == 0 and "backoff: HTTP 429 from ::1" in r.out and row.get("status") == 429
+        check("429: open reports backoff, logs status 429, holds the domain >= 120 s",
+              r.code == 0 and "backoff: HTTP 429 from ::1" in r.out and row.get("status") == 429
               and nxt - r.t1 >= 115, f"exit={r.code} out={r.out.strip()[-200:]!r} log status={row.get('status')} "
               f"held {nxt - r.t1:.0f}s after exit", "Issue #13; TELLS D12")
         out, err = RUN / "busy2.out", RUN / "busy2.err"
@@ -886,7 +890,8 @@ def check_429():
         with TRANSCRIPT.open("a") as f:
             f.write(f"$ abx open {busy}/second   (pacing on; killed after 6 s)\n[running at 6 s: {running}] "
                     f"[t0={t0:.3f}]\n--- stdout\n{out.read_text()}--- stderr\n{e}\n--- busy server hits\n{BUSY_HITS}\n")
-        check(ALL_CHECKS[45], running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
+        check("429: next act on that domain waits (announced), no early retry reaches the server",
+              running and "paced: waiting" in e and [h for _, h in BUSY_HITS] == ["/first"],
               f"still waiting at 6 s={running} stderr={e.strip()[-120:]!r} server hits={[h for _, h in BUSY_HITS]}",
               "Issue #13; TELLS D12")
         check_back_into_hold(env)
@@ -900,7 +905,9 @@ def check_back_into_hold(env):
     o = abx("open", BASE + "/index.html?tag=back429")
     b = abx("back", env=dict(env, ABX_MAX_WAIT="5"))
     hits = [h for _, h in BUSY_HITS]
-    check(ALL_CHECKS[177], o.code == 0 and b.code == 1 and hits == ["/first"] and re.fullmatch(
+    check("429: back from a 127.0.0.1 page into the held ::1 page paces on ::1: past ABX_MAX_WAIT=5 it is refused "
+          "naming ::1, and the server sees no second /first (#275)",
+          o.code == 0 and b.code == 1 and hits == ["/first"] and re.fullmatch(
           r"error: paced: next act on ::1 allowed in \d+s \(backoff after HTTP 429/503\); not waiting", b.line1),
           f"open exit={o.code} back exit={b.code} line1={b.line1!r} server hits={hits}", "Issue #275; TELLS D12")
 
@@ -963,7 +970,8 @@ def check_wait_popup():
     want = f"new tab: {POPUP_BASE}/waitpopup.html?popup=1"
     opened = any(t.get("url") == f"{POPUP_BASE}/waitpopup.html?popup=1" for t in json.loads(DIRECT.open(
         f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()))
-    check(ALL_CHECKS[63], o.code == 0 and c.code == 0 and "new tab:" not in c.out and w.code == 0
+    check("wait: tab the page opened during `wait --text` is adopted by the next command (#34)",
+          o.code == 0 and c.code == 0 and "new tab:" not in c.out and w.code == 0
           and "new tab:" not in w.out and n.code == 0 and want in n.out,
           f"page's tab opened={opened}; "
           f"click exit={c.code} ({c.secs:.1f}s) new tab={'new tab:' in c.out}; wait exit={w.code} ({w.secs:.1f}s) "
@@ -989,7 +997,8 @@ def check_leave_guard():
     r = abx("back", env=env)
     ran = wait_for(lambda: "pagehide" in (t := abx("text", env=env).out) and t) or ""
     ran = next((ln.strip() for ln in ran.splitlines() if "leave guard ran:" in ln), ran.strip()[-120:])
-    check(ALL_CHECKS[77], r.code == 0 and f"closed tab: {BASE}/leaveguard.html" in r.out and not guard_tabs()
+    check("back: closing an adopted tab runs its beforeunload first, as a person's close does (#106 V106-1)",
+          r.code == 0 and f"closed tab: {BASE}/leaveguard.html" in r.out and not guard_tabs()
           and ran.endswith("leave guard ran: beforeunload pagehide"),
           f"exit={r.code} out={r.out.strip()[-160:]!r} guard tabs left={len(guard_tabs())} tabs.html: {ran!r}",
           "#106 V106-1; Page.close")
@@ -1001,7 +1010,8 @@ def check_leave_guard():
     r = abx("back", env=env)
     time.sleep(1)
     left = guard_tabs()
-    check(ALL_CHECKS[78], r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
+    check("back: a tab kept open by \"Leave site?\" is handed to the user (exit 3), not reported closed (#106 V106-1)",
+          r.code == 3 and "Leave site?" in r.line1 and "closed tab:" not in r.out and len(left) == 1,
           f"exit={r.code} out={r.out.strip()[-200:]!r} guard tabs left={len(left)}", "#106 V106-1")
     for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/(leaveguard|tabs)\.html", t.get("url", "")):  # test cleanup only
@@ -1034,7 +1044,10 @@ def check_self_close():
     n = abx("snapshot", env=env)
     after = page_ids()
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
-    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+    check("close: a click whose tab closes itself (window.close()) returns in < 5 s with `closed tab:` and url= of "
+          "its opener; the next snapshot is the opener with the picked seat and the typed notes, and no page was "
+          "added (#146)",
+          r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
           and last.startswith(f"url={opener}") and n.code == 0 and header(n).startswith(opener)
           and "picked: 12A" in n.out and '"aisle please"' in n.out and after < before and len(after) == len(before) - 1,
           f"click exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[-200:]!r}; next snapshot exit={n.code} "
@@ -1049,7 +1062,9 @@ def check_self_close():
     before = page_ids()
     n = abx("snapshot", env=env)
     after = page_ids()
-    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+    check("close: a tab that closes itself 6 s after the click: the next command prints `closed tab:` and continues "
+          "in its opener with the picked seat, and no page was added (#146)",
+          c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
           and n.out.splitlines()[1:3] == [f"closed tab: {popup}", f"{opener} · Seat"] and "picked: 14C" in n.out
           and after == before,
           f"click exit={c.code} ({c.secs:.1f}s) closed in click={'closed tab:' in c.out}; popup gone={gone}; next "
@@ -1066,10 +1081,13 @@ def check_leave_site_stays():
     abx("open", BASE + "/leaveguard.html", env=env)
     s = abx("snapshot", env=env)
     abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: leaving now asks "Leave site?"
-    for i, cmd in ((192, ["back"]), (193, ["open", BASE + "/page2.html"])):
+    for name, cmd in (("back: in the agent's own window, a \"Leave site?\" that going back raises is handed to the "
+                       "user (exit 3, no `ok`) and the tab stays on the page (#284)", ["back"]),
+                      ("open: in the agent's own window, a \"Leave site?\" that the open raises is handed to the user "
+                       "(exit 3, no `ok`) and the tab stays on the page (#284)", ["open", BASE + "/page2.html"])):
         r = abx(*cmd, env=env)
         on = abx("snapshot", env=env).out.splitlines()[1:2]
-        check(ALL_CHECKS[i], r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
+        check(name, r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
               and on == [f"{BASE}/leaveguard.html · Leave guard"],
               f"exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}", "#284")
     with suppress(OSError, ValueError, KeyError):  # test cleanup only
@@ -1097,9 +1115,12 @@ def check_forward():
                      "back": f"url={BASE}/hist-b.html?tag={tag} title=History B" in b.out,
                      "forward": f.out.strip().splitlines()[-1:],
                      "nav": re.findall(r"navigation type: .*", t.out)})
-    check(ALL_CHECKS[291], all(r["exits"] == [0] * 8 and r["back"]
-                               and r["forward"] == [f"url={BASE}/hist-c.html?tag={r['tag']} title=History C"]
-                               and r["nav"] == ["navigation type: back_forward"] for r in runs),
+    check("forward: open hist-a.html, click to hist-b.html, click to hist-c.html, `back`, `forward`: `back` prints "
+          "url= of hist-b, `forward` exits 0 with url= of hist-c, and hist-c then shows navigation type "
+          "`back_forward`, 3 of 3 fresh runs (#351)",
+          all(r["exits"] == [0] * 8 and r["back"]
+              and r["forward"] == [f"url={BASE}/hist-c.html?tag={r['tag']} title=History C"]
+              and r["nav"] == ["navigation type: back_forward"] for r in runs),
           f"runs={runs}", "#351 forward")
 
     gets = len(HDRLOG.read_text().splitlines())
@@ -1111,7 +1132,9 @@ def check_forward():
     counts = [[l["inputs"], l["x"].get("mmRaw"), l["x"].get("wheels"), len(l["x"].get("keys", []))]
               for l in (before, after)]
     new_gets = HDRLOG.read_text().splitlines()[gets:]
-    check(ALL_CHECKS[292], n.code == 1 and n.line1 == "error: no next page in this tab" and new_gets == []
+    check("forward: at the newest entry (hist-c) `forward` exits 1 `error: no next page in this tab`, Chrome requests "
+          "no page, the probe counts no input on hist-c, and the tab still shows hist-c (#351)",
+          n.code == 1 and n.line1 == "error: no next page in this tab" and new_gets == []
           and counts[0][0] is not None and counts[0] == counts[1] and t.code == 0
           and t.out.splitlines()[1:2] == ["History C"],
           f"exit={n.code} out={n.out.strip()[:200]!r} new GETs={new_gets[:3]} [inputs, mousemoves, wheels, keys] "
@@ -1124,7 +1147,10 @@ def check_forward():
     abx("click", ref(s.out, "button", "Arm") or "e0", env=env)  # user activation: leaving now asks "Leave site?"
     r = abx("forward", env=env)
     on = abx("snapshot", env=env).out.splitlines()[1:2]
-    check(ALL_CHECKS[293], lb.code == 0 and r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
+    check("forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` "
+          "exits 3 with the \"Leave site?\" hand-off and no `ok`, and the next snapshot still reads leaveguard.html "
+          "(#351)",
+          lb.code == 0 and r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
           and on == [f"{BASE}/leaveguard.html · Leave guard"],
           f"back exit={lb.code} forward exit={r.code} out={r.out.strip()[-240:]!r} then snapshot={on}",
           "#351 forward; #284")
@@ -1138,7 +1164,8 @@ def check_probe_controls():
     r = abx("open", BASE + "/index.html?tag=a11ctl&tamper=1")
     pl = wait_for(lambda: (lambda l: l if l and l.get("ctx") else None)(page_line("index.html", "a11ctl")))
     ctx = (pl or {}).get("ctx") or {}
-    check(ALL_CHECKS[48], r.code == 0 and "hardwareConcurrency" in (ctx.get("diff") or []),
+    check("probe control: main frame tampered -> A11 disagreement reported",
+          r.code == 0 and "hardwareConcurrency" in (ctx.get("diff") or []),
           f"exit={r.code} ctx={ctx}", "A11 control (env.tamper.context)")
     r = abx("open", BASE + "/index.html?tag=b3ctl")
     try:
@@ -1149,7 +1176,8 @@ def check_probe_controls():
     b3 = (pl or {}).get("b3") or {}
     with TRANSCRIPT.open("a") as f:
         f.write(f"$ (test, not abx) raw CDP Runtime.evaluate in the main world of tag=b3ctl\n--- response\n{resp}\n")
-    check(ALL_CHECKS[50], r.code == 0 and (resp.get("result") or {}).get("result", {}).get("value") == "Probe page"
+    check("probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported",
+          r.code == 0 and (resp.get("result") or {}).get("result", {}).get("value") == "Probe page"
           and b3.get("foreign", 0) >= 1, f"exit={r.code} eval={resp} b3={b3}", "B3 control (stack signatures)")
 
 
@@ -1192,14 +1220,16 @@ def check_caps():
                 if "/cap" in row["args"].get("url", ""):
                     rows[row["args"]["url"].rsplit("/", 1)[-1]] = row
         r3, row3 = rs[2], rows.get("cap3", {})
-        check(ALL_CHECKS[51], all(r.code == 0 for r in rs) and "(cap 2 per 30s on ::1)" in r3.err
+        check("caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap",
+              all(r.code == 0 for r in rs) and "(cap 2 per 30s on ::1)" in r3.err
               and "paced: waiting" in r3.err and row3.get("waited_s", 0) > 0 and row3.get("cap") == "2/30s"
               and rows.get("cap1", {}).get("cap", "x") is None,
               f"exits={[r.code for r in rs]} stderr3={r3.err.strip()[-120:]!r} "
               f"log={[(k, v.get('waited_s'), v.get('cap')) for k, v in sorted(rows.items())]}", "Issue #12; TELLS D1")
         hits = dict((h, t) for t, h in OK_HITS)
         span = hits.get("/cap3", 0) - hits.get("/cap1", 0)
-        check(ALL_CHECKS[52], [h for _, h in OK_HITS] == ["/cap1", "/cap2", "/cap3"] and span >= 29,
+        check("caps: the server sees the third request >= 30 s after the first",
+              [h for _, h in OK_HITS] == ["/cap1", "/cap2", "/cap3"] and span >= 29,
               f"server hits={[(h, round(t - OK_HITS[0][0], 2)) for t, h in OK_HITS]} first->third {span:.1f}s",
               "Issue #12; TELLS D1")
     finally:
@@ -1230,10 +1260,12 @@ def mult():
 
 
 def check_challenge_once():
-    """Runs right after `open` of the 127.0.0.1 block page (ALL_CHECKS[31]); ALL_CHECKS[32] reads the multiplier
-    after it."""
+    """Runs right after `open` of the 127.0.0.1 block page (`challenge: block page -> exit 3 + handoff message`);
+    `challenge: multiplier bumped + screenshot` reads the multiplier after it."""
     look = abx("snapshot")
-    check(ALL_CHECKS[115], look.code == 3 and "challenge:" in look.out and mult() == 1.0,
+    check("challenge: a block page where pacing is off (127.0.0.1, ABX_PACE=0), opened then snapshotted, hands off "
+          "both times and leaves the multiplier at 1 (#166)",
+          look.code == 3 and "challenge:" in look.out and mult() == 1.0,
           f"snapshot exit={look.code} out={look.out.strip()[:120]!r} mult={mult()}", "Issue #166; TELLS D7")
     env = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
     srv = BusyServer(("::1", CHAL_PORT), Chal)
@@ -1242,7 +1274,9 @@ def check_challenge_once():
         rs = [abx("open", f"http://[::1]:{CHAL_PORT}/chal", env=env)] + [abx("snapshot", env=env) for _ in range(2)]
     finally:
         srv.shutdown()
-    check(ALL_CHECKS[116], all(r.code == 3 and "challenge:" in r.out for r in rs) and mult() == 2.0,
+    check("challenge: a paced block page ([::1]) opened then snapshotted twice hands off all three times and counts "
+          "once: pacing.json mult 2.0 (#166)",
+          all(r.code == 3 and "challenge:" in r.out for r in rs) and mult() == 2.0,
           f"exits={[r.code for r in rs]} mult={mult()} outs={[r.out.strip()[:80] for r in rs]}", "Issue #166; TELLS D7")
 
 
@@ -1273,7 +1307,9 @@ def check_429_challenge():
     held = st.get("next", {}).get("::1", 0) - r.t1
     statuses = [json.loads(l).get("status") for f in home.glob("runs/*/actions.jsonl")
                 for l in f.read_text().splitlines()]
-    check(ALL_CHECKS[178], r.code == 3 and r.line1 == "error: challenge" and "backoff: HTTP 429 from ::1" in r.out
+    check("429: a block page (`Just a moment...`) served with 429 on [::1] hands off (exit 3) and prints the backoff "
+          "line; pacing.json backoff {::1: 1}, ::1 held >= 115 s, log row status 429 (#276)",
+          r.code == 3 and r.line1 == "error: challenge" and "backoff: HTTP 429 from ::1" in r.out
           and st.get("backoff") == {"::1": 1} and held >= 115 and statuses == [429],
           f"exit={r.code} out={r.out.strip()[:300]!r} backoff={st.get('backoff')} held {held:.0f}s after exit "
           f"log statuses={statuses}", "Issue #276; TELLS D12")
@@ -1307,7 +1343,9 @@ def check_ordinary_title():
     finally:
         srv.shutdown()
     st = json.loads((home / "pacing.json").read_text()) if (home / "pacing.json").exists() else {}
-    check(ALL_CHECKS[186], o.code == 0 and o.line1 == "ok" and s.code == 0 and SO_TITLE in s.out
+    check("challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block "
+          "page: open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
+          o.code == 0 and o.line1 == "ok" and s.code == 0 and SO_TITLE in s.out
           and st.get("mult", 1.0) == 1.0,
           f"open exit={o.code} out={o.out.strip()[:200]!r} snapshot exit={s.code} line1={s.line1!r} "
           f"mult={st.get('mult', 1.0)}", "Issue #280; Challenge / block detection")
@@ -1370,7 +1408,9 @@ def check_cached_429():
         b = abx("back", env=env)
         st = json.loads(pacing.read_text())
         wait = st["next"]["::1"] - b.t1
-        check(ALL_CHECKS[194], "backoff: HTTP 429 from ::1" in o.out and b.code == 0 and f"url={site}/busy " in b.out
+        check("429: `back` to a [::1] 429 page Chrome kept in its cache (no cache header) sends nothing, prints no "
+              "`backoff:` line and leaves pacing.json's backoff {::1: 1} and no new hold (#285)",
+              "backoff: HTTP 429 from ::1" in o.out and b.code == 0 and f"url={site}/busy " in b.out
               and "backoff:" not in b.out and before == st.get("backoff") == {"::1": 1} and wait < 60
               and CACHED_HITS[n:] == [],
               f"open out={o.out.strip()[-120:]!r} back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> "
@@ -1382,7 +1422,9 @@ def check_cached_429():
         b = abx("back", env=env)
         after = json.loads(pacing.read_text()).get("backoff")
         t = abx("text", env=env)
-        check(ALL_CHECKS[195], b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
+        check("429: `back` from a no-store [::1] 429 page to the 200 page before it, restored from Chrome's "
+              "back/forward cache (its pageshow says so), sends nothing and keeps the backoff streak {::1: 1} (#285)",
+              b.code == 0 and f"url={site}/ok " in b.out and CACHED_HITS[n:] == []
               and "restored from the back/forward cache" in t.out and before == after == {"::1": 1},
               f"back exit={b.code} out={b.out.strip()[-200:]!r} backoff {before} -> {after}, server hits during "
               f"back={CACHED_HITS[n:]}, page text={t.out.strip()[-80:]!r}", "Issue #285; TELLS D12")
@@ -1390,7 +1432,9 @@ def check_cached_429():
         e = abx("open", site + "/empty", env=env)
         st = json.loads(pacing.read_text())
         held = st["next"]["::1"] - e.t1
-        check(ALL_CHECKS[196], e.code == 0 and "backoff: HTTP 429 from ::1" in e.out and CACHED_HITS[n:] == ["/empty"]
+        check("429: a fresh empty-body 429 on [::1] (Chrome's own error page, transferSize 0) still prints "
+              "`backoff:`, adds one to the streak and holds ::1 >= 115 s (#285)",
+              e.code == 0 and "backoff: HTTP 429 from ::1" in e.out and CACHED_HITS[n:] == ["/empty"]
               and st.get("backoff", {}).get("::1") == (before or {}).get("::1", 0) + 1 and held >= 115,
               f"exit={e.code} out={e.out.strip()[-200:]!r} backoff {before} -> {st.get('backoff')}, held {held:.0f}s "
               f"after exit, server hits={CACHED_HITS[n:]}", "Issue #285; TELLS D12")
@@ -1427,13 +1471,18 @@ def check_crashed_tab():
     tid = json.loads((home / "agents" / "cr.json").read_text())["targetId"]
     crash_renderer(tid)
     s = abx("snapshot", env=env)
-    check(ALL_CHECKS[211], o.code == 0 and s.code == 1 and s.line1.startswith('error: the tab crashed ("Aw, Snap!")')
+    check("crash: after the agent tab's renderer crashes (CDP Page.crash from the harness, as an out-of-memory kill "
+          "would), `snapshot` exits 1 with `error: the tab crashed (\"Aw, Snap!\")` and the `abx open` hint, not the "
+          "JS-dialog hand-off (#289)",
+          o.code == 0 and s.code == 1 and s.line1.startswith('error: the tab crashed ("Aw, Snap!")')
           and "abx open" in s.line1,
           f"open exit={o.code}; snapshot after the crash exit={s.code} ({s.secs:.1f}s) out={s.out.strip()[:200]!r}",
           "#289")
     r = abx("open", probe, env=env)
     after = abx("snapshot", env=env)
-    check(ALL_CHECKS[212], r.code == 0 and r.line1 == "ok" and f"url={probe} " in r.out
+    check("crash: then `abx open <probe url>` in that tab prints ok and `url=<probe url>`, the server gets the "
+          "request, and the next snapshot reads that page (#289)",
+          r.code == 0 and r.line1 == "ok" and f"url={probe} " in r.out
           and doc_request("/index.html?tag=crashopen") is not None and after.code == 0 and probe in after.out,
           f"open exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:200]!r}; next snapshot exit={after.code} "
           f"header={after.out.splitlines()[1:2]}", "#289")
@@ -1454,7 +1503,10 @@ def check_alert_blocks_open():
     w = abx("wait", "--text", "never on this page", "--timeout", "8", env=env)  # the page alerts 4 s after loading
     r = abx("open", BASE + "/page2.html?tag=pastalert", env=env)
     t = page_target(tid)
-    check(ALL_CHECKS[213], o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
+    check("crash: a JS alert a page opens on its own while `abx wait` reads it stays up and hands that wait and the "
+          "next `abx open` off (exit 3, `page not responding`): the alert is still up, and the tab neither navigates "
+          "nor sends the request (#289)",
+          o.code == 0 and "dialog:" not in o.out and w.code == 3 and r.code == 3
           and r.line1.startswith("error: page not responding (JS dialog open, or page hung)")
           and t.get("title") == "Late alert" and t.get("url", "").endswith("/latealert.html")
           and doc_request("/page2.html?tag=pastalert") is None,
@@ -1485,14 +1537,20 @@ def check_download():
     abx("open", page, env=env)
     s = abx("snapshot", env=env)
     tid = json.loads((home / "agents" / "save.json").read_text())["targetId"]
-    for i, argv in enumerate([("click", ref(s.out, "link", "Download statement") or "e0"),
-                              ("open", BASE + "/statement.csv")]):
+    for name, argv in (("download: a click on dl.html's link to statement.csv (sent as an attachment) prints ok, "
+                        "`download: statement.csv (completed)` and the url of dl.html, exit 0; the server gets one "
+                        "request and exactly one 26-byte file is saved, in the run's download folder, none in "
+                        "~/Downloads (#290)", ("click", ref(s.out, "link", "Download statement") or "e0")),
+                       ("download: `abx open` of statement.csv prints ok, `download: statement.csv (completed)` and "
+                        "the url of dl.html, exit 0 (main: `navigation failed: net::ERR_ABORTED`, exit 1); the server "
+                        "gets one request and exactly one 26-byte file is saved, in the run's download folder, none "
+                        "in ~/Downloads (#290)", ("open", BASE + "/statement.csv"))):
         before = set(os.listdir(DOWNLOADS))
         r = abx(*argv, env=env)
         new = sorted(set(os.listdir(DOWNLOADS)) - before)
         sizes = [(DOWNLOADS / n).stat().st_size for n in new]
         gets = requests_in("/statement.csv", r)
-        check(ALL_CHECKS[214 + i], r.code == 0 and r.line1 == "ok"
+        check(name, r.code == 0 and r.line1 == "ok"
               and "download: statement.csv (completed)" in r.out.splitlines() and f"url={page} " in r.out
               and len(gets) == 1 and len(new) == 1 and sizes == [26] and users() == theirs,
               f"{argv[0]} exit={r.code} ({r.secs:.1f}s) out={r.out.strip()[:240]!r}; server GETs={len(gets)}; "
@@ -1522,7 +1580,12 @@ def check_prerender():
     tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
     head = s2.out.splitlines()[1:2]
     purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
-    check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
+    check("prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link "
+          "(speculation rules); `click` on that link prints the detail page's url and title with no `settle:` line, "
+          "and the page says it was prerendered and activated; then `text` prints its list, `snapshot` heads with its "
+          "url and title, and `click` on its Save button lands as a trusted click (#233; main: `settle: timeout`, "
+          "`url=?`, empty text, `stale ref`)",
+          s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
           and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
           and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
           and s2.code == 0 and head == [f"{detail} · Prerender detail"] and k.code == 0 and k.line1 == "ok"
@@ -1583,19 +1646,27 @@ def check_slow_page():
         tid = json.loads((home / "agents" / "slow.json").read_text())["targetId"]
         s = abx("snapshot", env=env)
         c = abx("click", ref(s.out, "link", "Slow page") or "e0", env=env)
-        check(ALL_CHECKS[226], o.code == 0 and c.code == 0 and c.line1 == "ok"
+        check("slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) "
+              "exits 0 with a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
+              o.code == 0 and c.code == 0 and c.line1 == "ok"
               and (f"url={site}/slow17 " in c.out or "url=? " in c.out),
               f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#235")
         n = abx("snapshot", env=env)
         t = abx("click", ref(n.out, "link", "Next page") or "e0", env=env)
         b = abx("back", env=env)
-        check(ALL_CHECKS[227], t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
+        check("slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and "
+              "`back`: back exits 0 with `url=<slow page>` or `settle: timeout` after more than 15 s, and the server "
+              "sees the slow page twice (#235)",
+              t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
               and (f"url={site}/slow17 " in b.out or "settle: timeout" in b.out) and hits("/slow17") == 2,
               f"next click exit={t.code} out={t.out.strip()[:160]!r}; back exit={b.code} ({b.secs:.1f}s) "
               f"out={b.out.strip()[:240]!r}; server GETs of /slow17={hits('/slow17')}", "#235")
         r = abx("open", site + "/slow33", env=env)
         w = abx("wait", "--text", "took 33 s", "--timeout", "60", env=env)
-        check(ALL_CHECKS[228], r.code == 1 and r.line1.startswith("error: the page is still loading")
+        check("slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the "
+              "page is still loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page "
+              "once (#235)",
+              r.code == 1 and r.line1.startswith("error: the page is still loading")
               and w.code == 0 and f"url={site}/slow33 " in w.out and hits("/slow33") == 1,
               f"open exit={r.code} ({r.secs:.1f}s) line1={r.line1!r}; wait exit={w.code} ({w.secs:.1f}s) "
               f"out={w.out.strip()[:200]!r}; server GETs of /slow33={hits('/slow33')}", "#235")
@@ -1635,7 +1706,9 @@ def check_leave_loading():
     try:
         n = abx("open", site + "/never", env=env)
         o = abx("open", site + "/after", env=env)
-        check(ALL_CHECKS[229], n.code == 1 and n.line1.startswith("error: the page is still loading")
+        check("slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the "
+              "page is still loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
+              n.code == 1 and n.line1.startswith("error: the page is still loading")
               and o.code == 0 and o.line1 == "ok" and f"url={site}/after " in o.out,
               f"open /never exit={n.code} ({n.secs:.1f}s) line1={n.line1!r}; open /after exit={o.code} ({o.secs:.1f}s) "
               f"out={o.out.strip()[:200]!r}", "#235")
@@ -1648,7 +1721,10 @@ def check_leave_loading():
         benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
         steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
         b = abx("back", env=benv)
-        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+        check("back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 "
+              "`the page is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the "
+              "tab still shows (#334)",
+              [s.code for s in steps] == [0, 0, 1]
               and steps[2].line1.startswith("error: the page is still loading")
               and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
               f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
@@ -1701,13 +1777,18 @@ def check_new_tab_loading():
         s = abx("snapshot", env=env)
         c = abx("click", ref(s.out, "link", "Held page") or "e0", env=env)
         tids.append(json.loads((home / "agents" / "newtab.json").read_text())["targetId"])
-        check(ALL_CHECKS[259], o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {site}/held\n" in c.out
+        check("new tab: `click` on a target=_blank link to a page its site has not sent yet exits 0 with `new tab: "
+              "<that url>` and `url=? (page still loading; run snapshot)`, and no line of its output names "
+              "about:blank (#336)",
+              o.code == 0 and c.code == 0 and c.line1 == "ok" and f"new tab: {site}/held\n" in c.out
               and "\nurl=? (page still loading; run snapshot)\n" in c.out and "about:blank" not in c.out,
               f"open exit={o.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:240]!r}", "#336")
         n = abx("snapshot", env=env)
         NEWTAB_SEND.set()
         w = abx("wait", "--text", "held page arrived", "--timeout", "30", env=env)
-        check(ALL_CHECKS[260], n.code == 1 and n.line1.startswith("error: the page is still loading")
+        check("new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the "
+              "page, `wait --text` for its text exits 0 with its url= line (#336)",
+              n.code == 1 and n.line1.startswith("error: the page is still loading")
               and w.code == 0 and f"url={site}/held " in w.out,
               f"snapshot exit={n.code} ({n.secs:.1f}s) out={n.out.strip()[:200]!r}; wait exit={w.code} ({w.secs:.1f}s) "
               f"out={w.out.strip()[:200]!r}", "#336")
@@ -1725,7 +1806,10 @@ def check_cut_emoji():
     def logged():
         return sum(len(f.read_text().splitlines()) for f in (HOME / "runs").glob("*/actions.jsonl"))
 
-    for i, tag in ((104, "cutbody"), (105, "cuttitle")):
+    for name, tag in (("cut emoji in the page text: open, snapshot, text, click each print ok, exit 0, log one row; "
+                       "one click (#163)", "cutbody"),
+                      ("cut emoji in document.title: open, snapshot, text, click each print ok, exit 0, log one row; "
+                       "one click (#163)", "cuttitle")):
         before = logged()
         o = abx("open", f"{BASE}/cutemoji.html?tag={tag}")
         s = abx("snapshot")
@@ -1734,7 +1818,7 @@ def check_cut_emoji():
         rows = logged() - before
         clicks = wait_for(lambda: [x for x in clicks_in(c) if x["el"] == "reply"])
         rs = {"open": o, "snapshot": s, "text": t, "click": c}
-        check(ALL_CHECKS[i], all(r.code == 0 and r.line1 == "ok" for r in rs.values()) and rows == 4
+        check(name, all(r.code == 0 and r.line1 == "ok" for r in rs.values()) and rows == 4
               and "Loved the noodles" in s.out and len(clicks) == 1,
               f"{ {k: (r.code, r.line1) for k, r in rs.items()} } log rows={rows} clicks on reply={len(clicks)} "
               f"cut line={next((ln.strip() for ln in s.out.splitlines() if 'noodles' in ln), None)!r} "
@@ -1757,7 +1841,9 @@ def check_sticky():
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "hdrrow"])
     time.sleep(1.2)
     pl = probe("hdr")
-    check(ALL_CHECKS[131], o.code == 0 and sc.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
+    check("sticky: a row under the sticky header (after `scroll down 300`) is clicked after abx's own wheel, the "
+          "press below the header (#174)",
+          o.code == 0 and sc.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
           and cl[0]["y"] >= 120 and (pl["x"].get("wheels") or 0) > (w0 or 0) and pl["x"].get("scrollNoWheel") == 0,
           f"exits open/scroll/snapshot/click={o.code}/{sc.code}/{s.code}/{r.code} line1={r.line1!r} "
           f"press clientY={[c['y'] for c in cl]} wheels {w0} -> {pl['x'].get('wheels')} "
@@ -1769,7 +1855,9 @@ def check_sticky():
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "ftrrow"])
     time.sleep(1.2)
     pl = probe("ftr")
-    check(ALL_CHECKS[132], o.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
+    check("sticky: a row under the fixed footer (fresh load) is clicked after abx's own wheel, the press above the "
+          "footer (#174)",
+          o.code == 0 and s.code == 0 and r.code == 0 and len(cl) == 1
           and cl[0]["y"] < pl["inner"][1] - 90 and (pl["x"].get("wheels") or 0) > 0
           and pl["x"].get("scrollNoWheel") == 0,
           f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} press clientY={[c['y'] for c in cl]} "
@@ -1781,7 +1869,9 @@ def check_sticky():
     r = abx("click", ref(s.out, "link", "Footer link") or "e0")
     time.sleep(1.2)
     pl = probe("bd")
-    check(ALL_CHECKS[133], o.code == 0 and s.code == 0 and r.code == 1
+    check("sticky: a link in the footer band under a full-page backdrop is refused (`covered by div`) with no wheel "
+          "and no mousedown (#174)",
+          o.code == 0 and s.code == 0 and r.code == 1
           and r.line1 == "error: not clickable (covered by div)" and pl["x"].get("wheels") == 0
           and pl["x"].get("clicks") == [],
           f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} wheels={pl['x'].get('wheels')} "
@@ -1803,11 +1893,17 @@ def check_strip():
     o = abx("open", BASE + "/strip.html?tag=strip")
     s = abx("snapshot")
     (dx, dy), _ = read()
-    for i, n, sign in ((137, 8, 1), (138, 25, 1), (139, 3, -1)):
+    for name, n, sign in (("strip: `Dec 8`, past the right edge of a 700 px overflow-x:auto strip inside the "
+                           "viewport, is clicked after abx wheels the strip sideways: the page shows `picked 8` and "
+                           "saw wheel input on x only (#182)", 8, 1),
+                          ("strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: the "
+                           "page shows `picked 25` and saw wheel input on x only (#182)", 25, 1),
+                          ("strip: `Dec 3`, by then past the strip's left edge, is clicked after a leftward sideways "
+                           "wheel: the page shows `picked 3` (#182)", 3, -1)):
         r = abx("click", ref(s.out, "button", f"Dec {n}") or "e0")
         cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == f"d{n}"])
         (dx2, dy2), picked = read()
-        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and r.code == 0 and picked == str(n) and len(cl) == 1
+        check(name, o.code == 0 and s.code == 0 and r.code == 0 and picked == str(n) and len(cl) == 1
               and None not in (dx, dx2) and (dx2 - dx) * sign > 0 and dy2 == dy,
               f"exits open/snapshot/click={o.code}/{s.code}/{r.code} line1={r.line1!r} picked={picked!r} "
               f"wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} mousedowns={[c['el'] for c in clicks_in(r)]}",
@@ -1817,7 +1913,9 @@ def check_strip():
     r = abx("click", ref(s.out, "button", "Away button") or "e0")
     time.sleep(1.2)
     (dx2, dy2), picked = read()
-    check(ALL_CHECKS[140], r.code == 1 and r.line1 == "error: not clickable (off-screen)" and dx2 == dx
+    check("strip: a button pushed off screen (left:-400px) with no scroller around it is refused (`off-screen`): no "
+          "mousedown, no sideways wheel (#182)",
+          r.code == 1 and r.line1 == "error: not clickable (off-screen)" and dx2 == dx
           and picked == "3" and not clicks_in(r),
           f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
           f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182; D9")
@@ -1826,7 +1924,9 @@ def check_strip():
     r = abx("click", ref(s.out, "button", "Menu item") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "menuitem"])
     (dx2, dy2), picked = read()
-    check(ALL_CHECKS[141], r.code == 0 and picked == "menuitem" and len(cl) == 1 and dx2 == dx,
+    check("strip: a position:fixed menu item inside the strip, shown past its edge, is clicked with no sideways wheel "
+          "(#182)",
+          r.code == 0 and picked == "menuitem" and len(cl) == 1 and dx2 == dx,
           f"exit={r.code} line1={r.line1!r} picked={picked!r} wheel dx {dx} -> {dx2}, dy {dy} -> {dy2} "
           f"mousedowns={[c['el'] for c in clicks_in(r)]}", "#182")
 
@@ -1843,7 +1943,9 @@ def check_topbar():
     x = (wait_for(lambda: page_line("topbar.html", "topbar")) or {}).get("x", {})
     downs = [c["el"] for c in x.get("clicks", [])]
     leaves = [e for e in x.get("leaves", []) if rs[0].t0 * 1000 <= e["wall"] <= rs[-1].t1 * 1000]
-    check(ALL_CHECKS[142], o.code == 0 and s.code == 0 and all(r.code == 0 for r in rs)
+    check("topbar: ten clicks alternating between two links 12-32 px below the viewport's top edge all land, and the "
+          "page logs no document mouseleave and no mouseout to no element while they run (#183)",
+          o.code == 0 and s.code == 0 and all(r.code == 0 for r in rs)
           and downs == ["home", "acct"] * 5 and "leaves" in x and leaves == [],
           f"exits open/snapshot={o.code}/{s.code} clicks={[r.code for r in rs]} mousedowns={downs} "
           f"leaves={len(leaves)} first={leaves[:4]}", "#183")
@@ -1858,7 +1960,9 @@ def check_rest():
     time.sleep(1.2)
     x = (wait_for(lambda: page_line("topbar.html", "rest2")) or {}).get("x", {})
     clicks = x.get("clicks", [])
-    check(ALL_CHECKS[143], all(r.code == 0 for r in rs) and [c["el"] for c in clicks] == ["rest"]
+    check("rest: `click 350,255`, then `open` a new page and `click 350,255` again: the new page sees >=10 mousemoves "
+          "before its mousedown, the first not at the click point (it never saw the pointer rest there) (#183)",
+          all(r.code == 0 for r in rs) and [c["el"] for c in clicks] == ["rest"]
           and clicks[0]["moves"] >= 10 and x.get("firstMove") not in (None, [350, 255]),
           f"exits={[r.code for r in rs]} mousedowns={[(c['el'], c['x'], c['y'], c['moves']) for c in clicks]} "
           f"firstMove={x.get('firstMove')} mousemoves={x.get('mmEv')}", "#183")
@@ -1876,7 +1980,10 @@ def check_required():
     want = ["Refused: name email agree", '- textbox "Name" (required', '- textbox "Email" = "abc" (required, invalid',
             '- checkbox "I agree" (invalid', '- textbox "Phone" [']
     miss = [w for w in want if w not in s2.out]
-    check(ALL_CHECKS[176], o.code == 0 and c.code == 0 and f"url={BASE}/required.html" in c.out and s2.code == 0
+    check("snapshot: after a submit Chrome refuses (its invalid events fire, the url stays), the empty required Name, "
+          "the invalid email and the unticked required box are marked (required)/(invalid); an optional field is not "
+          "(#274)",
+          o.code == 0 and c.code == 0 and f"url={BASE}/required.html" in c.out and s2.code == 0
           and head.startswith(f"{BASE}/required.html ") and not miss,
           f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} header={head!r} missing={miss} lines="
           f"{[ln.strip() for ln in s2.out.splitlines() if any(k in ln for k in ('Name', 'Email', 'Phone', 'agree'))]}",
@@ -1896,7 +2003,9 @@ def check_disabled():
         r = abx("click", ref(s.out, role, name) or "e0")
         time.sleep(1.2)
         seen.append((name, r.code, r.line1, m0, moves(), clicks_in(r)))
-    check(ALL_CHECKS[179], o.code == 0 and s.code == 0 and all(
+    check("disabled: a click on a disabled button, a disabled checkbox and a button in a disabled fieldset each exits "
+          "1 `not clickable (disabled)`; the page sees no mousemove and no mousedown during it (#277)",
+          o.code == 0 and s.code == 0 and all(
               code == 1 and line1 == "error: not clickable (disabled)" and m0 is not None and m1 == m0 and not cl
               for _, code, line1, m0, m1, cl in seen),
           f"open exit={o.code} snapshot exit={s.code} (name, exit, line1, mousemoves before, after, mousedowns)={seen}",
@@ -1905,11 +2014,13 @@ def check_disabled():
     h = abx("hover", ref(s.out, "button", "Continue") or "e0")
     time.sleep(1.2)
     m1 = moves()
-    check(ALL_CHECKS[180], h.code == 0 and h.line1 == "ok" and None not in (m0, m1) and m1 > m0 and not clicks_in(h),
+    check("disabled: hover on the disabled button prints ok and the page sees the pointer move (#277)",
+          h.code == 0 and h.line1 == "ok" and None not in (m0, m1) and m1 > m0 and not clicks_in(h),
           f"exit={h.code} line1={h.line1!r} mousemoves before={m0} after={m1} mousedowns={clicks_in(h)}",
           "abx hover; #277")
     c = abx("click", ref(s.out, "link", "Next step") or "e0")
-    check(ALL_CHECKS[181], c.code == 0 and f"url={BASE}/page2.html?tag=ariadis" in c.out,
+    check("disabled: a click on an aria-disabled link still navigates (#277)",
+          c.code == 0 and f"url={BASE}/page2.html?tag=ariadis" in c.out,
           f"exit={c.code} line1={c.line1!r} out_tail={c.out.strip()[-120:]!r}", "abx click: aria-disabled; #277")
 
 
@@ -1924,7 +2035,9 @@ def check_stale_refs():
     again = abx("open", rows)
     r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
     t = abx("text")
-    check(ALL_CHECKS[187], o.code == 0 and s.code == 0 and away.code == 0 and "url=http://b.localhost:" in away.out
+    check("stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other "
+          "site and an `open` of the same URL in a new renderer process, and the page shows nothing clicked (#282)",
+          o.code == 0 and s.code == 0 and away.code == 0 and "url=http://b.localhost:" in away.out
           and again.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot"
           and "clicked: nothing" in t.out,
           f"away={away.out.strip()[-80:]!r} open exit={again.code} click exit={r.code} line1={r.line1!r} "
@@ -1933,7 +2046,8 @@ def check_stale_refs():
     only = abx("click", ref(s.out, "button", "Show 9:20 AM only") or "e0")
     r = abx("click", ref(s.out, "button", "Cancel 9:20 AM") or "e0")
     t = abx("text")
-    check(ALL_CHECKS[188], only.code == 0 and f"url={rows}?only=920 " in only.out and r.code == 0
+    check("stale ref: a ref from before a click that only calls history.replaceState still clicks its button (#282)",
+          only.code == 0 and f"url={rows}?only=920 " in only.out and r.code == 0
           and "clicked: Cancel 9:20 AM" in t.out,
           f"replaceState click={only.out.strip()[-80:]!r} click exit={r.code} line1={r.line1!r} "
           f"text={t.out.strip()[-60:]!r}", "#282 stale ref: same document, new URL")
@@ -1944,7 +2058,9 @@ def check_stale_refs():
     w2 = abx("wait", "--text", "Step 2: payment", "--timeout", "10")  # reads step 2's AX tree: its nodes get numbers
     r = abx("click", fref(s.out, "button", "Help") or "e0")
     t = abx("text")
-    check(ALL_CHECKS[189], o.code == 0 and w.code == 0 and go.code == 0 and w2.code == 0 and r.code == 1
+    check("stale ref: a ref from step 1 of booking.html's cross-site widget is refused after the frame goes to step 2 "
+          "on another site, and step 2 shows nothing clicked (#282)",
+          o.code == 0 and w.code == 0 and go.code == 0 and w2.code == 0 and r.code == 1
           and r.line1 == "error: stale ref, run snapshot" and "Step 2: payment" in t.out and "clicked: nothing" in t.out,
           f"waits={w.code},{w2.code} continue exit={go.code} click exit={r.code} line1={r.line1!r} "
           f"text={t.out.strip()[-80:]!r}", "#282 stale ref: frame, new document in a new process")
@@ -1968,8 +2084,10 @@ def check_date_field():
         t = abx("type", ref(s.out, "Date", "Tee date") or "e0", text, "--clear")
         a = abx("snapshot", "--all")
         runs.append((text, [o.code, s.code, t.code, a.code], t.line1, value(a.out)))
-    check(ALL_CHECKS[190], all(codes == [0, 0, 0, 0] and line1 == "ok" and got == iso(text)
-                               for text, codes, line1, got in runs),
+    check("type: `type <Date ref from snapshot --all> \"MM/DD/YYYY\" --clear` on dates.html sets that date, 5 of 5 "
+          "runs, a fresh load each (#283)",
+          all(codes == [0, 0, 0, 0] and line1 == "ok" and got == iso(text)
+              for text, codes, line1, got in runs),
           f"runs={runs}", "abx type: a date field's ref; #283")
     part = []
     for text, flags in (("06/20/2029", ["--clear"]), ("07/21/2030", [])):
@@ -1978,7 +2096,9 @@ def check_date_field():
         t = abx("type", ref(s.out, "spinbutton", "Month Month") or "e0", text, *flags)
         a = abx("snapshot", "--all")
         part.append((text, flags, [o.code, s.code, t.code, a.code], value(a.out)))
-    check(ALL_CHECKS[191], all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
+    check("type: the same text typed into the date field's `spinbutton \"Month Month\"` ref sets the full date, with "
+          "and without --clear (#283)",
+          all(codes == [0, 0, 0, 0] and got == iso(text) for text, _, codes, got in part),
           f"runs={part}", "abx type: a date field's Month part; #283")
 
 
@@ -1999,7 +2119,10 @@ def check_hidden_date_field():
                      moves(), clicks_in(t), keys_in(t)))
     a = abx("snapshot", "--all")
     values = re.findall(r'^\s*- (?:Date|InputTime) "Trip (?:date|time)" = "(.*?)"', a.out, re.M)
-    check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
+    check("type: on hiddendate.html, whose date and time fields show no part (::-webkit-datetime-edit display:none), "
+          "`type <field ref> <text> --clear` exits 1 `cannot type into <ref> (date or time field shows no part)`; the "
+          "page sees no mousemove, mousedown or key, and `snapshot --all` still shows 2027-01-02 and 10:05 (#312)",
+          o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
           and all(code == 1 and line1 == want and m0 is not None and m1 == m0 and not cl and not ks
                   for _, code, line1, want, m0, m1, cl, ks in seen),
           f"open exit={o.code} snapshots={s.code},{a.code} values after={values} "
@@ -2027,9 +2150,13 @@ def check_type_settle():
         runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
                      "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
                      "presses": len(clicks_in(t))})
-    check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+    check("type --settle: `type <combobox ref> \"San F\" --settle` on typesettle.html, then `snapshot` at once, lists "
+          "the three suggestions the page shows 900 ms after the last key, 3 of 3 fresh loads (#345)",
+          all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
           "abx type --settle; #345")
-    check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+    check("type --settle: in those runs the page saw one mousedown and the keydowns of `San F` from `type`, no other "
+          "input during the settle (#345)",
+          all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
           "abx type --settle: settle sends no input; #345")
 
 
@@ -2066,13 +2193,19 @@ def check_range_thumb():
         (x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["thumb"] or [0, 0, 0, 0]
         return len(r["downs"]) == 1 and tr is True and bx <= x < bx + bw and by <= y < by + bh
 
-    check(ALL_CHECKS[219], all(r["exits"] == [0, 0, 0, 0] and r["after"] and r["after"][0] == r["start"]
-                               and not r["events"] for r in runs),
+    check("range: `click <slider ref>` on each of rangethumb.html's five ranges (0-1000: at 0, 500 and 1000, a "
+          "vertical one at 250, a 44 px custom thumb at 750) exits 0, and the next snapshot shows the value it had, "
+          "with no input or change event, 5 of 5 fresh loads (#346)",
+          all(r["exits"] == [0, 0, 0, 0] and r["after"] and r["after"][0] == r["start"]
+              and not r["events"] for r in runs),
           f"runs={[(r['load'], r['range'], r['exits'], r['after'], r['events']) for r in runs]}",
           "abx click: a range's thumb; #346")
-    check(ALL_CHECKS[220], all(r["after"] and "focused" in r["after"][1].split(", ") for r in runs),
+    check("range: in those runs the snapshot right after each click marks the clicked range (focused) (#346)",
+          all(r["after"] and "focused" in r["after"][1].split(", ") for r in runs),
           f"runs={[(r['load'], r['range'], r['after']) for r in runs]}", "abx click: a range's thumb; #346")
-    check(ALL_CHECKS[221], all(inside(r) for r in runs),
+    check("range: in those runs each click is one trusted mousedown whose point lies inside the range's thumb box, "
+          "read from its user-agent shadow tree before the click (#346)",
+          all(inside(r) for r in runs),
           f"runs={[(r['load'], r['range'], r['thumb'], r['downs']) for r in runs]}", "abx click: a range's thumb; #346")
 
 
@@ -2100,15 +2233,19 @@ def check_settings():
             runs.append({"switch": name, "exits": [x.code for x in (o, s, c, a, v, w, t)],
                          "before": states(s.out, name), "after": states(a.out, name),
                          "wait": [w.line1, round(w.secs, 2)], "stored": stored in t.out})
-    check(ALL_CHECKS[235], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
-                               and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
-                               and r["wait"][1] < 1 and r["stored"] for r in runs),
+    check("settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), "
+          "then `snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and "
+          "`text` shows the change in #saved, 3 of 3 fresh loads per switch (#363)",
+          all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+              and r["after"] and "checked" in r["after"] and r["wait"][0] == "ok"
+              and r["wait"][1] < 1 and r["stored"] for r in runs),
           f"runs={runs}", "#363 settings journey")
     o = abx("open", f"{BASE}/settings.html?tag=set-nosave")
     s = abx("snapshot")
     c = abx("click", ref(s.out, "switch", switches["weekly"]) or "e0")
     w = abx("wait", "--text", "Saved", "--timeout", "3")
-    check(ALL_CHECKS[236], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+    check("settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+          [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
           f"exits={[o.code, s.code, c.code, w.code]} wait={w.out.strip()[:200]!r} {w.secs:.2f}s",
           "#363 settings journey")
 
@@ -2140,7 +2277,10 @@ def check_shortcuts():
         got[spec] = [p.code, status().get("chord", "").split(",")]
     keys = {s: [t for t in c if not t.startswith("keypress:")] for s, (_, c) in got.items()}
     presses = {s: [t for t in c if t.startswith("keypress:")] for s, (_, c) in got.items()}
-    check(ALL_CHECKS[237], o.code == 0 and all(code == 0 for code, _ in got.values()) and keys == want
+    check("press: on shortcuts.html the page sees `k`, `?`, `/`, `Meta+k`, `Delete` and `Control+Shift+T` with the "
+          "expected key, code and keyCode, `?` wrapped in Shift, a keypress for `k` and none for the Meta and Control "
+          "chords (#360)",
+          o.code == 0 and all(code == 0 for code, _ in got.values()) and keys == want
           and presses["k"] and not presses["Meta+k"] and not presses["Control+Shift+T"],
           f"open exit={o.code} got={got}", "abx press; #360")
 
@@ -2159,7 +2299,10 @@ def check_shortcuts():
     edits = [abx("press", k) for k in ("Meta+Shift+ArrowLeft", "Meta+b", "Meta+i")]
     editor = dict(status(), exits=[s.code, t.code] + [e.code for e in edits])
     runs = {"/": slash, "?": help_, "Meta+k": palette, "Delete": delete}
-    check(ALL_CHECKS[238], all(r["exits"] == [0, 0] and r["before"] == "body" for r in runs.values())
+    check("press: with nothing focused, `/` focuses the empty search box, `?` opens the help, `Meta+k` opens the "
+          "palette (a dialog in the snapshot) and `Delete` removes the selected row; `Meta+b` and `Meta+i` bold and "
+          "italicise a word selected in the editor (#360)",
+          all(r["exits"] == [0, 0] and r["before"] == "body" for r in runs.values())
           and slash.get("focus") == "search" and slash.get("search") == "" and help_.get("help") == "open"
           and palette.get("palette") == "open" and d.code == 0 and dialog
           and delete.get("rows") == "Inbox|Sent" and editor["exits"] == [0] * 5
@@ -2173,7 +2316,10 @@ def check_shortcuts():
         r = abx("press", spec)
         refused[spec] = [r.code, (r.err.strip().splitlines() or [""])[-1][-90:], len(keys_in(r))]
     after = status()
-    check(ALL_CHECKS[239], o.code == 0 and all(c == 2 and n == 0 for c, _, n in refused.values())
+    check("press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), "
+          "their lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown "
+          "(#360)",
+          o.code == 0 and all(c == 2 and n == 0 for c, _, n in refused.values())
           and all("browser shortcut" in m for s, (_, m, _) in refused.items() if s != "Foo")
           and "unknown key" in refused["Foo"][1] and after.get("chord") == "",
           f"open exit={o.code} refused={refused} page chord after={after.get('chord')!r}", "abx press; #360")
@@ -2215,14 +2361,23 @@ def check_calendar():
                      "field": value and value[1], "past": [p for p in past if p in s1.out],
                      "found": [(ro, na, rf) for ro, na, rf, _ in refs(found.out) if ro == "button"],
                      "ref": ref(s2.out, "button", d15)})
-    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
-                               and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
+    check("calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next "
+          "month, `snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and "
+          "`Choose Thursday, February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the "
+          "field reads back `Feb 15, 2027 – Feb 18, 2027`, 3 of 3 fresh loads (#358)",
+          all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+              and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
           f"runs={runs}", "#358 popup calendar journey")
-    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
-                               for r in runs),
+    check("calendar: in those runs the page's click log holds the field, Next month and the two days, nothing else "
+          "(no disabled day), and the months changed once, through Next month (#358)",
+          all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+              for r in runs),
           f"[clicks, views]={[r['page'][2:] for r in runs]}", "#358 popup calendar journey")
-    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
-                               for r in runs),
+    check("calendar: in those runs the snapshot after the field click marks Previous month and the past days "
+          "(disabled), not today, and `snapshot --find \"February 15\"` lists one button, `Choose Monday, February "
+          "15th, 2027`, with the ref the full snapshot gave it (#358)",
+          all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+              for r in runs),
           f"[past lines, find buttons, full-snapshot ref]={[(r['past'], r['found'], r['ref']) for r in runs]}",
           "#358 popup calendar journey")
     typed = []
@@ -2233,7 +2388,9 @@ def check_calendar():
         b = abx("type", ref(s.out, "textbox", "Check-out") or "e0", "02/18/2027")
         t = abx("text")
         typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
-    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+    check("calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page "
+          "shows checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
+          all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
           f"runs={typed}", "#358 typed date variant")
 
 
@@ -2273,9 +2430,14 @@ def check_wizard():
                      "review": [line.strip() for line in review.split("\n") if line.strip()],
                      "state": [ref(x.out, "combobox", "State") is not None for x in (s1, s2)],
                      "where": [ref(x.out, "textbox", "Tell us where") is not None for x in (s3, s4)]})
-    check(ALL_CHECKS[254], all(r["exits"] == [0] * 16 and r["review"] == want for r in runs),
+    check("wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, "
+          "Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I "
+          "agree to the terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362)",
+          all(r["exits"] == [0] * 16 and r["review"] == want for r in runs),
           f"runs={[{k: r[k] for k in ('exits', 'review')} for r in runs]}", "#362 wizard journey")
-    check(ALL_CHECKS[255], all(r["state"] == r["where"] == [False, True] for r in runs),
+    check("wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and "
+          "the `Tell us where` box only after the click on Other (#362)",
+          all(r["state"] == r["where"] == [False, True] for r in runs),
           f"[State before/after United States, Tell us where before/after Other]="
           f"{[(r['state'], r['where']) for r in runs]}", "#362 wizard journey")
     held = sent()
@@ -2283,7 +2445,9 @@ def check_wizard():
     submit = abx("click", ref(s.out, "button", "Submit application") or "e0")
     query = ("fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other"
              "&other=A+podcast&updates=Yes&agree=on")
-    check(ALL_CHECKS[256], held == [] and submit.code == 0 and sent() == [f"/wizard-done.html?{query}"],
+    check("wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on "
+          "Submit application then sends one GET for it with the reviewed values (#362)",
+          held == [] and submit.code == 0 and sent() == [f"/wizard-done.html?{query}"],
           f"before Submit={held} submit exit={submit.code} after Submit={sent()}", "#362 wizard journey")
     o = abx("open", f"{BASE}/wizard.html?tag=wiztaken")
     s = abx("snapshot")
@@ -2294,7 +2458,9 @@ def check_wizard():
     email_line = re.compile(r'^- textbox "Email" .*$', re.M)
     shown = re.search(r'^- textbox "Email" = "taken@example\.test" \(required, invalid\) \[e\d+\]\n'
                       r'- StaticText "This email is already registered" \[e\d+\]$', after.out, re.M)
-    check(ALL_CHECKS[257], [o.code, s.code, typed.code, before.code, tab.code, after.code] == [0] * 6
+    check("wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks "
+          "the Email line (invalid) and lists `This email is already registered` on the next line (#362)",
+          [o.code, s.code, typed.code, before.code, tab.code, after.code] == [0] * 6
           and "already registered" not in before.out and "invalid" not in "".join(email_line.findall(before.out))
           and shown is not None,
           f"exits={[o.code, s.code, typed.code, before.code, tab.code, after.code]} "
@@ -2349,14 +2515,21 @@ def check_shop():
                      "errors": [f"{' '.join(c.argv)}: {c.line1}" for c in cmds if c.code],
                      "start": start, "n": len(cmds), "rows": log_rows(o, pick)})
     want = [[60], [30], [20], [20], [16], [12], [12], [12]]
-    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
-                               and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
+    check("shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more "
+          "and 10 in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to "
+          "high, `click` Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between "
+          "them read 60, 30, 20, 20, 16, 12, 12 and 12 results, and the last click prints url= on "
+          "shop/product.html?id=37, 2 of 2 fresh loads (#359)",
+          all(r["exits"] == [0] * 19 and r["counts"] == want
+              and r["url"] == f"{BASE}/shop/product.html?id=37" for r in runs),
           f"runs={[{k: r[k] for k in ('exits', 'counts', 'url', 'errors')} for r in runs]}", "#359 shop journey")
     held = carts()
     s = abx("snapshot")
     size = abx("select", ref(s.out, "combobox", "Size") or "e0", "10")
     add = abx("click", ref(s.out, "button", "Add to cart") or "e0")
-    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+    check("shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and "
+          "a `click` on Add to cart then send one GET for it with product=37 and size=10 (#359)",
+          held == [] and [s.code, size.code, add.code] == [0, 0, 0]
           and carts() == ["/shop/cart.html?product=37&size=10"],
           f"before Add to cart={held} exits={[s.code, size.code, add.code]} after={carts()}", "#359 shop journey")
 
@@ -2367,9 +2540,11 @@ def check_shop():
         return {"rows": len(rows), "first": rows[0]["command"] if rows else None, "opens": opens, "moves": moves}
 
     acts = [by_acts(r) for r in runs]
-    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
-                               and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
-                               for a, r in zip(acts, runs)),
+    check("shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the "
+          "start URL; each row whose url differs from the row before it is a click, press or select (#359)",
+          all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+              and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
+              for a, r in zip(acts, runs)),
           f"runs={acts}", "#359 shop journey")
     want_loads = ["/shop/cart.html", "/shop/index.html", "/shop/index.html", "/shop/product.html", "/shop/product.html"]
 
@@ -2377,7 +2552,9 @@ def check_shop():
         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
 
     loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
-    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+    check("shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, "
+          "so the probe-wide checks cover them (#359)",
+          bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
 
 
@@ -2417,8 +2594,13 @@ def check_autocomplete():
                             "left": [na for _, na, _, _ in refs(z.out) if na in san_f[1:]],
                             "before": page(a.out).get("Picks"), "after": page(z.out).get("Picks"),
                             "pick": f"{field.lower()}:SFO", "keys": list("San F")})
-    check(ALL_CHECKS[270], all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
-                               for r in clicked),
+    check("autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select "
+          "style combobox whose options have no role), `wait --text \"San Francisco\"`, `snapshot`, then `click` the "
+          "`San Francisco, CA (SFO)` line that snapshot lists (an option, a StaticText): every command exits 0, the "
+          "page shows `SFO / San Francisco, CA` for the field, and the next snapshot shows the field holding `San "
+          "Francisco, CA (SFO)` with no suggestion left, 3 of 3 fresh loads each (#356)",
+          all(r["exits"] == [0] * 7 and r["shows"] == shows and r["held"] and not r["left"]
+              for r in clicked),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'shows', 'held', 'left')} for r in clicked]}",
           "#356 autocomplete journey")
     keyed = []
@@ -2437,8 +2619,11 @@ def check_autocomplete():
                       "shows": page(z.out).get("From"), "held": bool(re.search(held["From"], z.out, re.M)),
                       "before": page(m.out).get("Picks"), "after": page(z.out).get("Picks"), "pick": "from:SFO",
                       "keys": [*"San F", "ArrowDown", "Enter"]})
-    check(ALL_CHECKS[271], all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
-                               and r["shows"] == shows and r["held"] for r in keyed),
+    check("autocomplete: on From, `type` San F --settle, then `snapshot` lists the three San F airports; `press "
+          "ArrowDown`, `snapshot` marks `San Francisco, CA (SFO)` (selected), and `press Enter` makes the page show "
+          "`SFO / San Francisco, CA` with From holding `San Francisco, CA (SFO)`, 3 of 3 fresh loads (#356)",
+          all(r["exits"] == [0] * 8 and r["listed"] == san_f and r["marked"] == [sfo]
+              and r["shows"] == shows and r["held"] for r in keyed),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'marked', 'shows', 'held')} for r in keyed]}",
           "#356 autocomplete journey, keyboard")
     via = []
@@ -2457,7 +2642,10 @@ def check_autocomplete():
                     "shows": page(z.out).get("Stopover"), "before": page(a.out).get("Picks"),
                     "after": page(z.out).get("Picks"), "pick": "via:SFO",
                     "keys": [*"San F", "Meta", "a", "Backspace", *sfo]})
-    check(ALL_CHECKS[272], all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
+    check("autocomplete: on Stopover (an <input list> with a <datalist>), the snapshot after `type` San F --settle "
+          "lists no suggestion; `type` of the full `San Francisco, CA (SFO)` with --clear makes the page show `SFO / "
+          "San Francisco, CA`, 3 of 3 fresh loads (#356)",
+          all(r["exits"] == [0] * 6 and r["listed"] == [] and r["shows"] == shows for r in via),
           f"runs={[{k: r[k] for k in ('tag', 'exits', 'listed', 'shows')} for r in via]}",
           "#356 autocomplete journey, datalist")
     time.sleep(1.5)  # the last load's probe post
@@ -2468,8 +2656,11 @@ def check_autocomplete():
         r["seen"] = [k["key"] for k in x.get("keys", []) if k["ty"] == "d" and k["key"] != "Shift"]
         r["trusted"] = line.get("untrustedInput") is False and all(c["tr"] for c in x.get("clicks", [])) \
             and all(e["tr"] for e in x.get("inputEv", []))
-    check(ALL_CHECKS[273], all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
-                               and r["after"] == r["pick"] for r in loads),
+    check("autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are "
+          "the typed characters and the keys pressed, and the page logged no pick in the snapshot before the click, "
+          "the Enter or the full value, and exactly one pick at the end (#356)",
+          all(r["trusted"] and r["seen"] == r["keys"] and r["before"] == "none"
+              and r["after"] == r["pick"] for r in loads),
           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'before', 'after')} for r in loads]}",
           "#356 autocomplete journey; C1")
 
@@ -2511,12 +2702,19 @@ def check_slider():
                       "read": [value(last, name) for name, _, _ in sliders],
                       "state": state and [int(v) for v in state.groups()], "pressed": pressed,
                       "log": re.findall(r'^\s*- StaticText "(price|min|max) \d+ -> \d+ by (.*?)" \[', last, re.M)})
-    check(ALL_CHECKS[274], all(not r["failed"] and r["read"][1:] == [100, 400] and (r["state"] or [])[1:] == [100, 400]
-                               for r in loads),
+    check("slider: on slider.html, `click` the Minimum distance thumb (a role=slider div), `press Home`, then `press "
+          "PageUp` while 100 or more short and `ArrowRight` while less until its snapshot value reads 100; the same "
+          "on Maximum distance up to 400: every command exits 0, the snapshot reads 100 and 400, and the page shows "
+          "min=100 max=400, 3 of 3 fresh loads (#357)",
+          all(not r["failed"] and r["read"][1:] == [100, 400] and (r["state"] or [])[1:] == [100, 400]
+              for r in loads),
           f"runs={[{k: r[k] for k in ('tag', 'failed', 'clicked', 'read', 'state', 'pressed')} for r in loads]}",
           "#357 slider journey, ARIA thumbs")
-    check(ALL_CHECKS[275], all(not r["failed"] and r["read"][0] == 200 and (r["state"] or [None])[0] == 200
-                               for r in loads),
+    check("slider: in those loads, `click` Max price (a native range), `press Home`, then `PageUp` and `ArrowRight` "
+          "the same way until its snapshot value reads 200: every command exits 0 and the page shows price=200, the "
+          "value the snapshot reads, 3 of 3 fresh loads (#357)",
+          all(not r["failed"] and r["read"][0] == 200 and (r["state"] or [None])[0] == 200
+              for r in loads),
           f"runs={[(r['tag'], r['failed'], r['clicked'].get('price'), r['read'][0], r['state']) for r in loads]}",
           "#357 slider journey, native range")
     time.sleep(1.5)  # the last load's probe post
@@ -2531,13 +2729,20 @@ def check_slider():
             and all(e["trusted"] for e in x.get("changes", []))
         r["scroll"] = [line.get("scrollY"), x.get("wheels"), x.get("scrollNoWheel"), x.get("noWheelLog")]
     holds = [h for r in loads for h in r["holds"]]
-    check(ALL_CHECKS[276], all(r["trusted"] and r["seen"] == [(k, s) for s, k in r["pressed"]]
-                               and len(r["holds"]) == len(r["pressed"]) and all(30 <= h <= 250 for h in r["holds"])
-                               and r["log"] == [(s, f"keydown {k}") for s, k in r["pressed"]] for r in loads)
+    check("slider: in those loads the probe saw only trusted input; the page's keydowns are the keys pressed, in "
+          "order, each on the slider being set, each with its own keyup 30 to 250 ms later, no repeat, the hold times "
+          "varying (sd > 5 ms); and the page logged one value change per key, each by a trusted keydown of that key, "
+          "none by a click (#357)",
+          all(r["trusted"] and r["seen"] == [(k, s) for s, k in r["pressed"]]
+              and len(r["holds"]) == len(r["pressed"]) and all(30 <= h <= 250 for h in r["holds"])
+              and r["log"] == [(s, f"keydown {k}") for s, k in r["pressed"]] for r in loads)
           and len(holds) > 1 and statistics.pstdev(holds) > 5,
           f"runs={[{k: r[k] for k in ('tag', 'trusted', 'seen', 'holds', 'log')} for r in loads]}",
           "#357 slider journey; C1, C6")
-    check(ALL_CHECKS[277], all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
+    check("slider: slider.html's sliders sit below the first screen, so in those loads `click` wheels the page down "
+          "to them (scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe "
+          "counts no scroll without a wheel (#357)",
+          all((r["scroll"][0] or 0) > 0 and r["scroll"][2] == 0 and r["pressed"] for r in loads),
           f"runs={[(r['tag'], r['scroll']) for r in loads]} (scrollY, wheels, scrollNoWheel, noWheelLog)",
           "#357 slider journey; C7/C11")
 
@@ -2606,9 +2811,14 @@ def check_drag():
         r["h5_seen"] = [[c["el"], c["tr"]] for c in clicks_in(h5) if c["page"].endswith("/drag.html")] + \
             [h["ty"] for h in held(r["tag"], h5) if h["ty"] == "down"]
         r["lk_seen"] = [h["ty"] for h in held(r["tag"], lk) if h["ty"] != "move"]
-    check(ALL_CHECKS[303], all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
+    check("drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 "
+          "and the page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347)",
+          all(r["exits"][:4] == [0] * 4 and r["order"] == "3, 1, 2, 4" for r in loads),
           f"runs={[(r['tag'], r['exits'], r['order']) for r in loads]}", "abx drag --to; #347")
-    check(ALL_CHECKS[304], all(
+    check("drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with "
+          "buttons=1 on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then "
+          "one trusted pointerup, and no pointercancel (#347)",
+          all(
         (l := r["list"])["downs"] == 1 and l["ups"] == 1 and l["cancels"] == 0 and l["trusted"] and l["moves"] >= 10
         and l["off"] > 1 and l["span_ms"] >= 150 and l["px_s"] is not None and l["px_s"] < 3000 for r in loads),
         f"runs={[(r['tag'], r['list']) for r in loads]}", "abx drag; C1, C2, C4, C9")
@@ -2616,19 +2826,29 @@ def check_drag():
     def moved(offsets, want, after):
         return offsets[after] and offsets[after - 1] and all(
             abs(n - p - w) <= 10 for n, p, w in zip(offsets[after], offsets[after - 1], want))
-    check(ALL_CHECKS[305], all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
-                               and moved(r["offsets"], (150, -60), 1) and moved(r["offsets"], (-200, 40), 2)
-                               for r in loads),
+    check("drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset "
+          "changes by each delta within 10 px (#347)",
+          all(r["exits"][4:8] == [0] * 4 and r["offsets"][0] == [0, 0]
+              and moved(r["offsets"], (150, -60), 1) and moved(r["offsets"], (-200, 40), 2)
+              for r in loads),
           f"runs={[(r['tag'], r['exits'][4:8], r['offsets']) for r in loads]}", "abx drag --by; #347")
-    check(ALL_CHECKS[306], all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
-                               and abs(r["volume"][1][0] - 70) <= 1 for r in loads),
+    check("drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its "
+          "value goes from 20 to 70 within one step (#347)",
+          all(r["exits"][8:10] == [0, 0] and r["volume"][0] == [20] and r["volume"][1]
+              and abs(r["volume"][1][0] - 70) <= 1 for r in loads),
           f"runs={[(r['tag'], r['exits'][8:10], r['volume']) for r in loads]}", "abx drag --by; #347")
-    check(ALL_CHECKS[307], all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
-                                                  "drive"] and r["h5_seen"] == [] for r in loads),
+    check("drag: in those loads `drag <Errand A> --to <Errand C>` on a list sorted with HTML5 drag-and-drop "
+          "(draggable=true) exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`, "
+          "and the probe saw no mousedown and no pointerdown during it (#347)",
+          all(r["h5_out"] == [1, "error: drag: this page uses HTML5 drag-and-drop, which abx does not "
+                                 "drive"] and r["h5_seen"] == [] for r in loads),
           f"runs={[(r['tag'], r['h5_out'], r['h5_seen']) for r in loads]}", "abx drag: HTML5 refused; #347")
-    check(ALL_CHECKS[308], all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
-                               and r["lk_seen"] == ["down", "cancel"] and r["exits"][11] == 0
-                               and r["after"] and "/drag.html?tag=" in r["after"][0] for r in loads),
+    check("drag: in those loads `drag <Meeting notes> --by 0 80` on a link exits 1 with `error: drag: Chrome …`; the "
+          "probe saw one pointerdown, a pointercancel and no pointerup during it, and the next snapshot still reads "
+          "drag.html (#347)",
+          all(r["lk_out"][0] == 1 and r["lk_out"][1].startswith("error: drag: Chrome ")
+              and r["lk_seen"] == ["down", "cancel"] and r["exits"][11] == 0
+              and r["after"] and "/drag.html?tag=" in r["after"][0] for r in loads),
           f"runs={[(r['tag'], r['lk_out'], r['lk_seen'], r['after']) for r in loads]}", "abx drag: a link; #347")
     o = abx("open", f"{BASE}/drag.html?tag=dragconfirm&confirm")
     s = abx("snapshot")
@@ -2638,7 +2858,10 @@ def check_drag():
               "--dialog", "accept")
     b = abx("snapshot")
     asked = 'dialog: confirm "Move Task 3 here?" -> '
-    check(ALL_CHECKS[309], [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
+    check("drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the "
+          "confirm dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted "
+          "and the order becomes 3, 1, 2, 4 (#347)",
+          [x.code for x in (o, s, no, a, yes, b)] == [0] * 6
           and f"{asked}dismissed (to answer OK instead, rerun with --dialog accept)" in no.out
           and order(a.out) == "1, 2, 3, 4" and f"{asked}accepted" in yes.out and order(b.out) == "3, 1, 2, 4",
           f"exits={[x.code for x in (o, s, no, a, yes, b)]} dismissed={no.out.strip()!r} order={order(a.out)} "
@@ -2670,9 +2893,15 @@ def check_drop_target():
     for r in loads:
         held = ((page_line("drag.html", r["tag"]) or {}).get("x") or {}).get("held", [])
         r["tray_seen"] = [h["ty"] for h in in_window(held, r.pop("tray"))]
-    check(ALL_CHECKS[310], all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
+    check("drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits "
+          "0 and the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1)",
+          all(r["exits"][:4] == [0] * 4 and r["shelf"] == "shelf-b" for r in loads),
           f"runs={[(r['tag'], r['exits'], r['shelf']) for r in loads]}", "abx drag --to: clipped target; #347 V347-1")
-    check(ALL_CHECKS[311], all(
+    check("drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with "
+          "`error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no "
+          "pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: "
+          "shelf-b` (#347 V347-1)",
+          all(
         r["tray_out"][0] == 1 and re.fullmatch(r"error: drag: the drop target e\d+ is not clickable \(covered .*\); "
                                                r"nothing was pressed", r["tray_out"][1] or "")
         and r["tray_seen"] == [] and r["exits"][4] == 0 and r["after"] == "shelf-b" for r in loads),
@@ -2720,27 +2949,35 @@ def check_spinner():
                              clicked and round(u.t1 * 1000 - clicked), pushed and round(u.t1 * 1000 - pushed),
                              pushed and u.t0 * 1000 < pushed],
                      "inputs": [before_gone, after_gone, before_url, after_url]})
-    check(ALL_CHECKS[287], all(r["exits"] == [0] * 9 and r["gone"][0] == "ok" and r["gone"][1] is not None
-                               and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
+    check("wait --gone: on spinner.html, after `click` Search, `wait --gone \"Searching…\"` starts while the overlay "
+          "shows and exits 0 no earlier than the page's logged removal of it and at most 0.5 s after, 3 of 3 fresh "
+          "loads (#348)",
+          all(r["exits"] == [0] * 9 and r["gone"][0] == "ok" and r["gone"][1] is not None
+              and r["gone"][1] < 0 <= r["gone"][2] <= 500 for r in runs),
           f"runs={[(r['tag'], r['exits'], r['gone']) for r in runs]} (line1, wait start and end in ms after removal)",
           "#348 wait --gone")
-    check(ALL_CHECKS[288], all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
-                               and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
-                               and r["url"][4]
-                               for r in runs),
+    check("wait --url: after `click` Sort by price, `wait --url \"sort=price\"` starts before the page's logged "
+          "pushState and exits 0 with url= the pushed ?sort=price URL 0 to 0.5 s after it, 3 of 3 fresh loads (#348)",
+          all(r["exits"] == [0] * 9 and r["url"][0] == "ok" and r["url"][1]
+              and None not in r["url"][2:4] and 0 <= r["url"][3] <= 500
+              and r["url"][4]
+              for r in runs),
           f"runs={[(r['tag'], r['url']) for r in runs]} (line1, url= line, ms after the click, ms after the push, "
           f"wait began before the push)", "#348 wait --url")
-    check(ALL_CHECKS[290], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
-                               and r["inputs"][2] == r["inputs"][3] for r in runs),
+    check("wait --gone/--url: the probe counts no click, key, mouse move or wheel during either wait (#348)",
+          all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
+              and r["inputs"][2] == r["inputs"][3] for r in runs),
           f"runs={[(r['tag'], r['inputs']) for r in runs]} ([inputs, mousemoves, wheels, keys] before and after "
           f"wait --gone, then wait --url)", "#348 wait reads only")
     stay = abx("wait", "--gone", "Flights from SFO", "--timeout", "2")
     never = abx("wait", "--url", "sort=nothing", "--timeout", "2")
     none, two = abx("wait"), abx("wait", "--gone", "Searching…", "--url", "sort=price")
-    check(ALL_CHECKS[289], [stay.code, never.code, none.code, two.code] == [1, 1, 2, 2]
+    check("wait --gone/--url: text that stays on the page and a url that never comes each time out with exit 1, "
+          "naming the text or the url the tab has; `wait` with no option, or with two, exits 2 (#348)",
+          [stay.code, never.code, none.code, two.code] == [1, 1, 2, 2]
           and stay.line1 == 'error: timeout: "Flights from SFO" still on the page after 2 s'
           and never.line1 == f'error: timeout: "sort=nothing" not in the url {BASE}/spinner.html?tag=spin2&sort=price '
-                             f'after 2 s',
+            f'after 2 s',
           f"exits={[stay.code, never.code, none.code, two.code]} gone={stay.line1!r} url={never.line1!r} "
           f"none={none.err.strip()[-120:]!r} two={two.err.strip()[-120:]!r}", "#348 wait timeouts and usage")
 
@@ -2769,11 +3006,16 @@ def check_table_sort():
         loads.append({"tag": tag, "exits": [c.code for c in cmds],
                       "sorts": [sorts(cmds[k].out) for k in (1, 3, 6)],
                       "points": [points(cmds[k].out) for k in (4, 7)]})
-    check(ALL_CHECKS[294], all(r["exits"] == [0] * 8 and r["sorts"] == [
+    check("table sort: on 3 of 3 fresh loads of table.html no snapshot line says sorted before any click; after one "
+          "click on the Points header's button only the Points button line says `sorted ascending`, after a second "
+          "click only it says `sorted descending` (#353)",
+          all(r["exits"] == [0] * 8 and r["sorts"] == [
         [], [('button "Points"', "sorted ascending")], [('button "Points"', "sorted descending")]] for r in loads),
           f"runs={[(r['tag'], r['exits'], r['sorts']) for r in loads]}", "#353 aria-sort in the snapshot")
-    check(ALL_CHECKS[295], all(len(up) == len(down) == 10 and up == sorted(up) and down == sorted(down, reverse=True)
-                               and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
+    check("table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and "
+          "after the second click fall from a value at least the largest the first click showed (#353)",
+          all(len(up) == len(down) == 10 and up == sorted(up) and down == sorted(down, reverse=True)
+              and down[0] >= up[-1] for up, down in (r["points"] for r in loads)),
           f"runs={[(r['tag'], r['points']) for r in loads]} (Points after the first click, then the second)",
           "#353 the page sorted as the snapshot says")
     forms = []
@@ -2781,8 +3023,11 @@ def check_table_sort():
         cmds = [abx("open", f"{BASE}/table.html?tag=sortform{i}&form={names}&sort=points"), abx("snapshot")]
         forms.append({"form": names, "exits": [c.code for c in cmds], "sorts": sorts(cmds[1].out),
                       "errors": [c.line1 for c in cmds if c.code]})
-    check(ALL_CHECKS[296], all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
-                               for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
+    check("table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs "
+          "named shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points "
+          "button line says `sorted ascending` (#353)",
+          all(r["exits"] == [0, 0] and r["sorts"] == [('button "Points"', "sorted ascending")]
+              for r in forms), f"runs={forms}", "#353 a form's controls shadow its DOM properties")
 
 
 def check_grid_rows():
@@ -2806,11 +3051,16 @@ def check_grid_rows():
         cmds += [abx("scroll", "down", "1500"), abx("snapshot")]
         loads.append({"tag": tag, "exits": [c.code for c in cmds], "grid": [grid_line(cmds[k].out) for k in (1, 4)],
                       "drawn": [drawn(cmds[k].out) for k in (1, 4)]})
-    check(ALL_CHECKS[297], all(r["exits"][:2] == [0, 0] and r["grid"][0] == "rows 1-30 of 500"
-                               and r["drawn"][0] == (2, 30) for r in loads),
+    check("grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid "
+          "(aria-rowcount=500) as `- grid \"Players\" (rows 1-30 of 500) [eN]` (#354)",
+          all(r["exits"][:2] == [0, 0] and r["grid"][0] == "rows 1-30 of 500"
+              and r["drawn"][0] == (2, 30) for r in loads),
           f"runs={[(r['tag'], r['exits'][:2], r['grid'][0], r['drawn'][0]) for r in loads]}", "#354 the rows drawn")
-    check(ALL_CHECKS[298], all(r["exits"] == [0] * 5 and r["drawn"][1] and r["drawn"][1][0] > 2
-                               and r["grid"][1] == "rows 1, {}-{} of 500".format(*r["drawn"][1]) for r in loads),
+    check("grid rows: on each of those loads, after `hover` on the grid's cell \"1\" and `scroll down 1500`, the "
+          "grid's line shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line "
+          "names (#354)",
+          all(r["exits"] == [0] * 5 and r["drawn"][1] and r["drawn"][1][0] > 2
+              and r["grid"][1] == "rows 1, {}-{} of 500".format(*r["drawn"][1]) for r in loads),
           f"runs={[(r['tag'], r['exits'], r['grid'][1], r['drawn'][1]) for r in loads]}",
           "#354 the range follows the scroll")
 
@@ -2853,7 +3103,10 @@ def check_wait_state():
                      "waits": [timing(f, logged(t.out, "from filled")), timing(c, logged(t.out, "continue enabled")),
                                timing(d, logged(t.out, "details expanded"))],
                      "inputs": [before, after, clicked, counts(tag)]})
-    check(ALL_CHECKS[299], all(r["exits"] == [0] * 7 and all(
+    check("wait --ref: on waitstate.html, `wait --ref <From> --value SFO`, `wait --ref <Continue> --state enabled` "
+          "and, after `click` Fare details, `wait --ref <Fare details> --state expanded` each start before the page's "
+          "logged change and exit 0 at most 0.5 s after it, 3 of 3 fresh loads (#349)",
+          all(r["exits"] == [0] * 7 and all(
               w[0] == "ok" and w[1] is not None and w[1] < 0 <= w[2] <= 500 for w in r["waits"]) for r in runs),
           f"runs={[(r['tag'], r['exits'], r['waits']) for r in runs]} (per wait: line1, its start and end in ms after "
           f"the page's logged change; From, Continue, Fare details)", "#349 wait --ref")
@@ -2862,20 +3115,26 @@ def check_wait_state():
     bare = abx("wait", "--ref", field)
     time.sleep(1.5)
     quiet = counts(tag)
-    check(ALL_CHECKS[300], [late.code, full.code, bare.code] == [1, 1, 2]
+    check("wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the "
+          "expanded Fare details the click focused, `--value LAX` on the filled From field); `wait --ref` with "
+          "neither `--state` nor `--value` exits 2 (#349)",
+          [late.code, full.code, bare.code] == [1, 1, 2]
           and late.line1 == f'error: timeout: {details} not collapsed after 2 s; now: button "Fare details" '
-                            f'(expanded, focused)'
+           f'(expanded, focused)'
           and full.line1 == f'error: timeout: "LAX" not in the value of {field} after 2 s; now: textbox "From" = "SFO"',
           f"exits={[late.code, full.code, bare.code]} collapsed={late.line1!r} value={full.line1!r} "
           f"bare={bare.err.strip()[-120:]!r}", "#349 wait --ref timeouts and usage")
     o2 = abx("open", f"{BASE}/waitstate.html?tag={tag}")
     w = abx("wait", "--ref", go, "--state", "enabled")
     k2 = abx("click", go)
-    check(ALL_CHECKS[301], [o2.code, w.code, k2.code] == [0, 1, 1]
+    check("wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 "
+          "with `error: stale ref, run snapshot` (#349)",
+          [o2.code, w.code, k2.code] == [0, 1, 1]
           and w.line1 == k2.line1 == "error: stale ref, run snapshot",
           f"exits={[o2.code, w.code, k2.code]} wait={w.line1!r} click={k2.line1!r}", "#349 a ref from before a reload")
-    check(ALL_CHECKS[302], all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
-                               and r["inputs"][2] == r["inputs"][3] for r in runs) and quiet == runs[-1]["inputs"][3],
+    check("wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349)",
+          all(r["inputs"][0][0] is not None and r["inputs"][0] == r["inputs"][1]
+              and r["inputs"][2] == r["inputs"][3] for r in runs) and quiet == runs[-1]["inputs"][3],
           f"runs={[(r['tag'], r['inputs']) for r in runs]} last after the timeouts={quiet} ([inputs, mousemoves, "
           f"wheels, keys] before and after the From and Continue waits, then after the click and the Fare details "
           f"wait)", "#349 wait --ref reads only")
@@ -2921,17 +3180,25 @@ def check_tabs():
     want3 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two",
              f"    - {BASE}/tabs3.html · Tab three (current)"]
     want2 = ["ok", f"- {BASE}/tabs.html · Tabs", f"  - {BASE}/tabs2.html · Tab two (current)"]
-    check(ALL_CHECKS[222], [o.code, c2.code, c3.code, t3.code, b.code, t2.code] == [0] * 6
+    check("tabs: after `click` on target=_blank links through tabs.html, tabs2.html and tabs3.html, `abx tabs` prints "
+          "three lines, tabs.html first and each tab under the tab that opened it, tabs3.html marked (current); after "
+          "one `back` (it closes tabs3.html) it prints two, tabs2.html marked (current) (#350)",
+          [o.code, c2.code, c3.code, t3.code, b.code, t2.code] == [0] * 6
           and t3.out.splitlines() == want3 and t2.out.splitlines() == want2,
           f"exits={[o.code, c2.code, c3.code, t3.code, b.code, t2.code]} tabs={t3.out.splitlines()} "
           f"back={b.out.strip()[-160:]!r} tabs after back={t2.out.splitlines()}", "abx tabs; #350")
-    check(ALL_CHECKS[223], foreign in open3 and foreign in open2 and foreign not in t3.out + t2.out,
+    check("tabs: a page the harness opened through Chrome's /json/new (no opener) is open during both listings and in "
+          "neither (#350)",
+          foreign in open3 and foreign in open2 and foreign not in t3.out + t2.out,
           f"foreign open: {foreign in open3}, {foreign in open2}; listed: {foreign in t3.out + t2.out}",
           "abx tabs: only the chain; #350")
-    check(ALL_CHECKS[224], before[0] is not None and before == after, f"[inputs, mousemoves, wheels, keys] before={before} "
+    check("tabs: the probe on tabs3.html counts no mousedown, mouseup, click, key, mousemove or wheel during `abx "
+          "tabs` (#350)",
+          before[0] is not None and before == after, f"[inputs, mousemoves, wheels, keys] before={before} "
           f"after={after}", "abx tabs sends no input; #350")
     kept = [front_kept(c) for c in (t3, t2)]
-    check(ALL_CHECKS[225], all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
+    check("tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350)",
+          all(ok for ok, _ in kept), f"[(ok, (front before, during, chrome))]={kept}",
           "abx tabs: no focus change; #350")
     for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()):
         if t.get("type") == "page" and re.search(r"/tabs[23]?\.html", t.get("url", "")):  # test cleanup only
@@ -2980,8 +3247,13 @@ def check_tabs_journey():
         page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
         return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
                      "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
-    check(ALL_CHECKS[278], all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
-                               for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
+    check("tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints "
+          "`new tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it lands on), `wait "
+          "--text \"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s "
+          "after load, one first redirects with location.replace), and `back` prints `closed tab:` with the same URL "
+          "and then url= of tabsjourney.html, 2 of 2 fresh loads (#361)",
+          all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
+              for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
 
     chain = [f"{BASE}/chain.html?n={n}" for n in range(1, 6)]
 
@@ -3003,7 +3275,11 @@ def check_tabs_journey():
         got.append({"exits": [b.code, t.code], "back": tab_lines(b), "tabs": t.out.splitlines()})
         want.append({"exits": [0, 0], "back": [f"closed tab: {chain[n]}", f"url={chain[n - 1]} title=Chain {n}"],
                      "tabs": listing(n)})
-    check(ALL_CHECKS[279], o.code == 0 and got == want,
+    check("tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the "
+          "next chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page "
+          "before it, the last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to "
+          "1, the last one marked (current) (#361)",
+          o.code == 0 and got == want,
           f"open exit={o.code} steps differing (got, want)={[(g, w) for g, w in zip(got, want) if g != w]}",
           "#361 tab chain; abx tabs (#350)")
 
@@ -3014,7 +3290,9 @@ def check_tabs_journey():
         after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
         return (bool(pre and after and cpid) and pre[0] != cpid and set(after) == {pre[0]}), (pre, after, cpid)
     moved = [(" ".join(c.argv), seen) for c in steps for ok, seen in [front_back(c)] if not ok]
-    check(ALL_CHECKS[280], bool(steps) and not moved,
+    check("focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s "
+          "after it returns, and it is never the test Chrome",
+          bool(steps) and not moved,
           f"commands={len(steps)} front not back after (command, (before, 0.7-1.0 s after, chrome))={moved[:5]}",
           "#361 focus; DESIGN v2.2 focus restore")
 
@@ -3023,7 +3301,9 @@ def check_tabs_journey():
     def loads():
         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"] in pages)
     want_loads = sorted([(pages[0], "tj0"), (pages[0], "tj1")] + [(pages[1], "none")] * 6 + [(pages[2], "none")] * 5)
-    check(ALL_CHECKS[281], wait_for(lambda: loads() == want_loads), f"loads={loads()}",
+    check("tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads "
+          "no probe) and chain.html (five loads) each post probe rows, so the probe-wide checks cover them (#361)",
+          wait_for(lambda: loads() == want_loads), f"loads={loads()}",
           "#361 compare-in-tabs journey; probe-wide checks")
 
 
@@ -3050,7 +3330,9 @@ def check_clipped():
     li = tries("link", "Quarterly report for the golf course bookings, with every tee time we sold this season.pdf")
     td = tries("link", "Members list exported from the booking system in December.csv")
     pl = probe()
-    check(ALL_CHECKS[240], o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
+    check("clipped: 6 clicks each on a link cut by an ellipsis in its list item and one in a fixed-width table cell "
+          "all land on the link (#181)",
+          o.code == 0 and s.code == 0 and all(r.code == 0 for r in li + td)
           and len(downs(pl, "lilink")) == len(downs(pl, "tdlink")) == 6,
           f"open/snapshot={o.code}/{s.code} exits li={[r.code for r in li]} td={[r.code for r in td]} "
           f"refusals={sorted({r.line1 for r in li + td if r.code})} landed li/td={len(downs(pl, 'lilink'))}/"
@@ -3059,13 +3341,16 @@ def check_clipped():
 
     edge = tries("button", "Edge")
     pl = probe()
-    check(ALL_CHECKS[241], all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
+    check("clipped: 6 clicks on a button a third shown at the right end of a horizontal scroller all land on it (#181)",
+          all(r.code == 0 for r in edge) and len(downs(pl, "edge")) == 6,
           f"exits={[r.code for r in edge]} refusals={sorted({r.line1 for r in edge if r.code})} "
           f"landed={len(downs(pl, 'edge'))} press x={[c['x'] for c in downs(pl, 'edge')]}", "#181")
 
     r = abx("click", ref(s.out, "button", "Past end") or "e0")
     after = probe()
-    check(ALL_CHECKS[242], r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
+    check("clipped: a button wholly past the end of a strip that clips and does not scroll (overflow:hidden) is "
+          "refused (`scrolled out of its container`) with no wheel and no mousedown (#181)",
+          r.code == 1 and r.line1 == "error: not clickable (scrolled out of its container)"
           and after["x"]["wheels"] == pl["x"]["wheels"] and len(after["x"]["clicks"]) == len(pl["x"]["clicks"])
           and after["x"].get("scrollNoWheel") == 0,
           f"exit={r.code} line1={r.line1!r} wheels {pl['x']['wheels']} -> {after['x']['wheels']} mousedowns "
@@ -3076,7 +3361,10 @@ def check_clipped():
     fix = abx("click", ref(s.out, "button", "Fixed") or "e0")
     badge = tries("link", "Badge link")
     pl = probe()
-    check(ALL_CHECKS[243], esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
+    check("clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, "
+          "fixed) are clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box "
+          "land on it (#181)",
+          esc.code == 0 and fix.code == 0 and all(r.code == 0 for r in badge)
           and len(downs(pl, "escaped")) == len(downs(pl, "fixed")) == 1 and len(downs(pl, "badge")) == 6,
           f"exits escaped/fixed={esc.code}/{fix.code} badge={[r.code for r in badge]} "
           f"refusals={sorted({r.line1 for r in [esc, fix, *badge] if r.code})} landed escaped/fixed/badge="
@@ -3085,12 +3373,16 @@ def check_clipped():
 
     r = abx("click", ref(s.out, "link", "Inline wrapped link") or "e0")
     pl = probe()
-    check(ALL_CHECKS[244], r.code == 0 and len(downs(pl, "inlink")) == 1,
+    check("clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked "
+          "(#181)",
+          r.code == 0 and len(downs(pl, "inlink")) == 1,
           f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
 
     dd = tries("link", "Dropdown item")
     pl = probe()
-    check(ALL_CHECKS[245], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
+    check("clipped: 6 clicks on a link in an absolute dropdown below a header with overflow-x:clip (its overflow-y "
+          "stays visible) all land on it (#181)",
+          all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
           f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
           f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
 
@@ -3108,10 +3400,14 @@ def check_clipped():
         time.sleep(1.2)
         wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
     landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
-    check(ALL_CHECKS[246], len(landed) == 3 and all(wheels),
+    check("clipped: a link below the fold of a scrolling list inside an overflow:hidden app shell is wheeled into "
+          "view and clicked, from 3 fresh loads (#181)",
+          len(landed) == 3 and all(wheels),
           f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
           f"landed={len(landed)} wheels per load={wheels}", "#181")
-    check(ALL_CHECKS[247], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
+    check("clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and "
+          "clicked, from 3 fresh loads (#181)",
+          all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
           f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
           f"frame text={[m and m[0] for m in said]}", "#181")
 
@@ -3121,7 +3417,9 @@ def check_clipped():
              [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
     time.sleep(1.2)
     pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
-    check(ALL_CHECKS[248], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
+    check("clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one "
+          "inside a zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+          o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
           and all(len(downs(pl, el)) == 3 for el in sized),
           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
           f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
@@ -3133,7 +3431,10 @@ def check_clipped():
                 [("mb1", "Mirror one"), ("mb2", "Mirror two"), ("mb3", "Mirror three")]}
     time.sleep(1.2)
     pl = wait_for(lambda: page_line("clipped.html", "clipmirror")) or {"x": {"clicks": []}}
-    check(ALL_CHECKS[249], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
+    check("clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left "
+          "border, mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it "
+          "(#181)",
+          o.code == 0 and s.code == 0 and all(r.code == 0 for rs in mirrored.values() for r in rs)
           and all(len(downs(pl, el)) == 3 for el in mirrored),
           f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in mirrored.items()} } "
           f"refusals={sorted({r.line1 for rs in mirrored.values() for r in rs if r.code})} "
@@ -3150,18 +3451,22 @@ def check_roles():
             '- menuitemradio "Sort by time" (checked) [', '- treeitem "Courses" [', '- treeitem "Lessons" (expanded) [',
             '- DisclosureTriangle "More filters" [', '- DisclosureTriangle "Price" (expanded) [']
     miss = [w for w in want if w not in s.out]
-    check(ALL_CHECKS[134], o.code == 0 and s.code == 0 and not miss,
+    check("snapshot: a date grid, a menu, a tree and <details> list their own lines with their states (disabled, "
+          "selected, checked, expanded) (#178)",
+          o.code == 0 and s.code == 0 and not miss,
           f"open exit={o.code} snapshot exit={s.code} missing={miss}", "abx snapshot: control states; #178")
     ls = [ln.strip() for ln in s.out.splitlines()]
     above = {t: ls[i - 1] for i, ln in enumerate(ls) for t in ("$45 · 2:30 PM · 4 spots", "$52 · 3:10 PM · 2 spots")
              if ln.startswith(f'- StaticText "{t}" [')}
-    check(ALL_CHECKS[135], s.code == 0 and len(above) == 2
+    check("snapshot: links named by aria-label keep their visible text on a line under them (#178)",
+          s.code == 0 and len(above) == 2
           and all(a.startswith('- link "View details" [') for a in above.values()),
           f"line above each text={above}", "abx snapshot: visible text inside an aria-labelled control; #178")
     c = abx("click", ref(s.out, "DisclosureTriangle", "More filters") or "e0")
     s2 = abx("snapshot")
     after = [ln.strip() for ln in s2.out.splitlines() if "More filters" in ln or "Walking only" in ln]
-    check(ALL_CHECKS[136], c.code == 0 and s2.code == 0 and any(
+    check("snapshot: after a click on a closed <details> summary the next snapshot shows it (expanded) (#178)",
+          c.code == 0 and s2.code == 0 and any(
               a.startswith('- DisclosureTriangle "More filters" (expanded') for a in after)
           and any(a.startswith('- checkbox "Walking only"') for a in after),
           f"click exit={c.code} line1={c.line1!r} snapshot exit={s2.code} lines={after}",
@@ -3198,7 +3503,9 @@ def check_frames():
     abx("open", "about:blank")
     abx("open", f"http://localhost:{WEB_PORT}/page2.html?tag=framesprev")
     o = abx("open", BASE + "/frames.html?tag=frames")
-    check(ALL_CHECKS[145], o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
+    check("frames: `open` of frames.html from a page on another site reports frames.html's url and title, not its "
+          "same-origin iframe's (#187)",
+          o.code == 0 and f"url={BASE}/frames.html?tag=frames title=Frames" in o.out,
           f"exit={o.code} out={o.out.strip()!r}", "#187; TELLS B3")
     s = abx("snapshot")
     for _ in range(10):  # the iframes load after the page
@@ -3209,17 +3516,19 @@ def check_frames():
     r = {(k, role): fref(s.out, role, f"{k} frame {what}") for k in ("same", "cross")
          for role, what in (("button", "button"), ("textbox", "field"))}
     framed = all(r.values())
-    check(ALL_CHECKS[83], o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
+    check("frames: snapshot lists same-origin and cross-site (out-of-process) iframe content with frame refs",
+          o.code == 0 and s.code == 0 and framed and r["same", "button"][:2] != r["cross", "button"][:2]
           and 'iframe "Cross-site frame" -> http://localhost:' in s.out,
           f"open exit={o.code} snapshot exit={s.code} refs={r} out={s.out[:600]!r}", "#9 snapshot inside iframes")
     c = [abx("click", r[k, "button"] or "e0") for k in ("same", "cross")]
     t = [abx("type", r[k, "textbox"] or "e0", f"{k}Typed") for k in ("same", "cross")]
     after = abx("snapshot")
-    check(ALL_CHECKS[84], all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
+    check("frames: click lands in both iframes (trusted)",
+          all(x.code == 0 for x in c) and "same clicked trusted=true" in after.out
           and "cross clicked trusted=true" in after.out,
           f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:700]!r}",
           "#9 click inside iframes")
-    check(ALL_CHECKS[85], all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
+    check("frames: type lands in both iframes", all(x.code == 0 for x in t) and "same typed sameTyped" in after.out
           and "cross typed crossTyped" in after.out,
           f"type exits={[x.code for x in t]} outs={[x.out[:120] for x in t]}", "#9 type inside iframes")
 
@@ -3239,23 +3548,28 @@ def check_frames():
                       "untrusted": l["untrustedInput"], "b3": l["b3"], "ctx diff": (l.get("ctx") or {}).get("diff")}
 
     rows = {k: wait_for(lambda k=k: frame_row(k)) for k in ("same", "cross")}
-    check(ALL_CHECKS[144], all(map(took_input, rows.values())), f"{ {k: seen(l) for k, l in rows.items()} }",
+    check("frames: the same-origin and the cross-site iframe documents each post probe rows showing abx's clicks and "
+          "keys, so the probe-wide checks cover them (#187)",
+          all(map(took_input, rows.values())), f"{ {k: seen(l) for k, l in rows.items()} }",
           "#187; TELLS B13")
     w = [abx("wait", "--text", f"{k} clicked trusted=true", "--timeout", "5") for k in ("same", "cross")]
-    check(ALL_CHECKS[117], all(x.code == 0 for x in w),
+    check("frames: wait --text finds each iframe's click result, which only that iframe shows (#167)",
+          all(x.code == 0 for x in w),
           f"wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s outs={[x.out[:120] for x in w]}",
           "#167 wait --text inside iframes")
     o = abx("open", BASE + "/frames.html?tag=framelate&late=1500")
     w = [abx("wait", "--text", t_, "--timeout", "10") for t_ in ("late frame button", "same tee times loaded")]
     tx = abx("text")
-    check(ALL_CHECKS[118], o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
+    check("frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167)",
+          o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
           f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
           f"outs={[x.out[:120] for x in w]}", "#167 wait --text: frames listed again while waiting")
     sec = text_sections(tx.out)
     page, same = sec.get("", ""), section(sec, f'- iframe "Same-origin frame" -> {BASE}/frame.html?name=same')
     cross = section(sec, '- iframe "Cross-site frame" -> http://localhost:')
     late = section(sec, '- iframe "Late frame" -> http://localhost:')
-    check(ALL_CHECKS[119], tx.code == 0 and "Frames" in page and "frame button" not in page
+    check("frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167)",
+          tx.code == 0 and "Frames" in page and "frame button" not in page
           and "same tee times loaded" in (same or "") and "cross frame button" in (cross or "")
           and "late frame button" in (late or ""),
           f"exit={tx.code} sections={ {h[:70]: v[:80] for h, v in sec.items()} }", "#167 text inside iframes")
@@ -3266,7 +3580,8 @@ def check_frames():
             break
         time.sleep(0.5)
         cap = abx("snapshot")
-    check(ALL_CHECKS[86], cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
+    check("frames: captcha frame inside an iframe -> exit 3, its content not listed",
+          cap.code == 3 and "challenge:" in cap.out and "captcha frame" not in cap.out,
           f"exit={cap.code} out={cap.out[:600]!r}", "#9 captcha frames hand off, never acted on")
 
 
@@ -3275,22 +3590,29 @@ def check_presentational_frame():
     head = f'- iframe "" -> {BASE}/frame.html?name=pres'
     o = abx("open", BASE + "/frames.html?tag=framepres")
     w = abx("wait", "--text", "pres frame button", "--timeout", "5")
-    check(ALL_CHECKS[182], o.code == 0 and w.code == 0,
+    check("frames: wait --text finds the text inside a role=presentation iframe (Chrome role IframePresentational) "
+          "(#278)",
+          o.code == 0 and w.code == 0,
           f"open exit={o.code} wait exit={w.code} {round(w.secs, 1)}s out={w.out[:200]!r}",
           "#278 wait --text inside a role=presentation iframe")
     s = abx("snapshot")
     pres = fref(s.out, "button", "pres frame button")
-    check(ALL_CHECKS[183], s.code == 0 and pres is not None and head in s.out.splitlines(),
+    check("frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line "
+          "(#278)",
+          s.code == 0 and pres is not None and head in s.out.splitlines(),
           f"exit={s.code} ref={pres} out={s.out[:900]!r}", "#278 snapshot inside a role=presentation iframe")
     tx = abx("text")
     sec = text_sections(tx.out)
-    check(ALL_CHECKS[184], tx.code == 0 and "pres frame button" in sec.get(head, "")
+    check("frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text "
+          "(#278)",
+          tx.code == 0 and "pres frame button" in sec.get(head, "")
           and "pres frame button" not in sec.get("", ""),
           f"exit={tx.code} sections={ {h[:70]: v[:80] for h, v in sec.items()} }",
           "#278 text inside a role=presentation iframe")
     c = abx("click", pres or "e0")
     after = abx("snapshot")
-    check(ALL_CHECKS[185], c.code == 0 and "pres clicked trusted=true" in after.out,
+    check("frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+          c.code == 0 and "pres clicked trusted=true" in after.out,
           f"click exit={c.code} out={c.out[:200]!r} after={after.out[:900]!r}",
           "#278 click inside a role=presentation iframe")
 
@@ -3308,7 +3630,10 @@ def check_role_frames():
     w = [abx("wait", "--text", f"{k} frame button", "--timeout", "5") for k in urls]
     only = [abx(*a) for k in ("object", "embed") for a in (("open", f"{BASE}/roleframes.html?tag=roleonly&only={k}"),
                                                            ("wait", "--text", f"{k} frame button", "--timeout", "5"))]
-    check(ALL_CHECKS[282], o.code == 0 and all(x.code == 0 for x in w + only),
+    check("frames: wait --text finds the button text inside a role=region iframe, a cross-site role=application one, "
+          "a cross-site role=none one, an <object> and an <embed> (roleframes.html), and on a page whose only frame "
+          "is the <object> or the <embed> (#301)",
+          o.code == 0 and all(x.code == 0 for x in w + only),
           f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
           f"only-object/embed open, wait exits={[x.code for x in only]} outs={[x.out[:120] for x in w + only]}",
           "#301 wait --text inside frames whose owner has another AX role")
@@ -3321,19 +3646,24 @@ def check_role_frames():
         s = abx("snapshot")
     refs = {k: fref(s.out, "button", f"{k} frame button") for k in urls}
     heads = {k: head(s.out.splitlines(), k) for k in urls}
-    check(ALL_CHECKS[283], s.code == 0 and all(refs.values()) and all(heads.values()),
+    check("frames: snapshot lists the button inside each of those five frames with a frame ref, under an `- iframe` "
+          "line naming the frame's url (#301)",
+          s.code == 0 and all(refs.values()) and all(heads.values()),
           f"exit={s.code} refs={refs} heads={heads} out={s.out[:1500]!r}",
           "#301 snapshot inside frames whose owner has another AX role")
     tx = abx("text")
     sec = text_sections(tx.out)
     inner = {k: sec.get(head(sec, k), "") for k in urls}
-    check(ALL_CHECKS[284], tx.code == 0 and all(f"{k} frame button" in v for k, v in inner.items())
+    check("frames: text prints each of those five frames' text under its `- iframe` line, not in the page's text "
+          "(#301)",
+          tx.code == 0 and all(f"{k} frame button" in v for k, v in inner.items())
           and "frame button" not in sec.get("", ""),
           f"exit={tx.code} sections={ {h[:80]: v[:80] for h, v in sec.items()} }",
           "#301 text inside frames whose owner has another AX role")
     c = [abx("click", refs[k] or "e0") for k in urls]
     after = abx("text")
-    check(ALL_CHECKS[285], all(x.code == 0 for x in c) and all(f"{k} clicked trusted=true" in after.out for k in urls),
+    check("frames: click on the button inside each of those five frames lands in that frame, trusted (#301)",
+          all(x.code == 0 for x in c) and all(f"{k} clicked trusted=true" in after.out for k in urls),
           f"click exits={[x.code for x in c]} outs={[x.out[:120] for x in c]} after={after.out[:900]!r}",
           "#301 click inside frames whose owner has another AX role")
 
@@ -3353,7 +3683,10 @@ def check_pdf_frames():
     urls = frame_urls()
     recorded = [urls.get(f["frame"], f["frame"]) for f in
                 json.loads((HOME / "agents" / f"{AGENT}.json").read_text())["snapshot"].get("frames", [])]
-    check(ALL_CHECKS[286], o.code == 0 and s.code == 0 and content and len(recorded) == 1
+    check("frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot "
+          "records exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the "
+          "attach, #393)",
+          o.code == 0 and s.code == 0 and content and len(recorded) == 1
           and recorded[0].startswith("chrome-extension://"),
           f"open exit={o.code} snapshot exit={s.code} PDF content frame made={content} recorded={recorded} "
           f"out={s.out[:300]!r}", "#301 PDF: snapshot attaches to the viewer's frame only (#393)")
@@ -3364,10 +3697,12 @@ def check_shadow_text():
     o = abx("open", BASE + "/shadow.html?tag=shadow")
     w = [abx("wait", "--text", t_, "--timeout", "10") for t_ in ("3 tee times found", "Nested note ready")]
     tx = abx("text")
-    check(ALL_CHECKS[120], o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
+    check("shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167)",
+          o.code == 0 and all(x.code == 0 for x in w) and w[0].secs < 6,
           f"open exit={o.code} wait exits={[x.code for x in w]} {[round(x.secs, 1) for x in w]}s "
           f"outs={[x.out[:120] for x in w]}", "#167 wait --text inside open shadow roots")
-    check(ALL_CHECKS[121], tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
+    check("shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167)",
+          tx.code == 0 and "Tee times" in tx.out and "3 tee times found" in tx.out
           and "Nested note ready" in tx.out and "darkgreen" not in tx.out and "Searching" not in tx.out,
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
@@ -3378,7 +3713,9 @@ def check_wait_spaces():
     o, s = abx("open", BASE + "/spaces.html?tag=spaces"), abx("snapshot")
     names = ["Tee times Monday", "Price: $45 · 4 spots", "Book now", "7:05 AM", "$45"]
     w = [abx("wait", "--text", t_, "--timeout", "5") for t_ in names[:3] + ["7:05 AM $45"]]
-    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+    check("wait: --text finds within 1 s each name `snapshot` prints for words a no-break space or a <br> keeps "
+          "apart, and two table cells' text joined by a space (#273)",
+          o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
           and all(x.code == 0 and x.secs < 1 for x in w),
           f"open exit={o.code} snapshot={s.out[:400]!r} wait exits={[x.code for x in w]} "
           f"{[round(x.secs, 2) for x in w]}s outs={[x.out[:120] for x in w]}", "#273 wait --text whitespace")
@@ -3396,7 +3733,8 @@ def check_mac_keys():
     p = abx("press", "Meta+ArrowUp")
     w = abx("wait", "--text", "scrollY=0 ", "--timeout", "5")
     after = status()
-    check(ALL_CHECKS[122], o.code == 0 and sc.code == 0 and before.get("y", 0) >= 1000 and p.code == 0
+    check("press: Meta+ArrowUp after `scroll down 2000` brings the page to the top (#169)",
+          o.code == 0 and sc.code == 0 and before.get("y", 0) >= 1000 and p.code == 0
           and w.code == 0 and after.get("y") == 0,
           f"open exit={o.code} scroll exit={sc.code} press exit={p.code} wait exit={w.code} "
           f"scrollY {before.get('y')} -> {after.get('y')} chord={after.get('chord')}", "abx press; #169")
@@ -3406,14 +3744,16 @@ def check_mac_keys():
     p = abx("press", "Meta+ArrowLeft")
     w = abx("wait", "--text", "caret=0-0 ", "--timeout", "5")
     after = status()
-    check(ALL_CHECKS[123], t.code == 0 and typed.get("caret") == (11, 11) and p.code == 0 and w.code == 0
+    check("press: Meta+ArrowLeft in a textarea moves the caret to the line start (#169)",
+          t.code == 0 and typed.get("caret") == (11, 11) and p.code == 0 and w.code == 0
           and after.get("caret") == (0, 0),
           f"type exit={t.code} press exit={p.code} wait exit={w.code} caret {typed.get('caret')} -> "
           f"{after.get('caret')} chord={after.get('chord')}", "abx press; #169")
     p = abx("press", "Meta+Enter")
     after = status()
     want = ["keydown:MetaLeft+meta", "keydown:Enter+meta", "keyup:Enter+meta", "keyup:MetaLeft"]
-    check(ALL_CHECKS[124], p.code == 0 and after.get("chord") == want,
+    check("press: Meta+Enter shows the page keydown and keyup with metaKey, no keypress (#169)",
+          p.code == 0 and after.get("chord") == want,
           f"press exit={p.code} chord={after.get('chord')} want={want}", "abx press; #169")
 
 
@@ -3438,19 +3778,27 @@ def check_type_appends():
                          ("textbox", "Search box"), ("textbox", "Reply"), ("textbox", "Message"),
                          ("spinbutton", "Count"), ("combobox", "City"))}})
     ran = all(c == 0 for r in runs for c in r["exits"])
-    check(ALL_CHECKS[125], ran and all(r["Search box"] == "San Francisco golf courses near me" for r in runs),
+    check("type: three runs of ` near me` into an input holding `San Francisco golf courses` each read back `San "
+          "Francisco golf courses near me` (#170)",
+          ran and all(r["Search box"] == "San Francisco golf courses near me" for r in runs),
           f"runs={[(r['exits'], r['Search box']) for r in runs]}", "abx type appends; #170")
-    check(ALL_CHECKS[126], ran and all(r["Reply"] == "tee times at baylands golf course today"
-                                       and r["Message"] == "Hello there again" for r in runs),
+    check("type: three runs into a textarea and a contenteditable whose text fills the box each append at the end "
+          "(#170)",
+          ran and all(r["Reply"] == "tee times at baylands golf course today"
+                      and r["Message"] == "Hello there again" for r in runs),
           f"runs={[(r['Reply'], r['Message']) for r in runs]}", "abx type appends; #170")
-    check(ALL_CHECKS[127], ran and all(r["Count"] == "12345670" for r in runs),
+    check("type: three runs of `0` into a number field holding 1234567 each read back 12345670, never stepped (#170)",
+          ran and all(r["Count"] == "12345670" for r in runs),
           f"runs={[r['Count'] for r in runs]}", "abx type: no stepping arrow into a number field; #170")
-    check(ALL_CHECKS[128], ran and all(r["City"] == "San Jose CA" for r in runs), f"runs={[r['City'] for r in runs]}",
+    check("type: three runs into an ARIA combobox whose ArrowDown picks a suggestion each append, no suggestion "
+          "picked (#170)",
+          ran and all(r["City"] == "San Jose CA" for r in runs), f"runs={[r['City'] for r in runs]}",
           "abx type: no ArrowDown into a one-line field; #170")
     s = abx("snapshot")
     typed = [abx("type", ref(s.out, "textbox", "Empty box") or "e0", text) for text in ("hello", " world")]
     a = abx("snapshot")
-    check(ALL_CHECKS[129], all(t.code == 0 for t in typed) and value(a.out, "textbox", "Empty box") == "hello world",
+    check("type: `hello` then ` world` into one empty field reads back `hello world` (#170)",
+          all(t.code == 0 for t in typed) and value(a.out, "textbox", "Empty box") == "hello world",
           f"type exits={[t.code for t in typed]} value={value(a.out, 'textbox', 'Empty box')!r}",
           "abx type appends; #170")
     rtl = []
@@ -3461,7 +3809,9 @@ def check_type_appends():
         a = abx("snapshot")
         rtl.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code],
                     "values": [value(a.out, "textbox", name) for name in ("Hebrew name", "Hebrew city")]})
-    check(ALL_CHECKS[130], all(c == 0 for r in rtl for c in r["exits"])
+    check("type: three runs of ` ok` into right-to-left inputs (dir=rtl, CSS direction:rtl) each append after the "
+          "text, not before it (#170)",
+          all(c == 0 for r in rtl for c in r["exits"])
           and all(r["values"] == ["שלום עולם טוב מאוד ok", "תל אביב יפו מרכז ok"] for r in rtl),
           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
 
@@ -3490,12 +3840,17 @@ def check_editors():
         a = abx("snapshot")
         runs.append({"exits": [o.code, s.code, *[t.code for t in typed], a.code], "said": [t.line1 for t in typed],
                      "before": before, "after": editors(a.out)})
-    check(ALL_CHECKS[197], all(r["exits"][:2] == [0, 0] and [v for v, _ in r["before"]] == ["has text", "", ""]
-                               for r in runs),
+    check("snapshot: on fields.html a role-less contenteditable div, an empty Quill-shaped editor and the "
+          "contenteditable body of an iframe each get a `textbox` line, the iframe one right under its `- iframe` "
+          "line, 3 of 3 runs (#286)",
+          all(r["exits"][:2] == [0, 0] and [v for v, _ in r["before"]] == ["has text", "", ""]
+              for r in runs),
           f"runs={[(r['exits'][:2], r['before']) for r in runs]}", "abx snapshot: editors with no ARIA role; #286")
-    check(ALL_CHECKS[198], all(r["exits"] == [0] * 6 and r["said"] == ["ok"] * 3
-                               and r["after"] == [("has text hello", r["before"][0][1]), ("hello", r["before"][1][1]),
-                                                  ("hello", r["before"][2][1])] for r in runs),
+    check("type: `type <ref> \"hello\"` into each of those three editors exits 0 with `ok` and the next snapshot "
+          "shows the text as that line's value, 3 of 3 runs, a fresh load each (#286)",
+          all(r["exits"] == [0] * 6 and r["said"] == ["ok"] * 3
+              and r["after"] == [("has text hello", r["before"][0][1]), ("hello", r["before"][1][1]),
+                                 ("hello", r["before"][2][1])] for r in runs),
           f"runs={[(r['exits'], r['said'], r['after']) for r in runs]}", "abx type into an editor; #286")
 
 
@@ -3525,18 +3880,27 @@ def check_chip_editors():
         time.sleep(1.2)
         runs.append({"exits": [o.code, s.code, a.code], **{name: (t.code, t.line1, typed(t), value(a.out, name))
                                                             for name, t in ts.items()}})
-    check(ALL_CHECKS[266], all(r["exits"] == [0] * 3 and r["Note"][2] == " tomorrow"
-                               and all(r[name] == (1, refused, " thanks", "Hi @Robert Johnson-Smith")
-                                       for name in ("Reply", "Shadow reply")) for r in runs),
+    check("type: on chip.html, `type` into Reply and into Shadow reply (in an open shadow root), whose `@Robert "
+          "Johnson-Smith` chip (a contenteditable=false span) spans the band a click lands in, exits 1 `nothing typed "
+          "(focus is on a part of the field that takes no text)`; the page sees the keys and the field still reads "
+          "`Hi @Robert Johnson-Smith`, 3 of 3 fresh loads (#228)",
+          all(r["exits"] == [0] * 3 and r["Note"][2] == " tomorrow"
+              and all(r[name] == (1, refused, " thanks", "Hi @Robert Johnson-Smith")
+                      for name in ("Reply", "Shadow reply")) for r in runs),
           f"runs (exits open/snapshot/snapshot; per field: exit, line1, keys the page saw, value after)="
           f"{[(r['exits'], r['Reply'], r['Shadow reply'], r['Note'][2]) for r in runs]}",
           "abx type: caret in a chip; #228")
-    check(ALL_CHECKS[267], all(r["exits"] == [0] * 3 and all(r[name][0] == 0 and r[name][3]
-                                                              == "@Bob see you at the golf course tomorrow"
-                                                              for name in ("Note", "Shadow note")) for r in runs),
+    check("type: on chip.html, ` tomorrow` typed into Note and into Shadow note, whose `@Bob` chip comes first so the "
+          "click lands on their text, reads back `@Bob see you at the golf course tomorrow`, 3 of 3 fresh loads (#228)",
+          all(r["exits"] == [0] * 3 and all(r[name][0] == 0 and r[name][3]
+                                             == "@Bob see you at the golf course tomorrow"
+                                             for name in ("Note", "Shadow note")) for r in runs),
           f"runs={[(r['exits'], r['Note'], r['Shadow note']) for r in runs]}", "abx type: caret in a chip; #228")
-    check(ALL_CHECKS[269], all(r["exits"] == [0] * 3
-                               and r["Keys"] == (0, "ok", " thanks", "Hi @Robert Johnson-Smith thanks") for r in runs),
+    check("type: on chip.html, ` thanks` typed into Keys (Reply's chip, on a page that inserts each printable key "
+          "itself from keydown) exits 0 `ok`, the page sees the keys and the field reads `Hi @Robert Johnson-Smith "
+          "thanks`, 3 of 3 fresh loads (#228)",
+          all(r["exits"] == [0] * 3
+              and r["Keys"] == (0, "ok", " thanks", "Hi @Robert Johnson-Smith thanks") for r in runs),
           f"runs={[(r['exits'], r['Keys']) for r in runs]}", "abx type: caret in a chip; #228")
     chip = []
     for i in range(6):
@@ -3546,9 +3910,12 @@ def check_chip_editors():
         a = abx("snapshot")
         time.sleep(1.2)
         chip.append(([o.code, s.code, a.code], t.code, t.line1, typed(t), value(a.out, "Chip")))
-    check(ALL_CHECKS[268], all(ex == [0] * 3 and (row in ([0, "ok", " yo", "Hi there @Bob yo"],
-                                                         [1, refused, " yo", "Hi there @Bob"]))
-                               for ex, *row in chip),
+    check("type: on chip.html, ` yo` typed into Chip (`Hi there ` then an `@Bob` chip; the click can land on either) "
+          "exits 0 and reads back `Hi there @Bob yo`, or exits 1 `nothing typed (…)` once the page has seen the keys, "
+          "with the field unchanged; never exit 0 with the field unchanged, 6 of 6 fresh loads (#228)",
+          all(ex == [0] * 3 and (row in ([0, "ok", " yo", "Hi there @Bob yo"],
+                                        [1, refused, " yo", "Hi there @Bob"]))
+              for ex, *row in chip),
           f"runs (exits open/snapshot/snapshot, type exit, line1, keys the page saw, value after)={chip}",
           "abx type: caret in a chip; #228")
 
@@ -3581,13 +3948,23 @@ def check_wheel_point():
             b = abx(cmd, ref(s.out, *far) or "e0", *texts[1:])
             runs.setdefault(name, []).append(([o.code, s.code, a.code, b.code], b.line1, state()))
     ok = lambda name, want: all(ex == [0] * 4 and scrolled(st) and want(st) for ex, _, st in runs[name])
-    check(ALL_CHECKS[199], ok("grid", lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
+    check("wheel: after a click on a row inside a 70vh data grid mid-page (grid.html), `Export all` 150vh below is "
+          "clicked in one command, the page scrolled and the grid's scrollTop still 0, 3 of 3 runs, a fresh load each "
+          "(#287)",
+          ok("grid", lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
           f"runs (exits open/snapshot/click/click, far line1, state)={runs['grid']}", "abx click: wheel point; #287")
-    check(ALL_CHECKS[200], ok("sidenav", lambda st: st.get("nav") == "0" and st.get("clicked") == "next"),
+    check("wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh "
+          "down the article is clicked in one command, the page scrolled and the sidebar's scrollTop still 0, 3 of 3 "
+          "runs (#287)",
+          ok("sidenav", lambda st: st.get("nav") == "0" and st.get("clicked") == "next"),
           f"runs (exits open/snapshot/click/click, far line1, state)={runs['sidenav']}", "abx click: wheel point; #287")
-    check(ALL_CHECKS[201], ok("longform", lambda st: st.get("guests") == "12" and st.get("name") == "Ana"),
+    check("wheel: `type` 12 into a number field, then `type` Ana into a text field 150vh below it (longform.html): "
+          "both exit 0, the page scrolled and the number field still holds 12, 3 of 3 runs (#287)",
+          ok("longform", lambda st: st.get("guests") == "12" and st.get("name") == "Ana"),
           f"runs (exits open/snapshot/type/type, far line1, state)={runs['longform']}", "abx type: wheel point; #287")
-    check(ALL_CHECKS[202], ok("map", lambda st: st.get("clicked") == "allstores"),
+    check("wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` "
+          "200vh below is clicked in one command and the page scrolled, 3 of 3 runs (#287)",
+          ok("map", lambda st: st.get("clicked") == "allstores"),
           f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['map']}",
           "abx click: wheel point; #287")
     for name, url in (("skipmain", "skipmain.html?"), ("grid90", "grid90.html?"), ("maptall", "map.html?tall&"),
@@ -3600,14 +3977,26 @@ def check_wheel_point():
             a = abx("click", ref(s.out, *first) or "e0")
             b = abx("click", ref(s.out, *far) or "e0")
             runs.setdefault(name, []).append(([o.code, s.code, a.code, b.code], b.line1, state()))
-    for i, name in ((203, "skipmain"), (204, "grid90")):
-        check(ALL_CHECKS[i], ok(name, lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
+    for check_name, name in (("wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that "
+                              "also holds the target (skipmain.html), `Export all` below is clicked in one command, "
+                              "the page scrolled and the grid's scrollTop still 0, 3 of 3 runs (#287 V287-2)",
+                              "skipmain"),
+                             ("wheel: after a click on a row of a data grid 88vh tall across the width (grid90.html), "
+                              "`Export all` below is clicked in one command, the page scrolled and the grid's "
+                              "scrollTop still 0, 3 of 3 runs (#287 V287-3)", "grid90")):
+        check(check_name, ok(name, lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
               f"runs (exits open/snapshot/click/click, far line1, state)={runs[name]}", "abx click: wheel point; #287")
-    check(ALL_CHECKS[205], ok("maptall", lambda st: st.get("zoom") in ("10", "11")
-                              and st.get("clicked") == "allstores"),
+    check("wheel: after a click on `Zoom in` of a map 80vh tall that zooms on a wheel (map.html?tall), `Show all "
+          "stores` below is clicked in one command, the page scrolled and the zoom moved one wheel step at most (11, "
+          "then 10 or 11), 3 of 3 runs (#287 V287-4)",
+          ok("maptall", lambda st: st.get("zoom") in ("10", "11")
+             and st.get("clicked") == "allstores"),
           f"runs (exits open/snapshot/click/click, far line1, state; zoom 11 after `Zoom in`)={runs['maptall']}",
           "abx click: wheel step probe; #287")
-    check(ALL_CHECKS[206], all(
+    check("wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below "
+          "is refused `off-screen`, as on main, and the grid's scrollTop is at most one wheel burst (0.7 of the "
+          "viewport), 3 of 3 runs (#287 V287-1)",
+          all(
         ex == [0, 0, 0, 1] and line1 == "error: not clickable (off-screen)" and st.get("clicked") == "r3"
         and st.get("grid", "").isdigit() and st.get("vh", "").isdigit() and int(st["grid"]) <= 0.7 * int(st["vh"]) + 1
         for ex, line1, st in runs["gridfull"]),
@@ -3628,8 +4017,10 @@ def check_scroll_pane():
         sc = abx("scroll", "down", "1500")
         line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
         runs.append(([o.code, s.code, h.code, sc.code], dict(re.findall(r"(\w+)=(\d+)", line))))
-    check(ALL_CHECKS[207], all(ex == [0] * 4 and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
-                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, st in runs),
+    check("scroll: `hover` on a result in a list in its own pane (panes.html), then `scroll down 1500`, scrolls that "
+          "list and loads more rows, and the map beside it sees no wheel, 3 of 3 runs, a fresh load each (#288)",
+          all(ex == [0] * 4 and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+              and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, st in runs),
           f"runs (exits open/snapshot/hover/scroll, state)={runs}", "abx scroll: wheel where the pointer rests; #288")
 
 
@@ -3657,10 +4048,17 @@ def check_scroll_focused_field():
             runs.append(([o.code, s.code, t.code, h.code, sc.code], dict(re.findall(r"(\w+)=(\S*)", line))))
     ok = [ex == [0] * 5 for ex, _ in runs]
     num = lambda st, key: int(st[key]) if st.get(key, "").isdigit() else -1
-    check(ALL_CHECKS[208], all(ok[:6]) and all(st.get("guests") == "12" and num(st, "page") > 0 for _, st in runs[:6]),
+    check("scroll: `type` 12 into a number field (longform.html), `hover` that field or the heading above it, then "
+          "`scroll down 600`: all exit 0, the field still holds 12 and the page scrolled, 3 of 3 runs each, a fresh "
+          "load each (#288 V288-1)",
+          all(ok[:6]) and all(st.get("guests") == "12" and num(st, "page") > 0 for _, st in runs[:6]),
           f"runs (exits open/snapshot/type/hover/scroll, state; hover Guests x3, then the heading x3)={runs[:6]}",
           "abx scroll: not over or toward a focused field; #288")
-    check(ALL_CHECKS[209], all(ok[6:]) and all(st.get("guests") == "12" for _, st in runs[6:9])
+    check("scroll: in a results pane holding a number field (panefield.html), `type` 12 into the field, `hover` a "
+          "result above it, `scroll down 600`: all exit 0 and the field still holds 12; after `type` into Search, "
+          "outside the pane, the same `hover` and `scroll` scroll the list and the map sees no wheel, 3 of 3 runs "
+          "each (#288 V288-1)",
+          all(ok[6:]) and all(st.get("guests") == "12" for _, st in runs[6:9])
           and all(num(st, "list") > 0 and st.get("mapwheels") == "0" for _, st in runs[9:]),
           f"runs (exits open/snapshot/type/hover/scroll, state; Guests x3, then Search x3)={runs[6:]}",
           "abx scroll: a pane holding the focused field is not wheeled; #288")
@@ -3683,8 +4081,11 @@ def check_scroll_after_click():
         line = next((ln for ln in abx("text").out.splitlines() if ln.startswith("list=")), "")
         runs.append(([o.code, s.code, c.code, s2.code, h.code, sc.code], '"Result 5" (focused)' in s2.out,
                      dict(re.findall(r"(\w+)=(\d+)", line))))
-    check(ALL_CHECKS[210], all(ex == [0] * 6 and focused and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
-                               and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, focused, st in runs),
+    check("scroll: on panes.html, `click` a result (Chrome focuses the clicked button), `hover` another result, then "
+          "`scroll down 1500`: all exit 0, the list scrolls and loads more rows, and the map sees no wheel, 3 of 3 "
+          "runs, a fresh load each (#288 V288-2)",
+          all(ex == [0] * 6 and focused and int(st.get("list", 0)) > 0 and int(st.get("rows", 0)) > 20
+              and st.get("mapwheels") == "0" and st.get("zoom") == "10" for ex, focused, st in runs),
           f"runs (exits open/snapshot/click/snapshot/hover/scroll, Result 5 focused, state)={runs}",
           "abx scroll: a focused button in the pane does not stop the wheel there; #288")
 
@@ -3714,26 +4115,34 @@ def check_upload():
     # a plain <input type=file>: the page gets the file, after a trusted click on that input
     o, s = load("up1")
     rf = {n: ref(s.out, "button", n) for n in ("Resume", "Choose files", "Does nothing", "Attachment confirm")}
-    check(ALL_CHECKS[146], o.code == 0 and s.code == 0 and all(rf.values()), f"open exit={o.code} refs={rf}", "#8")
+    check("upload: upload.html opens; the snapshot lists the file input, the chooser button, the decoy and the "
+          "off-screen file input (#8)",
+          o.code == 0 and s.code == 0 and all(rf.values()), f"open exit={o.code} refs={rf}", "#8")
     u = abx("upload", rf["Resume"] or "e0", str(resume), env=env)
     got = wait_for(lambda: changes("up1", "plain"))
-    check(ALL_CHECKS[147], u.code == 0 and "uploaded: resume.txt" in u.out,
+    check("upload: into an <input type=file>: exit 0, `uploaded: resume.txt` (#8)",
+          u.code == 0 and "uploaded: resume.txt" in u.out,
           f"exit={u.code} out={u.out.strip().splitlines()}", "#8 abx upload")
-    check(ALL_CHECKS[148], len(got) == 1 and got[0]["files"] == [
+    check("upload: the page received the file (name, size, contents) (#8)", len(got) == 1 and got[0]["files"] == [
         {"name": "resume.txt", "size": resume.stat().st_size, "type": "text/plain", "text": resume.read_text()}],
           f"changes={got}", "#8")
     ev = [(e["ty"], e["tr"]) for e in events("up1")]
-    check(ALL_CHECKS[149], ev == [("click", True), ("input", True), ("change", True)], f"events={ev}", "#8; TELLS C18")
+    check("upload: the page saw a trusted click -> input -> change on the input (#8)",
+          ev == [("click", True), ("input", True), ("change", True)], f"events={ev}", "#8; TELLS C18")
     c = got[0] if got else {}
-    check(ALL_CHECKS[150], c.get("downEl") == "plain" and (c.get("sinceDown") or 0) >= 1000,
+    check("upload: the change comes >= 1 s after a mousedown on that input (#8)",
+          c.get("downEl") == "plain" and (c.get("sinceDown") or 0) >= 1000,
           f"downEl={c.get('downEl')} sinceDown={c.get('sinceDown')}ms act={c.get('act')}", "#8; TELLS C18")
     pl = page_line("upload.html", "up1") or {"x": {"clicks": [], "focusLog": []}}
     cl = pl["x"]["clicks"][-1:]
-    check(ALL_CHECKS[151], bool(cl) and cl[0]["moves"] >= 10 and cl[0]["buttons"] == 1 and cl[0]["el"] == "plain",
+    check("upload: the click on the input was a human click (>=10 moves, buttons==1) (#8)",
+          bool(cl) and cl[0]["moves"] >= 10 and cl[0]["buttons"] == 1 and cl[0]["el"] == "plain",
           f"click={cl}", "#8; C2")
     probe = {k: pl.get(k) for k in ("webdriver", "cdpNow", "cdpEver", "untrustedInput", "globals")}
-    check(ALL_CHECKS[152], probe == {"webdriver": False, "cdpNow": False, "cdpEver": False, "untrustedInput": False,
-                                     "globals": []}, f"{probe}", "#8; A1 B1 C1 B2")
+    check("upload: probe on that page: webdriver false, no cdpNow/cdpEver, no untrusted input, no automation globals "
+          "(#8)",
+          probe == {"webdriver": False, "cdpNow": False, "cdpEver": False, "untrustedInput": False,
+                    "globals": []}, f"{probe}", "#8; A1 B1 C1 B2")
     check("upload: window focus/blur during the upload (a native dialog would blur the page; intercepted, none)", True,
           [f for f in pl["x"]["focusLog"] if u.t0 * 1000 <= f["wall"] <= u.t1 * 1000], "TELLS C18 residual (measured)",
           gating=False)
@@ -3742,9 +4151,11 @@ def check_upload():
     _, s = load("up2")
     u = abx("upload", ref(s.out, "button", "Choose files") or "e0", str(resume), str(second), env=env)
     got = wait_for(lambda: changes("up2", "hidden-file"))
-    check(ALL_CHECKS[153], u.code == 0 and "uploaded: resume.txt, notes two.txt" in u.out,
+    check("upload: via a button whose handler clicks a hidden multiple input: exit 0, both names (#8)",
+          u.code == 0 and "uploaded: resume.txt, notes two.txt" in u.out,
           f"exit={u.code} out={u.out.strip().splitlines()}", "#8")
-    check(ALL_CHECKS[154], bool(got) and [f["name"] for f in got[0]["files"]] == ["resume.txt", "notes two.txt"],
+    check("upload: the hidden input received both files (#8)",
+          bool(got) and [f["name"] for f in got[0]["files"]] == ["resume.txt", "notes two.txt"],
           f"changes={got}", "#8")
     check("upload: button flow: the page's own input.click() is untrusted (as for a person); change trusted", True,
           [(e["ty"], e["el"], e["tr"]) for e in events("up2")], "#8 (measured)", gating=False)
@@ -3753,63 +4164,87 @@ def check_upload():
     _, s = load("up3")
     r_resume, r_noop = ref(s.out, "button", "Resume"), ref(s.out, "button", "Does nothing")
     t = abx("upload", r_resume or "e0", str(resume), str(second), env=env)
-    check(ALL_CHECKS[155], t.code == 1 and "takes one file" in t.out, f"exit={t.code} line1={t.line1!r}", "#8")
+    check("upload: two files into a single-file input: exit 1, `takes one file` (#8)",
+          t.code == 1 and "takes one file" in t.out, f"exit={t.code} line1={t.line1!r}", "#8")
     n = abx("upload", r_noop or "e0", str(resume), env=env)
-    check(ALL_CHECKS[156], n.code == 1 and "no file chooser opened" in n.out, f"exit={n.code} line1={n.line1!r}", "#8")
+    check("upload: a ref that opens no chooser: exit 1, `no file chooser opened` (#8)",
+          n.code == 1 and "no file chooser opened" in n.out, f"exit={n.code} line1={n.line1!r}", "#8")
     h = abx("upload", ref(s.out, "button", "Attachment confirm") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[157], h.code == 1 and "not clickable" in h.out, f"exit={h.code} line1={h.line1!r}", "#8; D9")
+    check("upload: an off-screen honeypot file input is refused (`not clickable`) (#8)",
+          h.code == 1 and "not clickable" in h.out, f"exit={h.code} line1={h.line1!r}", "#8; D9")
     d = abx("upload", ref(s.out, "button", "Folder") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[158], d.code == 1 and "takes a folder" in d.out and "uploaded:" not in d.out,
+    check("upload: a folder (webkitdirectory) input: exit 1, `takes a folder`, no `uploaded:` (#8)",
+          d.code == 1 and "takes a folder" in d.out and "uploaded:" not in d.out,
           f"exit={d.code} line1={d.line1!r}", "#8")
     m = abx("upload", r_resume or "e0", str(files / "missing.pdf"), env=env)
-    check(ALL_CHECKS[159], m.code == 2 and "no such file" in m.err, f"exit={m.code} stderr={m.err.strip()[-80:]!r}",
+    check("upload: a missing file is a usage error, exit 2 (#8)",
+          m.code == 2 and "no such file" in m.err, f"exit={m.code} stderr={m.err.strip()[-80:]!r}",
           "#8")
     time.sleep(1.2)
-    check(ALL_CHECKS[160], page_line("upload.html", "up3") is not None
+    check("upload: the refusals delivered no file to the page (#8)", page_line("upload.html", "up3") is not None
           and not [e for e in events("up3", ("plain", "hp-file", "dir")) if e["ty"] == "change"],
           f"events={events('up3')}", "#8")
     k = abx("click", r_noop or "e0", env=env)
-    check(ALL_CHECKS[161], k.code == 0, f"exit={k.code} out={k.out.strip().splitlines()[-1:]}", "#8")
+    check("upload: a later click on that page works (interception left off) (#8)",
+          k.code == 0, f"exit={k.code} out={k.out.strip().splitlines()[-1:]}", "#8")
 
     # a transparent <input type=file> laid over a styled button: a person clicking the button hits the input
-    for i, (tag, name) in enumerate((("up4", "Upload photo"), ("up5", "Photo overlay"))):
+    for tag, name, upload_check, events_check in (
+            ("up4", "Upload photo",
+             "upload: opacity:0 input over a button, ref 'Upload photo': exit 0, `uploaded: resume.txt` (#8)",
+             "upload: overlay (Upload photo): trusted click -> input -> change on the overlay input, with the file "
+             "(#8)"),
+            ("up5", "Photo overlay",
+             "upload: opacity:0 input over a button, ref 'Photo overlay': exit 0, `uploaded: resume.txt` (#8)",
+             "upload: overlay (Photo overlay): trusted click -> input -> change on the overlay input, with the file "
+             "(#8)")):
         _, s = load(tag)
         u = abx("upload", ref(s.out, "button", name) or "e0", str(resume), env=env)
         got = wait_for(lambda: changes(tag, "overlay"))
-        check(ALL_CHECKS[162 + 2 * i], u.code == 0 and "uploaded: resume.txt" in u.out,
+        check(upload_check, u.code == 0 and "uploaded: resume.txt" in u.out,
               f"exit={u.code} line1={u.line1!r}", "#8 R1")
         ev = [(e["ty"], e["el"], e["tr"]) for e in events(tag)]
-        check(ALL_CHECKS[163 + 2 * i], ev == [("click", "overlay", True), ("input", "overlay", True),
-                                              ("change", "overlay", True)]
+        check(events_check, ev == [("click", "overlay", True), ("input", "overlay", True),
+                                   ("change", "overlay", True)]
               and bool(got) and [f["name"] for f in got[0]["files"]] == ["resume.txt"], f"events={ev}", "#8 R1")
 
     # a file input under another, transparent one is covered (V3-1); one in a transparent section is hidden (V3-2)
     _, s = load("up6")
     cov = abx("upload", ref(s.out, "button", "Target visible") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[166], cov.code == 1 and "not clickable (covered" in cov.out and "uploaded:" not in cov.out,
+    check("upload: a file input under a transparent file input: exit 1 `not clickable (covered`, no `uploaded:` (#8)",
+          cov.code == 1 and "not clickable (covered" in cov.out and "uploaded:" not in cov.out,
           f"exit={cov.code} line1={cov.line1!r}", "#8 V3-1")
     g = abx("upload", ref(s.out, "button", "Ghost section") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[167], g.code == 1 and "not clickable (hidden)" in g.out, f"exit={g.code} line1={g.line1!r}",
+    check("upload: a file input inside an opacity:0 section: exit 1 `not clickable (hidden)`, as `click` refuses it "
+          "(#8)",
+          g.code == 1 and "not clickable (hidden)" in g.out, f"exit={g.code} line1={g.line1!r}",
           "#8 V3-2")
     time.sleep(1.2)
-    check(ALL_CHECKS[168], page_line("upload.html", "up6") is not None
+    check("upload: neither the covered input, its cover nor the hidden one received a file or a click (#8)",
+          page_line("upload.html", "up6") is not None
           and not events("up6", ("target", "decoy", "ghost")), f"events={events('up6')}", "#8")
 
     # a dialog the page opens after the files land is still answered (Page stays enabled, #11)
     _, s = load("up7")
     a = abx("upload", ref(s.out, "button", "Receipt") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[169], a.code == 0 and "uploaded: resume.txt" in a.out
+    check("upload: a change handler that alerts 300 ms later: exit 0, `uploaded:` and `dialog: alert \"Receipt "
+          "received\"` (#8)",
+          a.code == 0 and "uploaded: resume.txt" in a.out
           and 'dialog: alert "Receipt received"' in a.out, f"exit={a.code} out={a.out.strip().splitlines()}", "#8; #11")
     k = abx("snapshot", env=env)
-    check(ALL_CHECKS[170], k.code == 0, f"exit={k.code} line1={k.line1!r}", "#8; #11")
+    check("upload: the page answers after that upload (no dialog left open) (#8)",
+          k.code == 0, f"exit={k.code} line1={k.line1!r}", "#8; #11")
 
     # a label (by its text ref) under a transparent file input that is not its own: covered, neither input gets a file
     _, s = load("up8")
     lab = abx("upload", ref(s.out, "StaticText", "Cover letter") or "e0", str(resume), env=env)
-    check(ALL_CHECKS[171], lab.code == 1 and "not clickable (covered" in lab.out and "uploaded:" not in lab.out,
+    check("upload: a label's text ref under a foreign transparent file input: exit 1 `not clickable (covered`, no "
+          "`uploaded:` (#8 R1-2)",
+          lab.code == 1 and "not clickable (covered" in lab.out and "uploaded:" not in lab.out,
           f"exit={lab.code} line1={lab.line1!r}", "#8 R1-2")
     time.sleep(1.2)
-    check(ALL_CHECKS[172], page_line("upload.html", "up8") is not None and not events("up8", ("own", "decoy2")),
+    check("upload: neither the label's own input nor the foreign one received a file or a click (#8 R1-2)",
+          page_line("upload.html", "up8") is not None and not events("up8", ("own", "decoy2")),
           f"events={events('up8')}", "#8 R1-2")
 
     # #161: a same-origin iframe's file input is filled; a cross-site (out-of-process) iframe's, and a same-site frame's
@@ -3827,15 +4262,19 @@ def check_upload():
     u = abx("upload", fr.get("same frame file") or "e0", str(resume), env=env)
     got = wait_for(lambda: [e for e in events("upf-same", page="upframe.html") if e["ty"] == "change"])
     ev = [(e["ty"], e["tr"]) for e in events("upf-same", page="upframe.html")]
-    check(ALL_CHECKS[173], o.code == 0 and u.code == 0 and "uploaded: resume.txt" in u.out
+    check("upload: a file input in a same-origin iframe gets the file after a trusted click (#161)",
+          o.code == 0 and u.code == 0 and "uploaded: resume.txt" in u.out
           and ev == [("click", True), ("input", True), ("change", True)] and bool(got)
           and got[0]["files"] == ["resume.txt"],
           f"refs={fr} exit={u.code} line1={u.line1!r} events={ev} changes={got}", "#161 UF1; #9")
-    for i, name in enumerate(("cross", "nested")):
+    for name, check_name in (
+            ("cross", "upload: a file input in a cross-site iframe is refused before any click, no file (#161)"),
+            ("nested", "upload: a file input in a same-site frame inside a cross-site iframe is refused before any "
+                       "click, no file (#161)")):
         r = abx("upload", fr.get(f"{name} frame file") or "e0", str(resume), env=env)
         time.sleep(1.2)
         pl = page_line("upframe.html", f"upf-{name}")
-        check(ALL_CHECKS[174 + i], r.code == 1 and "cross-site iframe" in r.line1 and pl is not None
+        check(check_name, r.code == 1 and "cross-site iframe" in r.line1 and pl is not None
               and not pl["x"]["clicks"] and not pl["up"],
               f"exit={r.code} line1={r.line1!r} frame clicks={pl and pl['x']['clicks']} events={pl and pl['up']}",
               "#161 UF2" if name == "cross" else "#161 R2-1")
@@ -3857,7 +4296,7 @@ def check_focus(launch_end):
     stolen = [" ".join(c.argv) for c in CMDS[1:]
               if c not in (*newtabs, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
     seen = sum(1 for _, fp_, _ in SAMPLES if fp_)
-    check(ALL_CHECKS[42], seen > 10 and not stolen,
+    check("focus: no focus steal during commands (lsappinfo)", seen > 10 and not stolen,
           f"samples={len(SAMPLES)} with a front pid={seen} stolen during={stolen[:5]}",
           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
     for c in newtabs:
@@ -3890,17 +4329,20 @@ def run_checks():
     # 1 launch -------------------------------------------------------------------------------------------------
     r = abx("open", U)
     launched = r.code == 0 and r.line1 == "ok"
-    check(ALL_CHECKS[0], launched and "url=" in r.out and "index.html" in r.out,
+    check("launch: abx open launches Chrome and loads the probe page",
+          launched and "url=" in r.out and "index.html" in r.out,
           f"exit={r.code} line1={r.line1!r} stderr_tail={r.err.strip()[-300:]!r}", "Chrome lifecycle; abx open")
     if not launched:
-        for name in ALL_CHECKS[1:]:
+        reported = {name for _, name, *_ in RESULTS}
+        for name in (n for n in ALL_CHECKS if n not in reported):
             check(name, False, "not run: abx did not start/launch", "")
         return 1
     launch_end = r.t1
     time.sleep(1.0)
     fp, fb = chrome.frontmost()
     cp = chrome_main_pid()
-    check(ALL_CHECKS[1], cp is not None and fp != cp, f"front after launch pid={fp} bundle={fb}; test chrome={cp}",
+    check("launch: frontmost app restored after launch",
+          cp is not None and fp != cp, f"front after launch pid={fp} bundle={fb}; test chrome={cp}",
           "Chrome lifecycle: re-activate recorded app")
     # Launch flicker (DECISIONS "No focus stealing": launch steals focus, abx gives it back). INFO: how long the test
     # Chrome was frontmost between `abx open` starting and 1 s after it returned (samples every ~0.1 s).
@@ -3914,7 +4356,7 @@ def run_checks():
     flags = sorted(t for t in cmdline.split() if t.startswith("--"))
     want = sorted([f"--user-data-dir={PROFILE}", f"--remote-debugging-port={CDP_PORT}",
                    "--remote-debugging-address=127.0.0.1", "--no-first-run", "--no-default-browser-check"])
-    check(ALL_CHECKS[2], flags == want, f"flags={flags}", "Chrome lifecycle: exact flags (A1, A6)")
+    check("launch: exact Chrome flags", flags == want, f"flags={flags}", "Chrome lifecycle: exact flags (A1, A6)")
 
     # 2 snapshot ---------------------------------------------------------------------------------------------------
     s = abx("snapshot")
@@ -3924,22 +4366,26 @@ def run_checks():
             ("button", "Inner button"), ("button", "Far button")}
     missing = [n for n in need if not ref(s.out, *n)]
     p2url = link_url(s.out, "Open page two") or ""
-    check(ALL_CHECKS[3], s.code == 0 and len(snap_lines) > 1 and snap_lines[0] == "ok"
+    check("snapshot: header + refs + link urls", s.code == 0 and len(snap_lines) > 1 and snap_lines[0] == "ok"
           and snap_lines[1].startswith(U) and " · probe" in snap_lines[1] and not missing
           and p2url.startswith(BASE + "/page2.html"),
           f"exit={s.code} header={snap_lines[1] if len(snap_lines) > 1 else None!r} missing={missing} p2url={p2url!r}",
           "abx snapshot")
-    check(ALL_CHECKS[4], s.code == 0 and "Hidden deal" not in s.out, "display:none link absent", "snapshot; D9")
+    check("snapshot: display:none honeypot not listed",
+          s.code == 0 and "Hidden deal" not in s.out, "display:none link absent", "snapshot; D9")
 
     # 3 click ------------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Click me") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["hold"] is not None])
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[5], r.code == 0 and c.get("moves", 0) >= 10, f"exit={r.code} click={c}", "Integration; C2")
-    check(ALL_CHECKS[6], c.get("buttons") == 1 and c.get("upButtons") == 0 and (c.get("hold") or 0) >= 30,
+    check("click: >=10 mousemoves before the click",
+          r.code == 0 and c.get("moves", 0) >= 10, f"exit={r.code} click={c}", "Integration; C2")
+    check("click: mousedown buttons==1, mouseup buttons==0, hold>=30ms",
+          c.get("buttons") == 1 and c.get("upButtons") == 0 and (c.get("hold") or 0) >= 30,
           f"buttons={c.get('buttons')} up={c.get('upButtons')} hold={c.get('hold')}ms", "abx click; C4")
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
-    check(ALL_CHECKS[7], r.line1 == "ok" and "url=" in last and "title=" in last, f"last line={last!r}",
+    check("click: act output ends with url=/title=",
+          r.line1 == "ok" and "url=" in last and "title=" in last, f"last line={last!r}",
           "Commands: act ends with url=… title=…")
     check("click: offset from centre (C3)", True, f"dx={c.get('dx')} dy={c.get('dy')}", "C3", gating=False)
 
@@ -3950,16 +4396,16 @@ def run_checks():
     pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == text else None)(page_line("index.html", "it")))
     ks = [k for k in keys_in(r) if k["el"] == "typebox"]
     chars = [k for k in ks if k["ty"] == "d" and len(k["key"]) == 1]
-    check(ALL_CHECKS[8], r.code == 0 and pl is not None and len(chars) == len(text),
+    check("type: value and keydowns == chars typed", r.code == 0 and pl is not None and len(chars) == len(text),
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
           f"char keydowns={len(chars)} want={len(text)}", "Integration: keydowns == chars typed; C5")
-    check(ALL_CHECKS[9], bool(chars) and all(k["code"] and k["kc"] > 0 for k in ks),
+    check("type: key code/keyCode set", bool(chars) and all(k["code"] and k["kc"] > 0 for k in ks),
           f"bad={[k for k in ks if not (k['code'] and k['kc'] > 0)][:3]}", "Integration: code/keyCode")
     shifted = set('~!@#$%^&*()_+{}|:"<>?ABCDEFGHIJKLMNOPQRSTUVWXYZ')
     sh_ok = bool(chars) and all(k["sh"] == (k["key"] in shifted) for k in chars)
     n_shift = sum(1 for k in ks if k["ty"] == "d" and k["key"] == "Shift")
     want_shift = sum(1 for ch in text if ch in shifted)
-    check(ALL_CHECKS[10], sh_ok and n_shift == want_shift,
+    check("type: Shift around capitals and shifted symbols", sh_ok and n_shift == want_shift,
           f"shiftKey per char ok={sh_ok}; Shift keydowns={n_shift} want={want_shift}", "Integration: Shift around capitals")
     downs = {}
     dwell, flight = [], []
@@ -3976,17 +4422,19 @@ def run_checks():
             prev_up = k["t"]
     sd_d = statistics.pstdev(dwell) if len(dwell) > 2 else 0
     sd_f = statistics.pstdev(flight) if len(flight) > 2 else 0
-    check(ALL_CHECKS[11], sd_d > 5 and sd_f > 5, f"dwell sd={sd_d:.1f} flight sd={sd_f:.1f} n={len(dwell)}/{len(flight)}",
+    check("type: key timing sd > 5 ms (dwell, flight)",
+          sd_d > 5 and sd_f > 5, f"dwell sd={sd_d:.1f} flight sd={sd_f:.1f} n={len(dwell)}/{len(flight)}",
           "abx type; C6 beh.key.uniform")
     tcl = [c for c in clicks_in(r) if c["el"] == "typebox"]
     pl = page_line("index.html", "it") or {"x": {"progFocus": -1}}
-    check(ALL_CHECKS[12], bool(tcl) and tcl[0]["moves"] >= 10 and pl["x"]["progFocus"] == 0,
+    check("type: field clicked before typing (no programmatic focus)",
+          bool(tcl) and tcl[0]["moves"] >= 10 and pl["x"]["progFocus"] == 0,
           f"field clicks={len(tcl)} progFocus={pl['x']['progFocus']} log={pl['x'].get('progFocusLog')}",
           "abx type: click the field; C12")
 
     r = abx("type", tb, "Abc", "--clear")
     pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("typebox") == "Abc" else None)(page_line("index.html", "it")))
-    check(ALL_CHECKS[13], r.code == 0 and pl is not None,
+    check("type --clear empties the field", r.code == 0 and pl is not None,
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r}",
           "Integration: --clear empties the field")
 
@@ -4000,7 +4448,8 @@ def run_checks():
     data = [e["data"] for e in iev if e["ty"] == "input"]
     ok_ev = (bool(iev) and all(e["tr"] for e in iev) and all(e["it"] == "insertText" for e in iev)
              and not any(e["ty"].startswith("composition") for e in iev))
-    check(ALL_CHECKS[43], r.code == 0 and pl is not None and [k["key"] for k in ks][-len(na):] == list(na)
+    check("type: non-ASCII lands; one trusted keydown per char; insertText, no composition",
+          r.code == 0 and pl is not None and [k["key"] for k in ks][-len(na):] == list(na)
           and data[-len(na):] == list(na) and ok_ev,
           f"exit={r.code} value={(page_line('index.html', 'it') or {}).get('fields', {}).get('typebox')!r} "
           f"keys={[(k['key'], k['code'], k['kc']) for k in ks][-len(na):]} input data={data[-len(na):]} "
@@ -4008,26 +4457,29 @@ def run_checks():
 
     r = abx("press", "Enter")
     ent = wait_for(lambda: [k for k in keys_in(r) if k["ty"] == "d" and k["key"] == "Enter"])
-    check(ALL_CHECKS[14], r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
+    check("press Enter fields", r.code == 0 and bool(ent) and ent[0]["code"] == "Enter" and ent[0]["kc"] == 13,
           f"exit={r.code} enter={ent[:1]}", "abx press")
 
     # 5 honeypots ---------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "link", "Special offers") or "e0")
     time.sleep(1.2)
     pl = page_line("index.html", "it") or {"x": {"hp": {}}}
-    check(ALL_CHECKS[15], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+    check("honeypot: opacity-0 link refused",
+          r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
           and pl["x"]["hp"].get("link") == 0 and page_line("trap.html") is None,
           f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}", "abx click guard; D9")
     r = abx("type", ref(s.out, "textbox", "Email confirm") or "e0", "x@y.z")
     time.sleep(1.2)
     pl = page_line("index.html", "it") or {"x": {"hp": {}}}
-    check(ALL_CHECKS[16], r.code == 1 and r.line1.startswith("error:") and pl["x"]["hp"].get("input") == 0
+    check("honeypot: off-screen input refused",
+          r.code == 1 and r.line1.startswith("error:") and pl["x"]["hp"].get("input") == 0
           and pl["x"]["hp"].get("inputKeys") == 0, f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}",
           "abx click guard; D9")
     r = abx("click", ref(s.out, "button", "Covered button") or "e0")
     time.sleep(1.2)
     pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[17], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+    check("honeypot: covered button refused",
+          r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
           and pl["x"].get("covered") == 0, f"exit={r.code} line1={r.line1!r} covered={pl['x'].get('covered')}",
           "abx click guard: covered by <tag>; D9")
 
@@ -4035,65 +4487,85 @@ def run_checks():
     r = abx("click", ref(s.out, "StaticText", "I agree to terms") or "e0")
     pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("agree") == "checked" else None)(page_line("index.html", "it")))
     cl = [c for c in clicks_in(r) if c["el"] == "agreelbl"]
-    check(ALL_CHECKS[53], r.code == 0 and bool(cl) and pl is not None,
+    check("StaticText: clicking a label's text clicks it (checkbox toggled)",
+          r.code == 0 and bool(cl) and pl is not None,
           f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]} "
           f"agree={(page_line('index.html', 'it') or {}).get('fields', {}).get('agree')!r}", "Issue #66")
     r = abx("click", ref(s.out, "StaticText", "Covered text") or "e0")
     time.sleep(1.2)
     cl = [c for c in clicks_in(r) if c["el"] in ("covtext", "covtextwrap", "textoverlay")]
-    check(ALL_CHECKS[54], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
+    check("honeypot: covered StaticText refused",
+          r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
           and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
     r = abx("click", ref(s.out, "StaticText", "Free gift") or "e0")
     time.sleep(1.2)
     cl = [c for c in clicks_in(r) if c["el"] == "hptext"]
-    check(ALL_CHECKS[55], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
+    check("honeypot: opacity-0 StaticText refused",
+          r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
           and not cl, f"exit={r.code} line1={r.line1!r} clicks={cl}", "Issue #66; abx click guard D9")
     r = abx("click", ref(s.out, "StaticText", "Shadow root text") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shadowtext"])
-    check(ALL_CHECKS[56], r.code == 0 and bool(cl), f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]}",
+    check("StaticText: clicking text directly under a shadow root clicks it",
+          r.code == 0 and bool(cl), f"exit={r.code} line1={r.line1!r} clicks={cl[-1:]}",
           "Issue #66 (verify r1 V1-1)")
     r = abx("type", ref(s.out, "StaticText", "I agree to terms") or "e0", "hi")
     time.sleep(1.2)
     cl, ks = [c for c in clicks_in(r) if c["el"] == "agreelbl"], keys_in(r)
-    check(ALL_CHECKS[57], r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
+    check("StaticText: type on a text ref is refused (not an element), no click or keys",
+          r.code == 1 and r.line1 == "error: not clickable (not an element)" and not cl and not ks,
           f"exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #66 (review2 R2-B1)")
 
     # issue #164: type refuses a control that takes no text before any click; after a click that leaves focus on
     # <body> or a custom button it sends no key. The page must see no click on the refused ones and no key at all.
-    refused = [("button", "Click me", "button"), ("textbox", "Disabled field", "disabled input"),
-               ("textbox", "Readonly field", "read-only input")]
-    for i, (role, name, why) in enumerate(refused):
+    refused = [("type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key "
+                "(#164)", "button", "Click me", "button"),
+               ("type: into a disabled field refused, no click, no key reaches the page (#164)",
+                "textbox", "Disabled field", "disabled input"),
+               ("type: into a read-only field refused, no click, no key, value unchanged (#164)",
+                "textbox", "Readonly field", "read-only input")]
+    for check_name, role, name, why in refused:
         rf = ref(s.out, role, name)
         r = abx("type", rf or "e0", "hello ")
         time.sleep(1.2)
         cl, ks = clicks_in(r), keys_in(r)
         ro = (page_line("index.html", "it") or {"fields": {}})["fields"].get("rofield")
-        check(ALL_CHECKS[106 + i], bool(rf) and r.code == 1 and r.line1 == f"error: cannot type into {rf} ({why})"
+        check(check_name, bool(rf) and r.code == 1 and r.line1 == f"error: cannot type into {rf} ({why})"
               and not cl and not ks and ro == "fixed",
               f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]} rofield={ro!r}", "Issue #164")
     ro_line = next((ln.strip() for ln in s.out.splitlines() if '"Readonly field"' in ln), None)
-    check(ALL_CHECKS[109], bool(ro_line) and ro_line.startswith('- textbox "Readonly field" = "fixed" (readonly'),
+    check("snapshot: a read-only field is marked (readonly) (#164)",
+          bool(ro_line) and ro_line.startswith('- textbox "Readonly field" = "fixed" (readonly'),
           f"line={ro_line!r}", "Issue #164")
-    for i, (name, el, where) in enumerate([("Span button", "spanbtn", "body"), ("Div button", "divbtn", "button")]):
+    for check_name, name, el, where in (
+            ("type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164)",
+             "Span button", "spanbtn", "body"),
+            ("type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key "
+             "(#164)", "Div button", "divbtn", "button")):
         rf = ref(s.out, "button", name)
         r = abx("type", rf or "e0", "hello ")
         time.sleep(1.2)
         cl, ks = [c for c in clicks_in(r) if c["el"] == el], keys_in(r)
-        check(ALL_CHECKS[110 + i], bool(rf) and r.code == 1 and len(cl) == 1 and not ks
+        check(check_name, bool(rf) and r.code == 1 and len(cl) == 1 and not ks
               and r.line1 == f"error: nothing typed (focus is on {where})",
               f"ref={rf} exit={r.code} line1={r.line1!r} clicks={cl} keys={ks[:3]}", "Issue #164")
-    for i, (name, field) in enumerate([("Late icon", "latefield"), ("Late tab icon", "latefield2")]):
+    for check_name, name, field in (
+            ("type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 "
+             "(#164 V1)", "Late icon", "latefield"),
+            ("type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field "
+             "(#164 V1)", "Late tab icon", "latefield2")):
         r = abx("type", ref(s.out, "button", name) or "e0", "late")
         typed = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get(field) == "late")
         ks = keys_in(r)
-        check(ALL_CHECKS[112 + i], r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
+        check(check_name, r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
               f"exit={r.code} line1={r.line1!r} {field}="
               f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get(field)!r} "
               f"keys={[(k['ty'], k['key'], k['el']) for k in ks][:10]}", "Issue #164 V1")
     r = abx("type", ref(s.out, "combobox", "Fruit picker") or "e0", "b")
     picked = wait_for(lambda: (page_line("index.html", "it") or {"fields": {}})["fields"].get("fruitpick") == "Banana")
     cl, ks = [c for c in clicks_in(r) if c["el"] == "fruitbtn"], keys_in(r)
-    check(ALL_CHECKS[114], r.code == 0 and picked and len(cl) == 1 and bool(ks)
+    check("type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 "
+          "(#164 RV1)",
+          r.code == 0 and picked and len(cl) == 1 and bool(ks)
           and all(k["el"] == "fruitbtn" for k in ks),
           f"exit={r.code} line1={r.line1!r} fruitpick="
           f"{(page_line('index.html', 'it') or {'fields': {}})['fields'].get('fruitpick')!r} clicks={len(cl)} "
@@ -4104,7 +4576,8 @@ def run_checks():
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "innerbtn"])
     time.sleep(1.2)
     pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[18], r.code == 0 and bool(cl) and (pl.get("sdivTop") or 0) > 0 and pl["x"].get("wheels", 0) > 0
+    check("scroll container: inner button clicked via wheel",
+          r.code == 0 and bool(cl) and (pl.get("sdivTop") or 0) > 0 and pl["x"].get("wheels", 0) > 0
           and pl["x"].get("scrollNoWheel") == 0,
           f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} sdivTop={pl.get('sdivTop')} "
           f"wheels={pl['x'].get('wheels')} scrollNoWheel={pl['x'].get('scrollNoWheel')}",
@@ -4113,7 +4586,8 @@ def run_checks():
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "farbtn"])
     time.sleep(1.2)
     pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[19], r.code == 0 and bool(cl) and (pl.get("scrollY") or 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
+    check("far target: page wheel-scrolled then clicked",
+          r.code == 0 and bool(cl) and (pl.get("scrollY") or 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
           f"exit={r.code} line1={r.line1!r} scrollY={pl.get('scrollY')} noWheel={pl['x'].get('scrollNoWheel')} "
           f"log={pl['x'].get('noWheelLog')}", "abx click: wheel toward target; C7/C11")
     y0 = pl.get("scrollY") or 0
@@ -4122,7 +4596,7 @@ def run_checks():
     time.sleep(1.5)
     pl = page_line("index.html", "it") or {"x": {}}
     dy = y0 - (pl.get("scrollY") or 0)
-    check(ALL_CHECKS[20], r.code == 0 and 200 <= dy <= 600 and pl["x"].get("wheels", 0) > w0
+    check("scroll command: wheel steps", r.code == 0 and 200 <= dy <= 600 and pl["x"].get("wheels", 0) > w0
           and pl["x"].get("scrollNoWheel") == 0,
           f"exit={r.code} scrolled up {dy}px wheels {w0}->{pl['x'].get('wheels')}", "abx scroll; C7")
 
@@ -4130,16 +4604,17 @@ def run_checks():
     r = abx("click", ref(s.out, "button", "Load more") or "e0")
     w = abx("wait", "--text", "Delayed content ready", "--timeout", "10")
     s2 = abx("snapshot")
-    check(ALL_CHECKS[21], r.code == 0 and w.code == 0 and w.secs < 12 and ref(s2.out, "button", "Delayed button"),
+    check("delayed render: wait --text",
+          r.code == 0 and w.code == 0 and w.secs < 12 and ref(s2.out, "button", "Delayed button"),
           f"click exit={r.code} wait exit={w.code} {w.secs:.1f}s; Delayed button in snapshot="
           f"{bool(ref(s2.out, 'button', 'Delayed button'))}", "abx wait --text; settle")
     w = abx("wait", "--text", "this text never appears 7Q", "--timeout", "2")
-    check(ALL_CHECKS[22], w.code == 1 and w.line1.startswith("error") and w.secs < 8,
+    check("delayed render: wait --text timeout -> exit 1", w.code == 1 and w.line1.startswith("error") and w.secs < 8,
           f"exit={w.code} line1={w.line1!r} {w.secs:.1f}s", "abx wait timeout")
 
     # 8 new tab ---------------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "link", "Open page two") or "e0")
-    check(ALL_CHECKS[23], r.code == 0 and f"new tab: {BASE}/page2.html" in r.out,
+    check("new tab: target=_blank rel=noopener adopted", r.code == 0 and f"new tab: {BASE}/page2.html" in r.out,
           f"exit={r.code} out={r.out.strip()[-200:]!r}", "Chrome lifecycle: new tabs; Integration")
     s3 = abx("snapshot")
     hdr = s3.out.splitlines()[1] if len(s3.out.splitlines()) > 1 else ""
@@ -4147,18 +4622,20 @@ def run_checks():
     r = abx("click", p2ref or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "p2btn" and c["page"].endswith("page2.html")])
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[24], s3.code == 0 and hdr.startswith(BASE + "/page2.html") and r.code == 0 and c.get("buttons") == 1
+    check("new tab: act on adopted tab",
+          s3.code == 0 and hdr.startswith(BASE + "/page2.html") and r.code == 0 and c.get("buttons") == 1
           and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
           f"snapshot header={hdr!r} click exit={r.code} probe={c}", "new tab adoption; B5")
 
     # 9 stale ref ---------------------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/index.html?tag=stale")
     r = abx("click", p2ref or "e0")
-    check(ALL_CHECKS[25], o.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot",
+    check("stale ref refused after navigation",
+          o.code == 0 and r.code == 1 and r.line1 == "error: stale ref, run snapshot",
           f"open exit={o.code}; click exit={r.code} line1={r.line1!r}", "Commands: stale ref")
 
     r = abx("back")
-    check(ALL_CHECKS[26], r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
+    check("back", r.code == 0 and r.line1 == "ok" and "page2.html" in r.out,
           f"exit={r.code} out={r.out.strip()[-160:]!r}", "abx back")
 
     # 9b navigation headers (B8): a same-tab link click, then compare open vs clicks --------------------------------
@@ -4173,7 +4650,8 @@ def run_checks():
     left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
                                                              timeout=5).read()) if t.get("type") == "page"]
     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
-    check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+    check("back: no previous page in an adopted tab closes it, url= is its opener (#106)",
+          r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
           and not any("page2.html" in u for u in left),
           f"exit={r.code} out={r.out.strip()[-200:]!r} pages left={left}", "#106 back closes an adopted tab")
     s9 = abx("snapshot")
@@ -4181,25 +4659,27 @@ def run_checks():
     r = abx("click", ref(s9.out, "button", "Click me") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["page"].endswith("index.html")])
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[76], s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
+    check("back: click in the opener after the close lands visible and focused (#106)",
+          s9.code == 0 and hdr9.startswith(U) and r.code == 0 and c.get("buttons") == 1
           and c.get("moves", 0) >= 10 and c.get("vis") == "visible" and c.get("focus") is True,
           f"snapshot header={hdr9!r} click exit={r.code} probe={c}", "#106; B5")
 
     # 10 settle ------------------------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/slow.html?tag=slow")
     s4 = abx("snapshot")
-    check(ALL_CHECKS[27], o.code == 0 and s4.code == 0 and ref(s4.out, "button", "Slow ready") is not None
+    check("settle: progressive page complete before snapshot",
+          o.code == 0 and s4.code == 0 and ref(s4.out, "button", "Slow ready") is not None
           and "Row 10 of tee times loading" in s4.out,
           f"open exit={o.code} {o.secs:.1f}s; Slow ready in snapshot={ref(s4.out, 'button', 'Slow ready')}",
           "Settle (innerText stable x2, readyState complete)")
     t = abx("text")
-    check(ALL_CHECKS[28], t.code == 0 and t.line1 == "ok" and "Slow ready" in t.out, f"exit={t.code}", "abx text")
+    check("text", t.code == 0 and t.line1 == "ok" and "Slow ready" in t.out, f"exit={t.code}", "abx text")
     shot = RUN / "shot.png"
     t = abx("screenshot", str(shot))
     okpng = shot.exists() and shot.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n"
-    check(ALL_CHECKS[29], t.code == 0 and okpng and str(shot) in t.out, f"exit={t.code} png={okpng}", "abx screenshot")
+    check("screenshot", t.code == 0 and okpng and str(shot) in t.out, f"exit={t.code} png={okpng}", "abx screenshot")
     u = abx("click")
-    check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
+    check("usage error exit 2", u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
 
     # 10a modal dialog / inert (issue #42): hit-testing still finds the link under a showModal() ::backdrop ------------
     def url_now():  # the snapshot header carries the tab's current URL (a refused click prints no url= line)
@@ -4211,18 +4691,20 @@ def run_checks():
     s6 = abx("snapshot")
     r = abx("click", ref(s5.out, "link", "Behind link") or "e0")
     u = url_now()
-    check(ALL_CHECKS[58], o.code == 0 and op.code == 0 and r.code == 1
+    check("click: refused behind a showModal() dialog, nothing clicked (#42)",
+          o.code == 0 and op.code == 0 and r.code == 1
           and r.line1 == 'error: not clickable (covered by dialog "Cookie choices")' and u.endswith("/showmodal.html"),
           f"open dialog exit={op.code}; exit={r.code} line1={r.line1!r} url after={u!r}",
           "abx click guard: modal dialog; #42")
     r = abx("click", ref(s6.out, "button", "Inside button") or "e0")
-    check(ALL_CHECKS[59], r.code == 0 and "#inside" in r.out,
+    check("click: button inside the showModal() dialog still clicked (#42)", r.code == 0 and "#inside" in r.out,
           f"exit={r.code} line1={r.line1!r} out={r.out.strip()[-160:]!r}", "abx click guard: modal dialog; #42")
     abx("snapshot")  # URL gained #inside: refs (backend ids) stay valid, but the stale-ref check needs a new snapshot
     c = abx("click", ref(s6.out, "button", "Close") or "e0")
     r = abx("click", ref(s5.out, "link", "Side link") or "e0")
     u = url_now()
-    check(ALL_CHECKS[60], c.code == 0 and r.code == 1 and r.line1 == "error: not clickable (inert)"
+    check("click: element in an inert subtree refused, nothing clicked (#42)",
+          c.code == 0 and r.code == 1 and r.line1 == "error: not clickable (inert)"
           and u.endswith("/showmodal.html#inside"), f"close exit={c.code}; exit={r.code} line1={r.line1!r} url after={u!r}",
           "abx click guard: inert; #42")
     o = abx("open", BASE + "/stackedmodal.html")  # sibling modals: the top one must stay usable, the lower one blocked
@@ -4230,13 +4712,15 @@ def run_checks():
     sa = abx("snapshot")
     op2 = abx("click", ref(sa.out, "button", "Open confirm") or "e0")
     r = abx("click", ref(abx("snapshot").out, "button", "Confirm button") or "e0")
-    check(ALL_CHECKS[61], o.code == 0 and op1.code == 0 and op2.code == 0 and r.code == 0 and "#b" in r.out,
+    check("click: button in the topmost of two stacked modal dialogs still clicked (#42)",
+          o.code == 0 and op1.code == 0 and op2.code == 0 and r.code == 0 and "#b" in r.out,
           f"open exits={op1.code},{op2.code}; exit={r.code} line1={r.line1!r} out={r.out.strip()[-160:]!r}",
           "abx click guard: stacked modals; #42 r1 V1")
     abx("snapshot")  # URL gained #b: the stale-ref check needs a new snapshot
     r = abx("click", ref(sa.out, "button", "Settings button") or "e0")
     u = url_now()
-    check(ALL_CHECKS[62], r.code == 1 and r.line1 == 'error: not clickable (covered by dialog "Confirm")'
+    check("click: button in the modal dialog under the topmost one refused, nothing clicked (#42)",
+          r.code == 1 and r.line1 == 'error: not clickable (covered by dialog "Confirm")'
           and u.endswith("/stackedmodal.html#b"), f"exit={r.code} line1={r.line1!r} url after={u!r}",
           "abx click guard: stacked modals; #42 r1 V1")
 
@@ -4247,7 +4731,9 @@ def run_checks():
              '- checkbox "Some options" (mixed) [', '- combobox "Course" = "South" [', '- button "Menu" (expanded) [',
              '- button "Book now" (disabled) [', '- textbox "Focus box" = "typed" (focused) [']
     miss7 = [w for w in want7 if w not in s7.out]
-    check(ALL_CHECKS[64], o.code == 0 and s7.code == 0 and not miss7 and "hunter2" not in s7.out,
+    check("snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password "
+          "masked (#105)",
+          o.code == 0 and s7.code == 0 and not miss7 and "hunter2" not in s7.out,
           f"open exit={o.code} snapshot exit={s7.code} missing={miss7} password leaked={'hunter2' in s7.out}",
           "abx snapshot: values and states; #105")
     t = abx("type", ref(s7.out, "textbox", "Empty box") or "e0", "hello")
@@ -4255,7 +4741,8 @@ def run_checks():
     s8 = abx("snapshot")
     want8 = ['- textbox "Empty box" = "hello" [', '- checkbox "Early bird" (checked']
     miss8 = [w for w in want8 if w not in s8.out]
-    check(ALL_CHECKS[65], t.code == 0 and c.code == 0 and s8.code == 0 and not miss8,
+    check("snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105)",
+          t.code == 0 and c.code == 0 and s8.code == 0 and not miss8,
           f"type exit={t.code} click exit={c.code} snapshot exit={s8.code} missing={miss8} "
           f"lines={[l.strip() for l in s8.out.splitlines() if 'Empty box' in l or 'Early bird' in l]}",
           "abx snapshot: verify step after type/click; #105")
@@ -4264,14 +4751,17 @@ def run_checks():
     o = abx("open", BASE + "/carousel.html?tag=car")
     s5 = abx("snapshot")
     r = abx("click", ref(s5.out, "button", "Carousel button") or "e0")
-    check(ALL_CHECKS[66], o.code == 0 and r.code == 0 and o.secs < 4 and r.secs < 6
+    check("settle: carousel page (text rotating forever) settles fast on open and click",
+          o.code == 0 and r.code == 0 and o.secs < 4 and r.secs < 6
           and not any("settle: timeout" in c.out for c in (o, r)),
           f"open exit={o.code} {o.secs:.1f}s; click exit={r.code} {r.secs:.1f}s; "
           f"timeouts={[c.argv[0] for c in (o, r) if 'settle: timeout' in c.out]}", "Settle; issue #1")
-    check(ALL_CHECKS[67], o.code == 0 and "settle: cycling text" in o.out, f"open out={o.out.strip()[-200:]!r}",
+    check("settle: carousel open prints the `settle: cycling` line (#1)",
+          o.code == 0 and "settle: cycling text" in o.out, f"open out={o.out.strip()[-200:]!r}",
           "Settle: main's rule OR seen before; issue #1 loop 3")
     t = abx("open", BASE + "/ticker.html?tag=tick")
-    check(ALL_CHECKS[68], t.code == 0 and t.secs < 4 and "settle:" not in t.out,
+    check("settle: same-length tenths ticker opens in < 4 s with no `settle:` line (#1, V3-1)",
+          t.code == 0 and t.secs < 4 and "settle:" not in t.out,
           f"exit={t.code} {t.secs:.1f}s out={t.out.strip()[-200:]!r}", "Settle: main's rule kept; issue #1 V3-1")
 
     # 10a4 open dialog listed first (issue #3): long page, aria-modal dialog last in the DOM, small cap ---------------------
@@ -4279,7 +4769,7 @@ def run_checks():
     d = abx("snapshot", "--max", "2000")
     dl = d.out.splitlines()
     first = REF.match(dl[2]) if len(dl) > 2 else None
-    check(ALL_CHECKS[69],
+    check("snapshot: open dialog listed first, survives --max 2000",
           o.code == 0 and d.code == 0 and first is not None and first.group(1) == "dialog"
           and ref(d.out, "button", "Close modal") is not None and "rest of the page is behind" in d.out
           and "truncated" in dl[-1] and "Closed dialog button" not in d.out,
@@ -4293,7 +4783,7 @@ def run_checks():
         note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
         drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
         books = sum('button "Book row' in ln for ln in dl)
-        check(ALL_CHECKS[70],
+        check("snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)",
               o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
               and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
               f"--max {cap} open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
@@ -4304,7 +4794,8 @@ def run_checks():
     dl = d.out.splitlines()
     note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
     drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
-    check(ALL_CHECKS[71],
+    check("snapshot: Headless-shaped (zero-area wrapper) closed drawer stays in the page; open modal listed first (#3 "
+          "V5-1)",
           o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
           and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
           f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
@@ -4320,7 +4811,8 @@ def run_checks():
     ch = [c for c in pl["x"].get("changes", []) if c["el"] == "country"]
     ks = [k for k in keys_in(r) if k["ty"] == "d"]
     cl = [c for c in clicks_in(r) if c["el"] == "country"]
-    check(ALL_CHECKS[72], o.code == 0 and r.code == 0 and 'selected: "France"' in r.out
+    check("select: option chosen by trusted keys, trusted input+change",
+          o.code == 0 and r.code == 0 and 'selected: "France"' in r.out
           and pl["fields"].get("country") == "fr" and [c["ty"] for c in ch] == ["input", "change"]
           and all(c["trusted"] for c in ch) and bool(ks) and all(k["el"] == "country" for k in ks)
           and bool(cl) and all(c["moves"] >= 10 for c in cl) and pl["x"].get("progFocus") == 0,
@@ -4331,13 +4823,15 @@ def run_checks():
     pl = wait_for(lambda: (lambda l: l if l and l["fields"].get("country") == "us" else None)(page_line("select.html", "sel")))
     pl = pl or page_line("select.html", "sel") or {"fields": {}, "x": {}}
     ks = [k["key"] for k in keys_in(r) if k["ty"] == "d" and k["key"] != "Shift"]
-    check(ALL_CHECKS[73], r.code == 0 and pl["fields"].get("country") == "us" and "".join(ks).startswith("U"),
+    check("select: multi-word option via type-ahead",
+          r.code == 0 and pl["fields"].get("country") == "us" and "".join(ks).startswith("U"),
           f"exit={r.code} value={pl['fields'].get('country')!r} keys={''.join(ks)!r}", "#6 type-ahead")
     n0 = len(pl["x"].get("changes", []))
     r = abx("select", ref(s5.out, "combobox", "Size") or "e0", "Huge")
     time.sleep(1.0)
     pl = page_line("select.html", "sel") or {"fields": {}, "x": {}}
-    check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
+    check("select: unknown option refused, nothing changed",
+          r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
           and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
           f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
     # 10a screenshot in CSS px; a point read off it is a point for `click x,y` (#73, TELLS C14) -------------------------
@@ -4347,7 +4841,8 @@ def run_checks():
     pl = wait_for(lambda: page_line("shot.html", "shot"))
     inner = pl["inner"] if pl else None
     size = png_size(shot2) if t.code == 0 and shot2.exists() else None
-    check(ALL_CHECKS[102], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
+    check("screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
+          bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
           f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
     # With PNG px == CSS px (checked above), a point in the screenshot is the same point on the page, so the click
     # goes to the button's centre as shot.html fixes it (left 300, top 180, 160x60). This does not catch a clip-origin
@@ -4356,7 +4851,8 @@ def run_checks():
     r = abx("click", f"{pt[0]},{pt[1]}") if pt else None
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "shottarget"]) if r else []
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[103], bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
+    check("click x,y: point read off the screenshot lands on that button (C14)",
+          bool(r) and r.code == 0 and c.get("clicked") == "shottarget" and c.get("buttons") == 1
           and abs(c.get("x", -99) - pt[0]) <= 2 and abs(c.get("y", -99) - pt[1]) <= 2,
           f"point={pt} click exit={r.code if r else None} "
           f"line1={r.line1 if r else None!r} probe={ {k: c.get(k) for k in ('el', 'clicked', 'x', 'y', 'buttons')} }",
@@ -4369,25 +4865,27 @@ def run_checks():
     # 10d hover menus (#7) --------------------------------------------------------------------------------------------
     o = abx("open", BASE + "/hover.html?tag=hover")
     h0 = abx("snapshot")
-    check(ALL_CHECKS[79], o.code == 0 and h0.code == 0 and ref(h0.out, "button", "Products")
+    check("hover: menu items absent before hover", o.code == 0 and h0.code == 0 and ref(h0.out, "button", "Products")
           and not any(n in h0.out for n in ("Laptops", "Settings")), f"open exit={o.code} snapshot exit={h0.code}",
           "#7 fixture: display:none menus")
     r = abx("hover", ref(h0.out, "button", "Products") or "e0")
     h1 = abx("snapshot")
-    check(ALL_CHECKS[80], r.code == 0 and r.line1 == "ok" and not clicks_in(r) and ref(h1.out, "menuitem", "Laptops"),
+    check("hover: no press, CSS :hover menu listed after hover",
+          r.code == 0 and r.line1 == "ok" and not clicks_in(r) and ref(h1.out, "menuitem", "Laptops"),
           f"hover exit={r.code} line1={r.line1!r} presses={clicks_in(r)} Laptops={ref(h1.out, 'menuitem', 'Laptops')}",
           "#7 abx hover")
     r = abx("click", ref(h1.out, "menuitem", "Laptops") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "css-laptops" and c["clicked"] == "css-laptops"])
     c = cl[-1] if cl else {}
-    check(ALL_CHECKS[81], r.code == 0 and c.get("moves", 0) >= 10 and c.get("buttons") == 1,
+    check("hover: click on CSS menu item lands", r.code == 0 and c.get("moves", 0) >= 10 and c.get("buttons") == 1,
           f"click exit={r.code} line1={r.line1!r} probe={c}", "#7 proof: click on a hover-menu item")
     r = abx("hover", ref(h1.out, "button", "Account") or "e0")
     h2 = abx("snapshot")
     r2 = abx("click", ref(h2.out, "menuitem", "Sign out") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r2) if c["el"] == "js-signout" and c["clicked"] == "js-signout"])
     t = abx("text")
-    check(ALL_CHECKS[82], r.code == 0 and not clicks_in(r) and ref(h2.out, "menuitem", "Sign out") and r2.code == 0
+    check("hover: JS mouseenter menu listed after hover and item click lands",
+          r.code == 0 and not clicks_in(r) and ref(h2.out, "menuitem", "Sign out") and r2.code == 0
           and bool(cl) and "chosen: js-signout" in t.out,
           f"hover exit={r.code} click exit={r2.code} line1={r2.line1!r} probe={cl[-1:] if cl else None} "
           f"chosen={'chosen: js-signout' in t.out}", "#7 proof: JS menu")
@@ -4406,25 +4904,27 @@ def run_checks():
                       f"{(page_line('jsdialog.html', 'dlg') or {}).get('fields', {}).get('result')!r}"
 
     r, pl, d = dlg("Alert", "alert closed")
-    check(ALL_CHECKS[87], o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
+    check("dialog: alert closed and reported",
+          o.code == 0 and r.code == 0 and r.line1 == "ok" and pl is not None and r.secs < 12
           and 'dialog: alert "Alert from the probe" -> dismissed' in r.out, d, "Issue #11")
     r, pl, d = dlg("Confirm", "confirm false")
-    check(ALL_CHECKS[88], r.code == 0 and pl is not None and r.secs < 12
+    check("dialog: confirm dismissed by default, text reported", r.code == 0 and pl is not None and r.secs < 12
           and 'dialog: confirm "Delete the probe item?" -> dismissed' in r.out and "--dialog accept" in r.out, d,
           "Issue #11: default dismiss")
     r, pl, d = dlg("Confirm", "confirm true", "--dialog", "accept")
-    check(ALL_CHECKS[89], r.code == 0 and pl is not None and r.secs < 12
+    check("dialog: confirm --dialog accept", r.code == 0 and pl is not None and r.secs < 12
           and 'dialog: confirm "Delete the probe item?" -> accepted' in r.out, d, "Issue #11: --dialog accept")
     r, pl, d = dlg("Prompt", 'prompt "probe default"', "--dialog", "accept")
-    check(ALL_CHECKS[90], r.code == 0 and pl is not None and r.secs < 12
+    check("dialog: prompt --dialog accept returns its default text", r.code == 0 and pl is not None and r.secs < 12
           and 'dialog: prompt "Your name?" -> accepted' in r.out, d, "Issue #11: prompt accept = OK")
-    check(ALL_CHECKS[91], len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
+    check("dialog: open for a human-like time (page-measured >= 500 ms)",
+          len(opened) == 4 and min(opened) >= 500, f"open ms per dialog={opened}",
           "Issue #11: no superhuman dialog answer")
 
     # 10e covered-click errors name the cover and its close ref (#2) -------------------------------------------------
-    def covered(page_name, link_name, label, el_link, el_close, i):
+    def covered(page_name, link_name, label, el_link, el_close, names):
         """Click `link_name` under a cover: the error names `label` and a close ref; that ref closes it; then the link
-        is clicked. Checks ALL_CHECKS[i], [i+1], [i+2]."""
+        is clicked. Reports the three steps under `names`, in that order."""
         o = abx("open", BASE + f"/{page_name}?tag=cover")
         s = abx("snapshot")
         link = ref(s.out, "link", link_name)
@@ -4433,28 +4933,35 @@ def run_checks():
         time.sleep(1.2)
         hits = [c for l in latest_per_page() if l["page"].endswith(page_name) for c in l["x"]["clicks"]
                 if c["el"] == el_link]
-        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and bool(link) and r.code == 1 and bool(m) and not hits,
+        check(names[0], o.code == 0 and s.code == 0 and bool(link) and r.code == 1 and bool(m) and not hits,
               f"open exit={o.code} link={link} click exit={r.code} line1={r.line1!r} link mousedowns={len(hits)}",
               "issue #2: covered by <role> \"<name>\" (close: eN)")
         c = abx("click", m.group(1) if m else "e0")
         s2 = abx("snapshot")
         name = label.split('"')[1]
-        check(ALL_CHECKS[i + 1], c.code == 0 and s2.code == 0 and name not in s2.out
+        check(names[1], c.code == 0 and s2.code == 0 and name not in s2.out
               and bool(wait_for(lambda: [x for x in clicks_in(c) if x["el"] == el_close])),
               f"close exit={c.code} line1={c.line1!r}; {name!r} still in snapshot={name in s2.out}",
               "issue #2: the close ref closes the cover")
         r = abx("click", link or "e0")
         cl = wait_for(lambda: [x for x in clicks_in(r) if x["el"] == el_link])
-        check(ALL_CHECKS[i + 2], r.code == 0 and bool(cl),
+        check(names[2], r.code == 0 and bool(cl),
               f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} out_tail={r.out.strip()[-120:]!r}",
               "issue #2: original click works after closing")
 
-    covered("modal.html", "Book tee times", 'dialog "2027 Links Card"', "booklink", "mclose", 92)
-    covered("ariamodal.html", "Target link", 'dialog "Spring sale"', "salelink", "sclose", 95)
+    covered("modal.html", "Book tee times", 'dialog "2027 Links Card"', "booklink", "mclose",
+            ("cover: error names the backdrop's dialog and its close ref (#2)",
+             "cover: that close ref closes the modal (#2)",
+             "cover: link clickable once the modal is closed (#2)"))
+    covered("ariamodal.html", "Target link", 'dialog "Spring sale"', "salelink", "sclose",
+            ("cover: aria-modal dialog beside a backdrop named with its close ref (#2)",
+             "cover: aria-modal close ref closes it (#2)",
+             "cover: link clickable once the aria-modal dialog is closed (#2)"))
     o = abx("open", BASE + "/cover-penone.html?tag=cover")
     s = abx("snapshot")
     r = abx("click", ref(s.out, "link", "Target link") or "e0")
-    check(ALL_CHECKS[98], o.code == 0 and s.code == 0 and r.code == 1
+    check("cover: pointer-events:none link keeps main's `covered by div`, the open modal is not named (#2 F1)",
+          o.code == 0 and s.code == 0 and r.code == 1
           and r.line1 == "error: not clickable (covered by div)",
           f"open exit={o.code} snapshot exit={s.code} click exit={r.code} line1={r.line1!r}",
           "issue #2 design R0: the hit node holds the target")
@@ -4489,14 +4996,15 @@ def run_checks():
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")
-    check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
+    check("challenge: block page -> exit 3 + handoff message",
+          r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
           f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
     check_challenge_once()
     m = subprocess.run(["uv", "run", "--project", str(ABX), "python", "-c",
                         f"from abx import pace; print(pace.Pacer({str(HOME / 'pacing.json')!r}).multiplier())"],
                        capture_output=True, text=True, env=ENV)
     pngs = list((HOME / "runs").glob("*/*.png")) + list((HOME / "runs").glob("*/*/*.png"))
-    check(ALL_CHECKS[32], m.stdout.strip() == "2.0" and len(pngs) >= 1,
+    check("challenge: multiplier bumped + screenshot", m.stdout.strip() == "2.0" and len(pngs) >= 1,
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
 
@@ -4509,14 +5017,16 @@ def run_checks():
           abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
     prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()
                    if '"pace.localhost"' in ln), key=lambda r_: r_["ts"])
-    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+    check("pacing: back-to-back acts on one site wait (waited_s > 0)",
+          [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
           and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waiting" in c.err for c in pc[1:]),
           f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
     starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
     log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
     downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
     page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
-    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
+    check("pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+          len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
           and page_gap is not None and page_gap >= pace.FLOOR_S,
           f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
     # 11b HTTP 429 backoff (#13) ----------------------------------------------------------------------------------------
@@ -4564,7 +5074,8 @@ def run_checks():
     keys = {"ts", "agent", "command", "args", "domain", "waited_s", "duration_s", "result", "url", "status"}
     n_cmds = sum(1 for c in CMDS if c.code != 2)
     raw = "".join(f.read_text() for f in files)
-    check(ALL_CHECKS[33], bad == 0 and len(rows) >= n_cmds and all(keys <= set(r_) for r_ in rows)
+    check("action log: one JSON line per command, typed text redacted",
+          bad == 0 and len(rows) >= n_cmds and all(keys <= set(r_) for r_ in rows)
           and all(r_.get("agent") == AGENT for r_ in rows) and text not in raw and "x@y.z" not in raw,
           f"rows={len(rows)} cmds={n_cmds} bad={bad} missing keys={[sorted(keys - set(r_)) for r_ in rows if not keys <= set(r_)][:2]} "
           f"typed text present={text in raw or 'x@y.z' in raw}", "Exit codes and logging")
@@ -4605,25 +5116,28 @@ def run_checks():
     time.sleep(1.5)
     L = lines()
     P = latest_per_page()
-    check(ALL_CHECKS[34], bool(L) and all(l.get("webdriver") is False for l in L), f"lines={len(L)}", "A1")
-    check(ALL_CHECKS[35], bool(L) and not any(l.get("cdpNow") or l.get("cdpEver") for l in L),
+    check("probe: webdriver false everywhere",
+          bool(L) and all(l.get("webdriver") is False for l in L), f"lines={len(L)}", "A1")
+    check("probe: no cdpNow/cdpEver", bool(L) and not any(l.get("cdpNow") or l.get("cdpEver") for l in L),
           f"hits={sum(1 for l in L if l.get('cdpNow') or l.get('cdpEver'))}", "B1")
-    check(ALL_CHECKS[36], bool(L) and not any(l.get("untrustedInput") for l in L), "", "C1")
-    check(ALL_CHECKS[37], bool(L) and not any(l.get("globals") for l in L), "", "B2")
-    check(ALL_CHECKS[38], bool(P) and all(l["inputHidden"] == 0 and l["inputUnfocused"] == 0 for l in P),
+    check("probe: no untrusted input", bool(L) and not any(l.get("untrustedInput") for l in L), "", "C1")
+    check("probe: no automation globals", bool(L) and not any(l.get("globals") for l in L), "", "B2")
+    check("probe: no input while hidden/unfocused (B5)",
+          bool(P) and all(l["inputHidden"] == 0 and l["inputUnfocused"] == 0 for l in P),
           f"{[(l['page'], l['inputs'], l['inputHidden'], l['inputUnfocused']) for l in P]}", "B5; focus emulation")
-    check(ALL_CHECKS[39], bool(P) and all(l["x"]["scrollNoWheel"] == 0 for l in P),
+    check("probe: no scroll without wheel (C7/C11)", bool(P) and all(l["x"]["scrollNoWheel"] == 0 for l in P),
           f"{[(l['page'], l['x']['scrollNoWheel'], l['x']['noWheelLog']) for l in P if l['x']['scrollNoWheel']]}",
           "C7/C11")
     allc = [dict(c, page=l["page"]) for l in P for c in l["x"]["clicks"]]
     topc = [c for c in allc if c["page"] != FRAME_PAGE]
-    check(ALL_CHECKS[40], bool(topc) and all(c["moves"] >= 10 for c in topc) and all(c["buttons"] == 1 for c in allc),
+    check("probe: every mousedown preceded by >=10 moves, buttons==1",
+          bool(topc) and all(c["moves"] >= 10 for c in topc) and all(c["buttons"] == 1 for c in allc),
           f"clicks={len(allc)} min moves={min((c['moves'] for c in topc), default=None)} "
           f"moves(events, excl. coalesced)={[c['movesEv'] for c in topc]}", "C2; Integration")
     check("probe: moves before each mousedown inside an iframe (the path enters from the page around it, #187)", True,
           f"{[(c['el'], c['moves'], c['buttons']) for c in allc if c['page'] == FRAME_PAGE]}", "B13; C2 (non-gating)",
           gating=False)
-    check(ALL_CHECKS[41], bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
+    check("probe: never a mousemove at (0,0) (C10)", bool(P) and all(l["x"]["zeroMoves"] == 0 for l in P),
           f"first moves={[l['x']['firstMove'] for l in P]}", "C10")
 
     # issue #16: A4 headless traits, A11 cross-context consistency, B3 stack signatures (control pages excluded)
@@ -4636,14 +5150,18 @@ def run_checks():
                                  ("screen", h.get("screen") in (None, [800, 600])), ("outer", ow < iw or oh <= ih),
                                  ("notif", (h.get("notif"), h.get("notifQuery")) not in
                                   {("default", "prompt"), ("granted", "granted"), ("denied", "denied")})] if bad]
-    check(ALL_CHECKS[46], bool(PG) and not any(a4_bad(l) for l in PG),
+    check("probe: no headless traits (A4): GPU WebGL renderer, screen != 800x600, outer > inner, notifications "
+          "consistent",
+          bool(PG) and not any(a4_bad(l) for l in PG),
           f"bad={[(l['page'], a4_bad(l)) for l in PG if a4_bad(l)]} hw={sorted({json.dumps(l.get('hw')) for l in PG})} "
           f"outer/inner={sorted({(tuple(l['outer']), tuple(l['inner'])) for l in PG})}", "A4 env.headless.traits")
-    check(ALL_CHECKS[47], bool(PG) and all((l.get("ctx") or {}).get("worker") and l["ctx"]["diff"] == [] for l in PG),
+    check("probe: iframe and worker agree with the main frame (A11)",
+          bool(PG) and all((l.get("ctx") or {}).get("worker") and l["ctx"]["diff"] == [] for l in PG),
           f"pages={[(l['page'], l['tag'], (l.get('ctx') or {}).get('diff')) for l in PG]} "
           f"main={(PG[0].get('ctx') or {}).get('main') if PG else None}", "A11 env.tamper.context")
-    check(ALL_CHECKS[49], bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
-                                           for l in PG),
+    check("probe: no foreign stack frames in hooked DOM APIs (B3)",
+          bool(PG) and all((l.get("b3") or {}).get("hooked", 0) >= 10 and l["b3"]["foreign"] == 0
+                           for l in PG),
           f"pages={[(l['page'], l['tag'], l.get('b3')) for l in PG]}", "B3 stack-trace format")
 
     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
