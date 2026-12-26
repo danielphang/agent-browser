@@ -125,6 +125,8 @@ Running `codemod.py` on a branch after it merges main would bake in that merge's
   of main 5aee27ca was made in this round.
 - The coder fix wave (rf1) ran no integration run. It changed only the two name tests, and `stealth-check/` is
   unchanged since the r1 verifier's runs (`rf1-coder/tests-diff.txt`).
+- The review fix wave (rvf1) ran no integration run. It changed the PR body, `REPORT.md` and its own evidence
+  folder, and no line in `abx/` or `stealth-check/` (`rvf1-coder/tests-diff.txt`).
 
 ## Decisions made without the user
 
@@ -194,6 +196,30 @@ main 5aee27ca, V374-1 on main: a second check() call for ALL_CHECKS[4] ('snapsho
   new name: [('merge proof: X', 1), ('merge proof: Y', 1)]`, `name tests on the merged tree: pytest exit 0`).
 - Nit: a `check()` call removed while its name stays in an unrelated tuple passes both name tests. Main has no name
   test, so the same removal passes there too.
+
+## Review round 1
+
+The r1 reviewer read the diff at cf371bcb and found nothing blocking (`r1-review/verdict.json`). The unit suite
+passed (`r1-review/unit.txt`: `1211 passed`).
+
+- One should-fix finding (R374-1). The PR body still said the fix wave's name-test edits await the next ruling
+  (blocking finding C374-3), and the r2 verifier had already ruled them accepted.
+- Two nits. The launch-failure loop builds the set of reported names that `fail_unreported()` also builds (R374-2),
+  and the two name tests each write out the call-site rule (R374-3).
+
+## Coder fix wave (rvf1)
+
+The rvf1 coder corrected the PR body's Blast Radius section. It now says verifier rulings in `DECISIONS.md` accept
+both test changes (`rvf1-coder/repro-after.txt`):
+
+```
+$ grep -n "C374-3\|await the next ruling" pr-body-after.txt
+exit 1 (1 = no match)
+```
+
+The ten open issue PRs that section names each still add `check(ALL_CHECKS[N], …)` lines
+(`rvf1-coder/open-branches.txt`). No code or test changed, and the unit suite passed (`rvf1-coder/unit.txt`:
+`1211 passed`).
 
 ## Gates
 
@@ -283,3 +309,28 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "f
 
 Nits:
 - **V374-R2-1** Any tuple element counts as a call site, so a check() call removed while its name stays in an unrelated tuple passes both name tests. Main has no name test, so the same removal passes main's unit suite too, and the run-time #270 guard reports the name as not reported. Not worse than main. The rf1 coder's C374-4 records the same limit. — guard-mutations.txt: "probe: check('text') call removed, 'text' left only in an unrelated tuple (silent gap expected): pytest exit 0"
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at cf371bcb (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `r1-review/unit.txt` |
+
+Findings:
+- **R374-1** (should-fix) The PR body still says the fix wave's name-test edits 'await the next ruling (blocking finding C374-3)'. The r2 verifier ruled them accepted (DECISIONS.md:5325 'Ruling: the #374 fix wave's changed lines in the two name tests'), and REPORT.md already says so. A gatekeeper or user reading the PR sees an open blocking finding that is closed. — pr-body.txt line 24: "accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3)." (head cf371bcb); DECISIONS.md:5325
+
+Nits:
+- **R374-2** The launch-failure loop recomputes `reported = {name for _, name, *_ in RESULTS}` and filters ALL_CHECKS by it, the same set fail_unreported() builds at line 111. Two copies of 'which names are still unreported' can drift. — t_abx.py:111 `reported = {name for _, name, *_ in RESULTS}`; t_abx.py:4336-4337 `reported = {name for _, name, *_ in RESULTS}` / `for name in (n for n in ALL_CHECKS if n not in reported):`
+- **R374-3** The definition of a call site (check()'s first argument, or any tuple element) and the ALL_CHECKS lookup are written twice, in two files, with different expressions. A later edit to one (for example letting list elements count) leaves the other test on the old rule. — test_it_check_ids.py:14-15 and test_it_check_names.py:20-21 hold the same `sites = [n.args[0] for n in ast.walk(...) if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "check" and n.args] + [e for n in ast.walk(...) if isinstance(n, ast.Tuple) for e in n.elts]`
+
+### rvf1-coder — coder round 1
+
+gate: `{"gate": "pass", "stage": "06-fix-wave", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py and the main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at a171da6c, which this wave leaves unchanged outside evidence/ (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+| tests-untouched: since tests commit f168c5a9 the branch has no merge commit, and its test changes are bd886d55 (t_abx.py, ruled by the r1 verifier) and 71561819 (the two name tests, ruled by the r2 verifier); this wave changes no line in abx/tests or stealth-check/t_abx.py | pass | `rvf1-coder/tests-diff.txt` |
+| integration t_abx.py and the main-vs-branch regression run | not-exercised | the brief assigns the t_abx.py run to the verifier after this wave; this wave changes only the PR body, REPORT.md and this folder (tests-diff.txt: empty diff for abx/tests and stealth-check/t_abx.py; abx/abx untouched) |
