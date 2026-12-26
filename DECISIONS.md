@@ -5571,3 +5571,24 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   PR body in every case. A fresh coder, verifier and reviewer round for them would re-check text the gatekeeper
   verifies mechanically.
 - **Undo.** Revert the gatekeeper commit; the product and test code are unchanged by it.
+
+## The type-unicode integration check passes its name as text (2026-12-26, #279, burn-down loop 6, c2 coder)
+- **What.** The integration check for characters newer than Python's tables (#279) in `stealth-check/t_abx.py` now
+  passes its name as text: `check("type: emoji and symbols newer than Python's Unicode tables land as trusted
+  insertText, keydowns with no key (#279)", …)` (commit fc72c226). It read `ALL_CHECKS[186]` before. The merge of
+  `origin/main` (6fc603a9, main at c47404ed) keeps main's `ALL_CHECKS` names in their places and appends this
+  check's name after main's last one, at index 305, so no index that main's checks read moves. A new unit test,
+  `abx/tests/test_it_check_sites.py`, counts a name read by index and a name passed as text as one call site each,
+  and fails when one name has two.
+- **Why.** Main gives `ALL_CHECKS[186]` to the challenge-title check (#280)
+  (`evidence/issues/279-type-unknown-unicode/gk-loop5/index-collision.txt`). The loop-6 brief says the change that
+  looks checks up by name (#374) has merged. On main at c47404ed it has not: its PR (#480) is open, and main's calls
+  still read by index. `check()` on main already takes the name as text, so the call works on main as it is and
+  under that PR's convention. With the name left in its old place, ahead of main's names, main's `ALL_CHECKS[186]`
+  read would report this check's name too. `test_it_check_ids.py` passes that tree, and the new test fails it
+  (`evidence/issues/279-type-unknown-unicode/c2-coder/red-naive-merge.txt`). Once the by-name PR merges, its
+  `test_it_check_ids.py` also counts names passed as text and covers the new test.
+- **Tests.** Two test changes wait for this round's verifier to rule: the changed `check()` line (fc72c226) and the
+  `ALL_CHECKS` conflict resolution in the merge (`evidence/issues/279-type-unknown-unicode/c2-coder/tests-untouched.txt`).
+  The new test file adds lines only.
+- **Undo.** Revert the two commits and change the call back to an index read, `ALL_CHECKS[305]` on main at c47404ed.
