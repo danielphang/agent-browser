@@ -1,0 +1,22 @@
+[excerpt: 20 of 191 lines; full file: issues/460-remove-named-profiles/r1-verifier/repro.txt in the raw evidence folder, or that name plus .0bf6812ec11f (see slim.py); sha256 0bf6812ec11f05edccad01449a365f11bd695ff2d703d87dd1b4deaeff0ab941]
+$ python3 r1-verifier/repro.py <scratch> <main abx at 6ce90c93> <branch abx at c30e043b> stealth-check/www
+scratch=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r
+launch 9340: exit=0 ['ok', 'url=http://127.0.0.1:8790/fields.html title=fields']; pid 71947; --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/other in its command line: True
+launch 9341: exit=0 ['ok', 'url=http://127.0.0.1:8790/fields.html title=fields']; pid 72013; --user-data-dir=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/.agent-chrome in its command line: True
+chrome.user_data_dir(9340) x20: median 42.9 ms, max 45.3 ms, result /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/other
+[… 171 lines cut …]
+  stdout: ok
+  stdout: warning: the Chrome on port 9343 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+  stdout: … truncated (1 more lines; use --max)
+  agent state files: ['main.json']; listener on 9342: none
+
+[branch] 10b forwarder, ABX_PORT + ABX_PROFILE=Chrome B's own dir
+$ ABX_PORT='9343' ABX_PROFILE='/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/.agent-chrome' abx snapshot --max 8
+exit=0 seconds=0.11
+  stdout: ok
+  stdout: warning: the Chrome on port 9343 runs profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/Library/Application Support/Google/Chrome, not /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v460/r/fakehome/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE
+  stdout: … truncated (1 more lines; use --max)
+  agent state files: ['main.json']; listener on 9342: none
+
+after cleanup: listeners on 9340, 9341, 8790: none, none, none
+exit=0

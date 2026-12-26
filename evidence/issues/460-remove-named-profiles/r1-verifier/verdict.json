@@ -1,0 +1,91 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 460, 238, 239, 241; gh pr view 488",
+    "git diff origin/main...HEAD (cli.py, README.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, DECISIONS.md) and the tests diff df4343d2..HEAD",
+    "abx/abx/cli.py (parser, profile_settings, Run.__init__, Run.main, check_profile, main), abx/abx/chrome.py (chrome_pid, parse_user_data_dir, user_data_dir, launch, ensure)",
+    "stealth-check/t_profiles.py at 6ce90c93; stealth-check/t_abx.py ENV",
+    "r1-coder: verdict.json, port_alone.py, port-alone.txt, REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at c30e043b, -n 12: 1178 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at c30e043b (CDP 9335, web 8771, screen locked, load 5.74): SUMMARY 302 PASS, 0 FAIL, 20 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; t_abx.py records 20 NOT EXERCISED lines"
+    },
+    {
+      "name": "tests-untouched diff df4343d2..HEAD (no merge commits): removed and changed test lines only in bd465fe5, each ruled accepted in DECISIONS.md ('Ruling: the #460 removed and changed test lines')",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, ABX_PORT alone: Chrome A on 9340 runs <scratch>/other; main prints no warning, the branch prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome` on snapshot and on `open` of the local page (cases 1, 1b)",
+      "result": "pass",
+      "evidence": "repro.txt"
+    },
+    {
+      "name": "issue proof, named routes gone: `abx --profile x snapshot` exits 2 (argparse invalid choice) where main ran it as agent x; ABX_PROFILE_NAME=x with a profiles.json is ignored (exit 0, agent main) where main exited 2, and an audit hook records profiles.json opened `never` on the branch and once on main (cases 5, 5b, 6)",
+      "result": "pass",
+      "evidence": "repro.txt"
+    },
+    {
+      "name": "issue proof, docs and code: no line in README.md, DESIGN-abx.md, TELLS.md, skills/ or abx/abx/ names --profile, ABX_PROFILE_NAME, profiles.json, named profiles or any_profile (rg exit 1; 19 lines on main)",
+      "result": "pass",
+      "evidence": "no-named-grep.txt"
+    },
+    {
+      "name": "issue proof, kept checks end to end: everyday data dir, non-numeric ABX_PORT and empty ABX_PROFILE exit 2 on both builds with nothing started on 9342; a matching ABX_PROFILE prints no warning and another one prints the warning on both builds (cases 2, 3, 4, 7, 8, 9)",
+      "result": "pass",
+      "evidence": "repro.txt"
+    },
+    {
+      "name": "main-vs-branch regression run of the same 13 cases on throwaway Chromes and the local probe page: every case gives the same exit code and lines on both builds except the intended ones (1, 1b, 5, 6, 9's message, the warning hint without `/ profiles.json` in 4 and 10b) and case 10 (finding V460-1); the branch is at most 0.06 s slower per case",
+      "result": "fail",
+      "evidence": "repro.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V460-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better on the same reproduction)",
+      "location": "abx/abx/cli.py:271-276 (check_profile now runs for ABX_PORT alone) with abx/abx/chrome.py:47-62 (parse_user_data_dir reads any listener as Chrome)",
+      "claim": "When the program listening on ABX_PORT is not Chrome (an ssh -L tunnel, socat, a container port forward, all ways to reach a Chrome started elsewhere), chrome.user_data_dir reads that program's command line, finds no --user-data-dir and returns the everyday Chrome's data dir. With ABX_PORT alone the branch now prints `warning: the Chrome on port 9343 runs profile ~/Library/Application Support/Google/Chrome, not ~/.agent-chrome` on every command, even when the Chrome behind the forwarder runs ~/.agent-chrome; main printed nothing. The line is false, it names the user's everyday Chrome, and SKILL.md tells the agent to stop on it. No setting silences it on the branch: ABX_PROFILE set to the Chrome's real dir warns the same way (pre-existing on main, case 10b), and ABX_PORT alone was the one route that did not.",
+      "evidence": "repro.txt cases [main] 10 (exit 0, `ok`, no warning) and [branch] 10 (line 2 `warning: the Chrome on port 9343 runs profile <scratch>/fakehome/Library/Application Support/Google/Chrome, not <scratch>/fakehome/.agent-chrome`), Chrome B's command line holds --user-data-dir=<scratch>/fakehome/.agent-chrome (launch 9341 line); tunnel-unit.txt (ssh -L command line: [] on main, the warning on the branch)",
+      "reproduced": true,
+      "fix": "In chrome.user_data_dir, return None (profile unknown, no warning) when the listening process is not a Chrome browser process, e.g. its command line's executable is not a Chrome binary; keep 'no --user-data-dir means the default dir' for a real Chrome (a Chrome with remote debugging turned on from chrome://inspect has neither flag and does run the everyday profile). Add a unit test: chrome_pid -> a pid whose command line is `ssh -N -L 9343:127.0.0.1:9222 host`, ABX_PORT=9343 alone and with ABX_PROFILE, check_profile adds no line."
+    },
+    {
+      "id": "V460-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_download.py:108, test_hung_page.py:72, test_leave_site.py:84, test_new_tab_loading.py:126, test_slow_page.py:115, test_tab_closes.py:96",
+      "claim": "`for name in (\"ABX_PROFILE\",): monkeypatch.delenv(name, raising=False)` loops over a one-element tuple; `monkeypatch.delenv(\"ABX_PROFILE\", raising=False)` says the same in one line.",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "id": "V460-3",
+      "severity": "nit",
+      "lens": "cost",
+      "location": "abx/abx/cli.py:273",
+      "claim": "Commands with ABX_PORT alone now pay chrome.user_data_dir (lsof + ps) each time: median 43 ms of 20 calls with a Chrome on the port, 42 ms with none (one machine, load about 6). Inside the 10 s bound; the same cost every ABX_PROFILE command already pays.",
+      "evidence": "repro.txt (chrome.user_data_dir x20 lines)"
+    }
+  ],
+  "summary": "Unit 1178 passed, integration 302 PASS 0 FAIL (20 focus checks not exercised, screen locked), tests diff ruled accepted in DECISIONS.md. The Done-when holds end to end against main: ABX_PORT alone now warns about a Chrome on another profile, --profile is a usage error, ABX_PROFILE_NAME and profiles.json are never read (audit hook), and the kept checks behave as on main. One blocking regression (V460-1): with ABX_PORT alone pointed at a forwarder to a Chrome, the branch prints a false warning naming the everyday Chrome where main printed nothing, and no setting silences it; the cause is chrome.user_data_dir treating any listener as Chrome."
+}

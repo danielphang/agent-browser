@@ -5481,3 +5481,25 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   They need the verifier's ruling (r1).
 - **Evidence.** `evidence/issues/460-remove-named-profiles/r1-coder/`.
 - **Undo.** Revert the squash commit.
+
+## Ruling: the #460 removed and changed test lines (2026-12-26, #460, burn-down loop 6, r1 verifier)
+- **What.** The tests commit df4343d2 only adds lines. The fix commit bd465fe5 is the only later commit that touches
+  tests (c30e043b is evidence only, and the branch has no merge commit;
+  `evidence/issues/460-remove-named-profiles/r1-verifier/tests-diff.txt`). It deletes `stealth-check/t_profiles.py`
+  and, in `abx/tests/test_profiles.py`, the `registry` helper and the 12 tests whose every case sets a named
+  profile; it drops the named case of three parametrized tests (non-numeric port, relative dir, empty dir), deletes `test_mismatch_prints_a_warning` and `test_abx_port_alone_means_whatever_chrome_is_on_that_port`,
+  and renames `test_no_name_keeps_the_defaults`. It removes `ABX_PROFILE_NAME` from the environment clearing of ten
+  fixtures, drops `t_profiles.py` from `test_it_scripts.py` (and renames its docs test), and shortens one fixture
+  docstring in `test_challenge_count.py`. The `chrome.user_data_dir` stubs in eleven fixtures are added lines.
+- **Ruling: accepted.** Each deleted test or case asserts only `--profile`, `ABX_PROFILE_NAME` or `profiles.json`,
+  which the issue removes, and the issue lists `t_profiles.py` for removal. Kept behaviour keeps a test: the warning
+  with `ABX_PROFILE` and `ABX_PORT` (the issue's required rewrite of `test_mismatch_prints_a_warning`) and with
+  `ABX_PORT` alone are the two cases of `test_a_chrome_with_another_profile_on_the_port_prints_the_warning`, which
+  asserts the whole line where the old test asserted three substrings; the exit 2 before Chrome is touched moved to
+  `test_the_everyday_chrome_dir_exits_2_before_chrome_is_touched`; the non-numeric, relative-dir and empty-dir tests
+  keep their `ABX_PORT`/`ABX_PROFILE` cases. `test_abx_port_alone_means_whatever_chrome_is_on_that_port` asserts the
+  exemption the issue deletes. The environment-clearing lines name a variable no code reads. The kept checks of the
+  deleted `t_profiles.py` (the warning from a real Chrome's `ps` line, the everyday-dir refusal with no Chrome
+  started) ran end to end on throwaway Chromes, main against the branch (`r1-verifier/repro.txt`, cases 1, 4, 7).
+  Unit suite at c30e043b: 1178 passed (`r1-verifier/unit.txt`).
+- **Undo.** Revert the squash commit.

@@ -1,0 +1,22 @@
+[excerpt: 20 of 588 lines; full file: issues/460-remove-named-profiles/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .ee3e5cf89540 (see slim.py); sha256 ee3e5cf89540301e21a75af89fd7402ac23bfa7df7b68984ab06c74ae6d666a3]
+$ git log -p --first-parent --no-merges df4343d2..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/t_profiles.py
+commit bd465fe54d7211658aec7939972a071c96242afe
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 06:11:00 2026 -0800
+
+[… 568 lines cut …]
+-        for sig in ("-TERM", "-9"):
+-            subprocess.run(["pkill", sig, "-f", f"user-data-dir={RUN}"], capture_output=True)
+-            time.sleep(1)
+-        srv.terminate()
+-        if args.out:
+-            Path(args.out).mkdir(parents=True, exist_ok=True)
+-            for f in ("transcript.txt", "probe.jsonl", "home/profiles.json"):
+-                if (RUN / f).exists():
+-                    shutil.copy(RUN / f, Path(args.out) / Path(f).name)
+-    print(f"{sum(RESULTS)}/{len(RESULTS)} passed; run dir {RUN}")
+-    return 0 if RESULTS and all(RESULTS) else 1
+-
+-
+-if __name__ == "__main__":
+-    sys.exit(main())
