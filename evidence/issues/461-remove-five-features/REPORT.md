@@ -70,6 +70,24 @@ The four `removed` rows are `forward`, `tabs`, `wait --url` and `wait --ref --va
 branch. The `usage-text` row is `wait --ref` with no `--state`: exit 2 in both, and the branch's message no longer
 lists `--url` and `--value`. The 2.74 s is `wait --gone` on spinner.html, whose overlay lasts a random 3 to 8 s.
 
+The r1 verifier wrote its own script (`r1-verifier/vregress.py`) and ran 70 commands, main e6012517 against the branch
+at 274d706c (`r1-verifier/regression-compare.txt`):
+
+```
+action rows: 58 of 58 the same once times and refs are masked; main's rows left unpaired: 0
+SUMMARY: 70 commands; same 52, differ 18; branch slower than main by at most 0.93 s (wait-state: abx wait --ref e147 --state expanded | wait --ref e161 --state expanded)
+```
+
+The 18 that differ are 5 snapshots that lose the `sorted …` mark, the 4 removed commands, 8 usage or help texts that
+no longer list the removed options, and one `text` after `back` to hist-b.html. That page came from Chrome's
+back/forward cache on main and loaded again on the branch. Five alternating trials (`r1-verifier/bfcache-trials.txt`)
+show both outcomes on both builds:
+
+```
+trial 0 main   back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: back_forward']
+trial 0 branch back exit=0 ['url=http://127.0.0.1:8790/hist-b.html title=History B'] ['navigation type: navigate (restored from the back/forward cache)']
+```
+
 ### Integration
 
 `stealth-check/t_abx.py` on the fix, screen locked (`r1-coder/integration.txt`):
@@ -81,6 +99,30 @@ SUMMARY: 300 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0
 Main's last full run (#456, r2-verifier, 1fffd083) reported `308 PASS, 0 FAIL, 23 not exercised`. The names that
 differ between the two runs are the nine removed checks, the two new-tab focus lines of `check_tabs` and the seven
 renamed checks, which pass.
+
+The r1 verifier's run at 274d706c (`r1-verifier/integration.txt`) gave `SUMMARY: 299 PASS, 1 FAIL, 20 not exercised,
+1555 INFO; exit 1`. The one FAIL is a strip check (#182) that no line of the diff touches:
+
+```
+FAIL strip: `Dec 25`, past the viewport's right edge, is clicked after a sideways wheel: … exits open/snapshot/click=0/0/1 line1='error: not clickable (covered by div)' picked='8' wheel dx 470 -> 1940, dy 0 -> -695 mousedowns=[]
+```
+
+Run 3 more times with `t_abx.py --only check_strip`, it passed each time (`r1-verifier/strip-repeat-1.txt` to
+`-3.txt`: `SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0`). By the flake rule that is a flake, filed as
+#487.
+
+### Merged with main
+
+The gatekeeper merged origin/main (e6012517) into the branch. `DECISIONS.md` and the end of `ALL_CHECKS` in
+`stealth-check/t_abx.py` conflicted, and the resolution keeps both sides. Main's two new checks call `check()` with their names as
+text, so no index moves. `git show --remerge-diff` on the merge shows only the conflict markers removed from
+`t_abx.py`, so the resolution removes and changes no test line. The full unit suite on the merge
+(`rebased-tests.txt`):
+
+```
+1195 passed in 47.73s
+exit=0
+```
 
 ### The rewritten form check still guards `HOLDER_JS`
 
@@ -103,7 +145,9 @@ asserted that each of the 275 constant-index call sites reads its old name or it
 
 The tests commit (ddbb02dc) only adds lines. The fix commit (e45bd795) deletes and changes the lines below
 (`r1-coder/tests-diff.txt`). "Removed behaviour" means the test or check covers only a command, option or output that
-this PR removes. These lines need the r1 verifier's ruling in `DECISIONS.md`.
+this PR removes. The r1 verifier ruled every one of them accepted in `DECISIONS.md` ("Ruling: the #461 removed and
+changed test lines"). No commit after e45bd795 touches `abx/tests` or `t_abx.py` except the merge of main, whose
+resolution only keeps both sides.
 
 ### Unit tests (`abx/tests`)
 
@@ -165,12 +209,27 @@ already closed. The removal also makes these findings of closed follow-ups moot:
 ## Unproven or not exercised
 
 - The 20 focus and frontmost checks of the integration run: the screen was locked (`r1-coder/screen-state.txt`).
-- The deleted and changed test lines await the r1 verifier's ruling.
+- No integration run on the merged code. The last full run is the r1 verifier's at 274d706c, before the merge of
+  main's #475 checks; those two checks have their own follow-up (#485).
 
 ## Nits
 
 - `test_wait_gone_url.py`'s fake page text still ends in "Sort by price", and its log-row test's docstring still
   names a null `url` (C461-1). Both describe main's page; the assertions do not depend on them.
+- No check or test loads `table.html` with `?sort=` any more, so its handler at `stealth-check/www/table.html:57` and
+  `:121` is dead fixture code (V461-1).
+- The r1 reviewer found that this report and the PR body still called the test-line ruling pending (R461-1). Both now
+  point at the ruling in `DECISIONS.md`.
+
+## Deferred
+
+Nothing. No `should-fix` finding is open, and the only `not-exercised` items are the focus checks the locked screen
+forced.
+
+## Gates
+
+`r1-gatekeeper/gates.txt`: `gate.py` gives `pass` (exit 0) for the r1 coder, verifier and reviewer verdicts, with no
+blocking or should-fix finding and no failed check.
 
 ## Checks by round
 
@@ -212,3 +271,16 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "f
 
 Nits:
 - **V461-1** No check or test loads table.html with `?sort=` any more: the form check that used `&sort=points` now reads the row range. The parameter's handler is dead fixture code the issue's 'prefer deletions' would remove. — rg -n 'sort=' stealth-check/t_abx.py abx/tests/ finds only the two `wait --url sort=price` usage cases in test_removed_commands.py
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at HEAD 5c585a22: cd abx && uv run pytest -q -n 12 gives 1189 passed, exit 0 | pass | `r1-review/unit.txt` |
+| no shipped doc, abx module or t_abx.py line names a removed command, option or the sorted mark (grep exits 1) | pass | `r1-review/leftovers.txt` |
+| ALL_CHECKS: against the base 8cd9cdc3, only the removed, moved (drag) and rewritten names change index; every other index reads the same name | pass | `r1-review/all-checks-index.txt` |
+
+Nits:
+- **R461-1** REPORT.md and the PR body still say the deleted and changed test lines await the r1 verifier's ruling, and list it under 'Unproven or not exercised'. The ruling is in DECISIONS.md:5372 ('Ruling: the #461 removed and changed test lines ... accepted'). A reader of the report sees an open gate that is closed. — leftovers.txt (grep of REPORT.md and DECISIONS.md)
