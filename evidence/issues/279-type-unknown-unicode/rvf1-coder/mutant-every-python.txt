@@ -1,13 +1,10 @@
+[excerpt: 41 of 79 lines; full file: issues/279-type-unknown-unicode/rvf1-coder/mutant-every-python.txt in the raw evidence folder, or that name plus .b727b88e403e (see slim.py); sha256 b727b88e403ef6a3a334592f2d04432cabddd065ff13a3735d11554d47cf4226]
 # rvf1 coder: does the new noncharacter test catch a revert of the fix on every Python?
 # scratch copies of the fix-wave abx/ (worktree untouched): branch as is, mutant with key_for_char predicate put back to main (r1-review/mutant-drift.txt did the same)
 $ diff branch/abx/human.py mutant/abx/human.py
 132c132
 <     if len(ch) != 1 or unicodedata.category(ch) in ("Cc", "Cf", "Cs", "Co", "Zl", "Zp"):
----
->     if len(ch) != 1 or not (ch.isprintable() or unicodedata.category(ch) == "Zs"):
-===== mutant, --python 3.11 (isolated env)
-3.11.15 unicodedata 14.0.0 {'0x1fae9': 'Cn', '0x1fadf': 'Cn', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
-$ uv run --isolated --python 3.11 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k "noncharacter or newer_than_python" -rA
+[… 5 lines cut …]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
@@ -16,22 +13,9 @@ FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
 FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
 FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
 7 failed, 123 deselected in 0.13s
-exit=1
-===== branch, --python 3.11 (isolated env)
-3.11.15 unicodedata 14.0.0 {'0x1fae9': 'Cn', '0x1fadf': 'Cn', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
-$ uv run --isolated --python 3.11 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k "noncharacter or newer_than_python" -rA
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
-PASSED tests/test_human.py::test_cli_accepts_emoji_newer_than_python
-PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
-PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+[… 11 lines cut …]
 7 passed, 123 deselected in 0.06s
-exit=0
-===== mutant, --python 3.13 (isolated env)
-3.13.13 unicodedata 15.1.0 {'0x1fae9': 'Cn', '0x1fadf': 'Cn', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
-$ uv run --isolated --python 3.13 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k "noncharacter or newer_than_python" -rA
+[… 4 lines cut …]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
@@ -40,25 +24,9 @@ FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
 FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
 FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
 7 failed, 123 deselected in 0.14s
-exit=1
-===== branch, --python 3.13 (isolated env)
-3.13.13 unicodedata 15.1.0 {'0x1fae9': 'Cn', '0x1fadf': 'Cn', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
-$ uv run --isolated --python 3.13 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k "noncharacter or newer_than_python" -rA
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
-PASSED tests/test_human.py::test_cli_accepts_emoji_newer_than_python
-PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
-PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+[… 11 lines cut …]
 7 passed, 123 deselected in 0.07s
-exit=0
-===== mutant, --python 3.14 (isolated env)
-3.14.5 unicodedata 16.0.0 {'0x1fae9': 'So', '0x1fadf': 'So', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
-$ uv run --isolated --python 3.14 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k "noncharacter or newer_than_python" -rA
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
-PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
-PASSED tests/test_human.py::test_cli_accepts_emoji_newer_than_python
+[… 7 lines cut …]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
 FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
 FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
