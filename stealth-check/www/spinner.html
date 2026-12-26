@@ -11,7 +11,6 @@ body{margin:16px;font-family:-apple-system,sans-serif}
 <button type=button id=search>Search</button>
 <div id=overlay role=status hidden>Searching…</div>
 <section id=results hidden>
-  <p><a href="?sort=price" id=sort>Sort by price</a></p>
   <ul><li>SFO to JFK, 8:05 AM, $289</li><li>SFO to JFK, 11:40 AM, $214</li><li>SFO to JFK, 6:15 PM, $342</li></ul>
 </section>
 <p>Log:</p>
@@ -28,16 +27,6 @@ $('search').addEventListener('click', () => {
     $('results').hidden = false;
     log('overlay removed');
   }, 3000 + Math.random() * 5000);
-});
-$('sort').addEventListener('click', ev => {
-  ev.preventDefault();
-  log('sort clicked');
-  setTimeout(() => {
-    const q = new URLSearchParams(location.search);
-    q.set('sort', 'price');
-    history.pushState(null, '', '?' + q);
-    log('url changed');
-  }, 4000);
 });
 </script>
 <script src=probe.js></script>

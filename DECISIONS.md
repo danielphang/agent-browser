@@ -5377,3 +5377,62 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `rebased-tests.txt`, `REPORT.md` ("Deferred").
 - **Undo.** Revert the squash commit of the PR (#484), or fix the check that fails in the live run under the follow-up
   issue (#485).
+
+## #461: `forward`, `tabs`, `wait --url`, `wait --ref --value` and the `sorted` mark are removed (2026-12-26, burn-down loop 6, r1 coder)
+- **What.** abx no longer has the `forward` and `tabs` commands, the `wait --url` and `wait --ref --value` options, or
+  the `sorted <value>` state that `snapshot` printed on a sorted column or row header. Each is now an argparse usage
+  error (exit 2). In `abx/abx/cli.py`, `cmd_tabs` and `cmd_forward` go, and `step_history` becomes `cmd_back` with
+  `previous_entry`. `cmd_wait` loses its url and value branches, and `Tab.location` loses the `wait` parameter that
+  only the url branch passed. In `abx/abx/page.py`, `has_value`, `HEADERS`, `SORTS`, `Tab.sorts` and the `sort` carry
+  in `format_snapshot` go. The skill text, the `--help` lines, the README rows, the `DESIGN-abx.md` entries and the
+  `aria-sort` clause of TELLS B13 go with them; `abx/tests/CONTRACT.md` has no entry for any of the five. Kept:
+  `wait --gone`, `wait --ref --state`, `drag`, `type --settle`, and the grid row range with `HOLDER_JS`, `_holder`
+  and `_attrs`.
+- **Why.** The issue's reason: loop 5 added these for needs nobody had met on a real site. The usage log
+  (`~/.abx/runs`) holds 54 real commands, all from before loop 5, and `back` itself has 0 uses. Each has a second
+  route to the same result, and each costs skill words that every agent reads. Two independent reviewers
+  (2026-12-22) agreed on the removals, and the owner accepted them on 2026-12-25.
+- **Decisions made without the user.**
+  - In `stealth-check/t_abx.py`, the nine slots that the removed checks free in `ALL_CHECKS` take the nine names
+    that ended the list (the drag checks, #347). Only those nine call sites change index; every other name keeps its
+    index. A renumbering of every later name would touch about 80 call sites that the check-by-name change (#374,
+    PR #480) also rewrites. An open PR that appends names would then merge without a conflict and report under
+    shifted names. With the list's end moved, it conflicts there. `r1-coder/relist.py` made the move and asserted
+    that each of the 275 constant-index call sites reads the same name as before, or the rewritten check's new name.
+  - Two #353 checks stay, rewritten. The rows check (Points values after one and two clicks on the header) proves
+    the route the issue names in place of the mark: read the first rows with `text`. The form check proved that
+    `HOLDER_JS` climbs out of a `<form>` whose controls shadow `parentNode` and `shadowRoot`; it now reads the row
+    range. For that, `table.html?form=` makes the Season scoring table set `aria-rowcount`, so the row-count read
+    climbs out of the form to the Players grid. Only the check of the mark itself goes.
+  - The tabs-journey chain check reads each click's `url=` line where it read `abx tabs`'s `(current)` marker.
+  - The pages only removed checks loaded go: `hist-a.html` to `hist-c.html`, `tabs2.html` and `tabs3.html`.
+    `tabs.html` loses the link that started the tab chain (#350), and `spinner.html` its Sort by price link and
+    pushState, which only `wait --url` used.
+- **Tests.** The tests commit (ddbb02dc) adds `abx/tests/test_removed_commands.py` and moves the `back` case of
+  `test_forward.py` to `test_back_close.py`. The fix commit after it deletes and changes test lines in
+  `abx/tests/test_forward.py`, `test_tabs.py`, `test_wait_gone_url.py`, `test_wait_state.py`, `test_snapshot.py` and
+  `stealth-check/t_abx.py`, each listed with its reason under "Deleted and changed tests" in
+  `evidence/issues/461-remove-five-features/REPORT.md`. They need the r1 verifier's ruling.
+- **Evidence.** `evidence/issues/461-remove-five-features/r1-coder/`.
+- **Undo.** Revert the squash commit.
+
+## Ruling: the #461 removed and changed test lines (2026-12-26, #461, burn-down loop 6, r1 verifier)
+- **What.** The tests commit ddbb02dc only adds lines (`test_removed_commands.py`, and the `back` case moved into
+  `test_back_close.py`). The fix commit e45bd795 deletes `abx/tests/test_forward.py` and `abx/tests/ax_table.json`,
+  deletes the #350 tests of `test_tabs.py` (its #34 and #146 tests stay unchanged), the #353 block of
+  `test_snapshot.py`, the `--url` tests of `test_wait_gone_url.py` and the `--value` tests of `test_wait_state.py`;
+  it drops the `--url` and `--value` cases of four parametrized tests, the `sorts` stub of one fake tab, and the
+  matching docstring words. In `stealth-check/t_abx.py` it deletes `check_forward`, `check_tabs` and nine
+  `ALL_CHECKS` names, and rewrites seven checks. The branch has no merge commit, and the commit after e45bd795
+  (274d706c) touches evidence only (`evidence/issues/461-remove-five-features/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Each deleted test or check asserts only a command, option or output the issue removes, and
+  each removed option is now a usage error that `test_removed_commands.py` asserts (exit 2, argparse's own message).
+  The dropped parametrized cases still exit 2 on the branch. The one `back` case in `test_forward.py` moved
+  unchanged in substance to `test_back_close.py` before the file went. The rewritten checks keep their kept-behaviour
+  conditions: the `--gone` and `--state` halves are unchanged; the tabs-journey check reads each click's `url=` line
+  where it read `abx tabs`; the form check reads the row range, and a `HOLDER_JS` mutant still fails it
+  (`r1-coder/mutant-form-check.txt`). An independent pairing of every `ALL_CHECKS[n]` call site before and after
+  the fix commit finds 283 that read the same text and 3 that read a rewritten name, with nothing else moved
+  (`r1-verifier/check-ids.txt`). The full integration run at 274d706c passes every check except one strip check
+  that then passes 3 of 3 repeats (`r1-verifier/integration.txt`, `r1-verifier/strip-repeat-{1,2,3}.txt`).
+- **Undo.** Revert the squash commit.

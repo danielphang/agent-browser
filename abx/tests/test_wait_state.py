@@ -1,10 +1,9 @@
 """#349: `wait --ref REF --state STATE` waits until the ref's node is in STATE as `snapshot` prints its states (enabled,
-disabled, expanded, collapsed, checked, unchecked); `wait --ref REF --value TEXT` until the node's value holds TEXT.
-The ref is checked as an act checks it, so a ref from another document is refused, also once a load comes during the
-wait. On a timeout abx exits 1 and names the state the node is in. `--ref` goes with exactly one of `--state` and
-`--value`; anything else is a usage error (exit 2). The fake Chrome answers the calls a wait makes on a page whose
-node 12 changes at a set time, and refuses any other call, so a wait that sent input would fail. The real-Chrome proof
-is stealth-check/t_abx.py on waitstate.html."""
+disabled, expanded, collapsed, checked, unchecked). The ref is checked as an act checks it, so a ref from another
+document is refused, also once a load comes during the wait. On a timeout abx exits 1 and names the state the node is
+in. `--ref` goes with `--state`; anything else is a usage error (exit 2). The fake Chrome answers the calls a wait makes
+on a page whose node 12 changes at a set time, and refuses any other call, so a wait that sent input would fail. The
+real-Chrome proof is stealth-check/t_abx.py on waitstate.html."""
 import asyncio
 import json
 import time
@@ -137,27 +136,6 @@ def test_a_node_with_no_such_state_never_counts_as_its_off_side(tmp_path, state)
     assert (code, out) == (1, f'error: timeout: e12 not {state} after 1 s; now: button "Continue"')
 
 
-@pytest.mark.parametrize("text", ["SFO", "San Francisco", "SFO San", "SFO  San\tFrancisco"])
-def test_wait_ref_value_returns_once_the_value_holds_the_text(tmp_path, text):
-    chrome = Chrome(page(ax("textbox", "From", value="")), page(ax("textbox", "From", value="SFO\n San Francisco")),
-                    at=1.0)
-    code, out, secs = wait(tmp_path, chrome, "--ref", "e12", "--value", text, "--timeout", "5")
-    assert (code, out) == OK
-    assert 1.0 <= secs < 1.5
-
-
-def test_wait_ref_value_times_out_naming_the_value_the_node_has(tmp_path):
-    code, out, _ = wait(tmp_path, Chrome(page(ax("textbox", "From", value="SFO"))), "--ref", "e12", "--value", "LAX",
-                        "--timeout", "1")
-    assert (code, out) == (1, 'error: timeout: "LAX" not in the value of e12 after 1 s; now: textbox "From" = "SFO"')
-
-
-def test_wait_ref_value_is_not_the_name(tmp_path):
-    code, out, _ = wait(tmp_path, Chrome(page(ax("textbox", "From SFO", value=""))), "--ref", "e12", "--value", "SFO",
-                        "--timeout", "1")
-    assert (code, out) == (1, 'error: timeout: "SFO" not in the value of e12 after 1 s; now: textbox "From SFO"')
-
-
 @pytest.mark.parametrize("node", [None, ax("button", "Continue", ignored=True)])
 def test_a_node_the_page_hides_is_in_no_state(tmp_path, node):
     code, out, _ = wait(tmp_path, Chrome(page(node)), "--ref", "e12", "--state", "enabled", "--timeout", "1")
@@ -255,20 +233,17 @@ def test_the_timeout_names_the_state_the_node_is_in_at_the_timeout(tmp_path):
 
 
 @pytest.mark.parametrize("argv", [
-    ["--ref", "e12"], ["--state", "enabled"], ["--value", "SFO"], ["--ref", "e12", "--text", "Continue"],
-    ["--ref", "e12", "--gone", "Searching…"], ["--ref", "e12", "--url", "sort=price"],
-    ["--ref", "e12", "--state", "enabled", "--value", "SFO"], ["--ref", "e12", "--state", "open"],
-    ["--ref", "12", "--state", "enabled"], ["--text", "Continue", "--state", "enabled"],
-    ["--url", "sort=price", "--value", "SFO"]])
-def test_ref_goes_with_exactly_one_of_state_and_value_and_nothing_else(argv):
+    ["--ref", "e12"], ["--state", "enabled"], ["--ref", "e12", "--text", "Continue"],
+    ["--ref", "e12", "--gone", "Searching…"], ["--ref", "e12", "--state", "open"],
+    ["--ref", "12", "--state", "enabled"], ["--text", "Continue", "--state", "enabled"]])
+def test_ref_goes_with_state_and_nothing_else(argv):
     with pytest.raises(SystemExit) as e:
         cli.main(["wait", *argv])
     assert e.value.code == 2
 
 
 @pytest.mark.parametrize("argv, args", [
-    (["--ref", "e12", "--state", "enabled"], {"ref": "e12", "state": "enabled", "timeout": 15.0}),
-    (["--ref", "f2e5", "--value", "SFO", "--timeout", "5"], {"ref": "f2e5", "value": "SFO", "timeout": 5.0})])
+    (["--ref", "e12", "--state", "enabled"], {"ref": "e12", "state": "enabled", "timeout": 15.0})])
 def test_the_action_log_row_of_a_ref_wait_names_the_ref_and_what_it_waited_for(tmp_path, argv, args):
     run = cli.Run(cli.parser().parse_args(["wait", *argv]), {"ABX_HOME": str(tmp_path)})
     cli.log_row(run, "ok", 0.0)

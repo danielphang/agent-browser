@@ -8,8 +8,7 @@ description: Browse the web in the user's real, visible Chrome (the agent window
 `abx` drives a dedicated, visible Chrome window ("the agent window") the way a person would: real mouse paths, real
 key presses, wheel scrolling, human pacing. It gives keyboard focus back to the user after each command; a tab the
 page opens after a command returned can leave the agent window in front until the user switches away. You see the page
-through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`,
-`forward`.
+through `snapshot` (an outline with refs) and `text`, and act with `click`, `type`, `press`, `scroll`, `open`, `back`.
 
 ## Setup (once per shell call)
 
@@ -162,8 +161,8 @@ If a page answers "too many requests" or "unavailable" (HTTP 429/503), the act p
 <site>; the next act there waits 131s` and the next act on that site sleeps that long (2 min, doubling up to 30 min if
 it happens again; `paced: waiting 131.0s (backoff after HTTP 429/503 on <site>)`). A block page (exit 3) can carry
 the same `backoff:` line; the hold still applies after the user clears the check. Don't retry sooner (not with curl
-or another agent either): an early retry is what gets you blocked. `back` and `forward` count on the site they go to,
-so leaving that site with either does not wait and going to it does. An act sleeps at most 9 min for pacing: run act
+or another agent either): an early retry is what gets you blocked. `back` counts on the site it goes to,
+so leaving that site with it does not wait and going to it does. An act sleeps at most 9 min for pacing: run act
 commands with a 10-minute timeout (`timeout: 600000` on the Bash tool), because a wait killed by a timeout still
 counts against the budget. A longer wait (a cap or a backoff can ask for hours) is not slept: the act prints
 `error: paced: next act on <site> allowed in 3412s (cap 400 per 1h); not waiting` (or `(backoff after HTTP
@@ -182,7 +181,7 @@ the URL it tried and `load failed: ERR_…` follows; the page is Chrome's error 
 | 2 | usage error (bad arguments, unknown key, text that can't be typed) | fix the command |
 | 3 | challenge / block page (captcha, "Just a moment...", "Access denied"), `error: page not responding (JS dialog open, or page hung)`, or a page that asks "Leave site?" | **stop and ask the user** (below) |
 
-Every act command (`open click hover drag type select press scroll upload back forward`) ends with `url=<url> title=<title>`. Extra lines when relevant:
+Every act command (`open click hover drag type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
 `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
 appear at the start of any command when a page opened a tab late, e.g. while an earlier `wait` or `snapshot` ran),
 `closed tab: <url>` (the tab you were in closed itself, as a seat, date or sign-in picker does once you pick, or the user
@@ -218,12 +217,8 @@ Observe (never paced):
   `- checkbox "Twilight" (checked) [e31]`, `- button "Book now" (disabled) [e40]`. States: `checked`, `mixed`,
   `selected`, `pressed`, `expanded`, `disabled`, `readonly`, `required`, `invalid`, `focused` — only those that are
   set (an unticked box shows none, or only `invalid` if it is required; a closed tree item shows none: one with no
-  state may still open). A column or row header the page marks sorted (`aria-sort`) adds `sorted ascending`,
-  `sorted descending` or `sorted other` after them, on the first line listed inside the header, usually its sort
-  button (`- button "Points" (sorted descending) [e27]`), or on the header's own line with `--all`. A header
-  with no sort state is unsorted, or the page does not mark it; headers inside an iframe never show one.
-  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, opened a section,
-  or sorted a column.
+  state may still open).
+  Use this to verify what `type` left in a field, whether a click ticked a box or menu option, or opened a section.
   A grid or table that gives its row count (`aria-rowcount`) gets a line of its own, also without `--all`, with the
   rows it has drawn and its total after its states: `- grid "Players" (rows 1-30 of 500) [e12]`. A long grid may
   draw only the rows in view, so its other rows are in neither `snapshot` nor `text`. After a scroll it may show
@@ -259,18 +254,6 @@ Observe (never paced):
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.
-- `abx tabs` — this agent's tabs, one line each (`- <url> · <title>`), each indented under the tab that opened it.
-  The tab you are in ends in `(current)`; the tab one level up opened it, and so on back to the window's own tab:
-  ```
-  ok
-  - https://example.com/results · Results
-    - https://example.com/item/7 · Item 7
-      - https://example.com/item/7/photos · Photos (current)
-  ```
-  In a tab with no previous page, `back` closes it and you continue in the tab it is indented under (here two such
-  `back`s lead from Photos to Results; a tab's own earlier pages each take a `back` first). abx has no other way to
-  switch tabs. A tab that one of those tabs opened by itself, without abx switching to it, is listed under it too;
-  `back` never lands there. Tabs the user opened and other agents' windows are not listed.
 - `abx wait --text "<substring>" [--timeout S]` — wait until the page text contains the substring (default 15 s).
   Any run of whitespace matches one space (a line break, a no-break space, the gap between table cells), so text
   copied from `snapshot` or `text` is found.
@@ -279,20 +262,15 @@ Observe (never paced):
 - `abx wait --gone "<substring>" [--timeout S]` — wait until neither the page nor those iframes show the substring
   any more, matched as `--text` matches it: a "Searching…" or "Loading…" overlay has gone. On a timeout the error
   names it: `error: timeout: "Searching…" still on the page after 15 s` (exit 1).
-- `abx wait --url "<substring>" [--timeout S]` — wait until the tab's url, as `url=` prints it, contains the
-  substring, also when a script changes only the address (a sort or a filter). On a timeout the error names the url
-  the tab still has (exit 1).
 - `abx wait --ref <eN> --state <state> [--timeout S]` — wait until that element is in the state, as `snapshot`
   reads it: `enabled`, `disabled`, `expanded`, `collapsed`, `checked` or `unchecked`. Use it for a "Continue" button
   that stays `(disabled)` for a while, or a section that expands a moment after its click. `enabled` means its line
   no longer says `disabled`. `collapsed` and `unchecked` hold only for an element the page marks as able to expand
-  or be checked, so a plain button is never either. `abx wait --ref <eN> --value "<substring>"` waits until a field's
-  value (the `= "…"` part of its line) contains the substring, matched as `--text` matches it. The ref is refused as
-  an act refuses it (`error: stale ref, run snapshot`), also when the page loads another document during the wait.
-  On a timeout the error names the state the element is in (exit 1):
+  or be checked, so a plain button is never either. The ref is refused as an act refuses it (`error: stale ref, run
+  snapshot`), also when the page loads another document during the wait. On a timeout the error names the state the
+  element is in (exit 1):
   `error: timeout: e12 not enabled after 15 s; now: button "Continue" (disabled)`, or `now: hidden` while the page
-  hides it. `wait` takes exactly one of `--text`, `--gone`, `--url`, `--state` and `--value`; `--state` and
-  `--value` need `--ref`.
+  hides it. `wait` takes exactly one of `--text`, `--gone` and `--state`; `--state` needs `--ref`.
 
 Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
@@ -404,13 +382,10 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   names the page; it takes about 30 s there. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
-  the list URL again — the one page you may `open` that the user did not give you. `abx tabs` shows the tabs `back`
-  goes up through. A page you typed into may ask "Leave site?" instead (or a page may be slow to close): `back` then
-  exits 3 and the tab stays open; hand it to the user (they choose, it is their data), do not retry. If the tab
-  closes after all, your next command continues in the tab that opened it and starts with `closed tab: <url>`.
-- `abx forward` — next page in this tab: the page a `back` left, as Cmd+] goes forward. Its `url=` line names the
-  page. With no next page it exits 1 `error: no next page in this tab` and sends nothing. A "Leave site?" it
-  raises is handed to the user, as with `back` (see JS dialogs below).
+  the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask
+  "Leave site?" instead (or a page may be slow to close): `back` then exits 3 and the tab stays open; hand it to the
+  user (they choose, it is their data), do not retry. If the tab closes after all, your next command continues in
+  the tab that opened it and starts with `closed tab: <url>`.
 - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
@@ -424,7 +399,7 @@ and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it ans
 a prompt returns nothing). To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes
 it; a prompt gets its pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like
 is a commit — ask the user (Rules, Autonomy).
-A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `forward`, `open`, a click or
+A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `open`, a click or
 a key raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
 ("Leave site?") and abx stayed on it — ask the user whether to leave …`. Leaving drops those changes: ask the user,
 and only if they say leave, repeat the act with `--dialog accept`. (When `back` would close the tab, the dialog stays

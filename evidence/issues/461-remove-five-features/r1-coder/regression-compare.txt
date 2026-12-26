@@ -1,0 +1,22 @@
+[excerpt: 20 of 656 lines; full file: issues/461-remove-five-features/r1-coder/regression-compare.txt in the raw evidence folder, or that name plus .0a4585b03b08 (see slim.py); sha256 0a4585b03b08b69c3b1d08c6ad3ca7a02c2d39aee8a04fa4ccd035c636a783b2]
+$ python3 compare.py regression-main.jsonl regression-branch.jsonl
+same        back       abx open http://127.0.0.1:8790/hist-a.html  exit main=0 branch=0  secs main=4.06 branch=3.83
+same        back       abx snapshot  exit main=0 branch=0  secs main=0.14 branch=0.12
+same        back       abx click e15  exit main=0 branch=0  secs main=2.42 branch=2.55
+same        back       abx back  exit main=0 branch=0  secs main=1.14 branch=1.15
+[… 636 lines cut …]
+    |                 [--ref REF] [--timeout TIMEOUT]
+    | abx wait: error: one of the arguments --text --gone --state is required
+same        removed    abx open http://127.0.0.1:8790/waitstate.html  exit main=0 branch=0  secs main=1.17 branch=1.17
+same        removed    abx snapshot  exit main=0 branch=0  secs main=0.13 branch=0.13
+removed     removed    abx wait --ref e1245 --value SFO --timeout 6  exit main=0 branch=2  secs main=2.61 branch=0.06
+    main stdout:   ok
+    | url=http://127.0.0.1:8790/waitstate.html title=Flight booking
+    branch stdout: 
+    main stderr:   
+    branch stderr: usage: abx wait [-h] (--text TEXT | --gone TEXT |
+    |                 --state {enabled,disabled,expanded,collapsed,checked,unchecked})
+    |                 [--ref REF] [--timeout TIMEOUT]
+    | abx wait: error: one of the arguments --text --gone --state is required
+SUMMARY: 45 commands; removed 4, same 37, sorted-mark 3, usage-text 1; branch slower than main by at most 2.74 s on one command
+exit=0

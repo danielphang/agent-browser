@@ -79,7 +79,7 @@ FRAMES_SEEN_JS = OWNERS_JS + """.filter(f => f.checkVisibility({visibilityProper
       ? f.contentWindow
       : window.length > [...document.querySelectorAll('iframe, frame, object')].filter(o => o.contentWindow).length))
   .map(f => f.contentDocument ? 1 : 0).join('')"""
-# Called with an attribute's name (`aria-sort`, #353; `aria-rowcount`, #354): the deepest node in one document that
+# Called with an attribute's name (`aria-rowcount`, #354): the deepest node in one document that
 # holds every element with that attribute, in it or an open shadow root (a shadow root's host holds it), or undefined
 # when there is none. DOM.describeNode of that node reads their values.
 # It reads parentNode and shadowRoot through the prototypes' getters. A <form> answers to its controls' names ahead of
@@ -413,8 +413,6 @@ def iframe_line(node, sub):
 STATES = ("checked", "selected", "pressed", "expanded", "disabled", "readonly", "required", "invalid",
           "focused")  # in this order, when set
 VALUE_CUT = 100
-HEADERS = {"columnheader", "rowheader"}
-SORTS = ("ascending", "descending", "other")  # the aria-sort values that print, as `sorted <value>` (#353)
 GRIDS = {"grid", "treegrid", "table"}
 
 
@@ -447,12 +445,6 @@ def in_state(node, state):
     nor unchecked."""
     prop, values = WAIT_STATES[state]
     return _props(node).get(prop) in values
-
-
-def has_value(node, text):
-    """Whether AX `node`'s whole value, whitespace collapsed as `snapshot` prints it, has `text`, each run of
-    whitespace in `text` one space, as `wait --text` matches (#349)."""
-    return re.sub(r"\s+", " ", text) in f" {_name(node, 'value')} "
 
 
 def node_line(node):
@@ -579,24 +571,19 @@ def describe_cover(nodes, hit, target, *, spans=False, shown=frozenset()):
 
 
 def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find=None, on_screen=None, frames=None,
-                    sorts=None, rows=None):
+                    rows=None):
     """The outline. Modal dialogs (AX modal: aria-modal, showModal()) whose backend id is in `on_screen` (None: every
     one) are listed first, then BEHIND_NOTE, then the page, so the cap cannot cut them off (#3). A modal off screen (a
     closed drawer that keeps aria-modal) and non-modal dialogs keep their place in the page.
     With `find`, only lines whose role, name or value contains it (case-insensitive), plus their ancestors.
     `frames` = {(parent frame key, <iframe> backend id): (frame key, that frame's AX nodes)}; the page is key 0. A
     frame's content is listed under an `iframe` line, with refs `f<key>e<id>`; only the page's modals move first.
-    `sorts` = {backend id: aria-sort} of the page's elements (`Tab.sorts`). A column or row header of the page whose
-    value is one of SORTS adds `sorted <value>` to the states of its own line, or, when it is not listed, of the first
-    line listed inside it (#353).
     `rows` = {backend id: (aria-rowcount, [aria-rowindex values in it])} of the page's elements (`Tab.rows`). A grid,
     treegrid or table of the page with one is listed, its states ending in the rows it has drawn (`_drawn`) (#354)."""
-    frames, sorts, rows = frames or {}, sorts or {}, rows or {}
+    frames, rows = frames or {}, rows or {}
     moved, listed = [], []  # (depth, role, name and value: what `find` reads, line)
-    sort = None  # a sorted header's state, until a line carries it
 
     def walk(key, by_id, nid, depth, inside, out):
-        nonlocal sort
         node = by_id.get(nid)
         if node is None:
             return
@@ -614,9 +601,6 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         modal = _rendered(node) and _modal(node)
         if modal and key == 0 and out is listed and (on_screen is None or node["backendDOMNodeId"] in on_screen):
             out, depth = moved, 0
-        sorted_header = key == 0 and role in HEADERS and sorts.get(node.get("backendDOMNodeId")) in SORTS
-        if sorted_header:
-            sort = f'sorted {sorts[node["backendDOMNodeId"]]}'
         grid = rows.get(node.get("backendDOMNodeId")) if key == 0 and role in GRIDS else None
         drawn = grid and _drawn(*grid)
         control = role in INTERACTIVE or role == "heading"
@@ -625,14 +609,11 @@ def format_snapshot(nodes, url, title, *, all_nodes=False, max_chars=12000, find
         if keep:
             link = _url(node) if role == "link" else None
             ref = f'{f"f{key}" if key else ""}e{node["backendDOMNodeId"]}'
-            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, sort, drawn)} [{ref}]'
+            line = (f'{"  " * depth}- {role} "{name}"{_extra(node, drawn)} [{ref}]'
                     + (f" -> {link}" if link else ""))
             out.append((depth, role, f"{name}\n{_name(node, 'value')}", line))
-            sort = None
         for c in node.get("childIds", []):
             walk(key, by_id, c, depth + int(keep), node if keep and control else inside, out)
-        if sorted_header:
-            sort = None
 
     if nodes:
         walk(0, {n["nodeId"]: n for n in nodes}, nodes[0]["nodeId"], 0, None, listed)
@@ -815,12 +796,6 @@ class Tab:
             return None
         return (await self.send("DOM.describeNode", {"objectId": top["objectId"], "depth": -1, "pierce": True}))["node"]
 
-    async def sorts(self):
-        """{backend id: aria-sort} of the elements in this document that set aria-sort, for `format_snapshot` (#353).
-        Chrome's AX tree has no sort state."""
-        top = await self._holder("aria-sort")
-        return {n["backendNodeId"]: value for n, value in _attrs(top, "aria-sort")} if top else {}
-
     async def rows(self):
         """{backend id: (aria-rowcount, [aria-rowindex of each element in it, in order])} of the elements in this
         document that set aria-rowcount, for `format_snapshot` (#354). Rows inside a grid in it that sets its own
@@ -842,12 +817,12 @@ class Tab:
                     return default
                 await asyncio.sleep(0.2)
 
-    async def location(self, wait=5.0):
-        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for `wait` s. On Chrome's own error page
+    async def location(self):
+        """[url, title]; ["", ""] if the page stays unreadable (mid-navigation) for 5 s. On Chrome's own error page
         (chrome-error://) the url is the one it failed to load, so pacing and backoff go to the right domain. A tab
         whose first page has not arrived reads as about:blank (Chrome answers there instead of holding the read) and
         its history entry has no URL yet, so its url is "", as on a page still loading (#336)."""
-        url, title = await self.read("[location.href, document.title]", ["", ""], wait)
+        url, title = await self.read("[location.href, document.title]", ["", ""])
         if url.startswith("chrome-error:") or url == "about:blank":
             h = await self.send("Page.getNavigationHistory")
             url = h["entries"][h["currentIndex"]]["url"]

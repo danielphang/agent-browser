@@ -51,13 +51,15 @@ const players = Array.from({length: 120}, (_, i) => {
           assists, points: goals + assists};
 });
 const $ = id => document.getElementById(id);
-// ?form=<name>,<name>…: the table sits in a <form> holding a hidden input of each name. A form's controls answer to
-// their names on the form itself, ahead of its DOM properties: with one named parentNode, form.parentNode is that input.
+// ?form=<name>,<name>…: the table sits in a <form> holding a hidden input of each name, and sets aria-rowcount, so the
+// node that holds it and the Players grid is outside the form. A form's controls answer to their names on the form
+// itself, ahead of its DOM properties: with one named parentNode, form.parentNode is that input.
 // ?sort=<key>: the page clicks that column's button once on load, so the table starts sorted by it, ascending.
 const params = new URLSearchParams(location.search), names = params.get('form');
 if (names !== null) {
   const form = document.createElement('form'), table = $('stats');
   table.replaceWith(form);
+  table.setAttribute('aria-rowcount', players.length + 1);
   form.append(...names.split(',').map(name => Object.assign(document.createElement('input'), {type: 'hidden', name})),
               table);
 }
