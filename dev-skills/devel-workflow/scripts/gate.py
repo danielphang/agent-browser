@@ -9,15 +9,38 @@ Prints one line of JSON and exits:
   20  fail             a failed check or a blocking finding
   2   invalid          the file is malformed, or a claim has no evidence behind it
 
+A check's evidence file counts when it is in the verdict's folder, or when slim.py moved it out of git: its row is
+in the issue folder's MANIFEST.tsv and the raw folder holds a file with the size and sha256 the row records.
+
 Standard library only, so it runs anywhere python3 does.
 """
 import json
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import slim  # noqa: E402
+
 SEVERITIES = {"blocking", "should-fix", "nit"}
 RESULTS = {"pass", "fail", "not-exercised"}
 REQUIRED = ["stage", "round", "role", "inputs_read", "checks", "findings", "summary"]
+
+
+def missing(folder, evidence):
+    """Why a check's evidence file does not count, or None when it does."""
+    if not evidence:
+        return "evidence file not found: ''"
+    if (folder / evidence).is_file():
+        return None
+    moved = slim.raw_file(folder, evidence)
+    if moved is None:
+        return f"evidence file not found: {evidence!r}"
+    raw, size, sha = moved
+    if raw is None:
+        return f"evidence file {evidence!r} was moved by slim.py and the raw folder is unknown: set ABX_EVIDENCE_RAW"
+    if not slim.find_raw(raw, size, sha):
+        return f"evidence file {evidence!r} was moved by slim.py and is missing or changed in the raw folder: {raw}"
+    return None
 
 
 def problems_in(verdict, folder):
@@ -35,8 +58,8 @@ def problems_in(verdict, folder):
         elif result == "not-exercised":
             if not evidence.strip():
                 problems.append(f"check {name}: not-exercised needs a reason")
-        elif not evidence or not (folder / evidence).is_file():
-            problems.append(f"check {name}: evidence file not found: {evidence!r}")
+        elif reason := missing(folder, evidence):
+            problems.append(f"check {name}: {reason}")
 
     for i, finding in enumerate(verdict["findings"]):
         fid = finding.get("id", f"#{i}")
