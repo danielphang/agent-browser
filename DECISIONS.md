@@ -5185,3 +5185,74 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   pointerdown pressure 0, buttons 1), `r1-verifier/repro/force.txt`; `r2-review/verdict.json`.
 - **Undo.** (1) Reopen it as a blocking finding: send `force` 0.5 on the press and on held moves (#451) before
   merging the next drag change. (2) Work #452.
+
+## #149: the test Chrome allows popups on the probe origin, and the wait-popup page opens its tab after the click's user activation (2026-12-25, burn-down loop 6, r1 coder)
+- **What.** `t_abx.py` writes `profile.content_settings.exceptions.popups` for `BASE` into the throwaway profile's
+  `Default/Preferences`, next to the download folder (#290). `www/waitpopup.html` opens its tab 6 s after the click
+  (was 4 s) and shows the text `wait --text` looks for at 8 s (was 6 s). The check's detail line starts with
+  `page's tab opened=<bool>`, read from `/json/list`.
+- **Why.** The page's `window.open` needed the click's user activation, and the 4 s timer landed close to its end.
+  With the screen locked, the page was hidden after `click` returned, and its timers fired on one-second ticks: the
+  4 s timer at 4561 to 4853 ms after the click in 9 runs. The page read its activation as true at 4853 ms at the latest
+  and as false from 5485 ms after the click. When the timer fired later than that, Chrome blocked the tab, `wait` and the next snapshot saw no
+  new tab, and the check failed. With the profile setting the tab opens without activation. The 6 s timer keeps it
+  that way: if the setting stops working, the check fails in every run and its detail says the tab never opened.
+- **Evidence.** `evidence/issues/149-wait-popup-flake/r1-coder/exp-main-4000.txt` (timer and activation readings at
+  4 s), `exp-main-lifespan.txt` (activation without a popup), `exp-6000-block.txt` and `exp-6000-allow.txt` (a 6 s
+  `window.open`: `opened: false` in 3 of 3 runs without the setting, `opened: true` in 3 of 3 with it); `red.txt`,
+  `green.txt`, `main-vs-branch.txt`.
+- **Tests.** The tests commit (336af9ae) changes the check's docstring and adds two lines to `check_wait_popup`; the
+  fix commit changes the Preferences line. Both need the verifier's ruling.
+- **Undo.** Revert the squash commit; the check goes back to the 4 s popup and its activation timing.
+
+## Ruling: the #149 changed lines in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, r1 verifier)
+- **What.** Against main 53cfd545, tests commit 336af9ae changes the first two lines of `check_wait_popup`'s docstring
+  and adds two (4 s becomes 6 s; the activation and popup-exception reason), and adds the `opened` read and its
+  detail line. Fix commit b54ccb36 changes the throwaway profile's Preferences line to add
+  `profile.content_settings.exceptions.popups` for `BASE`, and adds one comment line. No other test line is removed or
+  changed, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as on main. The `opened` read feeds only the
+  detail line. The docstring now gives the page's timing (6 s) and why the tab opens. Three runs show the check still
+  decides on tab adoption: with late-tab adoption switched off in abx (`r1-verifier/mutant.diff`), it failed 3 of 3
+  with `page's tab opened=True` (`r1-verifier/mutant.txt`). Without the Preferences exception it failed 3 of 3 with
+  `page's tab opened=False` (`r1-verifier/red.txt`), and with it the check passed 10 of 10 (`r1-verifier/green.txt`),
+  8 of 8 alternating with main (`r1-verifier/main-vs-branch.txt`) and in the full run at d67347d5
+  (`r1-verifier/integration.txt`). The exception covers the whole probe origin, so the self-close page's
+  `window.open` no longer needs the click's user activation either (nit V149-1 in `r1-verifier/verdict.json`).
+- **Undo.** Revert the squash commit.
+
+## #149: popups are allowed on localhost alone, so a probe-origin page's tab still needs the click's activation (2026-12-25, burn-down loop 6, rvf1 coder)
+- **What.** `t_abx.py` names a second origin for the same probe server, `POPUP_BASE` (`http://localhost:<web
+  port>`), and writes the popup exception for it alone. `check_wait_popup` opens `waitpopup.html` there and reads its
+  tab's URL from it. Pages on `BASE` (`127.0.0.1`) keep Chrome's popup blocking.
+- **Why.** With the exception on `BASE`, the self-close page's `window.open` (checks 231 and 232) opened a tab
+  without the click's user activation, so no check failed if abx's `click` stopped giving activation (review finding
+  R149-1).
+- **Evidence.** With abx's `click` changed to a script click (`evidence/issues/149-wait-popup-flake/rvf1-coder/mutant.diff`),
+  the r1 head 8d831117 passed both self-close checks in 2 of 2 runs, and its second "Choose seat" click printed
+  `new tab: http://127.0.0.1:8795/selfclose-popup.html`. This wave's commit 0a1df922 failed check 232 in 2 of 2 runs,
+  and the same click opened no tab (`rvf1-coder/mutant-selfclose.txt`, `rvf1-coder/mutant-choose-seat.txt`). Without
+  the mutant, 0a1df922 passed both self-close checks in 2 of 2 runs (`rvf1-coder/selfclose.txt`) and
+  `check_wait_popup` in 5 of 5 with `page's tab opened=True` (`rvf1-coder/waitpopup.txt`).
+- **Tests.** Commit 0a1df922 adds the `POPUP_BASE` line and changes six lines of `t_abx.py`: the Preferences line and
+  its comment, one docstring line of `check_wait_popup`, and the check's `open`, `want` and `opened` lines
+  (`rvf1-coder/tests-diff.txt`). They need the rvf1 verifier's ruling.
+- **Undo.** Revert 0a1df922; the exception covers `BASE` again.
+
+## Ruling: the #149 lines the review fix changed in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, rvf1 verifier)
+- **What.** The review fix commit (0a1df922) adds one line, `POPUP_BASE = f"http://localhost:{WEB_PORT}"`, and
+  changes six: the Preferences line now writes the popup exception for `POPUP_BASE` in place of `BASE`, its comment
+  says so, one docstring line of `check_wait_popup` names `POPUP_BASE` ("about 5 s" became "~5 s"), and the check's
+  `open`, `want` and `opened` lines build their URLs from `POPUP_BASE`. No test line is removed, no file under
+  `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as before; only the origin of the page it opens
+  changed. Four runs show the check still decides on the right things. With the exception put back on `BASE` while
+  the page opens on `localhost`, the check failed 2 of 2 with `page's tab opened=False`, and the branch passed 2 of 2
+  alternating with it (`rvf1-verifier/waitpopup-red.txt`): the `localhost` exception is what opens the late tab, and
+  an exception on one origin does not reach the other. With abx's `click` changed to a script click
+  (`rvf1-coder/mutant.diff`), self-close check 232 failed 2 of 2, and the branch without the mutant passed it 2 of 2
+  (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
+  (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
+- **Undo.** Revert the squash commit.

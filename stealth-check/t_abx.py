@@ -52,6 +52,7 @@ SCRATCH = Path(os.environ.get("ABX_IT_BASE", Path(tempfile.gettempdir()) / "abx-
 CDP_PORT = int(os.environ.get("ABX_IT_CDP_PORT", "9335"))
 WEB_PORT = int(os.environ.get("ABX_IT_WEB_PORT", "8771"))
 BASE = f"http://127.0.0.1:{WEB_PORT}"
+POPUP_BASE = f"http://localhost:{WEB_PORT}"
 DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 AGENT = "it"
 FORBIDDEN_PORTS = {9222, 9333, 9334}
@@ -73,10 +74,12 @@ DOWNLOADS = RUN / "downloads"
 for d in (PROFILE, HOME):
     d.mkdir(parents=True, exist_ok=True)
 # #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
+# #149: it allows popups on POPUP_BASE alone (the #34 page's late tab): a BASE page's tab needs the click's activation
 for d in (PROFILE / "Default", DOWNLOADS):
     d.mkdir(parents=True, exist_ok=True)
 (PROFILE / "Default" / "Preferences").write_text(json.dumps(
-    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
+    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
+     "profile": {"content_settings": {"exceptions": {"popups": {f"{POPUP_BASE},*": {"setting": 1}}}}}}))
 LOG.touch()
 HDRLOG.touch()
 
@@ -946,18 +949,23 @@ WAIT_POPUP = {}  # the `wait` command during which the page opened a tab (#34); 
 
 
 def check_wait_popup():
-    """Issue #34: the page opens a tab ~4 s after the click, i.e. while `abx wait --text` runs (a non-act command). That
-    wait must not adopt it (it was not open when wait started) and the next command must. Chrome opens this late
+    """Issue #34: the page opens a tab ~6 s after the click, i.e. while `abx wait --text` runs (a non-act command). That
+    wait must not adopt it (it was not open when wait started) and the next command must. The click's user activation
+    has ended by then (~5 s), so the tab opens only because the profile allows popups on POPUP_BASE (#149: at 4 s it
+    was blocked whenever the hidden page's timer fired past the activation, and no tab opened). Chrome opens this late
     window.open as a popup window and comes to the front during the wait; abx moves focus only inside the command that
     caused it (DECISIONS, #4), so that is measured as INFO in step 14, not counted as a steal."""
-    o = abx("open", BASE + "/waitpopup.html")
+    o = abx("open", POPUP_BASE + "/waitpopup.html")
     s = abx("snapshot")
     c = abx("click", ref(s.out, "button", "Open during wait") or "e0")
     w = WAIT_POPUP["cmd"] = abx("wait", "--text", "Opener done", "--timeout", "15")
     n = abx("snapshot")
-    want = f"new tab: {BASE}/waitpopup.html?popup=1"
+    want = f"new tab: {POPUP_BASE}/waitpopup.html?popup=1"
+    opened = any(t.get("url") == f"{POPUP_BASE}/waitpopup.html?popup=1" for t in json.loads(DIRECT.open(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read()))
     check(ALL_CHECKS[63], o.code == 0 and c.code == 0 and "new tab:" not in c.out and w.code == 0
           and "new tab:" not in w.out and n.code == 0 and want in n.out,
+          f"page's tab opened={opened}; "
           f"click exit={c.code} ({c.secs:.1f}s) new tab={'new tab:' in c.out}; wait exit={w.code} ({w.secs:.1f}s) "
           f"new tab={'new tab:' in w.out}; next snapshot exit={n.code} out={n.out.strip()[:160]!r}",
           "#34; Run.close() seen = targets at command start")

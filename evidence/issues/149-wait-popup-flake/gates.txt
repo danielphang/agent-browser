@@ -1,0 +1,41 @@
+# gatekeeper, #149, burn-down loop 6, 2026-12-25, at 95fd18f1 (origin/main 53cfd545 has not moved)
+# python3 dev-skills/devel-workflow/scripts/gate.py <each verdict.json>
+== r1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": ["tests-untouched: `git diff 336af9ae -- abx/tests stealth-check/t_abx.py` changes the Preferences line (fix commit b54ccb36), and the tests commit changed 4 docstring lines of check_wait_popup; neither is ruled in DECISIONS.md yet (finding C149-1)"], "not_exercised": ["focus and frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit=20
+== r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 1, "rejected_deviations": 0}
+exit=10
+== r1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+== r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit=10
+== rvf1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder (review fix wave 1)", "failed_checks": ["tests-untouched: commit 0a1df922 adds the POPUP_BASE line and changes six t_abx.py lines (the Preferences line and its comment, one check_wait_popup docstring line, its open, want and opened lines); no merge commits; not yet ruled in DECISIONS.md (finding C149-3)"], "not_exercised": ["integration t_abx.py (full run) at 0a1df922"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit=20
+== rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit=0
+
+# The two coder gates fail only on their own unruled-test-change check; the verifier that followed each ruled those lines accepted
+# (DECISIONS.md "Ruling: the #149 changed lines ..." and "Ruling: the #149 lines the review fix changed ...").
+# Last verifier: rvf1-verifier = pass. Last reviewer: r2-review = pass-with-fixes (R2-149-1 should-fix: stale PR body lines;
+# R2-149-2 nit).
+
+# spot checks
+- rvf1-verifier/integration.txt (full file in the raw folder, 403617 bytes, sha256 matches MANIFEST.tsv excerpt row):
+  line 1958 `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`; line 242 `PASS wait: tab the page opened during
+  `wait --text` is adopted ... (#34) — page's tab opened=True; ... wait exit=0 (6.9s) ... new tab: http://localhost:8771/waitpopup.html?popup=1`;
+  23 lines start NOT-EXERCISED and all 23 contain "screen locked"; 0 lines start FAIL. Matches the verdict.
+- rvf1-verifier/waitpopup-red.txt: 2 FAIL runs on the BASE-exception tree with `page's tab opened=False`, 2 PASS runs at b5b6ec71 with
+  `page's tab opened=True`. Matches the verdict.
+- rvf1-verifier/screen-state.txt: bundleID="com.apple.loginwindow". rvf1-verifier/unit.txt: `1209 passed in 58.37s`, exit 0.
+- r2-review/pr-body.txt:27 `No full run has been made since the exception moved to `localhost`.` and :38 `The `localhost` change needs
+  the next verifier's ruling.` Both are in the live PR body before this round; R2-149-1 is real.
+
+# test-change rule (own run at 95fd18f1)
+git log -p --first-parent --no-merges 336af9ae..HEAD -- abx/tests stealth-check/t_abx.py: commits b54ccb36 and 0a1df922 only, no merge
+commits. Every removed or changed line is covered by an accepted ruling in DECISIONS.md (r1 verifier; rvf1 verifier). No unruled test change.
+git diff origin/main...HEAD outside evidence/: DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/waitpopup.html. No abx/ file.
