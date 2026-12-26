@@ -74,6 +74,11 @@ url=http://127.0.0.1:8795/selfclose.html title=Seat
   page activation (inferred, not measured).
 - Without the mutant, the fix commit passed both self-close checks in 2 of 2 runs (`rvf1-coder/selfclose.txt`).
 - The unit suite passed on the fix commit: `1209 passed` (`rvf1-coder/unit.txt`).
+- After the review fix (b5b6ec71), the rvf1 verifier repeated both proofs. The script-click mutant failed check 232 in
+  2 of 2 runs (`rvf1-verifier/mutant-selfclose.txt`). With the exception moved back to `127.0.0.1` while the page
+  opens on `localhost`, the check failed in 2 of 2 runs with `page's tab opened=False`, and the branch passed in 2 of 2
+  (`rvf1-verifier/waitpopup-red.txt`). The full `t_abx.py` run passed (`rvf1-verifier/integration.txt`):
+  `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`.
 
 Runs before the review fix (r1), while the branch's exception covered the probe origin:
 
@@ -87,13 +92,12 @@ Runs before the review fix (r1), while the branch's exception covered the probe 
 ## Unproven or not exercised
 
 - The focus and frontmost checks did not run: the screen was locked (`com.apple.loginwindow`) before every run
-  (`r1-coder/screen-state.txt`, `r1-verifier/screen-state.txt`, `rvf1-coder/screen-state.txt`), 23 NOT-EXERCISED
+  (`r1-coder/screen-state.txt`, `r1-verifier/screen-state.txt`, `rvf1-coder/screen-state.txt`,
+  `rvf1-verifier/screen-state.txt`), 23 NOT-EXERCISED
   lines in each full run. The diff touches no launch or focus code.
-- No full `t_abx.py` run has been made on the fix commit. The last full run, on the r1 code (d67347d5), had the
-  exception on the probe origin.
-- The r1 verifier ruled the r1 changes to `t_abx.py` accepted in `DECISIONS.md` ("Ruling: the #149 changed lines in
-  stealth-check/t_abx.py"). The lines the fix commit changes need the rvf1 verifier's ruling (finding C149-3,
-  `rvf1-coder/tests-diff.txt`).
+- The verifiers ruled every changed `t_abx.py` line accepted in `DECISIONS.md`: the r1 lines under "Ruling: the #149
+  changed lines in stealth-check/t_abx.py", and the review fix's lines under "Ruling: the #149 lines the review fix
+  changed in stealth-check/t_abx.py".
 
 ## Decisions made without the user
 
@@ -180,3 +184,19 @@ gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder (review f
 
 Findings:
 - **C149-3** (blocking) Changed test lines awaiting the rvf1 verifier's ruling. Commit 0a1df922 adds `POPUP_BASE = f"http://localhost:{WEB_PORT}"`, moves the popup exception from BASE to POPUP_BASE (and rewrites its comment), and has check_wait_popup open waitpopup.html on POPUP_BASE and build `want` and `opened` from it; one docstring line names POPUP_BASE. The check's condition is the same expression as before. — tests-diff.txt
+
+### rvf1-verifier — verifier (after review fix wave 1) round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at b5b6ec71: 1209 passed, exit 0 (run twice, 58.37 s and 58.36 s; wall clock 18:48:54-18:49:52 confirms the second was a real run) | pass | `rvf1-verifier/unit.txt` |
+| integration t_abx.py (full run) at b5b6ec71, ports 9340/8771, screen locked, load { 10.92 7.28 6.68 } before: 308 PASS, 0 FAIL, 23 not exercised (all 23 say screen locked), exit 0; the #34 check passed with the page on http://localhost:8771 and page's tab opened=True, wait 6.9 s (line 242); self-close checks passed (lines 277-278) | pass | `rvf1-verifier/integration.txt` |
+| tests-untouched: no merge commits; the branch's own test-file commits are b54ccb36 (ruled accepted by the r1 verifier) and 0a1df922 (adds POPUP_BASE, changes six lines, removes none); b5b6ec71 changes no code or test file; no abx file differs from origin/main 53cfd545; 0a1df922's lines ruled accepted in DECISIONS.md ('Ruling: the #149 lines the review fix changed') | pass | `rvf1-verifier/tests-diff.txt` |
+| issue proof at b5b6ec71: check_wait_popup passed 2 of 2 alternating with a tree whose popup exception sits on BASE while the page opens on localhost, which failed 2 of 2 with page's tab opened=False; the localhost exception is what opens the late tab | pass | `rvf1-verifier/waitpopup-red.txt` |
+| focus and frontmost checks | not-exercised | screen locked: screen-state.txt reads com.apple.loginwindow before the integration run, and every repeat run logs front=com.apple.loginwindow; the 23 NOT EXERCISED lines in integration.txt all say screen locked; the diff touches no launch or focus code |
+
+Nits:
+- **VF149-1** R149-1 is fixed. The popup exception covers http://localhost:<web port> alone, and pages on 127.0.0.1 keep Chrome's popup blocking. With abx's click made a script click (rvf1-coder/mutant.diff) on b5b6ec71, self-close check 232 failed 2 of 2 and the second 'Choose seat' click opened no tab (`url=http://127.0.0.1:8781/selfclose.html title=Seat`); the head without the mutant passed it 2 of 2 and that click printed `new tab: http://127.0.0.1:8781/selfclose-popup.html`. No other probe page opens a tab on the localhost origin (grep of www/ for window.open and _blank; check_frames and check_role_frames only load frames there). Check 231 still passes with the mutant, as the coder reported. — mutant-selfclose.txt; mutant-choose-seat.txt; trees.diff
+- **VF149-2** R149-2 is fixed. REPORT.md's Proof section names r1-verifier/red.txt and r1-verifier/mutant.txt, the stale r1 ruling line is gone, the tables include r1-verifier, r1-review and rvf1-coder, and the PR body has no 'Open for the verifier' line. Two PR body lines go stale with this round: Blast Radius says no full run has been made since the exception moved to localhost, and Verification says the localhost change needs the next verifier's ruling. This round adds the full run and the ruling; the gatekeeper updates the PR body. REPORT.md's matching lines are updated in this commit. — ../REPORT.md; gh pr view 479 body ('No full run has been made since the exception moved to `localhost`.', 'The `localhost` change needs the next verifier's ruling.')

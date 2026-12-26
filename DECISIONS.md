@@ -5239,3 +5239,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   its comment, one docstring line of `check_wait_popup`, and the check's `open`, `want` and `opened` lines
   (`rvf1-coder/tests-diff.txt`). They need the rvf1 verifier's ruling.
 - **Undo.** Revert 0a1df922; the exception covers `BASE` again.
+
+## Ruling: the #149 lines the review fix changed in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, rvf1 verifier)
+- **What.** The review fix commit (0a1df922) adds one line, `POPUP_BASE = f"http://localhost:{WEB_PORT}"`, and
+  changes six: the Preferences line now writes the popup exception for `POPUP_BASE` in place of `BASE`, its comment
+  says so, one docstring line of `check_wait_popup` names `POPUP_BASE` ("about 5 s" became "~5 s"), and the check's
+  `open`, `want` and `opened` lines build their URLs from `POPUP_BASE`. No test line is removed, no file under
+  `abx/tests` changes, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as before; only the origin of the page it opens
+  changed. Four runs show the check still decides on the right things. With the exception put back on `BASE` while
+  the page opens on `localhost`, the check failed 2 of 2 with `page's tab opened=False`, and the branch passed 2 of 2
+  alternating with it (`rvf1-verifier/waitpopup-red.txt`): the `localhost` exception is what opens the late tab, and
+  an exception on one origin does not reach the other. With abx's `click` changed to a script click
+  (`rvf1-coder/mutant.diff`), self-close check 232 failed 2 of 2, and the branch without the mutant passed it 2 of 2
+  (`rvf1-verifier/mutant-selfclose.txt`, `rvf1-verifier/mutant-choose-seat.txt`). The full run at b5b6ec71 passed
+  (`rvf1-verifier/integration.txt`: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`).
+- **Undo.** Revert the squash commit.
