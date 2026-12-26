@@ -1,0 +1,66 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 374",
+    "gh pr view 480 (title, body, head cf371bcb)",
+    "git diff origin/main...HEAD (5aee27ca...cf371bcb): stealth-check/t_abx.py, abx/tests/test_it_check_ids.py, abx/tests/test_it_check_names.py, DECISIONS.md",
+    "stealth-check/t_abx.py: check(), record(), fail_unreported(), ALL_CHECKS, the launch-failure loop, covered(), the 11 hand-edited loop and helper sites",
+    "abx/tests/test_it_status.py, README.md (ALL_CHECKS mentions)",
+    "evidence/issues/374-check-by-name/REPORT.md",
+    "evidence/issues/374-check-by-name/r1-coder/merge-proof.txt",
+    "evidence/issues/374-check-by-name/r1-coder/open-branch-72.txt",
+    "evidence/issues/374-check-by-name/r1-verifier/merge-git.txt",
+    "evidence/issues/374-check-by-name/r1-verifier/loop-sites.txt",
+    "evidence/issues/374-check-by-name/r1-verifier/ast-equiv.txt (excerpt)",
+    "evidence/issues/374-check-by-name/r1-verifier/launch-failure.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/verdict.json",
+    "evidence/issues/374-check-by-name/r2-verifier/main-vs-branch.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/call-sites.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/guard-mutations.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/merge-git.txt",
+    "evidence/issues/374-check-by-name/r2-verifier/integration-branch.txt (excerpt)",
+    "evidence/issues/374-check-by-name/r2-verifier/screen-state.txt"
+  ],
+  "checks": [
+    {"name": "full unit suite at cf371bcb (cd abx && uv run pytest -q -n 12): 1211 passed, exit 0", "result": "pass", "evidence": "unit.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R374-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "PR #480 body, ## Blast Radius (pr-body.txt:24)",
+      "claim": "The PR body still says the fix wave's name-test edits 'await the next ruling (blocking finding C374-3)'. The r2 verifier ruled them accepted (DECISIONS.md:5325 'Ruling: the #374 fix wave's changed lines in the two name tests'), and REPORT.md already says so. A gatekeeper or user reading the PR sees an open blocking finding that is closed.",
+      "evidence": "pr-body.txt line 24: \"accepted the `t_abx.py` changes; the fix wave's name-test edits await the next ruling (blocking finding C374-3).\" (head cf371bcb); DECISIONS.md:5325",
+      "reproduced": true,
+      "fix": "Edit the PR body: the r2 verifier accepted the fix wave's name-test edits (DECISIONS.md)."
+    },
+    {
+      "id": "R374-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:111 and stealth-check/t_abx.py:4336-4337",
+      "claim": "The launch-failure loop recomputes `reported = {name for _, name, *_ in RESULTS}` and filters ALL_CHECKS by it, the same set fail_unreported() builds at line 111. Two copies of 'which names are still unreported' can drift.",
+      "evidence": "t_abx.py:111 `reported = {name for _, name, *_ in RESULTS}`; t_abx.py:4336-4337 `reported = {name for _, name, *_ in RESULTS}` / `for name in (n for n in ALL_CHECKS if n not in reported):`",
+      "reproduced": true,
+      "fix": "Optional: one small `unreported()` that returns the names, read by both sites."
+    },
+    {
+      "id": "R374-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_check_ids.py:12-15; abx/tests/test_it_check_names.py:9-10,20-22",
+      "claim": "The definition of a call site (check()'s first argument, or any tuple element) and the ALL_CHECKS lookup are written twice, in two files, with different expressions. A later edit to one (for example letting list elements count) leaves the other test on the old rule.",
+      "evidence": "test_it_check_ids.py:14-15 and test_it_check_names.py:20-21 hold the same `sites = [n.args[0] for n in ast.walk(...) if isinstance(n, ast.Call) and getattr(n.func, \"id\", None) == \"check\" and n.args] + [e for n in ast.walk(...) if isinstance(n, ast.Tuple) for e in n.elts]`",
+      "reproduced": true,
+      "fix": "Optional: keep as is (both tests are short); a shared helper would add a layer for two callers."
+    }
+  ],
+  "summary": "The diff does what #374 asks. All 282 constant-index check() calls and the 11 loop and helper sites now pass names, no line reads ALL_CHECKS by position, and ALL_CHECKS still feeds the #270 guard. The evidence proves the Done-when: with real git, two branches that each append a name merge with no change to either check() call, and each new name has one call site (r2-verifier/merge-git.txt); main's convention reports X twice and Y never (r1-verifier/merge-git.txt). The 30 loop and helper names equal main's computed indexes in order (r1-verifier/loop-sites.txt). Main and branch print the same 331 gating rows (r2-verifier/main-vs-branch.txt). Both test changes are ruled in DECISIONS.md. abx/abx is unchanged, so no new CDP method and no new tell. Unit suite at cf371bcb: 1211 passed (unit.txt). One should-fix: the PR body still reports C374-3 as an open blocking finding. Two nits: the unreported-name set is built twice in t_abx.py, and the call-site rule is written twice across the two name tests. Main has the same problem: the drawer check reports its name once per cap, twice per run (t_abx.py:4780-4790)."
+}
