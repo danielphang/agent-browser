@@ -1,0 +1,36 @@
+{
+  "stage": "issue-72-gatekeeper-loop5",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments",
+    "every verdict.json under evidence/issues/72-probe-key-location (gate.py re-run: gates.txt)",
+    "spot checks: ../rvf1-verifier/integration.txt line 201 (C13 PASS, all four modifiers location 1, bad=[], 300 key events); ../rvf1-verifier/name-counts.txt ([217]-[219] each reported once in 4 runs); ../rvf1-verifier/screen-state.txt (com.apple.loginwindow); ../r2-review/pending-merge.txt (trial merge: [219] read twice, [222] by nothing)",
+    "DECISIONS.md #72 entries (index rulings for [51]->[75], [75]->[104], [104]->[217], [217]->[219])",
+    "git merge origin/main (dd3b3f3b) conflicts in stealth-check/t_abx.py and DECISIONS.md"
+  ],
+  "checks": [
+    {"name": "full unit suite after git merge origin/main dd3b3f3b (merge 5e361888): 841 passed, exit 0", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; merge 5e361888's remerge-diff keeps #346's three range names, puts the C13 name last and changes one test line, C13's check(ALL_CHECKS[219]) -> [222]; no verifier ruling yet", "result": "fail", "evidence": "tests-diff.txt"},
+    {"name": "index audit of the resolution: 223 names, [219]-[221] read once each by #346's checks, [222] once by C13, no index read twice, never-read list identical to origin/main's", "result": "pass", "evidence": "index-check.txt"},
+    {"name": "issue proof (C13 PASS under its own name) and integration run at 5e361888", "result": "not-exercised", "evidence": "gatekeeper role runs no t_abx.py; last run at 838bb354-equivalent code: ../rvf1-verifier/integration.txt line 201"},
+    {"name": "main-vs-branch regression run against origin/main dd3b3f3b", "result": "not-exercised", "evidence": "gatekeeper role runs no t_abx.py; last run against 3ca93db0: ../rvf1-verifier/compare.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "../rvf1-verifier/screen-state.txt: com.apple.loginwindow (screen locked) before every run; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "G5-1",
+      "severity": "blocking",
+      "lens": "test-change rule (Severity e)",
+      "location": "stealth-check/t_abx.py:2854 (merge 5e361888)",
+      "claim": "Main dd3b3f3b (#346) appended three range names that its checks read at [219]-[221]. git auto-merged C13's check() at [219], so C13 would have reported under #346's first range name with exit 0 (R2R-1). The resolution moved it to check(ALL_CHECKS[222], ...). That is a changed test line in a conflict resolution with no verifier ruling, and the gatekeeper made it, so it cannot rule on it.",
+      "evidence": "tests-diff.txt (remerge-diff: '-    check(ALL_CHECKS[219], ...' '+    check(ALL_CHECKS[222], ...'); index-check.txt",
+      "reproduced": true,
+      "fix": "One verifier round: rule on [219] -> [222] in DECISIONS.md, run t_abx.py at 5e361888 or later (C13 PASS under its own name, [219]-[222] each reported once via ../rvf1-verifier/name_counts.py) and main-vs-branch against dd3b3f3b. Then the gatekeeper merges in the same loop, before main moves again. Lasting fix: #374."
+    }
+  ],
+  "summary": "All earlier gates re-derived (gates.txt); the last verifier (rvf1) passes and the last reviewer (r2) is pass-with-fixes with R2R-1 (should-fix) and R2R-2 (nit). Spot checks match their verdicts. Merged origin/main dd3b3f3b as the merge rule requires. Conflicts kept both intents, and C13 moved from [219] to [222]. Unit suite 841 passed; index audit clean. Not merged: that index move is an unruled test change (G5-1, blocking under Severity e). R2R-1 is fixed by the correct resolution; R2R-2 is fixed by the regenerated REPORT.md. PR #91 stays draft. Filed #374 (look checks up by name), which merges the four proposed issues into one."
+}

@@ -1,0 +1,31 @@
+# Integration FAILs the diff does not explain, lane A2, HEAD cc5d051a (code = 838bb354), screen locked in every run
+# Rule (SKILL.md Gates, Integration flakes): repeat 3 times with the same command; 0 of 3 failing = flake, comment on #340
+## integration: SUMMARY: 217 PASS, 1 FAIL, 6 not exercised, 689 INFO; exit 1  loadavg-before={ 3.19 3.74 4.23 }
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+## repeat1: SUMMARY: 217 PASS, 1 FAIL, 6 not exercised, 689 INFO; exit 1  loadavg-before={ 3.23 3.77 3.87 }
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (5.3s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8871/waitpopup.html · Popup during wait\n- StaticText "Issue #34: the button opens a new tab 
+## repeat2: SUMMARY: 218 PASS, 0 FAIL, 6 not exercised, 689 INFO; exit 0  loadavg-before={ 4.71 7.96 6.24 }
+## repeat3: SUMMARY: 218 PASS, 0 FAIL, 6 not exercised, 689 INFO; exit 0  loadavg-before={ 6.42 5.08 5.14 }
+## main-integration: SUMMARY: 217 PASS, 0 FAIL, 6 not exercised, 688 INFO; exit 0  loadavg-before={ 3.55 3.61 3.94 }
+
+$ python3 -I evidence/issues/72-probe-key-location/rvf1-coder/rv1_gap.py evidence/issues/72-probe-key-location/rvf1-verifier/{integration,repeat1,repeat2,repeat3,main-integration}-run
+V1  PASS gap= 321.0 ms  previous type returned  237.0 ms after its last keyup (latefield), next command  84.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/integration-run
+RV1 FAIL gap= 287.0 ms  previous type returned  207.0 ms after its last keyup (latefield2), next command  80.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/integration-run
+V1  PASS gap= 324.0 ms  previous type returned  246.0 ms after its last keyup (latefield), next command  78.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat1-run
+RV1 PASS gap= 300.0 ms  previous type returned  209.0 ms after its last keyup (latefield2), next command  91.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat1-run
+V1  PASS gap= 357.0 ms  previous type returned  273.0 ms after its last keyup (latefield), next command  84.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat2-run
+RV1 PASS gap=1000.0 ms  previous type returned  917.0 ms after its last keyup (latefield2), next command  83.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat2-run
+V1  PASS gap= 317.0 ms  previous type returned  238.0 ms after its last keyup (latefield), next command  79.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat3-run
+RV1 PASS gap= 306.0 ms  previous type returned  219.0 ms after its last keyup (latefield2), next command  87.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/repeat3-run
+V1  PASS gap= 319.0 ms  previous type returned  250.0 ms after its last keyup (latefield), next command  69.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/main-integration-run
+RV1 PASS gap= 388.0 ms  previous type returned  308.0 ms after its last keyup (latefield2), next command  80.0 ms later  evidence/issues/72-probe-key-location/rvf1-verifier/main-integration-run
+exit 0
+
+# Ruling (verifier):
+# - #164 RV1 FAILed in the first branch run, then 0 of 3 repeats with the same command -> flake under the rule, not a finding.
+#   Limiter measured above: keys_in() pads the key window 300 ms before t0; the FAIL run's gap from the previous `type`'s
+#   last keyup was 287 ms (PASS at 300, 306, 388, 1000 ms). The gap is set by how long `abx type` returns after its last
+#   keyup (207-917 ms here); the harness step between commands is a steady 80-91 ms. abx code is identical on main and the
+#   branch (branch-vs-main-code.txt), so the main PASS in the back-to-back pair (gap 388 ms) is the same coin. Tracked in #209.
+# - #34 wait-popup FAILed only in repeat1 (new tab=False from click and wait), PASS in the first run, repeat2, repeat3 and on
+#   main -> 1 of 4 branch runs; the V5-1 signature already deferred to #149. PR #91 does not touch the #34 path.

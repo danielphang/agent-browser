@@ -1,0 +1,48 @@
+[excerpt: 34 of 181 lines; full file: issues/72-probe-key-location/loop3-r1-verifier/red-run.txt in the raw evidence folder, or that name plus .58481a59dd59 (see slim.py); sha256 58481a59dd591c1ea30d1da8c047e1d518e50ab15fa4a7dd9846c039728e2d30]
+$ uv run --project abx python stealth-check/t_abx.py   (branch HEAD 5e23ddedceadef1af2e5531a2a056adbb04403a8 with main's probe.js = red.diff, in /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-72l3)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-72l3/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-72l3/abx
+[… 1 lines cut …]
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+[… 1 lines cut …]
+FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=98219  [Chrome lifecycle: re-activate recorded app]
+[… 4 lines cut …]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 56, 'movesEv': 56, 'buttons': 1, 'button': 0, 'x': 78, 'y': 182, 'dx': -0.179, 'dy': -0.151, 't': 3493, 'wall': 1796454495070, 'hold': 140, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+[… 7 lines cut …]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+[… 6 lines cut …]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 37, 'movesEv': 37, 'buttons': 1, 'button': 0, 'x': 114, 'y': 345, 'dx': 0.242, 'dy': -0.115, 't': 28954, 'wall': 1796454520531, 'hold': 134, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+[… 2 lines cut …]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 27, 'movesEv': 27, 'buttons': 1, 'button': 0, 'x': 104, 'y': 368, 'dx': -0.424, 'dy': 0.128, 't': 34393, 'wall': 1796454525971, 'hold': 110, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+[… 1 lines cut …]
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 58, 'movesEv': 58, 'buttons': 1, 'button': 0, 'x': 66, 'y': 487, 'dx': -0.167, 'dy': 0.157, 't': 42248, 'wall': 1796454533826, 'hold': 98, 'upButtons': 0, 'clicked': 'innerbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] sdivTop=3860.5 wheels=45 scrollNoWheel=0  [Integration: target inside a scrollable div; C7/C11]
+[… 5 lines cut …]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8771/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 23, 'movesEv': 23, 'buttons': 1, 'button': 0, 'x': 79, 'y': 213, 'dx': -0.167, 'dy': 0.175, 't': 3230, 'wall': 1796454560335, 'hold': 92, 'upButtons': 0, 'clicked': 'p2btn', 'vis': 'visible', 'focus': True, 'page': '/page2.html'}  [new tab adoption; B5]
+[… 11 lines cut …]
+PASS snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105) — open exit=0 snapshot exit=0 missing=[] password leaked=False  [abx snapshot: values and states; #105]
+PASS snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105) — type exit=0 click exit=0 snapshot exit=0 missing=[] lines=['- StaticText "Empty box" [e152]', '- textbox "Empty box" = "hello" [e133]', '- checkbox "Early bird" (checked, focused) [e140]']  [abx snapshot: verify step after type/click; #105]
+[… 24 lines cut …]
+PASS probe: no input while hidden/unfocused (B5) — [('/index.html', 79, 0, 0), ('/page2.html', 3, 0, 0), ('/index.html', 0, 0, 0), ('/slow.html', 0, 0, 0), ('/carousel.html', 3, 0, 0), ('/ticker.html', 0, 0, 0), ('/dialog.html', 0, 0, 0), ('/drawermodal.html', 0, 0, 0), ('/headlessmodal.html', 0, 0, 0), ('/select.html', 26, 0, 0), ('/index.html', 0, 0, 0), ('/index.html', 0, 0, 0), ('/challenge.html', 0, 0, 0)]  [B5; focus emulation]
+[… 6 lines cut …]
+FAIL probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13) — modifier (type, key, location) seen=[('d', 'Alt', None), ('d', 'Control', None), ('d', 'Meta', None), ('d', 'Shift', None), ('u', 'Alt', None), ('u', 'Control', None), ('u', 'Meta', None), ('u', 'Shift', None)] bad=[('d', 'Shift', None), ('d', 'H', None), ('u', 'H', None), ('u', 'Shift', None), ('d', 'e', None)] key events checked=120  [C13]
+FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); samples=1372 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
+[… 2 lines cut …]
+FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); frontmost pids 0.7-1.0 s after: [633, 633, 633] chrome=98219  [DESIGN v2.2 focus restore]
+[… 77 lines cut …]
+INFO B6 focus/blur during `abx open http://127.0.0.1:8771/index.html?tag=a11ctl&t` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://127.0.0.1:8771/index.html?tag=b3ctl` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://[::1]:8773/cap1` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://[::1]:8773/cap2` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://[::1]:8773/cap3` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://127.0.0.1:8771/challenge.html?tag=chal` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://[::1]:8772/first` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx open http://127.0.0.1:8771/waitpopup.html` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx snapshot` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx click e4` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx wait --text Opener done --timeout 15` — none  [B6 (non-gating)]
+INFO B6 focus/blur during `abx snapshot` — none  [B6 (non-gating)]
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it/run-20261204-230807
+SUMMARY: 74 PASS, 4 FAIL, 93 INFO; exit 1
+exit=1

@@ -1,0 +1,22 @@
+[excerpt: 20 of 65 lines; full file: issues/72-probe-key-location/loop3-r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .2b3670d7d55d (see slim.py); sha256 2b3670d7d55d47fad4e7529cda12fee22562d71295f7e138f5b15348a4c08fde]
+$ git diff 9181a7c HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git diff origin/main 9181a7c -- abx/tests stealth-check/t_abx.py  (tests commit vs main, after rebase)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+[… 45 lines cut …]
+    +     "select: option chosen by trusted keys, trusted input+change", "select: multi-word option via type-ahead",
+    +     "select: unknown option refused, nothing changed",
+     +    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+      ]
+      CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+    @@ stealth-check/t_abx.py: def run_checks():
+     +    every = [k for l in PG for k in l["x"]["keys"]]
+     +    bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     +    seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+    -+    check(ALL_CHECKS[51], {k for _, k, _ in seen} == mod_names and not bad_loc,
+    ++    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
+     +          f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+      
+          # 14 focus steal ----------------------------------------------------------------------------------------------------------
+exit=0

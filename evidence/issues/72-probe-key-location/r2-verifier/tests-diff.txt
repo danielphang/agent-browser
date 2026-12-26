@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/72-probe-key-location/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .d40a4216956e (see slim.py); sha256 d40a4216956e525debf0a564cfbd6ec581256003fa1a49bff9ee64f4470ee05d]
+# tests-untouched diff at HEAD 589b447a; tests commit 9181a7c
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git show --remerge-diff 74aaa3cd -- abx/tests stealth-check/t_abx.py
+[… 102 lines cut …]
+ FRAME_PAGE = "/frame.html"
+@@ -2744,7 +2741,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
+exit=0
+
+$ git show --remerge-diff 7004f078 -- abx/tests stealth-check/t_abx.py
+7004f078 Merge origin/main (2c4ac47) into issue/72-probe-key-location
+exit=0

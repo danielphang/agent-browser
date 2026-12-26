@@ -1,0 +1,49 @@
+{
+  "stage": "issue-72-review-loop5-round2",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments; gh pr view 91 (head ddc5b5fe, draft); gh pr diff 91 --name-only",
+    "git diff origin/main...HEAD outside evidence/ and DECISIONS.md: TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js (pr-code-diff.txt)",
+    "DECISIONS.md #72 entries (lines 3184-3261), including the rvf1 verifier's [217]->[219] ruling",
+    "evidence/issues/72-probe-key-location/loop5-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/{verdict.json, integration.txt, compare.txt, name-counts.txt, screen-state.txt}, r2-verifier/mutation-run.txt, REPORT.md",
+    "git diff HEAD...origin/main -- stealth-check/t_abx.py stealth-check/www/probe.js (main dd3b3f3b, #346); git merge-tree --write-tree HEAD origin/main (tree 2242e108)",
+    "gh issue list --state all --limit 200 --search ALL_CHECKS / 'by name index check'; gh issue view 270"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD ddc5b5fe: 775 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; the remerge-diffs change only C13's ALL_CHECKS index (74aaa3cd [51]->[75], 05e7715b [75]->[104], dcd5722f [104]->[217], 838bb354 [217]->[219]; 7004f078 empty), each ruled accepted in DECISIONS.md (lines 3192-3201, 3227-3240, 3252-3261)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no code, test or doc change since the rvf1 verifier's tested code (838bb354): git diff 838bb354 HEAD outside evidence/ is DECISIONS.md only (+12, the ruling); so its runs apply to this head", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (raw files opened, not re-run): C13 PASSes under its own name, Alt/Control/Meta/Shift keydown and keyup all location 1, 300 key events, bad=[] (rvf1-verifier/integration.txt:201); with human._ev's location:1 removed it FAILs with every modifier at 0 (r2-verifier/mutation-run.txt:203)", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "main-vs-branch regression run (opened, not re-run): main 3ca93db0 217 PASS / 0 FAIL vs branch; the only differences are the new C13 PASS and #164 RV1, a #209 lead-pad flake that PASSed 3 of 3 branch repeats (name-counts.txt: repeat2/repeat3 FAIL [])", "result": "pass", "evidence": "../rvf1-verifier/compare.txt"},
+    {"name": "branch vs main outside evidence/DECISIONS.md: no abx/, skills/ or allowlist change, so no new CDP method and no new tell; TELLS C13 row updated to match the new check", "result": "pass", "evidence": "pr-code-diff.txt"},
+    {"name": "integration run by the reviewer at HEAD", "result": "not-exercised", "evidence": "reviewer role; the rvf1 verifier ran t_abx.py 4 times on code identical to this head (tests-diff.txt, last-ruled-merge stat)"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "../rvf1-verifier/screen-state.txt: frontmost com.apple.loginwindow (screen locked) before every run; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "R2R-1",
+      "severity": "should-fix",
+      "lens": "correctness (pending merge of main)",
+      "location": "stealth-check/t_abx.py:2775 check(ALL_CHECKS[219], ...) against origin/main dd3b3f3b check_range_thumb check(ALL_CHECKS[219]/[220]/[221]) (main's t_abx.py:1513-1523)",
+      "claim": "origin/main moved to dd3b3f3b (#346) after the rvf1 verifier, so the next `git merge origin/main` is again not a no-op: it is R5-1 a second time. #346 appends three range names to ALL_CHECKS and reads them at [219], [220] and [221]. A trial merge conflicts in ALL_CHECKS and DECISIONS.md, while the C13 call auto-merges unchanged at [219]. Resolved the way every earlier merge was (main's names, then C13 last), C13's name lands at [222] and nothing reads it, and [219] is read twice: C13 would report under #346's first range name, its own name would never be reported, and t_abx.py would still exit 0 (#270). The correct resolution moves C13 to [222]. That is a changed test line in a conflict resolution, Severity (e) until a verifier rules it, and this loop's plan (merge, reviewer, gatekeeper) has no verifier after the merge. I did not merge: a reviewer edits no code, and its own resolution would be just as unruled.",
+      "evidence": "pending-merge.txt (pending_merge.py over trial tree 2242e108: 223 names, C13 at [222] read by nothing, [219] read at lines 1514 and 2854; origin/main alone: [219]-[221] read once each); tests-diff.txt tail (merge-base 3ca93db0, origin/main dd3b3f3b, merge-tree exit 1, conflicts DECISIONS.md and t_abx.py)",
+      "reproduced": true,
+      "fix": "Whoever merges origin/main dd3b3f3b keeps #346's three names then the C13 name, and sets C13 to ALL_CHECKS[222]. Then one narrowed verifier round rules that line in DECISIONS.md, confirms with rvf1-verifier/name_counts.py that [219]-[222] are each reported once under their own names, and re-runs t_abx.py (C13 PASS, main-vs-branch) before the gatekeeper merges. probe.js auto-merges cleanly (main adds `tr` to clicks, the branch adds `loc` to keys)."
+    },
+    {
+      "id": "R2R-2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/72-probe-key-location/REPORT.md:5-8; PR #91 body (Verification)",
+      "claim": "R5-2 is still open. REPORT.md (last written at 777bbb86, loop 4) and the PR body still say G4-1 is unruled and blocking, cite unit 474 and the proof at main 95cf648. Every index change is now ruled and C13 is re-proved at 838bb354-equivalent code (300 key events). Merge rule (4) reads REPORT.md.",
+      "evidence": "REPORT.md lines 5-8; ../rvf1-verifier/integration.txt:201; unit.txt (775 passed)",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py after the final merge and replaces the PR body's Verification section."
+    }
+  ],
+  "summary": "Reviewed PR #91 at HEAD ddc5b5fe (merge-base 3ca93db0). The change is test harness and docs only. probe.js logs KeyboardEvent.location as `loc`. t_abx.py adds one ALL_CHECKS name, one `press Control+Alt+Meta+Shift+End` step and a five-line probe-wide C13 check. TELLS C13 moves to TESTED locally, and DECISIONS.md records every index ruling. There is no abx, CDP or skill change, so no new tell and no docs owed. The check asserts what the page observes (all four left modifiers at 1, every other key 0, all four seen). It FAILs when abx's location:1 is removed, and a failed press also fails it, so it tests behaviour. It is short and has nothing to delete. Unit 775 passed. The branch's own commits change no test line, and all four merge index changes are ruled. The rvf1 verifier's runs cover this head's code: C13 PASS, no regression beyond a #209 flake. One should-fix, R2R-1, which is R5-1 again. Main moved to dd3b3f3b (#346), whose checks read [219]-[221]. The next merge must move C13 to [222] and needs a verifier ruling before the gatekeeper. Left as auto-merged, C13 would report under #346's name with exit 0. One nit: REPORT.md and the PR body are stale. The C13 index has now moved five times. A by-name lookup is proposed as an issue."
+}

@@ -1,0 +1,9 @@
+$ git diff --stat 589b447a HEAD -- . ":!evidence"   # r2 verifier head vs review head
+exit=0 (empty = no code, test or doc change since the r2 verifier's runs)
+
+$ git diff --stat origin/main...HEAD -- abx/ skills/ README.md abx/tests/test_allowlist.py
+exit=0 (empty = no abx code, CDP, allowlist or skill change)
+
+HEAD=336a4d99 origin/main=3ca93db0 merge-base=2c4ac472
+$ git log --oneline HEAD..origin/main
+3ca93db0 feat(type): --settle waits for the page after the last key (#345) (#369)

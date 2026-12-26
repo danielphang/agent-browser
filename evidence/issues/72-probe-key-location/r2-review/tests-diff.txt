@@ -1,0 +1,22 @@
+[excerpt: 20 of 171 lines; full file: issues/72-probe-key-location/r2-review/tests-diff.txt in the raw evidence folder, or that name plus .5689ac545f22 (see slim.py); sha256 5689ac545f228e3f8696ccc6569f961f3261b09baf0e13aef79398065b293a1a]
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+
+$ git show --remerge-diff 838bb354 -- abx/tests stealth-check/t_abx.py
+838bb354 Merge origin/main (3ca93db) into issue/72-probe-key-location
+[… 151 lines cut …]
+$ git rev-parse origin/main; git merge-base HEAD origin/main
+dd3b3f3bccebba701c8c8a6e8406685c34021a37
+3ca93db0eb0a5965ee18211753776a611ed46297
+$ git merge-tree --write-tree HEAD origin/main (trial, branch not touched)
+2242e108b29bc933e0cb38d12dc90f10d9b46edc
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging TELLS.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+Auto-merging stealth-check/www/probe.js
+exit=1

@@ -1,0 +1,22 @@
+[excerpt: 20 of 76 lines; full file: issues/72-probe-key-location/rvf1-verifier/branch-vs-main-code.txt in the raw evidence folder, or that name plus .6a67d917b723 (see slim.py); sha256 6a67d917b723f04f1cf4bd314a3d3def92559819f977bf050688f0f5e02a1aee]
+ DECISIONS.md               | 68 ++++++++++++++++++++++++++++++++++++++++++++++
+ TELLS.md                   |  2 +-
+ stealth-check/t_abx.py     | 10 +++++++
+ stealth-check/www/probe.js |  3 +-
+ 4 files changed, 81 insertions(+), 2 deletions(-)
+[… 56 lines cut …]
+ // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
+ // honeypot hits, programmatic focus, field values, mouse-move origin.
++// issue #72: key events log `loc` (KeyboardEvent.location: 1 = left modifier, C13).
+ // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
+ (() => {
+ const tag = new URLSearchParams(location.search).get('tag') || 'none';
+@@ -56,7 +57,7 @@ addEventListener('click', ev => {
+   kick(); }, true);
+ ['keydown', 'keyup'].forEach(t => addEventListener(t, ev => {
+   if (X.keys.length < 800) X.keys.push({ty: t === 'keydown' ? 'd' : 'u', key: ev.key, code: ev.code, kc: ev.keyCode,
+-    sh: ev.shiftKey, meta: ev.metaKey, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
++    sh: ev.shiftKey, meta: ev.metaKey, loc: ev.location, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
+   if (t === 'keydown' && ev.target.id === 'hp-input') X.hp.inputKeys++;
+   kick(); }, true));
+ // text-input events (issue #10): inputType, data, trust; composition events would mean an IME path
