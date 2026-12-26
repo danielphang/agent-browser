@@ -1559,7 +1559,9 @@ def run_checks():
     ks = [k for k in keys_in(r) if k["el"] == "typebox" and k["ty"] == "d"][-len(new):]
     iev = [e for l in latest_per_page() for e in in_window(l["x"].get("inputEv", []), r)
            if e["el"] == "typebox" and e["ty"] == "input" and e["it"] != "deleteContentBackward"][-len(new):]
-    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+    check("type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key "
+          "(#279)",
+          r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
           and [(k["code"], k["kc"]) for k in ks if k["key"] in ("\U0001fae9", "⃁")] == [("", 0), ("", 0)]
           and [e["data"] for e in iev] == list(new) and all(e["tr"] and e["it"] == "insertText" for e in iev),
           f"exit={r.code} line1={r.line1!r} err={r.err.strip()[-160:]!r} "
