@@ -5204,3 +5204,20 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Tests.** The tests commit (336af9ae) changes the check's docstring and adds two lines to `check_wait_popup`; the
   fix commit changes the Preferences line. Both need the verifier's ruling.
 - **Undo.** Revert the squash commit; the check goes back to the 4 s popup and its activation timing.
+
+## Ruling: the #149 changed lines in stealth-check/t_abx.py (2026-12-25, #149, burn-down loop 6, r1 verifier)
+- **What.** Against main 53cfd545, tests commit 336af9ae changes the first two lines of `check_wait_popup`'s docstring
+  and adds two (4 s becomes 6 s; the activation and popup-exception reason), and adds the `opened` read and its
+  detail line. Fix commit b54ccb36 changes the throwaway profile's Preferences line to add
+  `profile.content_settings.exceptions.popups` for `BASE`, and adds one comment line. No other test line is removed or
+  changed, and the branch has no merge commit
+  (`evidence/issues/149-wait-popup-flake/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** The check's condition is the same expression as on main. The `opened` read feeds only the
+  detail line. The docstring now gives the page's timing (6 s) and why the tab opens. Three runs show the check still
+  decides on tab adoption: with late-tab adoption switched off in abx (`r1-verifier/mutant.diff`), it failed 3 of 3
+  with `page's tab opened=True` (`r1-verifier/mutant.txt`). Without the Preferences exception it failed 3 of 3 with
+  `page's tab opened=False` (`r1-verifier/red.txt`), and with it the check passed 10 of 10 (`r1-verifier/green.txt`),
+  8 of 8 alternating with main (`r1-verifier/main-vs-branch.txt`) and in the full run at d67347d5
+  (`r1-verifier/integration.txt`). The exception covers the whole probe origin, so the self-close page's
+  `window.open` no longer needs the click's user activation either (nit V149-1 in `r1-verifier/verdict.json`).
+- **Undo.** Revert the squash commit.

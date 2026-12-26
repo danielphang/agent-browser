@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/149-wait-popup-flake/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .8a4c0e043dc0 (see slim.py); sha256 8a4c0e043dc047763310f4c219c2f00e5852dbf7b11add0bfee5ad2fe7df7c89]
+$ git log --oneline 53cfd545..HEAD
+d67347d5 #149 r1 coder: evidence, INTENT, REPORT and the DECISIONS entry
+b54ccb36 #149: the throwaway test Chrome allows popups on the probe origin
+336af9ae tests for #149: the wait-popup page opens its tab after the click's user activation ends
+
+[… 42 lines cut …]
++++ b/stealth-check/t_abx.py
+@@ -73,10 +73,12 @@ DOWNLOADS = RUN / "downloads"
+ for d in (PROFILE, HOME):
+     d.mkdir(parents=True, exist_ok=True)
+ # #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
++# #149: it also allows popups on BASE, so the #34 page's window.open after the click's 5 s user activation still opens.
+ for d in (PROFILE / "Default", DOWNLOADS):
+     d.mkdir(parents=True, exist_ok=True)
+ (PROFILE / "Default" / "Preferences").write_text(json.dumps(
+-    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
++    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
++     "profile": {"content_settings": {"exceptions": {"popups": {f"{BASE},*": {"setting": 1}}}}}}))
+ LOG.touch()
+ HDRLOG.touch()
+ 
