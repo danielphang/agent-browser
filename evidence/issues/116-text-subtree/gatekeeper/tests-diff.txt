@@ -1,0 +1,22 @@
+[excerpt: 20 of 111 lines; full file: issues/116-text-subtree/gatekeeper/tests-diff.txt in the raw evidence folder, or that name plus .ad82c7a5a598 (see slim.py); sha256 ad82c7a5a598b76e3fd38c2917ee73f72846f2ddb3b671e9f1f4b1b36e728812]
+# HEAD a8a0b1fa, origin/main 53f51f9d; tests commit f2113117
+# merge commits on the branch since origin/main:
+(none)
+# cmd: git show --stat f2113117 -- abx/tests stealth-check/t_abx.py, then removed/changed lines of main's tests in it
+f2113117 tests for #116: text <ref> prints one element's text
+[… 91 lines cut …]
++
+ def check_wait_spaces():
+     """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+     `snapshot` prints as one space."""
+@@ -4590,6 +4607,7 @@ def run_checks():
+     check_pdf_frames()
+     check_shadow_text()
+     check_text_ref()
++    check_text_ref_removed()
+     check_wait_spaces()
+     check_mac_keys()
+     check_type_appends()
+# summary: removed lines: 0; added lines: 32
+# test_allowlist.py vs origin/main:
+(empty = unchanged)

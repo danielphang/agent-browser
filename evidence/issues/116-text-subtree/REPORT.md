@@ -98,6 +98,25 @@ added the `c185fdcd` run to the PR body (`rvf1-coder/r1-before.txt`, `rvf1-coder
 files under `evidence/`, so it ran no integration run of its own: no file outside `evidence/` differs from
 `c185fdcd`, the commit the r2 run tested. The reviewer's two nits are under Nits.
 
+### Review round 2 and the gatekeeper
+
+The r2 reviewer read the diff at `e30d2b13` and found no blocking or should-fix finding (`r2-review/verdict.json`).
+It checked the raw r2 integration run against `MANIFEST.tsv` (`r2-review/proof-lines.txt`). Only that review's own
+evidence came after it.
+
+The gatekeeper ran `gate.py` on every verdict (`gatekeeper/gates.txt`): the last verifier (`rvf1-verifier`) and the
+last reviewer (`r2-review`) both gate `pass`. It reopened the raw r2 integration file: its sha256 is
+`6755a16f…`, as in `MANIFEST.tsv`, line 1974 reads `SUMMARY: 313 PASS, 0 FAIL, 20 not exercised, 1637 INFO; exit 0`,
+and all 20 NOT-EXERCISED lines say `screen locked`. `git merge origin/main` gave `Already up to date.` (origin/main
+`53f51f9d` is in the branch), and the unit suite then passed: `1403 passed in 57.34s` (`gatekeeper/rebased-tests.txt`).
+After the tests commit the branch adds 32 test lines and removes or changes none, so no test change needs a ruling
+(`gatekeeper/tests-diff.txt`: `removed lines: 0; added lines: 32`).
+
+## Deferred
+
+None. The loop's blocking finding (V1) and should-fix finding (R1) are fixed and re-verified. The only item not
+exercised is the focus checks that a locked screen forces, so no follow-up issue is filed.
+
 ## Not exercised
 
 - The 20 focus and frontmost checks of each full integration run (r1 coder, r1 verifier, r2 verifier): the screen
@@ -223,3 +242,25 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "f
 | tests untouched after the tests commit f2113117: no merge commits; git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py has one commit (36d76ddd) adding 32 lines and removing or changing 0; no commit since c185fdcd touches tests | pass | `rvf1-verifier/tests-untouched.txt` |
 | integration covers the code at HEAD: the fix wave changed only files under evidence/; no file outside evidence/ differs between c185fdcd and 70c4ab30, working tree included, and the abx, skills and stealth-check tree hashes are identical at both, so the r2 verifier's full t_abx.py run at c185fdcd (313 PASS, 0 FAIL, exit 0) ran this code. Per this round's brief no new integration run is needed for an evidence-only wave | pass | `rvf1-verifier/r1-recheck.txt` |
 | integration: focus and frontmost checks | not-exercised | screen locked in the r2 verifier's run that covers this code: all 20 NOT-EXERCISED lines in r2-verifier/integration.txt say screen locked (r1-recheck.txt section 3); this round started no Chrome |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration: focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at e30d2b13: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0) | pass | `r2-review/unit.txt` |
+| tests untouched after the tests commit f2113117: no merge commits and origin/main not ahead; the tests commit removes or changes 0 of main's test lines; the branch's own commits since add 32 test lines and remove or change none (one commit, 36d76ddd), so no DECISIONS.md ruling is needed | pass | `r2-review/tests-untouched.txt` |
+| issue's proof at the code under review: the raw r2-verifier full t_abx.py run at c185fdcd (sha256 equals MANIFEST.tsv) has the three 'text <ref>: ... (#116)' checks PASS (lines 173-175), 0 FAIL lines and 'SUMMARY: 313 PASS, 0 FAIL, 20 not exercised' (line 1974); no file outside evidence/ differs between c185fdcd and HEAD | pass | `r2-review/proof-lines.txt` |
+| integration: focus and frontmost checks | not-exercised | screen locked: every NOT-EXERCISED line in the raw r2-verifier run says 'screen locked (frontmost=loginwindow)' (proof-lines.txt); this round's screen-state.txt is com.apple.loginwindow too |
+
+### gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-116-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite after git merge origin/main ('Already up to date.': origin/main 53f51f9d is in HEAD a8a0b1fa): cd abx && uv run pytest -q -n 12, 1403 passed, exit 0 | pass | `gatekeeper/rebased-tests.txt` |
+| tests untouched at HEAD a8a0b1fa: no merge commit on the branch; the tests commit f2113117 removes 0 lines of main's tests; the branch's own commits since add 32 test lines and remove or change 0, so no DECISIONS.md ruling is needed; test_allowlist.py unchanged against origin/main | pass | `gatekeeper/tests-diff.txt` |
+| issue's proof and integration at c185fdcd (spot-checked raw file): SUMMARY 313 PASS, 0 FAIL, 20 not exercised, exit 0; the three '(#116)' text <ref> checks PASS at lines 173-175; the abx, skills and stealth-check trees at HEAD equal c185fdcd's, so the run covers the code being merged | pass | `gatekeeper/../r2-verifier/integration.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | ../r2-verifier/screen-state.txt: com.apple.loginwindow (screen locked) before the last full integration run; the diff touches neither abx/abx/chrome.py nor the restore_front flow in abx/abx/cli.py |
