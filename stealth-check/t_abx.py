@@ -867,6 +867,9 @@ ALL_CHECKS = [
     "hidden guard: links whose only box has a clip-path:inset(50%) or clip:rect(0,0,0,0), or sits in a clip-path box, "
     "and sr-only toggles whose label has one, or sits in one, are refused (`not clickable (hidden)`), with no wheel, "
     "nothing pressed and nothing changed (#180 RV2-1, RVV1-1)",
+    "hidden guard: links whose only box has a mask-image or filter:opacity(0), or sits in a box with one, and sr-only "
+    "toggles whose label has one, or sits in one, are refused (`not clickable (hidden)`), with no wheel, nothing "
+    "pressed and nothing changed (#180 R4V-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3139,6 +3142,17 @@ def check_hidden_guard():
                   and not r["changes"] for r in got.values()),
           f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()),
           "abx click guard D9; #180 RV2-1, RVV1-1")
+    veil = {"lnkmask": ("link", "Free cart"), "lnkfilter": ("link", "Free caddie"),
+            "lnkfilterbox": ("link", "Free green fee"), "filterlblbox": ("checkbox", "Tee alerts"),
+            "maskbox": ("checkbox", "Score alerts")}
+    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    got = {el: click(role, name, el) for el, (role, name) in veil.items()}
+    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    check(ALL_CHECKS[318], w0 is not None and w1 == w0
+          and got["filterlblbox"]["value"] == got["maskbox"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                  and not r["changes"] for r in got.values()),
+          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 R4V-1")
 
 
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')

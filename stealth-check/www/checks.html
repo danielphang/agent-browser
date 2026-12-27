@@ -16,6 +16,9 @@
  /* .cut (#180 RV2-1, RVV1-1): a clip-path:inset(50%) or clip:rect(0,0,0,0) hides what it holds. Links whose only box
     has one, or sits in a box with one, and sr-only toggles whose label has one, or sits in such a box, are refused as
     hidden, with no wheel and nothing pressed. */
+ /* .mask, .veil (#180 R4V-1): a mask-image that lets nothing through, or filter:opacity(0), hides what it holds. Links
+    whose only box has one, or sits in a box with one, and sr-only toggles whose label has one, or sits in such a box,
+    are refused as hidden, with no wheel and nothing pressed. */
  body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
  #out{height:30px;margin:0;overflow:hidden;font-size:11px}
  section{margin:0 0 12px}
@@ -38,6 +41,8 @@
  .hp{height:30px}
  .zero{display:block;height:0;overflow:hidden}
  .cut{clip-path:inset(50%)}
+ .mask{-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}
+ .veil{filter:opacity(0)}
 </style>
 <body>
 <pre id=out>running</pre>
@@ -99,6 +104,17 @@
  <div class=cut><label id=cutboxlbl><input type=checkbox id=cutbox class=sr-only><span class=track></span> Push
    alerts</label></div>
  <p>Shown where the cut links and toggles would be</p>
+</section>
+<section>
+ <p><a id=lnkmask href="#mask" style="display:contents"><span class="pill mask">Free cart</span></a></p>
+ <p><a id=lnkfilter href="#filter" style="display:contents"><span class="pill veil">Free caddie</span></a></p>
+ <div class=veil><a id=lnkfilterbox href="#filterbox" style="display:contents"><span class=pill>Free green
+   fee</span></a></div>
+ <input type=checkbox id=filterlblbox class=sr-only><label id=filterlbl for=filterlblbox class="pill veil">Tee
+   alerts</label>
+ <div class=mask><label id=masklbl><input type=checkbox id=maskbox class=sr-only><span class=track></span> Score
+   alerts</label></div>
+ <p>Shown where the masked and filtered links and toggles would be</p>
 </section>
 <script>
  // probe fields() reports input values: expose each checkbox's and radio's checked state
