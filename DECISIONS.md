@@ -6159,8 +6159,18 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   of the box. Forcing it needs a wrapper that replaces `human.click_point` inside abx, and a refactor of `click_node`
   could turn that wrapper into a no-op that still passes. `check_number_field` instead types into fields 2em wide,
   where abx's own random point lies over the arrows more often than not on main, and also checks that each press lies
-  inside the text area. On main it failed both checks (`r1-coder/red-integration.txt`). The forced run is kept as
-  evidence (`main-vs-branch.txt`).
+  inside the text area. On main it failed both checks, before and after the change below
+  (`r1-coder/red-integration.txt`, `red-integration-2.txt`). The forced run is kept as evidence
+  (`main-vs-branch.txt`).
+- **Each typed text fits its field.** The first full integration run at `db3ddad7` failed the probe-wide check
+  "probe: no scroll without wheel (C7/C11)" on numberfield.html alone (`r1-coder/integration-first.txt`). "150"
+  (22.2 px in the fields' 13.3 px Arial) is wider than a 2em number field's 11.7 px text area, and "boots socks"
+  (70.4 px) than a 4em search field's, so Chrome scrolls the field's text as each key lands. The probe counts any
+  scroll more than 1 s after a wheel. Commit `d0dea68e` types 2 into the two 2em fields and widens the search field
+  to 7em (71.8 px of text area). After it the probe counts no such scroll on the page, and both #412 checks pass on
+  the branch and fail on main (`r1-coder/branch-number-check.txt`, `red-integration-2.txt`). These are changed test
+  lines after the tests commit `34d1b37c`, in `check_number_field` (its first check's name and the `fields` list)
+  and in `www/numberfield.html`; the r1 verifier rules on them.
 - **`check_shop` drops `--clear`.** The tests commit `34d1b37c` drops `--clear` from the Maximum price `type` in
   `check_shop`, as the "#359: the shop check types the maximum price with `--clear`" entry's undo says and the
   issue's comment asks. It is the one existing test line the tests commit changes; the r1 verifier rules on it.
