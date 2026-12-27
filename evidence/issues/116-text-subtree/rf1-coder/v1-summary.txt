@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/116-text-subtree/rf1-coder/v1-summary.txt in the raw evidence folder, or that name plus .ca80908f01c6 (see slim.py); sha256 ca80908f01c621c4ffc5869c6aa2c636045d4eb2ba82e1cceeedd43706c9ab10]
+# V1 before/after, from v1-before.txt (branch head 4750ceab, 1 fresh load) and v1-after.txt (rf1 fix, 3 fresh loads); per region: text <region> before removal | click Remove | text <region>, text <button> | 5 s pause | text <region>, text <button> | click <button> (control). Written by summarise.py.
+## v1-before.txt
+  text e7      -> exit=0 'ok' text=['Kept row one', 'Kept row two']
+  click e17    -> exit=0 'ok' text=[]
+  text e7      -> exit=0 'ok' text=[]
+[… 42 lines cut …]
+##### V1 reproduction after the fix, run 3: 4750ceab plus the uncommitted rf1 diff; CDP 9341, web 8786
+  text e208    -> exit=0 'ok' text=['Kept row one', 'Kept row two']
+  click e218   -> exit=0 'ok' text=[]
+  text e208    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e211    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e208    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e211    -> exit=1 'error: stale ref, run snapshot' text=[]
+  click e211   -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e213    -> exit=0 'ok' text=['Dropped row one', 'Dropped row two']
+  click e220   -> exit=0 'ok' text=[]
+  text e213    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e216    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e213    -> exit=1 'error: stale ref, run snapshot' text=[]
+  text e216    -> exit=1 'error: stale ref, run snapshot' text=[]
+  click e216   -> exit=1 'error: stale ref, run snapshot' text=[]

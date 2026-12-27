@@ -6288,3 +6288,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   as a click on it does (TELLS B13). No AX tree is read (TELLS B14).
 - **Undo.** Revert the fix commit; its tests commit then fails 8 cases in `abx/tests/test_stale_ref.py` and the two
   "text <ref>: … (#116)" checks in `stealth-check/t_abx.py`.
+
+## `text <ref>` of a node the page removed is a stale ref (2026-12-27, #116, burn-down loop 6, rf1 coder)
+- **What.** The r1 verifier found that `text <ref>` of an element the page removed printed `ok` and no text, exit 0
+  (finding V1, `evidence/issues/116-text-subtree/r1-verifier/removed-summary.txt`). Chrome resolves a removed node's
+  backend id until it collects the node, so the read reached the node and found no box. `SUBTREE_TEXT_JS` now returns
+  null for a node that is not `isConnected`, and `cmd_text` turns null into `error: stale ref, run snapshot`, exit 1.
+  The check runs in the same call as the read, so no second CDP call is sent.
+- **Why `this !== document`.** `TEXT_JS` calls the reader on the document, and plain `text` and `wait --text` keep
+  reading it with no `isConnected` test. Without that clause, 18 `wait --text` and `wait --gone` unit tests fail: they
+  run `TEXT_JS` in node on a stand-in document with no `isConnected`
+  (`evidence/issues/116-text-subtree/rf1-coder/mutant-no-document-clause.txt`).
+- **Proof.** Before the fix, the 8 reads after removal printed `ok` and no text
+  (`evidence/issues/116-text-subtree/rf1-coder/v1-before.txt`). After it, all 24 reads after removal in 3 fresh loads
+  gave the stale-ref error (`rf1-coder/v1-summary.txt`). The new `check_text_ref_removed` in `stealth-check/t_abx.py`
+  failed before the fix and passes after it (`rf1-coder/red-integration-only.txt`, `rf1-coder/integration-only.txt`).
+- **Tests.** The fix wave adds test lines only: a unit case whose removed node still resolves, and the integration
+  check. No test line is removed or changed (`rf1-coder/tests-untouched.txt`), so no ruling is needed.
+- **Undo.** Revert the fix commit; the unit case and `check_text_ref_removed` then fail.

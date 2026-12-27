@@ -1,0 +1,62 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "gh issue view 116 (JSON: title, body, comments)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/116-text-subtree/INTENT.md",
+    "evidence/issues/116-text-subtree/REPORT.md",
+    "evidence/issues/116-text-subtree/r1-verifier/verdict.json",
+    "evidence/issues/116-text-subtree/r1-verifier/removed-summary.txt",
+    "evidence/issues/116-text-subtree/r1-verifier/removed.py",
+    "evidence/issues/116-text-subtree/r1-verifier/vt116.html",
+    "evidence/issues/116-text-subtree/r1-verifier/removed-br.txt",
+    "evidence/issues/116-text-subtree/r1-verifier/removed-main.txt",
+    "/Users/dphang/dev/agent-browser-evidence/issues/116-text-subtree/r1-verifier/regress-br.txt",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_stale_ref.py, stealth-check/t_abx.py, stealth-check/www/region.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, README.md)",
+    "abx/abx/cli.py (check_ref, frame_tab, ref_tab, on_ref, cmd_text and every ref consumer)",
+    "abx/abx/page.py (SUBTREE_TEXT_JS, STYLE_JS, _value, Tab._world/_object/call/read, hover_node, ax_node)",
+    "abx/tests/test_stale_ref.py",
+    "abx/tests/test_wait_text.py",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_check_sites.py",
+    "stealth-check/t_abx.py (check, abx, ref, check_text_ref, run_checks)",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the rf1 fix: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue's proof, unit: the 9 text_of cases in abx/tests/test_stale_ref.py pass on the fix, the new case whose removed node still resolves among them; before the fix that case failed (red-unit.txt: 1 failed, 8 passed)",
+      "result": "pass",
+      "evidence": "green-unit.txt"
+    },
+    {
+      "name": "issue's proof, integration: t_abx.py --only check_text_ref,check_text_ref_removed on the fix, CDP 9342, web 8788 (3 PASS, 0 FAIL, exit 0); before the fix check_text_ref_removed failed with both reads at exit 0 'ok' and no text (red-integration-only.txt)",
+      "result": "pass",
+      "evidence": "integration-only.txt"
+    },
+    {
+      "name": "integration: full stealth-check/t_abx.py on the fix",
+      "result": "not-exercised",
+      "evidence": "this fix wave's brief says no full t_abx.py run: the verifier after this round runs it"
+    },
+    {
+      "name": "tests untouched after the tests commit f2113117: no merge commits; the branch's own commits since then add 32 lines under abx/tests and stealth-check/t_abx.py and remove or change none",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression: plain text and text --max 50 on 9 local pages, then wait --text and wait --gone on region.html, give the same output on main 53f51f9d and on the fix apart from screenshot paths (31 commands each, 0 lines differ)",
+      "result": "pass",
+      "evidence": "regress-diff.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "Fixes V1. Reproduced first at 4750ceab: after the page removed a region, 8 of 8 `text` reads of the region and of a button in it printed ok with no text (v1-before.txt). SUBTREE_TEXT_JS now returns null for a node that is not isConnected (the document excepted), and cmd_text raises 'stale ref, run snapshot' on null. On the fix, 24 of 24 reads after removal in 3 fresh loads gave exit 1 'error: stale ref, run snapshot', and the 6 reads before removal still printed the region's rows (v1-after.txt, v1-summary.txt). The `this !== document` clause keeps plain text and wait --text off isConnected; without it 18 wait unit tests fail (mutant-no-document-clause.txt). Tests added, none changed: a unit case whose removed node still resolves, and check_text_ref_removed on region.html, whose new Remove results button removes the Results region and keeps it in a variable. DESIGN-abx.md now names the mechanism; DECISIONS.md has an rf1 entry. No new CDP method. Screen locked during every run (screen-state*.txt); the --only runs hold no focus checks. Skipped in this session: the no-comments subagent (no agent-spawning tool here; comments reviewed inline) and /deslop (cursor-team-kit not installed). Verifier nit N1 is untouched."
+}

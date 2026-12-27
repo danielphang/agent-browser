@@ -34,7 +34,9 @@ SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 
 # a wrapper) its children's text, a text node with a box its text; anything without a box (<style>, a hidden host's
 # content, a filled slot's fallback) gives nothing. Called on an element or a text node (`text <ref>`, #116), it gives
 # that node's own text by the same rule, so a hidden element gives none, then the text of the open shadow roots in it.
+# A node the page removed gives null: Chrome resolves its backend id until it collects the node.
 SUBTREE_TEXT_JS = """function () {
+  if (this !== document && !this.isConnected) return null;
   const range = document.createRange();
   const text = nodes => [...nodes].map(n => {
     if (n.nodeType === 3) {

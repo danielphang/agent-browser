@@ -628,13 +628,16 @@ class Run:
     async def cmd_text(self):
         """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text). With a
         ref, that node's text alone (#116), read in its own frame's document. The ref is checked after the read: a load
-        before or during it makes the ref stale, so the text of a node in another document is never printed."""
+        before or during it makes the ref stale, so the text of a node in another document is never printed. A node the
+        page removed reads as null and is a stale ref too."""
         self.url, _ = await self.tab.location()
         if not self.url:
             raise Fail(NO_PAGE, shot=False)
         if (ref := self.args.ref) is not None:
             text = await self.on_ref((await self.ref_tab(ref)).call(ref.node, SUBTREE_TEXT_JS))
             await self.check_ref()
+            if text is None:
+                raise Fail("stale ref, run snapshot")
         else:
             parts = [await self.tab.read(TEXT_JS, "")]
             for line, tab in await self.listed_frames():

@@ -1,0 +1,25 @@
+# mutant: SUBTREE_TEXT_JS opens with 'if (!this.isConnected) return null;' (no 'this !== document &&'). The wait tests run TEXT_JS in node on a fake document with no isConnected property.
+$ uv run pytest -q tests/test_wait_text.py tests/test_wait_gone_url.py
+
+tests/test_wait_gone_url.py:71: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Tee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45 \xb7 4 spots]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Price: $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[Book now]
+FAILED tests/test_wait_text.py::test_wait_finds_text_as_snapshot_prints_it[7:05 AM $45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Price:\xa0$45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[7:05 AM\t$45]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book\nnow]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_other_whitespace_between_the_words[Book  \n now]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[\nTee times Monday]
+FAILED tests/test_wait_text.py::test_wait_finds_text_copied_with_a_line_break_at_the_page_edge[7:05 AM $45\n]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Gift\ufeffcard]
+FAILED tests/test_wait_text.py::test_wait_finds_the_page_text_itself_across_u_feff_and_u_001f[Unit\x1fsep]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_a_space_typed_at_the_edge_where_the_page_has_one[Book now ]
+FAILED tests/test_wait_text.py::test_wait_finds_text_with_a_space_typed_at_the_edge_where_the_page_has_one[ Price: $45 ]
+FAILED tests/test_wait_gone_url.py::test_wait_gone_returns_once_the_text_has_left_the_page
+FAILED tests/test_wait_gone_url.py::test_wait_gone_times_out_naming_the_text_still_on_the_page
+FAILED tests/test_wait_gone_url.py::test_wait_gone_matches_whitespace_as_wait_text_does
+18 failed, 11 passed in 25.45s
+exit=1

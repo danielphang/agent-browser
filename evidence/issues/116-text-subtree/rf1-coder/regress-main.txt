@@ -1,0 +1,22 @@
+[excerpt: 20 of 581 lines; full file: issues/116-text-subtree/rf1-coder/regress-main.txt in the raw evidence folder, or that name plus .e60ec9f9e1ee (see slim.py); sha256 e60ec9f9e1ee7b5acade0c6083860314edf5bbea5707f7d90bbbab4abdc1b83e]
+# main: 53f51f9d (git archive origin/main abx)
+$ abx open http://127.0.0.1:8786/vt116.html?tag=vreg
+ok
+url=http://127.0.0.1:8786/vt116.html?tag=vreg title=VT116
+exit=0
+[… 561 lines cut …]
+ok
+url=http://127.0.0.1:8786/region.html?tag=vreg title=Region
+exit=0
+$ abx wait --text 7:05 AM Front nine --timeout 3
+ok
+url=http://127.0.0.1:8786/region.html?tag=vreg title=Region
+exit=0
+$ abx wait --text Sold-out tee time --timeout 2
+error: timeout: text 'Sold-out tee time' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c116rf1/home-reg/runs/2026-12-27/083621-wait.png
+exit=1
+$ abx wait --gone Sold-out tee time --timeout 2
+ok
+url=http://127.0.0.1:8786/region.html?tag=vreg title=Region
+exit=0
