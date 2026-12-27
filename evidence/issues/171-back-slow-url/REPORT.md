@@ -1,87 +1,110 @@
 # #171 report: `abx back` reports the page it went back to, even when the page being left delays the back
 
-**Status: ready for review after the loop 6 coder round** (`c2-coder-loop6/`). The round merged `origin/main`
-(`6d416c4f`), fixed the blocking finding of the last review (RV4-1) and two of its nits (RV4-2, RV4-4), and rewrote
-this report for the current head (RV4-3). The narrowed re-verify and a reviewer round have not run on this round yet.
+**Status: waiting for the verifier round on the loop 6 review fix wave** (`rvf1-coder-loop6/`). Loop 6 ran a coder
+round (`c2-coder-loop6/`), a verifier round (`r4-verifier-loop6/`), a fix wave (`rf4-coder/`), a second verifier round
+(`r5-verifier/`) and a reviewer round (`review3/`). The reviewer found nothing blocking. Its one should-fix finding
+said this report described an older head (RV5-1). The review fix wave rewrote this report for the head below and
+changed no code and no test.
 
 **Goal.** `abx back` prints the `url=` of the page it went back to. If it prints the page it left, an agent that reads
 `url=` (as SKILL.md says) thinks back did nothing, runs it again and goes back two pages.
 
-**What changed** (abx code at `326d8077`).
+**What changed** (abx code at `21ecdf14`).
 - `abx/abx/cli.py` `cmd_back` reads `ENTRY_JS` = `[performance.timeOrigin, location.href]` before the back, then
   settles. The wait runs when the URL the back goes to differs from the URL the page shows. While the page still
   answers with that value and Chrome's current history entry still has the URL the back goes to, `back` waits up to
   10 s from the back for either to change. When one changes, `back` removes the first settle's note, which was about
-  the page left, and settles again. When the 10 s pass first, `back` prints the page being left with that note and
-  settles no more. A back from a tab abx could not read before the back (still loading or crashed, #334) skips the
-  wait. `Run.settle` now returns the note it printed. No new CDP method, no TELLS row.
-- Tests: `abx/tests/test_back_commit.py` drives the real `Run`/`cmd_back`/`Tab` on a fake Chrome and clock.
-  `stealth-check/t_abx.py` gains the issue's route and the V1 case (`www/back.html`, `www/backframe.html`, the
-  `nostore` route in `server.py`); their `check()` calls pass the check's name (#374).
-- `DECISIONS.md` (#171 entries) and `DESIGN-abx.md` describe the new `back`.
+  the page left, and settles again. When the 10 s pass first, `back` prints
+  `back: still on its way to <url>; run abx snapshot in a moment before you act (another back now goes one page further back)`,
+  then the page being left with that note, and settles no more. A back from a tab abx could not read before the back
+  (still loading or crashed, #334) skips the wait. `Run.settle` now returns the note it printed. No new CDP method,
+  no TELLS row.
+- Tests: `abx/tests/test_back_commit.py` drives the real `Run`/`cmd_back`/`Tab` on a fake Chrome and clock. Two of its
+  tests cover the still-on-its-way line: a back held past the 10 s wait prints it, and a back that commits or is
+  dropped within 10 s does not. `stealth-check/t_abx.py` gains the issue's route and the V1 case (`www/back.html`,
+  `www/backframe.html`, the `nostore` route in `server.py`); their `check()` calls pass the check's name (#374).
+- `skills/browser/SKILL.md` (`abx back`), `DECISIONS.md` (#171 entries) and `DESIGN-abx.md` describe the new `back`,
+  the still-on-its-way line included.
 
-**Proof.**
-- RV4-1 is fixed. On a single-page app whose `popstate` handler puts the URL it left back with
-  `history.replaceState`, the branch now prints the same `url=` as main in about the same time, three runs each with
-  the reviewer's harness (`c2-coder-loop6/spa-guard-main.txt`, `c2-coder-loop6/spa-guard-branch.txt`):
+**Proof.** The runs cited from `r5-verifier/` are at `3c30275e`, whose abx code is `21ecdf14`: since the fix only
+`DECISIONS.md` and evidence changed (`review3/prod-diff-since-verifier.txt`, `rvf1-coder-loop6/code-since-fix.txt`).
+- The issue's Done-when holds. Both #171 t_abx checks pass, called by name (`r5-verifier/integration.txt` lines
+  242-243, check names shortened here), and the run ends `SUMMARY: 306 PASS, 0 FAIL, 20 not exercised, 1564 INFO; exit 0`:
 
   ```
-  main:   RESULT replace run 1: exit 0, back 1.17s, 'url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2 title=SPA guard'
-  main:   RESULT replace run 2: exit 0, back 1.12s, (same url= line)
-  main:   RESULT replace run 3: exit 0, back 1.15s, (same url= line)
-  branch: RESULT replace run 1: exit 0, back 1.14s, 'url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2 title=SPA guard'
-  branch: RESULT replace run 2: exit 0, back 1.14s, (same url= line)
-  branch: RESULT replace run 3: exit 0, back 1.15s, (same url= line)
+  PASS back: to a no-store page … (#171) — click exit=0 back exit=0 (2.9s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171 title=Back test' server GETs=2
+  PASS back: from a page whose cross-site iframe's beforeunload … (#171 V1) — back exit=0 (4.7s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171f title=Back test' server GETs=2
   ```
-
-  At `66ae3e8` the branch took 10.26-10.30 s (`review2/verdict.json`). The new unit test fails at the merge
-  `e0365fc1` (`secs` 10.06, `c2-coder-loop6/red.txt`) and passes at `326d8077`.
 - V1, the defect the r1 verifier found (a cross-site iframe whose `beforeunload` delays the back): main `6d416c4f`
   prints the page it went back to in 0 of 8 runs (rows F, D and R together); the branch prints it in 8 of 8, and the
-  tab is there (`c2-coder-loop6/regress/main-vs-branch.txt`, columns: right url=/runs and back seconds, main then
-  branch):
+  tab is there (`r5-verifier/regress/runs-compared.txt`, first run of each row):
 
   ```
-  | F: V1 as shipped, backframe.html (iframe beforeunload 1.5 s), slow no-store S | 0/3 | 1.12-1.13 | 3/3 | 4.64-4.69
-  | D: V1 as r1 found it, bunextfr.html?bu=3000, slow no-store S | 0/3 | 1.12-1.12 | 3/3 | 6.15-6.21
-  | R: V1 with a fast cacheable S, bunextfr.html?bu=1500 | 0/2 | 1.1-1.12 | 2/2 | 2.65-2.66
-  | A: issue route, slow no-store S, Next page sets a cookie | 3/3 | 2.86-2.88 | 3/3 | 2.85-2.87
-  | M: bound, bunextfr.html?bu=12000 (iframe beforeunload 12 s > 10 s wait), slow no-store S | 0/1 | 1.11-1.11 | 0/1 | 10.28-10.28
+  F: V1 as shipped, backframe.html (iframe beforeunload 1.5 s) run 1: url= DIFF, exits same [0, 0, 0], main 1.13 s, branch 4.67 s, extra +3.54 s
+  D: V1 as r1 found it, bunextfr.html?bu=3000, slow no-store S run 1: url= DIFF, exits same [0, 0, 0], main 1.1 s, branch 6.16 s, extra +5.06 s
+  R: V1 with a fast cacheable S, bunextfr.html?bu=1500         run 1: url= DIFF, exits same [0, 0, 0], main 1.12 s, branch 2.64 s, extra +1.52 s
+  F run 1: stdout DIFF, stderr same, tab_on_want main False branch True, branch-only lines ['url=http://127.0.0.1:8786/back.html?nostore&r3=F1 title=Back test']
   ```
-- The issue's own route (a slow no-store page that Chrome fetches again) prints `url=S` on both trees: main
-  2.86-2.88 s, branch 2.85-2.87 s (the same file, row A). Both #171 t_abx checks pass, now called by name
-  (`c2-coder-loop6/integration.txt` lines 242-243, check names shortened here):
+- A back still pending when the 10 s wait runs out now says so (V6-1, the fix the follow-up issue #236 asks for). In
+  row M a cross-site iframe's `beforeunload` holds the back 12 s. Main prints only the `url=` of the page left, in
+  1.11 s. The branch prints the same `url=`, exits and stderr in 10.26 s, plus one line above the `url=`
+  (`r5-verifier/regress/runs-compared.txt`):
 
   ```
-  PASS back: to a no-store page … (#171) — click exit=0 back exit=0 (2.8s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171 title=Back test' server GETs=2
-  PASS back: from a page whose cross-site iframe's beforeunload … (#171 V1) — back exit=0 (4.6s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171f title=Back test' server GETs=2
+  back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; run abx snapshot in a moment before you act (another back now goes one page further back)
   ```
-- In every other run of both regression harnesses the branch prints the same `url=` line and exits as main, at most
-  0.12 s slower, except the 10 s bound, row M (`c2-coder-loop6/regress/runs-compared.txt`,
-  `c2-coder-loop6/regress-c2/runs-compared.txt`). Row M: both trees print
-  `url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next`, exits `[0, 0, 0]`, nothing on stderr;
-  main takes 1.11 s and the branch 10.28 s.
-- Each condition of the wait, removed alone, fails at least one unit test (`c2-coder-loop6/mutants.txt`).
-- Integration at `326d8077`: 306 PASS, 0 FAIL, 20 not exercised (`c2-coder-loop6/integration.txt`). Unit: 1216
-  passed at `326d8077` (`c2-coder-loop6/pytest.txt`).
 
-**Test-line changes.** The merge `e0365fc1` changes two lines of `stealth-check/t_abx.py`: the two #171 `check()`
-calls pass the check's name in place of `ALL_CHECKS[235]` and `ALL_CHECKS[236]`; conditions and details are
-unchanged. The next verifier rules them in `DECISIONS.md`. Commit `87c3fe7a` adds one test, added lines only
-(`c2-coder-loop6/tests-diff.txt`). Earlier changes are ruled ("Ruling: the #171 c2 fix wave changes five test lines").
+  The line is true. After it, `abx wait --text Same-page link` prints
+  `url=http://127.0.0.1:8786/back.html?nostore&r3=M1 title=Back test` (`r5-verifier/lands/branch.transcript.txt`). A
+  second `abx back` at once ends on P, one page further back, on both trees; the branch prints
+  `url=http://127.0.0.1:8786/back.html?r3=P1 title=Back test`, and main prints the page it left again
+  (`r5-verifier/twice/branch.jsonl`, `r5-verifier/twice/main.jsonl`). The branch prints a `back:` line in 1 of 28
+  regression runs, row M's.
+- In every other regression run the branch prints the same stdout and exits as main, at most 0.26 s slower (row G run
+  2). Row G's stdout differs only in its per-run screenshot path. On the issue's own route (row A) main takes
+  2.87-3.06 s and the branch 2.87-2.88 s (`r5-verifier/regress/runs-compared.txt`).
+- The single-page-app slowdown the loop 5 reviewer found (RV4-1) is fixed at `22d9e732`. On a single-page app whose
+  `popstate` handler puts the URL it left back with `history.replaceState`, main takes 1.15-1.16 s and the branch
+  1.14-1.17 s, three runs each, with the same `url=`. The merge before the fix (`e0365fc1`) takes 10.24-10.36 s on the
+  same harness (the `RESULT replace` lines of `r4-verifier-loop6/spa-guard-main.txt`, `spa-guard-branch.txt` and
+  `spa-guard-merge-e0365fc1.txt`). The fix wave after it adds one `self.lines.append` to `cli.py` and no CDP call
+  (`DECISIONS.md`, "#171 row M at 3c30275e").
+- Each condition of the wait, removed alone, fails at least one unit test (`c2-coder-loop6/mutants.txt`). Dropping
+  the still-on-its-way line, or printing it whenever the first settle stops, fails the new tests
+  (`rf4-coder/mutants.txt`).
+- Unit: 1219 passed at `3c30275e` (`r5-verifier/pytest.txt`) and at `9b603574`, the head this fix wave started from
+  (`rvf1-coder-loop6/pytest.txt`).
+
+**Test-line changes.** Every removed or changed test line is ruled in `DECISIONS.md`. The r4 verifier accepted the
+two lines the merge `e0365fc1` changes in `stealth-check/t_abx.py` ("Ruling: the #171 loop 6 merge changes two test
+lines"): the two #171 `check()` calls pass the check's name in place of `ALL_CHECKS[235]` and `ALL_CHECKS[236]`, and
+their conditions and details are unchanged. Commits `87c3fe7a` (17 lines) and `9ee6c57c` (15 lines) add lines to
+`test_back_commit.py` and remove or change none (`r4-verifier-loop6/tests-diff.txt`, `r5-verifier/tests-diff.txt`).
+Earlier changes are ruled ("Ruling: the #171 c2 fix wave changes five test lines"). The review fix wave changes no
+test.
 
 **Unproven / not exercised.** The focus checks and the prerender check did not run: the screen was locked
-(`c2-coder-loop6/screen-state.txt`). The diff does not touch `chrome.py` launch or focus code or the
-`restore_front` flow. A dropped back caused by a download was not measured.
+(`r5-verifier/screen-state.txt`). The diff does not touch `chrome.py` launch or focus code or the `restore_front`
+flow. A dropped back caused by a download was not measured.
 
-**Deferred and found along the way.** Not at the loop cap, so nothing is deferred. Filed in loop 4, out of scope:
-#235 and #236.
+**Deferred and found along the way.** No finding is deferred. This PR closes the follow-up issue filed in loop 4
+that asks back to say the back is still pending when the 10 s wait runs out (#236). The other loop 4 issue, out of
+scope, about `abx back` exiting 3 when the previous page takes over 15 s to answer (#235), was closed by PR #333. On
+main too: an `abx snapshot` right after the row M back exits 3 "page not responding" while the iframe's
+`beforeunload` still holds that frame, after 19.06 s on the branch and 28.18 s on main (C7-2, V7-2;
+`rf4-coder/m-fix-21ecdf14-lands.transcript.txt`, `rf4-coder/m-main-6d416c4f-lands.transcript.txt`).
+
+**Nits** (from the last review, left open). The fake Chrome in `test_back_commit.py` still models
+`navigation.currentEntry`, which no abx code reads, so its opaque-origin cases run the same as their plain twins;
+removing them changes test lines and needs a ruling (RV5-2, `review3/opaque-flag-dead.txt`). The `cmd_back` docstring
+repeats `DESIGN-abx.md` almost line for line (RV5-3).
 
 **Decisions made without you.**
-1. The wait stops 10 s after the back. On a timeout, back prints where the tab is, which main prints at once (row M).
+1. The wait stops 10 s after the back. When it runs out with the back still pending, back prints the
+   still-on-its-way line and the page the tab is on; main prints that page at once (row M).
 2. "Chrome dropped the back" is read from `Page.getNavigationHistory`, already allowlisted and browser-side.
 3. Only the issue's route and V1 are standing t_abx checks. The 204, same-URL, `#hash`, opaque-origin, iframe,
-   sign-in and single-page-app paths have unit tests and real-CLI runs.
+   sign-in, single-page-app and still-on-its-way paths have unit tests and real-CLI runs.
 4. The issue's route uses a cookie so Chrome fetches the no-store page again; `no-store` alone is restored from the
    back/forward cache on Chrome 158.
 5. Gatekeeper, loop 4: four proposals of the same slow-back defect were filed once (#235); the #164 RV1 flake went to
@@ -96,7 +119,15 @@ unchanged. The next verifier rules them in `DECISIONS.md`. Commit `87c3fe7a` add
 10. Loop 6 merge: a back from a tab abx could not read skips the wait, so main's back in a crashed tab (#334) still
     works; the back-to-another-URL check reads the page's `location.href` because main's `previous_entry` returns
     only the previous entry.
-11. Loop 6: this round's evidence is in `c2-coder-loop6/`, because `c2-coder/` holds loop 5's coder round.
+11. Loop 6: a round whose usual folder holds an earlier loop's round writes to a `-loop6` folder: `c2-coder-loop6/`,
+    `r4-verifier-loop6/` and `rvf1-coder-loop6/`.
+12. Loop 6 fix wave after the r4 verifier: the still-on-its-way line, which the follow-up issue (#236) suggested,
+    goes into this PR, and the PR closes that issue. The 10 s wait stays: in rows F and D the branch's back takes
+    4.7-6.2 s and prints the page gone back to.
+13. Loop 6 verifiers: on row M only speed favours main (at `3c30275e`: same exits and `url=`, no false line, 9.15 s
+    slower, under 10 s). The r4 verifier classed it should-fix under the Severity side case. After the fix wave the r5
+    verifier classed it a nit and quoted both runs' compared lines in `DECISIONS.md` ("#171 row M at 3c30275e"); the
+    gatekeeper decides whether that counts as main doing better.
 
 ## Checks
 
@@ -375,3 +406,92 @@ gate: `{"gate": "pass", "stage": "issue-171-code", "round": 6, "role": "coder", 
 Nits:
 - **C6-1** The kickoff named c2-coder/ for this round's evidence; c2-coder/ already holds loop 5's coder round (its verdict.json and files cited in DECISIONS.md), so this round writes to c2-coder-loop6/, as loop 5 used rvf1-coder-loop5/. — ../c2-coder/verdict.json (round 5)
 - **C6-2** Skipped in Claude Code: the Comment Sicko spawn of the no-comments skill. This session has no Agent tool. The round adds no inline comment; it rewords the ENTRY_JS comment (RV4-2) and the cmd_back docstring. — 
+
+### r4-verifier-loop6 — verifier round 4
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-171-verify", "round": 4, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py (launch restore, tabs journey, no focus steal, restore after new-tab click) and the prerender check"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at HEAD 22d9e732 (abx code as at the fix 326d8077): 1216 passed, exit 0 | pass | `r4-verifier-loop6/pytest.txt` |
+| tests-untouched diff for this fix wave: git log -p --first-parent --no-merges e0365fc1..HEAD plus git show --remerge-diff e0365fc1, for abx/tests and stealth-check/t_abx.py. 87c3fe7a adds 17 lines, removes 0. The merge changes the first line of two t_abx.py check() calls (ALL_CHECKS[235]/[236] -> the check's name), conditions unchanged; both names are exact ALL_CHECKS entries (307, 308 of 309). Ruled accepted by this verifier in DECISIONS.md 'Ruling: the #171 loop 6 merge changes two test lines' | pass | `r4-verifier-loop6/tests-diff.txt` |
+| integration t_abx.py at 22d9e732 (lane ports 9335/8771, ABX_IT_BASE in this session's scratchpad, screen locked, loadavg 5.20 6.12 6.16): 306 PASS, 0 FAIL, 20 not exercised, exit 0 (integration.txt line 1893) | pass | `r4-verifier-loop6/integration.txt` |
+| issue's Done-when proof: both #171 t_abx.py checks PASS by name at 22d9e732 (integration.txt line 242: back to the 2 s no-store page prints url=http://127.0.0.1:8771/back.html?nostore&tag=back171 in 2.9 s, server GETs=2; line 243: V1, back 4.7 s, prints url= of the page gone back to) | pass | `r4-verifier-loop6/integration.txt` |
+| RV4-1 re-checked on real Chrome with the reviewer's harness review2/repro_spa_guard.py unchanged: replace rows main 6d416c4f 1.15/1.15/1.16 s, branch 1.16/1.17/1.14 s, all exit 0 with url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2; pushguard control 1.14-1.16 s on both. Positive control: the pre-fix merge tree e0365fc1 (entry-id comparison) takes 10.36/10.24/10.24 s on the same harness, so the harness still reproduces RV4-1 | pass | `r4-verifier-loop6/spa-guard-branch.txt` |
+| main-vs-branch regression run, r3-verifier/repro_r3.py via c2-coder-loop6/regress_r3.py, main 6d416c4f vs branch 22d9e732, 28 runs per tree, 13 scenarios: V1 rows F, D, R main 0/8 right url=, branch 8/8 with the tab there; every other run prints the same url= line and exits on both trees, the branch at most 0.33 s slower (row G, a dialog), except row M (10 s bound, should-fix V6-1) | pass | `r4-verifier-loop6/regress/runs-compared.txt` |
+| main-vs-branch run of c2-coder/repro_c2.py rows H, P (RV2-1, opaque-origin #hash), Q, F, R, 2 runs each per tree: same url= line and exits in every run, the branch at most 0.03 s slower | pass | `r4-verifier-loop6/regress-c2/runs-compared.txt` |
+| focus/frontmost checks of t_abx.py (launch restore, tabs journey, no focus steal, restore after new-tab click) and the prerender check | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow; 20 NOT-EXERCISED lines in integration.txt. The fix wave does not touch launch or focus code. |
+
+Findings:
+- **V6-1** (should-fix) Not new to this fix wave; present since loop 4 and tracked by open #236. A back held past the 10 s wait (cross-site iframe beforeunload 12 s): both trees print the same url= of the page the tab is still on, exits [0, 0, 0], empty stderr; main in 1.13 s, the branch in 10.25 s. Severity (a) by the letter (main does better on the same reproduction), reduced to should-fix by the side case: same exits and url=, no fields, nothing pressed, no false line, no added Input.* call, 9.12 s slower (under 10 s). The compared lines from both runs are quoted in DECISIONS.md '#171 row M, the 10 s bound'. Earlier rounds classed it a nit (r1-review R2). — regress/main.jsonl and regress/branch.jsonl row M ('back_secs': 1.13 vs 10.25, same back_url_line and tab_after_back); regress/runs-compared.txt last data line
+
+Nits:
+- **V6-2** The kickoff named r4-verifier/ for this round; r4-verifier/ already holds loop 5's round 4 verifier (verdict.json cited in DECISIONS.md), so this round writes to r4-verifier-loop6/, as the coder used c2-coder-loop6/. — ../r4-verifier/verdict.json (2026-12-19, head cb9d23a)
+- **V6-3** Checked the fix's switch from entry id to entry URL against a back whose own request is redirected while the wait runs (a 1.5 s cross-site iframe beforeunload on the page left, then /s answers 302 to /s2, which takes 2 s). If Chrome renamed the pending entry at the redirect, the wait would end early and back would print the page left. It does not: main prints the page left 3/3 (1.11-1.12 s), the pre-fix merge tree and the branch print url=/s2 3/3 (4.64-4.68 s), the tab there. Without the iframe, all three trees print /s2 at 2.86-2.89 s. No defect; recorded as the check of the fix wave's own diff. — redirect-frame-main.txt, redirect-frame-merge.txt, redirect-frame-branch.txt, redirect-main.txt, redirect-branch.txt; harness repro_redirect.py; first-try/ holds a run where Chrome served /s from the back/forward cache (no cookie set), so the redirect never ran
+
+### rf4-coder — coder round 7
+
+gate: `{"gate": "pass", "stage": "issue-171-code", "round": 7, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py at this head, with the issue's Done-when checks", "focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) on the working tree committed as 21ecdf14: 1219 passed (1216 + 3 new), exit 0 | pass | `rf4-coder/pytest.txt` |
+| V6-1 test first: at c3df07f4 plus the new tests, test_back_still_on_its_way_after_10s_says_so fails (output ['url=http://x/l title=Page L'], no back: line); 17 others pass | pass | `rf4-coder/red.txt` |
+| mutants of the fix on a scratch copy: dropping the new line fails the new pending test; printing it after the first settle whatever happens fails both commits-at-9.5s and dropped cases | pass | `rf4-coder/mutants.txt` |
+| tests-untouched diff for this round: git log -p --first-parent --no-merges c3df07f4..HEAD -- abx/tests stealth-check/t_abx.py: commit 9ee6c57c adds 15 lines to test_back_commit.py and removes or changes none; no merge in this round, so no ruling is needed | pass | `rf4-coder/tests-diff.txt` |
+| V6-1 on real Chrome, row M alone (repro_m.py runs r3-verifier/repro_r3.py with its other rows cut): before the fix main 6d416c4f 1.12 s and branch c3df07f4 10.26 s print the same stdout (m-main-6d416c4f.jsonl, m-pre-c3df07f4.jsonl); at 21ecdf14 back prints 'back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; ...' above the url= of the page left in 10.25 s, exit 0, and the transcript's abx wait --text "Same-page link" then prints url=http://127.0.0.1:8786/back.html?nostore&r3=M1, so the back did land later (m-fix-21ecdf14-lands.transcript.txt); main with the same harness prints only the url= line in 1.11 s | pass | `rf4-coder/m-fix-21ecdf14-lands.jsonl` |
+| regression run, c2-coder-loop6/regress_r3.py unchanged on 21ecdf14 (28 runs, 13 scenarios), compared with the r4 verifier's main 6d416c4f run and its branch 22d9e732 run: only row M prints a back: line (1 of 28); every other run's back stdout equals the 22d9e732 run's except row G's per-run screenshot path; exits and tab_on_want unchanged in all 28; vs main, V1 rows F, D, R print the page gone back to, every other row prints main's url= and exits, at most 0.19 s slower (row G run 2) apart from row M (10.23 s vs 1.13 s, main's url= plus the new line) | pass | `rf4-coder/regress/runs-compared.txt` |
+| integration t_abx.py at this head, with the issue's Done-when checks | not-exercised | The kickoff assigns the t_abx.py run at this head to the next verifier. Last run at 22d9e732: 306 PASS, 0 FAIL, both #171 checks PASS (../r4-verifier-loop6/integration.txt). The fix adds one line after the 10 s wait runs out; no t_abx.py check takes that path. |
+| focus/frontmost checks of t_abx.py | not-exercised | No integration run this round; the screen is locked as well (screen-state-repro.txt: com.apple.loginwindow). The fix does not touch launch or focus code. |
+
+Nits:
+- **C7-1** Skipped in Claude Code: the Comment Sicko spawn of the no-comments skill. This session has no Agent tool. The round adds no inline comment; it extends the cmd_back docstring by one clause and gives the new pending test a docstring in the file's style. — 
+- **C7-2** Main has the same behaviour. In row M, the harness's abx snapshot right after back exits 3 'page not responding (JS dialog open, or page hung)': 19.06 s on 21ecdf14, 28.18 s on main 6d416c4f. The iframe's 12 s beforeunload holds that frame's main thread, so the frame does not answer. The new line says to snapshot 'in a moment'; an agent that snapshots at once meets this exit 3 on either tree. — m-fix-21ecdf14-lands.transcript.txt and m-main-6d416c4f-lands.transcript.txt, the abx snapshot after abx back
+
+### r5-verifier — verifier round 5
+
+gate: `{"gate": "pass", "stage": "issue-171-verify", "round": 5, "role": "verifier", "failed_checks": [], "not_exercised": ["focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at HEAD 3c30275e: 1219 passed, exit 0 | pass | `r5-verifier/pytest.txt` |
+| tests-untouched diff for this fix wave: git log -p --first-parent --no-merges c3df07f4..HEAD -- abx/tests stealth-check/t_abx.py; 9ee6c57c adds 15 lines to test_back_commit.py, 0 removed or changed; no merge commit in the wave, so nothing to rule | pass | `r5-verifier/tests-diff.txt` |
+| integration t_abx.py at 3c30275e (ports 9335/8771, ABX_IT_BASE in this session's scratchpad v5-171/it, screen locked, loadavg 4.36 6.35 7.89): SUMMARY 306 PASS, 0 FAIL, 20 not exercised, exit 0 | pass | `r5-verifier/integration.txt` |
+| issue's Done-when proof: both #171 t_abx.py checks PASS at 3c30275e (integration.txt line 242: back to the 2 s no-store page prints url=http://127.0.0.1:8771/back.html?nostore&tag=back171 in 2.9 s, server GETs=2; line 243: V1, the cross-site iframe beforeunload case, prints url= of the page gone back to in 4.7 s) | pass | `r5-verifier/integration.txt` |
+| main-vs-branch regression run, c2-coder-loop6/regress_r3.py unchanged, main 6d416c4f vs branch 3c30275e (both git archive exports), 28 runs per tree, 13 scenarios: V1 rows F, D, R main 0/8 on the page gone back to, branch 8/8 (tab_on_want); all other rows print the same stdout and exits on both trees (row G differs only in its per-run screenshot path), the branch at most 0.26 s slower (row G run 2), except row M (10 s bound): same url=, exits and stderr, plus the new 'back: still on its way' line, 10.26 s vs 1.11 s. The branch prints a back: line in 1 of 28 runs (row M only) | pass | `r5-verifier/regress/runs-compared.txt` |
+| focus/frontmost checks of t_abx.py | not-exercised | screen locked: screen-state.txt and regress/screen-state.txt show com.apple.loginwindow; 20 not-exercised lines in integration.txt. The fix wave does not touch launch or focus code. |
+
+Nits:
+- **V7-1** V6-1 is fixed as #236 suggests: at 3c30275e row M prints 'back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; ...' above the url= of the page left, and the line is true (lands/: abx wait --text then prints url= of that page on both trees; twice/: a second back at once ends on P, one page further back, on both trees, and on the branch prints url=P while main's second back prints the page it left again). The speed gap stays by design: branch 10.26 s, main 1.11 s, same url=, exits and stderr. Only speed favours main; the side-case conditions are quoted from both runs in DECISIONS.md '#171 row M at 3c30275e'. The gatekeeper decides whether that counts as main doing better. — regress/main.jsonl and regress/branch.jsonl last line; lands/branch.transcript.txt; twice/main.jsonl, twice/branch.jsonl
+- **V7-2** Main has the same behaviour (C7-2 confirmed). In row M the harness's abx snapshot right after back exits 3 after 19.04 s with 'error: page not responding (JS dialog open, or page hung) — ask the user to check the "v171" window, then continue': the iframe's beforeunload still holds that frame. The new line says 'in a moment', which covers it; an agent that snapshots at once is told to ask the user on either tree. — regress/branch.transcript.txt, the abx snapshot after row M's abx back
+
+### review3 — code-reviewer round 5
+
+gate: `{"gate": "pass-with-fixes", "stage": "issue-171-review", "round": 5, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at HEAD cc420b84: 1219 passed, exit 0 | pass | `review3/pytest.txt` |
+| nothing but DECISIONS.md and evidence changed since 3c30275e, where the r5 verifier ran integration (306 PASS, 0 FAIL, both #171 checks PASS at lines 242-243) and the main-vs-branch run; no removed or changed test line since the last ruling (c3df07f4..HEAD) | pass | `review3/prod-diff-since-verifier.txt` |
+
+Findings:
+- **RV5-1** (should-fix) REPORT.md describes the head of the loop 6 coder round, not this PR. It was last changed in 22d9e732; 21ecdf14 changed cmd_back, SKILL.md and DESIGN-abx.md after it. Line 10 says 'abx code at 326d8077'. Line 15 says that when the 10 s pass, back 'prints the page being left with that note', with no word of the new 'back: still on its way to <url>; ...' line (V6-1). Line 3 says the re-verify and reviewer rounds have not run. Line 78 lists #236 as filed out of scope, but the PR body now says 'Closes #236'. No line cites rf4-coder/, r4-verifier-loop6/ or r5-verifier/, which hold the current proof (unit 1219, integration 306 PASS at 3c30275e, row M). The PR body is current; a reader of the report, which the merge rule requires, gets the old behaviour. — report-stale.txt (git log of REPORT.md, the code commit after it, the quoted lines, 0 mentions of the three latest round folders)
+
+Nits:
+- **RV5-2** The fake Chrome still models navigation.currentEntry (the `opaque` flag, the 'entry-l'/'entry-s' keys) from an earlier design, but no abx code reads currentEntry any more: ENTRY_JS is '[performance.timeOrigin, location.href]' (cli.py:27), and the fake returns the currentEntry value only for an expression that names it. So opaque=True changes nothing: the '3s-opaque-origin' case runs the same as '3s', and test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed runs the same as test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed. Their names and docstrings claim opaque-origin coverage the fake does not exercise. The real opaque-origin paths were run on real Chrome in earlier rounds (rows P, Q), so nothing ships untested. — opaque-flag-dead.txt
+- **RV5-3** The cmd_back docstring is 14 lines and holds one sentence of about 100 words ('So when settle stops ... and settle again.'); DESIGN-abx.md repeats the same account almost line for line. A reader of cmd_back must hold the whole design before reaching 20 lines of code that state it more plainly. — abx/abx/cli.py:908-922; DESIGN-abx.md:412-427
+
+### rvf1-coder-loop6 — coder round 8
+
+gate: `{"gate": "pass", "stage": "issue-171-code", "round": 8, "role": "coder", "failed_checks": [], "not_exercised": ["integration t_abx.py with the issue's Done-when checks at this head", "main-vs-branch regression run", "focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at 9b603574, the head this round started from; this round changes no code: 1219 passed, exit 0 | pass | `rvf1-coder-loop6/pytest.txt` |
+| tests-untouched diff for this round: nothing outside evidence/ changed (git diff --stat HEAD and git status, both empty), so abx/tests and stealth-check/t_abx.py are untouched and no ruling is needed; no code, test or doc commit since the fix 21ecdf14 | pass | `rvf1-coder-loop6/this-round-diff.txt` |
+| integration t_abx.py with the issue's Done-when checks at this head | not-exercised | The kickoff assigns the t_abx.py run to the verifier after this round. No code changed since the r5 verifier ran it at 3c30275e (code-since-fix.txt): 306 PASS, 0 FAIL, both #171 checks PASS (../r5-verifier/integration.txt). |
+| main-vs-branch regression run | not-exercised | This round changes only REPORT.md and its own evidence (this-round-diff.txt); the r5 verifier's run at 3c30275e has the same abx code (../r5-verifier/regress/runs-compared.txt). |
+| focus/frontmost checks of t_abx.py | not-exercised | No integration run this round; the last run's screen was locked (../r5-verifier/screen-state.txt: com.apple.loginwindow). This round changes no code. |
+
+Nits:
+- **C8-1** The kickoff named rvf1-coder/ for this round; rvf1-coder/ already holds loop 4's review fix wave (its verdict.json, 2026-12-06, has a section in REPORT.md), so this round writes to rvf1-coder-loop6/, as c2-coder-loop6/ and r4-verifier-loop6/ did. — ../rvf1-coder/verdict.json
