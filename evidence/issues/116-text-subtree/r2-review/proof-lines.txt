@@ -1,0 +1,25 @@
+# raw r2-verifier full t_abx.py run at c185fdcd; sha256 below must equal MANIFEST.tsv row r2-verifier/integration.txt
+6755a16fcb7bd67d8a73b37114b85dd4fe3f040083921bf682dd198c2e6764f9  /Users/dphang/dev/agent-browser-evidence/issues/116-text-subtree/r2-verifier/integration.txt
+# line 1 (command), lines 173-175 (#116 checks), line 1974 (summary); count of FAIL lines; NOT EXERCISED reasons
+$ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/it uv run --project abx python stealth-check/t_abx.py   # at c185fdcdb121bb8c4257db019794898453dbd0ee
+PASS text <ref>: on region.html `text` of the Results region's ref (from `snapshot --all`) prints its own line and the line its web component renders in an open shadow root, and neither its hidden line nor any text outside it; `text` of that shadow line's StaticText ref prints that line alone (#116) — open exit=0 snapshot exit=0 refs=['e307', 'e311'] outs=[(0, 'ok\n2 tee times found\n7:05 AM Front nine\n'), (0, 'ok\n7:05 AM Front nine\n')]  [#116 text <ref>]
+PASS text <ref>: once Hide results hides the region, `text` of its ref exits 0 and prints no text; after a reload of region.html it exits 1 with `error: stale ref, run snapshot`; on frames.html `text` of the cross-site frame's button ref prints `cross frame button` alone (#116) — click exit=0 hidden=(0, 'ok\n\n') reload exit=0 stale=(1, 'error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-89') frame ref=f2e3 text=(0, 'ok\ncross frame button\n')  [#116 text <ref>]
+PASS text <ref>: once Remove results takes the Results region out of region.html, which keeps it in a variable, `text` of the region's ref and of its shadow line's StaticText ref each exit 1 with `error: stale ref, run snapshot` and print none of its text (#116) — open exit=0 snapshot exit=0 click exit=0 refs=['e380', 'e384'] outs=[(1, 'error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/it/run-20261227-084026/home/runs/2026-12-27/08'), (1, 'error: stale ref, run snapshot\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v11
+SUMMARY: 313 PASS, 0 FAIL, 20 not exercised, 1637 INFO; exit 0
+FAIL lines: 0
+# code, tests and docs differ between c185fdcd and HEAD e30d2b13: 0 files
+   2 — screen locked (frontmost=loginwindow); click e10: frontmos
+   1 — screen locked (frontmost=loginwindow); click e11: frontmos
+   1 — screen locked (frontmost=loginwindow); click e15: frontmos
+   1 — screen locked (frontmost=loginwindow); click e19: frontmos
+   1 — screen locked (frontmost=loginwindow); click e23: frontmos
+   1 — screen locked (frontmost=loginwindow); click e3: frontmost
+   1 — screen locked (frontmost=loginwindow); click e34: frontmos
+   1 — screen locked (frontmost=loginwindow); click e38: frontmos
+   1 — screen locked (frontmost=loginwindow); click e42: frontmos
+   1 — screen locked (frontmost=loginwindow); click e55: frontmos
+   5 — screen locked (frontmost=loginwindow); click e8: frontmost
+   1 — screen locked (frontmost=loginwindow); commands=45 front n
+   1 — screen locked (frontmost=loginwindow); front after launch 
+   1 — screen locked (frontmost=loginwindow); results snapshot ex
+   1 — screen locked (frontmost=loginwindow); samples=19360 with 

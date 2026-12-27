@@ -1,0 +1,12 @@
+$ git log --merges --oneline f2113117..HEAD
+(end; merges listed above)
+$ git rev-list --count HEAD..origin/main
+0
+$ git diff origin/main f2113117 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (main test lines the tests commit removes or changes)
+0
+$ git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" | cut -c1 | sort | uniq -c
+  32 +
+$ git log --oneline f2113117..HEAD -- abx/tests stealth-check/t_abx.py
+36d76ddd test(text): text <ref> of a removed node the page still holds is a stale ref (#116)
+$ git diff --stat c185fdcd HEAD -- . ":!evidence"  (code, tests, docs changed since the r2 integration run)
+(end)

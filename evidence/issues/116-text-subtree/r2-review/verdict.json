@@ -1,0 +1,43 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 116 (JSON: title, body, comments, state)",
+    "gh pr view 493 (title, isDraft, headRefOid e30d2b13, body)",
+    "git diff origin/main...HEAD at e30d2b13 (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_stale_ref.py, stealth-check/t_abx.py, stealth-check/www/region.html, skills/browser/SKILL.md, README.md, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/page.py (SUBTREE_TEXT_JS, TEXT_JS, Tab._world, Tab._object, Tab.call, Tab.read)",
+    "abx/abx/cli.py (ref_arg, check_ref, frame_tab, ref_tab, on_ref, cmd_text, log_row, main)",
+    "abx/abx/cdp.py (CDPError message format)",
+    "stealth-check/www/frames.html, stealth-check/www/frame.html",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/116-text-subtree/INTENT.md, REPORT.md, MANIFEST.tsv",
+    "evidence/issues/116-text-subtree/r1-review/verdict.json, r2-verifier/verdict.json (nit N2), rvf1-verifier/verdict.json",
+    "/Users/dphang/dev/agent-browser-evidence/issues/116-text-subtree/r2-verifier/integration.txt (raw, lines 1, 173-175, 1974, every NOT-EXERCISED line)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at e30d2b13: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit f2113117: no merge commits and origin/main not ahead; the tests commit removes or changes 0 of main's test lines; the branch's own commits since add 32 test lines and remove or change none (one commit, 36d76ddd), so no DECISIONS.md ruling is needed",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's proof at the code under review: the raw r2-verifier full t_abx.py run at c185fdcd (sha256 equals MANIFEST.tsv) has the three 'text <ref>: ... (#116)' checks PASS (lines 173-175), 0 FAIL lines and 'SUMMARY: 313 PASS, 0 FAIL, 20 not exercised' (line 1974); no file outside evidence/ differs between c185fdcd and HEAD",
+      "result": "pass",
+      "evidence": "proof-lines.txt"
+    },
+    {
+      "name": "integration: focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: every NOT-EXERCISED line in the raw r2-verifier run says 'screen locked (frontmost=loginwindow)' (proof-lines.txt); this round's screen-state.txt is com.apple.loginwindow too"
+    }
+  ],
+  "findings": [],
+  "summary": "No blocking or should-fix finding at e30d2b13. One reader (SUBTREE_TEXT_JS) serves plain text, wait --text and text <ref>; for the document it walks the same nodes as main's TEXT_JS (body innerText, then every open shadow root found under the document). cmd_text reuses ref_tab, on_ref and check_ref, maps the reader's null to the stale-ref error, and adds no CDP method: Tab.call sends Page.createIsolatedWorld, DOM.resolveNode and Runtime.callFunctionOn, as click does. SKILL.md, README.md, DESIGN-abx.md, the help text and DECISIONS.md describe the new behaviour. The unit tests drive `abx text <ref>` through the CLI and assert its output and error (right document per frame, --max cut, stale after a replaced document, a load during the read and a removed node); the reader's own rules are proven in real Chrome by the three #116 integration checks, which pass in the raw run that covers this code. As a spot check beyond the Done-when, in a throwaway Chrome on frames.html the same-origin frame refs f1e13 and f3e22 print 'same frame button' and 'pres frame button' alone (same-origin-frame.txt; not a merge check). Unit suite 1403 passed at HEAD; tests diff adds lines only; origin/main is not ahead and merges cleanly. The open nits R2, R3 (r1-review) and N2 (r2-verifier) are already under Nits in REPORT.md; I concur and do not repeat them."
+}
