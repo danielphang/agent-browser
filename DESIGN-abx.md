@@ -316,7 +316,10 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   with id `editing-view-port` in the same tree, when it has one (Chrome 159). Chrome draws a number field's spin
   arrows beside it, at the right end of the box and at the left end in a right-to-left field, and a search field's
   clear button. A press on the arrows steps the value before any key, so `type 150` into an empty field could leave
-  1150, and a press on the clear button empties the field (#412). A field without that DIV keeps its own box.
+  1150, and a press on the clear button empties the field (#412). A field without that DIV keeps its own box. When
+  that DIV has no width, as in a number field narrower than its arrows, the arrows cover the rest of the text line,
+  and a press is refused before any input: `not clickable (no room for text beside its buttons)`. `hover` still moves
+  over the field.
   Path: from the last pointer position (agent state `"mouse":[x,y]`;
   unknown → random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms
   between moves, duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the

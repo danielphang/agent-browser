@@ -299,7 +299,8 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
   `(scrolled out of its container)` when a box around it that clips and does not scroll shows none of it (a
   carousel that moves only by its arrows, a collapsed panel): use that box's own arrows or open the panel, then
   `snapshot` again. An element partly shown (a title cut off with "…", the last card of a strip) is clicked on the
-  part you can see.
+  part you can see. `(no room for text beside its buttons)`: the field is too narrow to show any text beside the
+  buttons Chrome draws in it, such as a number field narrower than its arrows, and a press there would step its value.
   `abx click <x>,<y>` clicks a viewport point (CSS px) — only for things the outline can't name (e.g. a canvas),
   located from a screenshot. Points outside the visible page are refused.
 - `abx hover <eN>` — move the pointer onto an element (same path and checks as `click`, but a disabled one is

@@ -1050,13 +1050,14 @@ class Tab:
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
 
-    async def aim(self, backend_id):
+    async def aim(self, backend_id, press):
         """The node whose box the pointer goes to on `backend_id`: a DIV in an <input>'s user-agent shadow tree, else
         the node. On a range, its thumb (id "thumb"): a press elsewhere on a range moves the thumb there and sets a new
         value, and a press on the thumb only focuses the range (#346). On another <input>, its text area (id
         "editing-view-port") when it has one. Chrome draws a number field's spin arrows and a search field's clear
         button beside that DIV; a press on the arrows steps the value, and one on the clear button empties the field
-        (#412)."""
+        (#412). When that text area has no width, as in a number field narrower than its arrows, the arrows cover the
+        rest of the text line, and a `press` raises NotClickable before any input."""
         if await self.call(backend_id, RANGE_JS):
             part = "thumb"
         elif await self.call(backend_id, INPUT_JS):
@@ -1064,7 +1065,10 @@ class Tab:
         else:
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        return next(_parts(node, "id", part), backend_id)
+        aimed = next(_parts(node, "id", part), backend_id)
+        if press and part != "thumb" and aimed != backend_id and not (await self.box(aimed))[2]:
+            raise NotClickable("no room for text beside its buttons")
+        return aimed
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -1117,7 +1121,7 @@ class Tab:
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
-        part = await self.aim(backend_id)
+        part = await self.aim(backend_id, press)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
         anchor, f = backend_id, self
