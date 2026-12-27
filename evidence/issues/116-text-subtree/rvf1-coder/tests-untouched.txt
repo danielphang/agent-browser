@@ -1,0 +1,6 @@
+$ git log --merges --oneline f2113117..HEAD
+(no lines above means no merge commits)
+$ git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-" | grep -vE "^--- "   (removed or changed test lines since the tests commit)
+removed or changed lines: 0
+$ git status --porcelain -- ':(top)' ':(top,exclude)evidence'   (this fix wave's uncommitted changes outside evidence/, tests included)
+lines: 0

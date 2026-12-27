@@ -1,0 +1,43 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 116 (JSON: title, body, comments, state)",
+    "gh pr view 493 (body; saved as pr-body-before.md)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/devel-workflow/scripts/slim.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "evidence/issues/116-text-subtree/REPORT.md",
+    "evidence/issues/116-text-subtree/MANIFEST.tsv",
+    "evidence/issues/116-text-subtree/r1-review/verdict.json",
+    "evidence/issues/116-text-subtree/r1-review/proof-lines.txt",
+    "evidence/issues/116-text-subtree/r2-verifier/verdict.json",
+    "evidence/issues/116-text-subtree/r2-verifier/removed-summary.txt",
+    "evidence/issues/116-text-subtree/rf1-coder/verdict.json",
+    "/Users/dphang/dev/agent-browser-evidence/issues/116-text-subtree/{r1-coder,r1-verifier,r2-verifier}/integration.txt (raw: SUMMARY and NOT-EXERCISED lines)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at d052b225 with this wave's changes, all under evidence/: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit f2113117: no merge commits; the branch's own commits remove or change 0 lines under abx/tests and stealth-check/t_abx.py; this wave leaves no change outside evidence/ (0 lines of git status there)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration: full stealth-check/t_abx.py on this wave",
+      "result": "not-exercised",
+      "evidence": "this fix wave's brief says no full t_abx.py run: the verifier after it runs it. The wave changes only files under evidence/; r1-after.txt shows no file outside evidence/ differs from c185fdcd, which the r2 verifier's full run tested (313 PASS, 0 FAIL)"
+    }
+  ],
+  "findings": [],
+  "summary": "Fixes review finding R1. Reproduced first at d052b225 (r1-before.txt, from r1-check.sh): REPORT.md still named the full integration run on the rf1 fix as not exercised (1 line, in its Not exercised section: r1-before-grep.txt), its Checks section lacked the r2-verifier and r1-review sections and differed from report.py's output, and the PR body cited no c185fdcd run. Fix: REPORT.md gets a section quoting the r2 verifier's full run at c185fdcd (SUMMARY 313 PASS, 0 FAIL; the three #116 checks at lines 173-175) and its removed-node reproduction (30 of 30 reads after a removal give the stale-ref error), a section on the review and this wave, a Not exercised list holding only the locked-screen focus checks of all three full runs (each has 20 NOT-EXERCISED lines, all 'screen locked'), the r2 and review nits N2, R2 and R3 under Nits, and Checks tables regenerated with report.py. The PR body's Verification now cites the c185fdcd run and stays at 40 lines. On the fix (r1-after.txt): 0 stale lines, every round with a verdict.json has a Checks section, the Checks section equals report.py's output, the saved PR body (pr-body-after.md) cites c185fdcd, and no file outside evidence/ differs from c185fdcd. This wave adds no application code; its one script is the evidence script r1-check.sh, which /deslop (read from the cursor-team-kit marketplace copy) leaves as is, so no no-comments subagent was spawned. Proposed one workflow issue: a report.py --check that fails when REPORT.md's Checks section lags the verdicts, which would have caught R1 mechanically."
+}

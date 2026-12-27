@@ -80,17 +80,41 @@ The r1 verifier found that `text <ref>` of an element the page removed printed `
 - **Tests after the tests commit.** The fix wave adds 32 test lines and removes or changes none
   (`rf1-coder/tests-untouched.txt`: `removed lines: 0`).
 
+### The full integration run on the removed-node fix (verifier r2)
+
+The full integration run on the removed-node fix (`c185fdcd`, run by the r2 verifier) gives `SUMMARY: 313 PASS, 0
+FAIL, 20 not exercised, 1637 INFO; exit 0` (`r2-verifier/integration.txt`, line 1974 of the full file). All three #116
+checks pass (lines 173 to 175). The removed-node check reads the Results region after Remove results takes it out of
+`region.html`: `refs=['e380', 'e384'] outs=[(1, 'error: stale ref, run snapshot\nscreenshot: …`. In the verifier's own
+reproduction of the removed node, all 30 reads after a removal, in 3 fresh loads, exit 1 with `error: stale ref, run
+snapshot` and print no text (`r2-verifier/removed-summary.txt`).
+
+### The report catches up with that run (review r1, fix wave rvf1)
+
+The reviewer found one should-fix (R1): this report still listed the full integration run on the removed-node fix as
+not exercised, its Checks tables stopped at `rf1-coder`, and the PR body cited only the run at `6e8517a2`
+(`r1-review/proof-lines.txt`). This fix wave (rvf1) regenerated the tables with `report.py`, dropped that line and
+added the `c185fdcd` run to the PR body (`rvf1-coder/r1-before.txt`, `rvf1-coder/r1-after.txt`). It changes only
+files under `evidence/`, so it ran no integration run of its own: no file outside `evidence/` differs from
+`c185fdcd`, the commit the r2 run tested. The reviewer's two nits are under Nits.
+
 ## Not exercised
 
-- The 20 focus and frontmost checks of the integration run: the screen was locked (`r1-coder/screen-state.txt`,
-  `com.apple.loginwindow`). Every NOT-EXERCISED line in `integration.txt` says `screen locked`.
-- The full integration run on the rf1 fix: its brief left that run to the verifier after it. The three #116 checks
-  ran alone (`rf1-coder/integration-only.txt`).
+- The 20 focus and frontmost checks of each full integration run (r1 coder, r1 verifier, r2 verifier): the screen
+  was locked (`screen-state.txt` in each of those round folders, `com.apple.loginwindow`). In each run's
+  `integration.txt`, all 20 NOT-EXERCISED lines say `screen locked`.
 
 ## Nits
 
 - `text` of a ref that `snapshot` lists but that has no box of its own prints `ok` and no text: an `option` of a
   closed select and a ListMarker (verifier nit N1, `r1-verifier/edges-br.txt`).
+- The `this !== document` clause in `SUBTREE_TEXT_JS` exists for the wait unit tests' stand-in document, which has
+  no `isConnected`; a real document's `isConnected` is true (verifier nit N2, `r2-verifier/verdict.json`).
+- The docs say a load before or during the read gives `stale ref, run snapshot`. A load between `DOM.resolveNode` and
+  `Runtime.callFunctionOn` would make abx print `error: Runtime.callFunctionOn: ...` with exit 1 and no text
+  (reviewer nit R2, not reproduced).
+- The unit tests' `FakeChrome` picks the text reader by the substring `"innerText" in fn`, which ties the 9 text
+  cases to the reader's code (reviewer nit R3, `abx/tests/test_stale_ref.py:130`).
 
 ## Checks
 
@@ -140,3 +164,48 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 | integration: full stealth-check/t_abx.py on the fix | not-exercised | this fix wave's brief says no full t_abx.py run: the verifier after this round runs it |
 | tests untouched after the tests commit f2113117: no merge commits; the branch's own commits since then add 32 lines under abx/tests and stealth-check/t_abx.py and remove or change none | pass | `rf1-coder/tests-untouched.txt` |
 | main-vs-branch regression: plain text and text --max 50 on 9 local pages, then wait --text and wait --gone on region.html, give the same output on main 53f51f9d and on the fix apart from screenshot paths (31 commands each, 0 lines differ) | pass | `rf1-coder/regress-diff.txt` |
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration: focus and frontmost checks in that run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at c185fdcd: cd abx && uv run pytest -q -n 12 (1403 passed in 57.17s, exit 0) | pass | `r2-verifier/unit.txt` |
+| tests untouched after the tests commit f2113117: no merge commits; git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py adds 32 lines and removes or changes 0, so nothing needs a DECISIONS.md ruling | pass | `r2-verifier/tests-untouched.txt` |
+| integration: full stealth-check/t_abx.py at c185fdcd, CDP 9335, web 8771 (SUMMARY: 313 PASS, 0 FAIL, 20 not exercised, 1637 INFO; exit 0); the three 'text <ref>: ... (#116)' checks PASS at lines 173-175, check_text_ref_removed among them; all 20 NOT-EXERCISED lines say screen locked | pass | `r2-verifier/integration.txt` |
+| integration: focus and frontmost checks in that run | not-exercised | screen locked: screen-state.txt shows frontmost com.apple.loginwindow (loadavg.txt beside it: 8.07 8.25 8.18) |
+| issue's proof end to end on local pages, own run (throwaway Chrome on 9340, server on 8785): region.html Results ref prints '2 tee times found' and '7:05 AM Front nine' only; its shadow StaticText ref prints that line alone; --max 10 cuts it with the truncation line; the hidden region prints no text, exit 0; after a reload the ref exits 1 'error: stale ref, run snapshot'; frames.html same-origin (f1e316) and cross-site (f2e3) button refs print their own text | pass | `r2-verifier/proof-br.txt` |
+| issue's proof, 'a node the page removed is a stale ref' (r1 finding V1, which this fix wave addressed), own run of removed.py via ab and summarise.py (raw: removed-br-x3.txt): 3 fresh loads, 42 `text <ref>` reads; all 30 after a removal (vt116.html kept and dropped regions and a button in each, before and after a 5 s pause; region.html Results region and its shadow StaticText kept in a variable) exit 1 'error: stale ref, run snapshot' with no text, the 12 before removal print the rows; plain text and wait --text after the removal exit 0 | pass | `r2-verifier/removed-summary.txt` |
+| main-vs-branch regression, same reproduction: plain text and text --max 50 on 9 local pages, then wait --text/--gone on region.html (31 commands each side, same Chrome, same served pages): outputs identical once the [br]/[main] tag and screenshot paths are masked (diff exit 0), 30 exit 0 and 1 exit 1 (the expected wait timeout) on each side; the removed-node reproduction on main 53f51f9d answers every `text <ref>` with exit 2 'unrecognized arguments' and gives the same clicks, plain text and wait as the branch (raw: regress-br.txt, regress-main.txt from regress.py; removed-main.txt) | pass | `r2-verifier/regress-diff.txt` |
+| issue's proof, 'no new CDP method' (INTENT.md Out of scope): `text <ref>` of the removed Results region sends Target.getTargets, Target.attachToTarget, Page.createIsolatedWorld, Runtime.evaluate, DOM.resolveNode, Runtime.callFunctionOn and the error screenshot's Page.getLayoutMetrics and Page.captureScreenshot, all on the allowlist; the regression run's method multiset is identical on main and branch | pass | `r2-verifier/cdp-allowlist-check.txt` |
+
+Nits:
+- **N2** The `this !== document` clause guards production code for a unit-test stand-in: a real document's isConnected is true, and DECISIONS.md's rf1 entry says the clause exists because the wait unit tests run TEXT_JS in node on a stand-in document with no isConnected. Giving the stand-in isConnected (an added test line) would let the guard read `if (!this.isConnected) return null;`. — DECISIONS.md, rf1 entry 'Why `this !== document`'; regress-diff.txt shows plain text unchanged either way on real Chrome
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 72773bc1: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0) | pass | `r1-review/unit.txt` |
+| tests untouched after the tests commit f2113117: no merge commits, origin/main not ahead; the tests commit removes or changes 0 lines of main's tests; the branch's own commits since add 28 non-blank test lines and remove or change none, so no DECISIONS.md ruling is needed | pass | `r1-review/tests-untouched.txt` |
+| issue's proof at the code under review: the raw r2-verifier full t_abx.py run at c185fdcd has the three 'text <ref>: ... (#116)' checks PASS (lines 173-175) and 'SUMMARY: 313 PASS, 0 FAIL, 20 not exercised' (line 1974); no code, test or doc file changed between c185fdcd and HEAD | pass | `r1-review/proof-lines.txt` |
+
+Findings:
+- **R1** (should-fix) REPORT.md still lists 'The full integration run on the rf1 fix' as not exercised and its Checks tables stop at rf1-coder, but the r2 verifier ran it at c185fdcd (313 PASS, 0 FAIL, all three #116 checks PASS) and passed the gate. The PR body's Verification likewise cites only the full run at 6e8517a2. A cold reader, and merge rule (4), read a report that understates what was proven on the code being merged. — proof-lines.txt (raw r2-verifier/integration.txt lines 173-175 and 1974); r2-verifier/verdict.json check 3
+
+Nits:
+- **R2** The docs say a load 'before or during' the read gives `stale ref, run snapshot`. A load that lands between DOM.resolveNode and Runtime.callFunctionOn would fail the second call, whose CDPError text ('Runtime.callFunctionOn: ...') on_ref's regex does not match, so abx would print `error: Runtime.callFunctionOn: ...`, exit 1, no text. No false success; only the message differs, and click shares the same on_ref path on main. — abx/abx/cli.py:554 matches only resolveNode|createIsolatedWorld|attachToTarget|getFullAXTree; abx/abx/page.py Tab.call sends Runtime.callFunctionOn with the objectId directly
+- **R3** FakeChrome picks the text reader by the substring `"innerText" in fn`. A rewrite of SUBTREE_TEXT_JS that keeps its output but drops innerText would make the 9 text_of cases fall through to other branches and fail, pinning the tests to the reader's internals. `fn == page.SUBTREE_TEXT_JS` names the reader the command sends. — abx/tests/test_stale_ref.py:130; no other page.py function sent through Tab.call contains innerText today (only SETTLE_JS, SUBTREE_TEXT_JS, TEXT_JS do, and the latter two are the reader)
+
+### rvf1-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["integration: full stealth-check/t_abx.py on this wave"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at d052b225 with this wave's changes, all under evidence/: cd abx && uv run pytest -q -n 12 (1403 passed, exit 0) | pass | `rvf1-coder/unit.txt` |
+| tests untouched after the tests commit f2113117: no merge commits; the branch's own commits remove or change 0 lines under abx/tests and stealth-check/t_abx.py; this wave leaves no change outside evidence/ (0 lines of git status there) | pass | `rvf1-coder/tests-untouched.txt` |
+| integration: full stealth-check/t_abx.py on this wave | not-exercised | this fix wave's brief says no full t_abx.py run: the verifier after it runs it. The wave changes only files under evidence/; r1-after.txt shows no file outside evidence/ differs from c185fdcd, which the r2 verifier's full run tested (313 PASS, 0 FAIL) |
