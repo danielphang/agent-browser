@@ -82,8 +82,10 @@ Observe (never paced):
   `- <role> "<name>" = "<value>" (<states>) [eN]`, indented by nesting; links add `-> <url>`. `--find` prints only
   the lines that contain the text, with their parents. A modal dialog comes first, above a
   `--- (dialog open: the rest of the page is behind it) ---` line: deal with it before the page behind it. Content
-  inside an iframe sits under its `- iframe` line, with refs like `f2e5` that work like `eN`.
-- `abx text [eN] [--max N]`: the visible text of the page, or of one element. Read results and tables with it.
+  inside an iframe sits under its `- iframe` line, with refs like `f2e5` that work like `eN`. Output is capped at
+  12000 characters (`--max` to change); a final `… truncated` line says so.
+- `abx text [eN] [--max N]`: the visible text of the page, or of one element (default cap 20000 characters). Read
+  results and tables with it.
 - `abx screenshot [path]`: a PNG of the viewport. Look at it when the outline is unclear.
 - `abx wait --text "<s>"` or `--gone "<s>"` `[--timeout S]`: wait until the page shows the text, or until it has
   gone (default 15 s). `abx wait --ref eN --state enabled` waits for a `(disabled)` button; the other states are
@@ -103,7 +105,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx select <eN> "<option>"`: choose an option of a native `<select>` (a `combobox` line with `option` lines).
 - `abx press <key>`: `Enter`, `Tab`, `Escape`, an arrow, `PageDown`, one printable character, or a chord
   (`Shift+Tab`, `Meta+k`).
-- `abx scroll <down|up> [px]`: wheel-scroll the page (default 600 px).
+- `abx scroll <down|up> [px]`: wheel-scroll the page (default 600 px). `text` returns only what the page has
+  rendered so far: on a list that loads more as you scroll, `abx scroll down 20000`, run `text` again, and repeat
+  until the number of results stops changing.
 - `abx back`: go to the previous page in this tab. In a tab a link opened, with no page before it, `back` closes
   the tab and returns to the tab that opened it.
 - `abx upload <eN> <file>...`: choose files for a file input, or for the button the page uses to open one.
