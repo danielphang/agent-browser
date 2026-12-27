@@ -842,6 +842,10 @@ ALL_CHECKS = [
     "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
     "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+    "page it left (#171)",
+    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+    "url= of the page it went back to, not the page it left (#171 V1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3345,6 +3349,40 @@ def check_type_appends():
           f"runs={[(r['exits'], r['values']) for r in rtl]}", "abx type: Cmd+ArrowLeft in a right-to-left field; #170")
 
 
+def check_back_refetched():
+    """#171: back.html?nostore is answered after 2 s with Cache-Control: no-store, and "Next page" sets a cookie, so
+    Chrome evicts it from its back/forward cache and `back` must fetch it again (the server sees it twice). `back`
+    prints its url=, not the url of the page it left."""
+    path = "/back.html?nostore&tag=back171"
+    o = abx("open", BASE + path)
+    s = abx("snapshot")
+    c = abx("click", ref(s.out, "link", "Next page") or "e0")
+    b = abx("back")
+    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
+    check("back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not "
+          "the page it left (#171)",
+          o.code == 0 and c.code == 0 and f"url={BASE}/back.html?next title=Back test" in c.out
+          and b.code == 0 and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
+          f"click exit={c.code} back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}",
+          "abx back; #171")
+
+
+def check_back_slow_frame():
+    """#171 V1: backframe.html has a cross-site iframe whose beforeunload holds that frame 1.5 s. Chrome waits for it
+    before it starts the back, and the page itself answers, calm and complete, all that time. `back` prints the url= of
+    the no-store page it went back to (fetched again: the server sees it twice), not backframe.html's."""
+    path = "/back.html?nostore&tag=back171f"
+    o = abx("open", BASE + path)
+    f = abx("open", BASE + "/backframe.html")
+    b = abx("back")
+    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
+    check("back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) "
+          "prints the url= of the page it went back to, not the page it left (#171 V1)",
+          o.code == 0 and f.code == 0 and b.code == 0
+          and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
+          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
+
+
 EDITOR = re.compile(r'^\s*- textbox "(|Rich Text Area)"(?: = "(.*?)")?(?: \([a-z, ]+\))? \[((?:f\d+)?e\d+)\]$')
 RTE_FRAME = '- iframe "Rich Text Area" -> about:srcdoc'
 
@@ -4453,6 +4491,8 @@ def run_checks():
     check_table_sort()
     check_grid_rows()
     check_wait_state()
+    check_back_refetched()
+    check_back_slow_frame()
     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
     check_wait_popup()
 

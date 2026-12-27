@@ -1,0 +1,36 @@
+$ abx open http://127.0.0.1:8786/back.html?nostore&r3=M1
+[exit 0] [6.32s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&r3=M1 title=Back test
+--- stderr
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-6d416c4f/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-6d416c4f/abx
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1
+[exit 0] [1.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [1.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next
+--- stderr
+
+$ abx snapshot
+[exit 3] [28.15s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "v171" window, then continue
+http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 · BU frame next
+- heading "BU frame next" [e25]
+- StaticText "#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free." [e28]
+- iframe "" -> http://localhost:8786/bufr.html?bu=12000
+  - StaticText "frame" [f1e3]
+--- stderr
+

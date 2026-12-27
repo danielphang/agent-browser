@@ -1,0 +1,10 @@
+$ git diff --stat 3c30275e..HEAD -- . ":!evidence"   (3c30275e = r5 verifier head)
+ DECISIONS.md | 19 +++++++++++++++++++
+ 1 file changed, 19 insertions(+)
+exit=0 (only DECISIONS.md, the r5 verifier's ruling text, changed outside evidence/ since the r5 verifier; no code, test or doc change)
+
+$ git log --oneline 3c30275e..HEAD
+cc420b84 evidence(#171): loop 6 r5 verifier: V6-1 fixed; unit 1219, integration 306 PASS 0 FAIL
+
+$ git log -p --first-parent --no-merges c3df07f4..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed/changed test lines since the last ruling)
+0

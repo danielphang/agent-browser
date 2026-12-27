@@ -1,0 +1,9 @@
+$ git diff origin/main...HEAD --numstat -- abx/tests stealth-check/t_abx.py
+286	0	abx/tests/test_back_commit.py
+40	0	stealth-check/t_abx.py
+removed/changed test lines vs main (lines starting with - excluding ---):
+0
+$ git log --oneline cc420b84..HEAD -- . ":!evidence"
+(empty above = no non-evidence commit since cc420b84)
+$ git diff --stat 21ecdf14 HEAD -- . ":!evidence" ":!DECISIONS.md"
+(empty = abx code/tests/docs unchanged since 21ecdf14)

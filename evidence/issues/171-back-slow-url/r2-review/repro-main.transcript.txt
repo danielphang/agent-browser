@@ -1,0 +1,22 @@
+[excerpt: 20 of 201 lines; full file: issues/171-back-slow-url/r2-review/repro-main.transcript.txt in the raw evidence folder, or that name plus .e2a1970a0821 (see slim.py); sha256 e2a1970a0821462f5a0c7394def047aac0d5a059e704c75fb14af1c9e4c6556d]
+$ abx open http://127.0.0.1:8786/back.html?rv2=I1
+[exit 0] [4.91s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test
+[… 181 lines cut …]
+
+$ abx click e3
+[exit 0] [2.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P2#below title=Sandboxed
+--- stderr
+
+$ abx back
+[exit 0] [1.19s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/sb?rv2=P2 title=Sandboxed
+--- stderr
+

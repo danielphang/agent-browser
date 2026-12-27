@@ -1,0 +1,43 @@
+$ git log -p --first-parent --no-merges c3df07f4..HEAD -- abx/tests stealth-check/t_abx.py
+commit 9ee6c57c47f5a140fd7466c57310c35fdedb38b1
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 17:20:55 2026 -0800
+
+    test(#171): a back still on its way after the 10 s wait says so (V6-1, #236)
+    
+    Row M of the regression run: a cross-site iframe's 12 s beforeunload holds the
+    back past cmd_back's 10 s wait, and back prints only the url= of the page it
+    left (main in 1.13 s, the branch in 10.25 s). The new test fails on the branch
+    head (rf4-coder/red.txt); a second test keeps backs that commit at 9.5 s or are
+    dropped free of the new line. Added lines only.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+index de5fe90b..b0d5ba07 100644
+--- a/abx/tests/test_back_commit.py
++++ b/abx/tests/test_back_commit.py
+@@ -269,3 +269,18 @@ def test_back_that_a_single_page_app_answers_by_restoring_the_url_it_left_is_not
+     lines, secs = back(commit_s=0, same_doc=True)
+     assert f"url={L} title=Page L" in lines, lines
+     assert secs < 1.5
++
++
++def test_back_still_on_its_way_after_10s_says_so(back):
++    """V6-1 (#236): a cross-site iframe's beforeunload holds the back past the 10 s wait. Main and the branch at
++    22d9e732 both printed only the url= of the page being left, main in 1.13 s, the branch in 10.25 s
++    (r4-verifier-loop6/regress row M). An agent that reads that line alone runs back again and goes two pages back."""
++    lines, secs = back()
++    assert any(line.startswith(f"back: still on its way to {S};") for line in lines), lines
++    assert f"url={L} title=Page L" in lines, lines
++
++
++@pytest.mark.parametrize("kw", [{"commit_s": 9.5}, {"drop_s": 0.5}], ids=["commits-at-9.5s", "dropped"])
++def test_back_that_commits_or_is_dropped_within_10s_says_nothing_about_a_back_on_its_way(back, kw):
++    lines, secs = back(**kw)
++    assert not any(line.startswith("back:") for line in lines), lines
+
+$ git diff c3df07f4..HEAD --numstat -- abx/tests stealth-check/t_abx.py   (added, removed, path)
+15	0	abx/tests/test_back_commit.py
+$ git log --merges --oneline c3df07f4..HEAD   (no merge in this round)

@@ -1,0 +1,16 @@
+<!doctype html><meta charset=utf-8><title>Back frame</title>
+<body><h1>Back frame</h1>
+<p>#171: a page to go back from. It sets a cookie, so a no-store page before it is fetched again, and embeds itself
+from the other host (localhost, not 127.0.0.1): a cross-site frame in its own process, whose beforeunload holds that
+frame 1.5 s. Chrome waits for it before it starts the back, while this page stays free to answer.</p>
+<script>
+if (location.search == '?frame') {
+  addEventListener('beforeunload', () => { const t0 = Date.now(); while (Date.now() - t0 < 1500) {} });
+} else {
+  document.cookie = 'visit171f=' + Date.now();
+  const f = document.createElement('iframe');
+  f.src = 'http://localhost:' + location.port + '/backframe.html?frame';
+  document.body.appendChild(f);
+}
+</script>
+</body>

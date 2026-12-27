@@ -1,0 +1,86 @@
+{
+  "stage": "issue-171-verify",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 --comments; gh issue view 236; gh pr view 234 (head 22d9e732, not draft)",
+    "evidence/issues/171-back-slow-url: c2-coder-loop6/verdict.json, review2/verdict.json (RV4-1..RV4-4), r1-review/r2-review/r3-review verdicts (finding list), gates.txt, REPORT.md lines 1-80, review2/repro_spa_guard.py, r3-verifier/repro_r3.py header, c2-coder/repro_c2.py header, c2-coder-loop6/regress_r3.py and compare_runs.py, c2-coder-loop6/regress/runs-compared.txt and main-vs-branch.txt (raw folder)",
+    "git show 87c3fe7a (test) and 326d8077 (fix); git show --remerge-diff e0365fc1; abx/abx/cli.py cmd_back at HEAD; stealth-check/t_abx.py check(), fail_unreported(), ALL_CHECKS; stealth-check/www/backframe.html; DECISIONS.md #171 entries"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q -n 12) at HEAD 22d9e732 (abx code as at the fix 326d8077): 1216 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff for this fix wave: git log -p --first-parent --no-merges e0365fc1..HEAD plus git show --remerge-diff e0365fc1, for abx/tests and stealth-check/t_abx.py. 87c3fe7a adds 17 lines, removes 0. The merge changes the first line of two t_abx.py check() calls (ALL_CHECKS[235]/[236] -> the check's name), conditions unchanged; both names are exact ALL_CHECKS entries (307, 308 of 309). Ruled accepted by this verifier in DECISIONS.md 'Ruling: the #171 loop 6 merge changes two test lines'",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 22d9e732 (lane ports 9335/8771, ABX_IT_BASE in this session's scratchpad, screen locked, loadavg 5.20 6.12 6.16): 306 PASS, 0 FAIL, 20 not exercised, exit 0 (integration.txt line 1893)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's Done-when proof: both #171 t_abx.py checks PASS by name at 22d9e732 (integration.txt line 242: back to the 2 s no-store page prints url=http://127.0.0.1:8771/back.html?nostore&tag=back171 in 2.9 s, server GETs=2; line 243: V1, back 4.7 s, prints url= of the page gone back to)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "RV4-1 re-checked on real Chrome with the reviewer's harness review2/repro_spa_guard.py unchanged: replace rows main 6d416c4f 1.15/1.15/1.16 s, branch 1.16/1.17/1.14 s, all exit 0 with url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2; pushguard control 1.14-1.16 s on both. Positive control: the pre-fix merge tree e0365fc1 (entry-id comparison) takes 10.36/10.24/10.24 s on the same harness, so the harness still reproduces RV4-1",
+      "result": "pass",
+      "evidence": "spa-guard-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, r3-verifier/repro_r3.py via c2-coder-loop6/regress_r3.py, main 6d416c4f vs branch 22d9e732, 28 runs per tree, 13 scenarios: V1 rows F, D, R main 0/8 right url=, branch 8/8 with the tab there; every other run prints the same url= line and exits on both trees, the branch at most 0.33 s slower (row G, a dialog), except row M (10 s bound, should-fix V6-1)",
+      "result": "pass",
+      "evidence": "regress/runs-compared.txt"
+    },
+    {
+      "name": "main-vs-branch run of c2-coder/repro_c2.py rows H, P (RV2-1, opaque-origin #hash), Q, F, R, 2 runs each per tree: same url= line and exits in every run, the branch at most 0.03 s slower",
+      "result": "pass",
+      "evidence": "regress-c2/runs-compared.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, tabs journey, no focus steal, restore after new-tab click) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; 20 NOT-EXERCISED lines in integration.txt. The fix wave does not touch launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "V6-1",
+      "severity": "should-fix",
+      "lens": "regression",
+      "location": "abx/abx/cli.py cmd_back (the 10 s wait); regression row M",
+      "claim": "Not new to this fix wave; present since loop 4 and tracked by open #236. A back held past the 10 s wait (cross-site iframe beforeunload 12 s): both trees print the same url= of the page the tab is still on, exits [0, 0, 0], empty stderr; main in 1.13 s, the branch in 10.25 s. Severity (a) by the letter (main does better on the same reproduction), reduced to should-fix by the side case: same exits and url=, no fields, nothing pressed, no false line, no added Input.* call, 9.12 s slower (under 10 s). The compared lines from both runs are quoted in DECISIONS.md '#171 row M, the 10 s bound'. Earlier rounds classed it a nit (r1-review R2).",
+      "evidence": "regress/main.jsonl and regress/branch.jsonl row M ('back_secs': 1.13 vs 10.25, same back_url_line and tab_after_back); regress/runs-compared.txt last data line",
+      "reproduced": true,
+      "fix": "#236 (print that the back is still pending when the wait runs out). The gatekeeper decides whether this PR uses its one side case here."
+    },
+    {
+      "id": "V6-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/171-back-slow-url/r4-verifier-loop6/",
+      "claim": "The kickoff named r4-verifier/ for this round; r4-verifier/ already holds loop 5's round 4 verifier (verdict.json cited in DECISIONS.md), so this round writes to r4-verifier-loop6/, as the coder used c2-coder-loop6/.",
+      "evidence": "../r4-verifier/verdict.json (2026-12-19, head cb9d23a)",
+      "reproduced": true
+    },
+    {
+      "id": "V6-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:935 pending()",
+      "claim": "Checked the fix's switch from entry id to entry URL against a back whose own request is redirected while the wait runs (a 1.5 s cross-site iframe beforeunload on the page left, then /s answers 302 to /s2, which takes 2 s). If Chrome renamed the pending entry at the redirect, the wait would end early and back would print the page left. It does not: main prints the page left 3/3 (1.11-1.12 s), the pre-fix merge tree and the branch print url=/s2 3/3 (4.64-4.68 s), the tab there. Without the iframe, all three trees print /s2 at 2.86-2.89 s. No defect; recorded as the check of the fix wave's own diff.",
+      "evidence": "redirect-frame-main.txt, redirect-frame-merge.txt, redirect-frame-branch.txt, redirect-main.txt, redirect-branch.txt; harness repro_redirect.py; first-try/ holds a run where Chrome served /s from the back/forward cache (no cookie set), so the redirect never ran",
+      "reproduced": true
+    }
+  ],
+  "summary": "Narrowed round 4, loop 6. RV4-1 is fixed: on the reviewer's harness the branch takes 1.14-1.17 s with the same url= as main (1.15-1.16 s); the pre-fix tree takes 10.24-10.36 s on the same harness. RV4-2 (ENTRY_JS comment) reads cleanly at cli.py:25-26. RV4-3: REPORT.md describes the loop 6 head. RV4-4: the #171 checks pass names, and the two changed t_abx.py lines are ruled accepted in DECISIONS.md. Unit 1216 passed; integration 306 PASS, 0 FAIL, both #171 checks PASS. Main-vs-branch: V1 rows main 0/8, branch 8/8; all other rows match except row M (the 10 s bound, 1.13 s vs 10.25 s, same output), classed should-fix under the side case and quoted in DECISIONS.md; #236 tracks it. A redirect during the wait does not end it early. Screen locked: focus checks not exercised."
+}

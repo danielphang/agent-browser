@@ -1,0 +1,22 @@
+[excerpt: 20 of 254 lines; full file: issues/171-back-slow-url/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .528f4b449d49 (see slim.py); sha256 528f4b449d49b3239eb8f60340261f1be27cd7efc9ddf664ddf7f5ec048ad804]
+# tests-untouched diff at HEAD 81afc76; tests commit f97a3a2
+$ git log --oneline --merges f97a3a2..HEAD
+(empty = no merge commits, so no remerge-diff to check)
+$ git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py
+commit 7b7c5e4801f985fe587a01ebb0e6432a25f7d46e
+[… 234 lines cut …]
+@@ -1518,6 +1534,7 @@ def run_checks():
+     check_mac_keys()
+     check_type_appends()
+     check_back_refetched()
++    check_back_slow_frame()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+
+## removed or changed test lines (lines starting with "-" other than "---"):
+count=0
+
+## this wave (c477cc5..HEAD) production/doc/integration diff:
+$ git diff --stat c477cc5..HEAD -- abx/abx stealth-check skills DESIGN-abx.md TELLS.md DECISIONS.md README.md
+(empty = no production, integration-test or doc change in this wave)

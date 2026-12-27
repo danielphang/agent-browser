@@ -1,0 +1,22 @@
+[excerpt: 20 of 101 lines; full file: issues/171-back-slow-url/rvf1-coder-loop5/tests-diff.txt in the raw evidence folder, or that name plus .76325284263f (see slim.py); sha256 76325284263f7467ef379c686477f17077af02b4de6b08c403cbc130a3750e3d]
+# This wave's test changes: f53456b (the r3 review head) .. HEAD 20b3d15d
+$ git diff --stat f53456b HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_back_commit.py | 66 +++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 66 insertions(+)
+$ git diff f53456b HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed lines)
+[… 81 lines cut …]
++            return await super().send(method, params, session_id=session_id, timeout=timeout)
++
++        async def post(self, method, params=None, *, session_id=None):
++            assert (method, params) == ("Page.handleJavaScriptDialog", {"accept": True})
++    attach = cli.Run.attach
++
++    async def wired(run):
++        run.args.dialog = "accept"
++        run.cdp.handlers = {"Page.javascriptDialogOpening": run.on_dialog}
++        await attach(run)
++    monkeypatch.setattr(cli.Run, "attach", wired)
++    monkeypatch.setattr(sys.modules[__name__], "Chrome", Asks)
++    lines, secs = back(commit_s=3.0)
++    assert f"url={S} title=Page S" in lines, lines
++    assert 'dialog: beforeunload "" -> accepted' in lines, lines

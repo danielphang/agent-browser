@@ -1,0 +1,52 @@
+{
+  "stage": "issue-171-code",
+  "round": 8,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py, scripts/gate.py, scripts/slim.py header; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 171 --comments; gh issue view 236; gh issue view 235 (closed by PR #333); gh pr view 234 (body, head 9b603574, not draft)",
+    "evidence/issues/171-back-slow-url: REPORT.md (whole prose part), review3/verdict.json, review3/report-stale.txt, review3/prod-diff-since-verifier.txt, rf4-coder/verdict.json and mutants.txt and m-*-lands.transcript.txt, r4-verifier-loop6/verdict.json and spa-guard-*.txt (raw RESULT replace lines), r5-verifier/verdict.json, pytest.txt, screen-state.txt, and from the raw folder r5-verifier/integration.txt lines 242-243 and SUMMARY, regress/runs-compared.txt, lands/branch.transcript.txt, twice/branch.jsonl",
+    "DECISIONS.md #171 loop 6 entries (lines 5892-6000); git show 21ecdf14 (cli.py, SKILL.md, DESIGN-abx.md) and 9ee6c57c (tests)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q -n 12) at 9b603574, the head this round started from; this round changes no code: 1219 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff for this round: nothing outside evidence/ changed (git diff --stat HEAD and git status, both empty), so abx/tests and stealth-check/t_abx.py are untouched and no ruling is needed; no code, test or doc commit since the fix 21ecdf14",
+      "result": "pass",
+      "evidence": "this-round-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py with the issue's Done-when checks at this head",
+      "result": "not-exercised",
+      "evidence": "The kickoff assigns the t_abx.py run to the verifier after this round. No code changed since the r5 verifier ran it at 3c30275e (code-since-fix.txt): 306 PASS, 0 FAIL, both #171 checks PASS (../r5-verifier/integration.txt)."
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "This round changes only REPORT.md and its own evidence (this-round-diff.txt); the r5 verifier's run at 3c30275e has the same abx code (../r5-verifier/regress/runs-compared.txt)."
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py",
+      "result": "not-exercised",
+      "evidence": "No integration run this round; the last run's screen was locked (../r5-verifier/screen-state.txt: com.apple.loginwindow). This round changes no code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C8-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/171-back-slow-url/rvf1-coder-loop6/",
+      "claim": "The kickoff named rvf1-coder/ for this round; rvf1-coder/ already holds loop 4's review fix wave (its verdict.json, 2026-12-06, has a section in REPORT.md), so this round writes to rvf1-coder-loop6/, as c2-coder-loop6/ and r4-verifier-loop6/ did.",
+      "evidence": "../rvf1-coder/verdict.json",
+      "reproduced": true
+    }
+  ],
+  "summary": "RV5-1 fixed. REPORT.md's prose is rewritten for the current head (abx code 21ecdf14; review fix wave base 9b603574) and its tables regenerated with report.py. The status line names the loop 6 rounds that ran and says the verifier round on this fix wave has not run. What changed and Decisions describe the 'back: still on its way to <url>; ...' line (V6-1) and SKILL.md's new text. Proof quotes the r5 verifier's runs at 3c30275e: both #171 t_abx checks PASS and SUMMARY 306 PASS, 0 FAIL; V1 rows F, D, R main 0/8, branch 8/8; row M prints the true still-on-its-way line (lands, twice); every other row matches main, at most 0.26 s slower; RV4-1 fixed (r4-verifier-loop6 spa-guard runs). The report now says this PR closes #236 and that #235 was closed by PR #333, lists the review's two nits under Nits, and cites rf4-coder/, r4-verifier-loop6/ and r5-verifier/. The reproduction rerun on the new REPORT.md is report-fresh.txt. The PR body's Verification cited the integration run at 22d9e732 and said the next verifier runs it; it now cites the r5 verifier's run. No code or test changed, so the no-comments pass had nothing to scan. Unit 1219 passed."
+}

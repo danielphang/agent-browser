@@ -1,0 +1,75 @@
+{
+  "stage": "issue-171-verify",
+  "round": 5,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 --comments",
+    "evidence/issues/171-back-slow-url/r3-review: never-calm.txt, carousel-branch.txt, repro_never_calm.py, repro_carousel.py",
+    "evidence/issues/171-back-slow-url/rvf1-coder-loop5/verdict.json, regress/main-vs-branch.txt",
+    "evidence/issues/171-back-slow-url/r3-verifier/repro_r3.py (docstring), summarize_r3.py usage",
+    "git diff f53456bb..bf3fd794 (abx/abx/cli.py, abx/tests/test_back_commit.py, DESIGN-abx.md, DECISIONS.md)",
+    "abx/abx/cli.py Run.act, Run.settle, Run.cmd_back, main"
+  ],
+  "checks": [
+    {
+      "name": "RV3-1 fixed on real Chrome, reviewer harness r3-review/repro_carousel.py unchanged, at HEAD bf3fd79 (abx code 20b3d15): back from the carousel prints url=back.html?nostore (the page gone back to) with no 'settle: cycling' line in 3/3 runs, 6.15-6.20 s, exit 0",
+      "result": "pass",
+      "evidence": "carousel-branch.txt"
+    },
+    {
+      "name": "RV3-1 mechanism exercised on real Chrome: a copy of the reviewer harness that runs back through settle_trace.py (wraps Run.settle, prints each return value to stderr). In 2/5 runs the first settle returned the 'settle: cycling ...' note (at 1.28 s and 1.88 s), the back committed, the second settle returned None at 6.00 s, and stdout had url=back.html?nostore with no cycling line. In the other 3/5 the first settle returned None (no note to remove). 5/5 print the page gone back to",
+      "result": "pass",
+      "evidence": "carousel-branch-traced.txt"
+    },
+    {
+      "name": "RV3-2 fixed on the unit tests' fake Chrome, reviewer harness r3-review/repro_never_calm.py unchanged: never-calm page whose back never commits prints ['settle: timeout', 'url=http://x/l title=Page L'] in 10.29 s on the branch; main 7b34b0c prints the same lines in 10.28 s (the r3 review saw 20.56 s and two timeout lines at 51d0b06). The carousel case of the same harness prints ['url=http://x/s title=Page S'] with no note",
+      "result": "pass",
+      "evidence": "never-calm.txt"
+    },
+    {
+      "name": "the fix wave's three tests decide the fix: with tests at HEAD and abx code from git archive, 51d0b06 (before the wave) fails the RV3-1 and RV3-2 tests (2 failed, 12 passed), 7577dcf (the reviewer's del self.lines[n:]) fails the dialog-line test (1 failed, 13 passed), 20b3d15 passes 14/14",
+      "result": "pass",
+      "evidence": "red-check.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at HEAD bf3fd79: 933 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD bf3fd79 (CDP 9335, web 8771, ABX_IT_BASE=$TMPDIR/abx-it-171v; screen locked; loadavg 7.02 6.70 6.39 at start): 234 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's Done-when proof: both #171 checks PASS in this integration run (line 175: back to the 2 s no-store page prints url=back.html?nostore&tag=back171 in 2.9 s, server GETs=2; line 176: V1, cross-site iframe beforeunload 1.5 s, back 4.7 s prints the url= of the page gone back to)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, r3-verifier/repro_r3.py unchanged, main 7b34b0c vs branch abx 20b3d15, 28 runs per tree, 13 scenarios, same session, screen locked: the branch prints the right url= and has the tab there at least as often as main in every row (V1 rows F, D, R: main 0/8, branch 8/8). Row A (the issue's route) main 2.86-2.91 s, branch 2.82-2.88 s. Row M (iframe beforeunload 12 s, past the bound) branch 10.21 s, printing the page left as main does, so the 10 s bound from the back holds. Rows F, D, R take longer on the branch because it waits for the back to commit. Row G (exit 3, Leave site? dismissed) branch 1.56-1.79 s vs main 1.61-1.63 s, inside the 1.68-1.79 s main spread the coder's run saw",
+      "result": "pass",
+      "evidence": "regress/main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched diff for the fix wave f53456bb..bf3fd79: no merge commits; two test commits (201a908d, f8632a13) add 66 lines to abx/tests/test_back_commit.py and remove or change 0, so no ruling is needed; earlier test-line changes are ruled in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no new CDP method or allowlist change in the fix wave: cli.py diff names only Page.getNavigationHistory and Page.navigateToHistoryEntry, both already used by cmd_back before the wave; abx/tests/test_allowlist.py and TELLS.md untouched",
+      "result": "pass",
+      "evidence": "prod-diff.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, tabs, no focus steal, restore after new-tab click) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; the 11 NOT-EXERCISED lines in integration.txt. The fix wave does not touch launch or focus code (prod-diff.txt)."
+    }
+  ],
+  "findings": [],
+  "summary": "RV3-1 and RV3-2 are fixed at HEAD bf3fd79 (abx code 20b3d15). RV3-1: on real Chrome the reviewer's carousel harness prints the page gone back to with no cycling note in 3/3 runs, and a traced copy shows the first settle did return the cycling note in 2/5 runs and back removed it before printing the url= of the page gone back to. RV3-2: on the fake Chrome the never-calm back ends in 10.29 s with one 'settle: timeout' line, as main does (10.28 s); on real Chrome row M (12 s beforeunload) ends at 10.21 s. Each of the three new tests fails on the code it guards against (51d0b06, 7577dcf) and passes at 20b3d15. Regression: 933 unit tests pass; integration 234 PASS, 0 FAIL, focus checks not exercised (screen locked); main-vs-branch 28 runs per tree, the branch is never worse on url= or tab. The tests diff is additions only. No new findings. Note: a server left from an earlier session (pid 20258, started Dec 5, scratchpad r3v165) listens on 8797 in this lane's web range; not touched."
+}

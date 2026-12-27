@@ -1,0 +1,89 @@
+{
+  "stage": "issue-171-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 171 (body; no comments)",
+    "abx/abx/cli.py (cmd_back, act)",
+    "abx/abx/page.py (Tab.settle, Tab.read, Tab.location)",
+    "stealth-check/t_abx.py (check_back_refetched, ALL_CHECKS[131])",
+    "stealth-check/server.py",
+    "stealth-check/www/back.html",
+    "DECISIONS.md (#171 entry)",
+    "evidence/issues/171-back-slow-url/INTENT.md",
+    "evidence/issues/171-back-slow-url/REPORT.md",
+    "evidence/issues/171-back-slow-url/r1-coder/ (verdict.json, repro.py, pending_probe.py, repro-main.jsonl, pending-probe.jsonl, red.txt, tests-diff.txt, abx-diff.txt, integration.txt summary, probe-r0/README.txt)",
+    "PR #234 body",
+    "evidence/issues/167-frame-shadow-text/r2-verifier/flakes.txt (precedent for known t_abx flakes)",
+    "gh issue view 149, 209"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 54f8966: 596 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py at 54f8966, two runs (screen locked): each 130 PASS, 1 FAIL, 5 not exercised. The two FAILs differ and are known main flakes: run 1 #164 RV1 (key list starts with the previous command's keyup in latefield2, the #209 key-window signature; same FAIL in 166/167/169 evidence), run 2 #34 wait popup (/waitpopup.html?popup=1 never requested, #149). Each passes in the other run; the new #171 check PASSES in both (back 3.2 s, server GETs=2)",
+      "result": "pass",
+      "evidence": "flakes.txt"
+    },
+    {
+      "name": "tests-untouched diff: nothing under abx/tests or in stealth-check/t_abx.py changed after the tests commit f97a3a2; no merge commits; the tests commit adds lines only; server.py's later change is comment-only (ruled in DECISIONS.md)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's Done-when route as written, real CLI on local pages: open back.html?nostore (2 s, no-store), click Next page (sets a cookie so Chrome must fetch S again), back prints url=S; 3/3 main, 3/3 branch, server GETs of S = 2 in every run; plus the t_abx check PASS in both integration runs",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (repro_v.py, same 15 runs per tree: issue route, main-frame beforeunload 0/1500/3000 ms, slow body): identical results, 15/15 url=S on both, back seconds within 0.05 s, 2 GETs each; repro_iframe.py path D also identical on both (wrong url= in 6/6 on each). Main never does better.",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt, screen-state-run2.txt and screen-state-repro.txt show com.apple.loginwindow; integration.txt NOT-EXERCISED lines 4, 140, 145-147"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:668-676 cmd_back (settle with nav_s=0); DECISIONS.md #171 entry; REPORT.md; PR #234 'Chrome 158 refutes the mechanism'",
+      "claim": "The issue's defect is real on Chrome 158, and this PR closes #171 saying it is not. When the page being left contains a cross-site iframe whose beforeunload takes a while (1.5 s or 3 s here; any busy third-party frame delays its beforeunload ack the same way), Chrome waits for that frame before it starts the history navigation. The main frame stays in its own, free process, so it answers settle's reads, calm and `complete`. settle stops after about 0.9 s, and `abx back` prints `ok` with the url= of the page it LEFT, in 1.15 s. 6 s later the tab is on the previous page (snapshot shows back.html?nostore · Back test; the server fetched it a second time). The pending-message hold the PR relies on only starts when the navigation starts, so it does not cover this window. An agent that reads url= as SKILL.md says runs back again and goes back two pages: the exact user impact in the issue. Same on main (pre-existing in abx), but this PR's purpose is to fix or close #171, and closing it buries a reproduced defect. Severity (b): abx reports a result that is not where the act landed.",
+      "evidence": "repro-iframe-branch.jsonl (6/6 wrong url= at bu=1500 and 3000, 3/3 right at bu=0); repro-iframe-main.jsonl (same on main); repro-iframe-after.jsonl (snapshot 6 s later is on S, 2/2); repro-iframe-branch.transcript.txt; www-extra/bunextfr.html, www-extra/bufr.html",
+      "reproduced": true,
+      "fix": "Ship the issue's proposed fix: in cmd_back, before the normal settle, wait (bounded by max_s) until [performance.timeOrigin, location.href] differs from act()'s `doc`/the URL before the act. Add the iframe-beforeunload case as the red test: a t_abx check (bunextfr.html-style page being left, cross-site iframe with a 1.5 s beforeunload, slow no-store S) plus a unit test on a fake Chrome whose navigation starts late while the old page stays readable. Keep the existing check. Decide what a back that never commits (204, download) should print once the wait is bounded."
+    },
+    {
+      "id": "V2",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "DECISIONS.md #171 entry ('settle's first poll therefore waits for the commit and never reads the old page'); REPORT.md 'Result'; PR #234 Why/Tradeoffs",
+      "claim": "The stated mechanism is broader than the raw files show. Chrome holds messages only once the navigation has started, which is after the beforeunload of every frame. With a beforeunload listener on the page being left, a read sent 3 ms after navigateToHistoryEntry answered was answered by the page being left: at 6 ms with a 0 ms handler, and at 1.504 s with a 1500 ms handler (queued behind it). The coder's probe page had no beforeunload, so it showed the hold from 5 ms. In the main-frame case settle still lands right (its first poll is at 0.3 s and it needs three equal polls; 15/15 url=S on main and branch), but the decision record would mislead the next reader, and V1 shows where it is wrong in practice.",
+      "evidence": "pending-probe-v.jsonl; pending-probe-v-run.txt; main-vs-branch.txt (scenario B rows)",
+      "reproduced": true,
+      "fix": "Rewrite the #171 DECISIONS.md entry, REPORT.md and PR body to match the fix wave: the hold starts at navigation start, not at navigateToHistoryEntry's answer."
+    },
+    {
+      "id": "V3",
+      "severity": "nit",
+      "lens": "test-reliability",
+      "location": "stealth-check/t_abx.py #164 RV1 check (button combobox type-ahead)",
+      "claim": "Pre-existing on main, not this diff: the RV1 check flakes the same way #209 describes for V1. Its key window's 300 ms lead pad catches the previous command's last keyup in latefield2. It failed in run 1 here and passed in run 2, and the same signature is in evidence for 166, 167 and 169. #209 names only V1.",
+      "evidence": "flakes.txt; integration.txt (FAIL line for #164 RV1)",
+      "reproduced": true,
+      "fix": "Extend #209's fix to RV1: count only keys whose el is the check's own control, or drop the lead pad for keys."
+    }
+  ],
+  "summary": "Gate fails on V1 (blocking). The PR ships no abx change and closes #171 on the claim that Chrome 158 holds CDP messages while a back is pending, so settle cannot stop on the page being left. Unit 596 passed. t_abx passed in two runs at 54f8966 apart from one known main flake per run (#209-class RV1, #149), and the new #171 check passed both times. The issue's Done-when route passes 3/3 on main and 3/3 on the branch. Main and branch match on every reproduction, since abx is unchanged. The hunt found the issue's defect on Chrome 158 by another route. When the page being left has a cross-site iframe with a slow beforeunload, Chrome delays the start of the navigation and the free main frame keeps answering. `abx back` then printed `ok url=<page it left>` in 1.15 s in 6/6 runs on each tree, and 6 s later the tab was on the previous page. The hold starts only at navigation start: a main-frame beforeunload let a read reach the page being left 6 ms after navigateToHistoryEntry (V2). So the issue's proposed fix is needed, with the iframe case as its red test. Focus checks were not exercised because the screen was locked."
+}

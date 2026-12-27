@@ -1,0 +1,30 @@
+[excerpt: 25 of 135 lines; full file: issues/171-back-slow-url/rvf1-verifier/bound-mutants.txt in the raw evidence folder, or that name plus .c8ca3ca0b9e6 (see slim.py); sha256 c8ca3ca0b9e6810aa9e798eda6c493dac61ba90371be797facb9b87fe8d5671c]
+# rvf1 verifier: is R1 (the 10 s bound in cmd_back has no test) fixed? HEAD 81afc768b6f6c37f8cd848d1756402d01e0ac876.
+# Copies of abx at HEAD made with git archive in the scratchpad; each run uses the worktree's venv python with PYTHONPATH=<copy>/abx (abx.__file__ printed to prove which copy ran), 60 s wall timeout.
+# head = unchanged + one probe test appended (scratchpad only) that prints secs and lines for back() with no commit_s/drop_s.
+## mutant diff: nobound
+--- head/abx/abx/cli.py	2026-12-06 12:27:37
+[… 39 lines cut …]
+9 passed in 0.05s
+[… 41 lines cut …]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.12s
+[… 15 lines cut …]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.06s
+[… 15 lines cut …]
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+tests/test_back_commit.py:117: AssertionError
+_ test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left _
+back = <function back.<locals>.run at 0x106c63b00>
+    def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
+        lines, secs = back()
+        assert f"url={L} title=Page L" in lines
+>       assert 10 <= secs < 12
+E       assert 10 <= 5.968000000000004
+tests/test_back_commit.py:143: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+2 failed, 6 passed in 0.06s
+exit=1 wall=0.14s

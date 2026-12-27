@@ -1,0 +1,74 @@
+{
+  "stage": "issue-171-review",
+  "round": 4,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 --comments; gh pr view 234 (head 66ae3e8, not draft, body). gh pr diff 234 fails (HTTP 406, over 300 files with evidence), so the diff was read locally: git diff 7b34b0c...HEAD for abx/abx/cli.py, DESIGN-abx.md, stealth-check/ (server.py, t_abx.py, www/back.html, www/backframe.html), and git diff f53456bb..HEAD for DECISIONS.md and DESIGN-abx.md",
+    "abx/abx/cli.py (DOC_JS/ENTRY_JS 22-26, act 335-374, adopt_new_tab 417-428, Run.settle 452-467, cmd_back 857-891), abx/abx/page.py (Tab.read 608-619, Tab.settle 665-688), abx/tests/test_back_commit.py (whole file)",
+    "evidence/issues/171-back-slow-url: r3-review/verdict.json, r3-review/repro_carousel.py, rvf1-coder-loop5/verdict.json, rvf1-verifier-loop5/verdict.json, rvf1-verifier-loop5/regress/main-vs-branch.txt, REPORT.md lines 1-60",
+    "skills/browser/SKILL.md and README.md (back mentions)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at HEAD 66ae3e8: 933 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff since the r3 review (f53456bb..HEAD, no merge commits): 66 lines added to abx/tests/test_back_commit.py, 0 removed or changed; earlier test-line changes are ruled in DECISIONS.md 'Ruling: the #171 c2 fix wave changes five test lines'",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's Done-when proof (t_abx.py #171 checks) and the main-vs-branch regression run at this head",
+      "result": "not-exercised",
+      "evidence": "Not rerun by the reviewer: nothing outside evidence/ changed since bf3fd79 (prod-diff-since-verifier.txt), where the rvf1 verifier ran both: ../rvf1-verifier-loop5/integration.txt (234 PASS, 0 FAIL, both #171 checks PASS) and ../rvf1-verifier-loop5/regress/main-vs-branch.txt. Screen locked (screen-state.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV4-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:878-891 (pending() and the wait loop in cmd_back)",
+      "claim": "Severity (a): main does better on the same reproduction. A single-page app whose router cancels the back and puts the URL it left back with history.replaceState in its popstate handler (a leave guard; Angular's router restores the URL this way when a guard cancels a popstate navigation, inferred, not checked against Angular) makes abx back wait out the full 10 s. The back commits in the same document at once, so timeOrigin stays; replaceState puts location.href back to the URL left; Chrome's history index stays at the entry the back moved to. pending() reads exactly those two signals, so it holds until the 10 s bound. Both trees print the same url=, main in 1.11-1.20 s, the branch in 10.26-10.30 s, 3 of 3 runs each. The control that re-pushes with pushState (history index moves forward again) takes 1.11-1.16 s on both. This is the same class as RV2-1, which loop 4 held as blocking.",
+      "evidence": "Real Chrome, local page, real CLI: spa-guard-main.txt (merge-base tree via git archive of origin/main d5b01e1, abx/abx identical to 7b34b0c) RESULT replace runs 1-3: 1.11 s, 1.12 s, 1.20 s; spa-guard-branch.txt (HEAD 66ae3e8) RESULT replace runs 1-3: 10.30 s, 10.28 s, 10.26 s; both print url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2. Harness repro_spa_guard.py (spaguard.html inline); screen-state.txt (locked), loadavg.txt.",
+      "reproduced": true,
+      "fix": "Unverified suggestion for the coder to prove first: in pending(), also require Chrome's history entry at `back` to still carry the URL it had before the back (h['entries'][back]['url'], read before navigateToHistoryEntry). While a cross-document back is pending that entry keeps the previous page's URL; a page that rewrites the URL after a same-document back changes it. This stays browser-side (Page.getNavigationHistory, already allowlisted) and also covers opaque origins, where navigation.currentEntry is null. Add a unit test (added lines only) to test_back_commit.py: same-document back that commits at once, after which the page shows L's URL at history index 0 and Chrome lists L there; url=L in under 1.5 s. Keep repro_spa_guard.py's replace row in the main-vs-branch run."
+    },
+    {
+      "id": "RV4-2",
+      "severity": "nit",
+      "lens": "prose",
+      "location": "abx/abx/cli.py:24-25",
+      "claim": "RV3-4 is still open: the ENTRY_JS comment's second clause ('and the document when it leaves it, also where the new document is at the URL left') does not parse on a first read.",
+      "evidence": "cli.py:24-25 unchanged since the r3 review",
+      "reproduced": true,
+      "fix": "For example: '# The document and URL the page shows. A back to another URL changes the URL when it commits; a back that lands on a new document at the URL it left (a sign-in page that sends a signed-in user on, #171) changes the document.'"
+    },
+    {
+      "id": "RV4-3",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:3-5, 16, 30-31, 40, 210-211; PR #234 body (Tradeoffs, Verification)",
+      "claim": "RV3-5 is still open and now further out of date. REPORT.md and the PR body describe 51d0b06: '930 passed', '11 tests', row M at 11.16 s, 'The narrowed re-verify and a reviewer round have not run', 'Test lines changed, ruling pending', and Verification cites coder files only. At 66ae3e8 the suite has 933 tests, row M takes 10.21 s, the ruling is in DECISIONS.md, and the rvf1 verifier's files exist.",
+      "evidence": "REPORT.md line 5 ('have not run on this wave yet'), line 16 ('11 tests'), line 30 ('Integration at `51d0b06`'), line 31 ('Unit: 930 passed'), line 40 ('Test lines changed, ruling pending'), lines 210-211 (table rows 'ruling pending for the next verifier'); gh pr view 234 body; ../rvf1-verifier-loop5/verdict.json",
+      "reproduced": true,
+      "fix": "Gatekeeper: regenerate the REPORT.md tables with report.py, rewrite the status, proof and ruling paragraphs for the final head, and point the PR body's Verification at verifier files."
+    },
+    {
+      "id": "RV4-4",
+      "severity": "nit",
+      "lens": "merge",
+      "location": "stealth-check/t_abx.py:639-649 and 3134-3139 (ALL_CHECKS tail and run_checks), DECISIONS.md tail",
+      "claim": "Merging origin/main (d5b01e1, #363's settings checks) conflicts in t_abx.py and DECISIONS.md. Both sides append two ALL_CHECKS entries, so keeping both moves this PR's checks from 235/236 to 237/238 and changes the ALL_CHECKS[235]/[236] lines in check_back_refetched and check_back_slow_frame: a changed test line in a conflict resolution, which the merge round must rule in DECISIONS.md.",
+      "evidence": "merge-origin-main.txt (git merge-tree: CONFLICT in DECISIONS.md and stealth-check/t_abx.py, with the hunks)",
+      "reproduced": true,
+      "fix": "When merging origin/main for the merge rule, keep both sides, renumber the two #171 indices, and record the ruling with the remerge diff."
+    }
+  ],
+  "summary": "Gate fail: one blocking finding. RV3-1 and RV3-2 are fixed as the rvf1 verifier showed, the fix wave adds tests only (66 lines), no new CDP method, DESIGN-abx.md and DECISIONS.md describe the change, and 933 unit tests pass at 66ae3e8. The tests drive the real Run/cmd_back/Tab on a fake Chrome and assert printed lines and elapsed time, so they check behaviour. RV4-1 (blocking, Severity a, real Chrome 3/3): on a single-page app whose popstate handler puts the URL it left back with history.replaceState, abx back waits out the 10 s bound (10.26-10.30 s) where main prints the same url= in 1.11-1.20 s; pending() cannot tell a same-document back that committed and then restored the URL from a back still held. Suggested fix, unverified: also require Chrome's history entry at the back index to keep its pre-back URL. Nits: the ENTRY_JS comment still does not parse (RV3-4); REPORT.md and the PR body still describe 51d0b06 (RV3-5); merging origin/main conflicts in t_abx.py ALL_CHECKS and DECISIONS.md, and the renumbered indices need a ruling."
+}

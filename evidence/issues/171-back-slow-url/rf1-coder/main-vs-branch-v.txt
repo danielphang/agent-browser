@@ -1,0 +1,10 @@
+$ python3 ../r1-verifier/compare.py ../r1-verifier/repro-main.jsonl repro-v-branch.jsonl   # main 826c34a (verifier r1 run) vs branch ebc7fe2
+| scenario | main ok/runs | main back s | branch ok/runs | branch back s | GETs main/branch | exits all 0 |
+|---|---|---|---|---|---|---|
+| A: issue proof: slow no-store S, Next page sets a cookie (Chrome fetches S again) | 3/3 | 3.2-3.22 | 3/3 | 3.21-3.22 | [2]/[2] | True |
+| B: slow no-store S; page being left has a beforeunload holding the main thread 0 ms | 3/3 | 3.21-3.22 | 3/3 | 3.2-3.23 | [2]/[2] | True |
+| B: slow no-store S; page being left has a beforeunload holding the main thread 1500 ms | 3/3 | 4.7-4.71 | 3/3 | 4.71-4.72 | [2]/[2] | True |
+| B: slow no-store S; page being left has a beforeunload holding the main thread 3000 ms | 3/3 | 6.2-6.22 | 3/3 | 6.21-6.22 | [2]/[2] | True |
+| C: slow body: S's headers at once, body after 2 s (no-store), Next page sets a cookie | 3/3 | 3.01-3.01 | 3/3 | 3.01-3.06 | [2]/[2] | True |
+main and branch both print url=S in every run, every previous page fetched again (2 GETs): True
+[exit 0]

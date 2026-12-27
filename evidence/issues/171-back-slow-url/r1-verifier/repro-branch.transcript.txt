@@ -1,0 +1,22 @@
+[excerpt: 20 of 633 lines; full file: issues/171-back-slow-url/r1-verifier/repro-branch.transcript.txt in the raw evidence folder, or that name plus .7e7b871d9fa9 (see slim.py); sha256 7e7b871d9fa90fd0d1b7e3d4de6ee1cc5ca4055a872b3ced575f9a312f61bbea]
+$ abx open http://127.0.0.1:8786/back.html?nostore&vrun=1
+[exit 0] [6.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&vrun=1 title=Back test
+[… 613 lines cut …]
+ok
+url=http://127.0.0.1:8788/sb?vrun=3 title=Slow body
+--- stderr
+
+$ abx text
+[exit 0] [0.14s]
+--- stdout
+ok
+first half
+
+Next page
+
+SECOND-HALF-ARRIVED
+--- stderr
+
