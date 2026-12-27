@@ -1,0 +1,59 @@
+{
+  "stage": "issue-171-review",
+  "round": 5,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 (body and comments); gh pr view 234 (head cc420b84, not draft, body)",
+    "git diff origin/main...HEAD (origin/main 6d416c4f is merged at e0365fc1): abx/abx/cli.py, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/server.py, stealth-check/t_abx.py, stealth-check/www/back.html, stealth-check/www/backframe.html, abx/tests/test_back_commit.py (whole file)",
+    "abx/abx/cli.py act 321-363, Run.settle 444-459, cmd_back 908-950, previous_entry 952-955; abx/abx/page.py Tab.read 807-818, Tab.settle 866-889; abx/tests/test_allowlist.py line 10; README.md line 135",
+    "evidence/issues/171-back-slow-url: REPORT.md (whole), gates.txt, r5-verifier/verdict.json, r5-verifier/integration.txt (raw: lines 242-243 and SUMMARY), r5-verifier/regress/runs-compared.txt (raw), DECISIONS.md #171 headings 5752-5984"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q -n 12) at HEAD cc420b84: 1219 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "nothing but DECISIONS.md and evidence changed since 3c30275e, where the r5 verifier ran integration (306 PASS, 0 FAIL, both #171 checks PASS at lines 242-243) and the main-vs-branch run; no removed or changed test line since the last ruling (c3df07f4..HEAD)",
+      "result": "pass",
+      "evidence": "prod-diff-since-verifier.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV5-1",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:3, :10, :15, :78",
+      "claim": "REPORT.md describes the head of the loop 6 coder round, not this PR. It was last changed in 22d9e732; 21ecdf14 changed cmd_back, SKILL.md and DESIGN-abx.md after it. Line 10 says 'abx code at 326d8077'. Line 15 says that when the 10 s pass, back 'prints the page being left with that note', with no word of the new 'back: still on its way to <url>; ...' line (V6-1). Line 3 says the re-verify and reviewer rounds have not run. Line 78 lists #236 as filed out of scope, but the PR body now says 'Closes #236'. No line cites rf4-coder/, r4-verifier-loop6/ or r5-verifier/, which hold the current proof (unit 1219, integration 306 PASS at 3c30275e, row M). The PR body is current; a reader of the report, which the merge rule requires, gets the old behaviour.",
+      "evidence": "report-stale.txt (git log of REPORT.md, the code commit after it, the quoted lines, 0 mentions of the three latest round folders)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py and rewrite the prose above them for the current head: the still-on-its-way line in What changed and Decisions, the r5-verifier numbers in Proof, #236 closed by this PR in place of 'filed out of scope', and a status line that matches the rounds run."
+    },
+    {
+      "id": "RV5-2",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_back_commit.py:25-31, 59-60, 121-124, 154-173, 265",
+      "claim": "The fake Chrome still models navigation.currentEntry (the `opaque` flag, the 'entry-l'/'entry-s' keys) from an earlier design, but no abx code reads currentEntry any more: ENTRY_JS is '[performance.timeOrigin, location.href]' (cli.py:27), and the fake returns the currentEntry value only for an expression that names it. So opaque=True changes nothing: the '3s-opaque-origin' case runs the same as '3s', and test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed runs the same as test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed. Their names and docstrings claim opaque-origin coverage the fake does not exercise. The real opaque-origin paths were run on real Chrome in earlier rounds (rows P, Q), so nothing ships untested.",
+      "evidence": "opaque-flag-dead.txt",
+      "reproduced": true,
+      "fix": "Leave as is in this PR: removing the duplicates changes test lines and needs a ruling. A later cleanup can drop `opaque`, the entry keys and the two duplicate cases."
+    },
+    {
+      "id": "RV5-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:908-922 (cmd_back docstring); DESIGN-abx.md:412-427",
+      "claim": "The cmd_back docstring is 14 lines and holds one sentence of about 100 words ('So when settle stops ... and settle again.'); DESIGN-abx.md repeats the same account almost line for line. A reader of cmd_back must hold the whole design before reaching 20 lines of code that state it more plainly.",
+      "evidence": "abx/abx/cli.py:908-922; DESIGN-abx.md:412-427",
+      "reproduced": true,
+      "fix": "Keep the why (Chrome answers when it takes the back; the page left stays live until commit; the 10 s bound) in the docstring and point to DESIGN-abx.md for the cases."
+    }
+  ],
+  "summary": "Gate pass-with-fixes: no blocking finding. The code at this head is the code the r5 verifier ran: Done-when proven (r5-verifier/integration.txt lines 242-243 PASS, the issue's route prints url=S with server GETs=2; 306 PASS, 0 FAIL), V1 fixed (r5-verifier/regress/runs-compared.txt: rows F, D, R main 0/8, branch 8/8), and row M now prints a true 'back: still on its way' line at +9.15 s with the same url=, exits and stderr, quoted in DECISIONS.md for the gatekeeper. Unit 1219 passed at cc420b84. No new CDP method (Page.getNavigationHistory, Page.navigateToHistoryEntry and Runtime.evaluate are on the allowlist), no TELLS change, no test line removed or changed since the last ruling. SKILL.md and DESIGN-abx.md describe the new line; README.md's one-line `back` entry needs no change. I traced pending() through a dropped back, a same-document back with replaceState, pushState or history.go(1) in popstate, a back from a chrome-error page and a tab that closes mid-settle, and found no wrong url= path; these traces are code reads, not runs. Should-fix: REPORT.md still describes 326d8077 and omits the V6-1 line (RV5-1). Nits: dead opaque-origin modelling in the test fake (RV5-2), a long cmd_back docstring that duplicates DESIGN-abx.md (RV5-3)."
+}

@@ -1,0 +1,17 @@
+$ git log --oneline -1 -- evidence/issues/171-back-slow-url/REPORT.md
+22d9e732 evidence(#171): loop 6 coder: merge, RV4-1 fixed; unit 1216, integration 306 PASS 0 FAIL
+
+$ git log --oneline 22d9e732..HEAD -- abx/abx skills DESIGN-abx.md
+21ecdf14 fix(abx): back says when it is still on its way after the 10 s wait (#171 V6-1, #236)
+
+$ grep -n "abx code at\|Status:\|10 s pass first\|#235 and #236\|still on its way" evidence/issues/171-back-slow-url/REPORT.md
+3:**Status: ready for review after the loop 6 coder round** (`c2-coder-loop6/`). The round merged `origin/main`
+10:**What changed** (abx code at `326d8077`).
+15:  the page left, and settles again. When the 10 s pass first, `back` prints the page being left with that note and
+78:#235 and #236.
+
+$ ls evidence/issues/171-back-slow-url | grep -c "rf4-coder\|r4-verifier-loop6\|r5-verifier"
+3
+
+$ grep -c "rf4-coder\|r4-verifier-loop6\|r5-verifier" evidence/issues/171-back-slow-url/REPORT.md
+0
