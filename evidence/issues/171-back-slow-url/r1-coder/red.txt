@@ -1,0 +1,4 @@
+$ grep -n '#171' evidence/issues/171-back-slow-url/r1-coder/integration.txt   # t_abx.py at the tests commit f97a3a2, whose abx code is main 826c34a (no fix exists)
+124:PASS back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the page it left (#171) — click exit=0 back exit=0 (3.2s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171 title=Back test' server GETs=2  [abx back; #171]
+[exit 0]
+Not red: the issue's check passes on main. Why: pending-probe.jsonl (Chrome answers no read of the page being left while the back is pending).

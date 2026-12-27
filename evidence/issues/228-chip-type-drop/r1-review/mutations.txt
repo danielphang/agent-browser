@@ -1,0 +1,15 @@
+Mutation runs on a copy of abx/ at HEAD 3e1c13ee; each edits cmd_type in the copy, runs the two #228 unit tests (3 cases), restores.
+== baseline
+   mutation: none
+3 passed, 43 deselected in 0.35s
+== M1-never-refuse
+   mutation: if stuck is not None and stuck == ... -> if False and ...
+E       Failed: DID NOT RAISE Fail
+E       Failed: DID NOT RAISE Fail
+2 failed, 1 passed, 43 deselected in 0.18s
+== M2-refuse-on-caret-alone
+   mutation: drop the text compare: refuse whenever the caret sat in a chip
+1 failed, 2 passed, 43 deselected in 0.07s
+== M3-read-before-after-keys
+   mutation: move the first read after the keys (always equal)
+1 failed, 2 passed, 43 deselected in 0.07s

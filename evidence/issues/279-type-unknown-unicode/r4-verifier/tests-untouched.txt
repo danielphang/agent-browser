@@ -1,0 +1,22 @@
+[excerpt: 20 of 161 lines; full file: issues/279-type-unknown-unicode/r4-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .8f6a44b291c7 (see slim.py); sha256 8f6a44b291c76f74ae0d620920d7fd67108902a2ca9d8934ebe82e65a4d6e432]
+# HEAD e4a54f3182d1c198de199dfbed79341eddee36a0; origin/main c47404edd28b539c1d1601f548c07424cbf54019; tests commit 0ab79a67
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py
+commit 61ca69eaf08602c989ec99e7bf6d3d110bf7fd70
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 09:03:26 2026 -0800
+[… 141 lines cut …]
+-    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+-=======
+     "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "
+     "open prints ok (exit 0), snapshot exits 0, pacing.json mult stays 1 (#280)",
+     "stale ref: a ref from rows.html is refused (`stale ref, run snapshot`, exit 1) after a link to the other site and "
+@@ -843,7 +840,7 @@ ALL_CHECKS = [
+     "profile too (#153)",
+     "type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
+     "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
+->>>>>>> c47404ed (feat(abx): remove named profiles; ABX_PORT alone keeps the wrong-profile warning (#460) (#488))
++    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+exit=0

@@ -1,0 +1,13 @@
+$ git diff 1860a8c9 HEAD -- abx/tests stealth-check/t_abx.py   # empty = untouched since the tests commit
+--- end of diff
+$ git diff --numstat origin/main...1860a8c9 -- abx/tests stealth-check/t_abx.py   # tests commit vs main: added, removed
+104	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"   # removed or changed test lines on the branch
+grep exit=1 (1 = none)
+$ git log --merges --oneline origin/main..HEAD
+$ git diff --stat origin/main...HEAD -- abx   # abx code changed by the branch
+--- end
+$ git rev-parse origin/main HEAD; git merge-base origin/main HEAD
+ea107988622bf07f0bb60797df4edb485c2c348a
+623c7c7637bcc774d5f25acc0b882569e7693b44
+ea107988622bf07f0bb60797df4edb485c2c348a

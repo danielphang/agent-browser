@@ -1,0 +1,12 @@
+# tests-untouched at HEAD 17485f0d, tests commit 910bdf48, Sun Dec 20 13:51:46 PST 2026
+$ git log --merges --oneline 910bdf48..HEAD
+$ git log -p --first-parent --no-merges 910bdf48..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+# the tests commit against its parent: removed lines (excluding --- headers)
+$ git show 910bdf48 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git show --stat 910bdf48 -- abx/tests
+ abx/tests/test_stale_ref.py | 72 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 72 insertions(+)

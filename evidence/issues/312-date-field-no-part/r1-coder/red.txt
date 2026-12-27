@@ -1,0 +1,22 @@
+[excerpt: 20 of 109 lines; full file: issues/312-date-field-no-part/r1-coder/red.txt in the raw evidence folder, or that name plus .f123c8aa5d10 (see slim.py); sha256 f123c8aa5d10ef54166dedb60ef50209e56957091dbb68d4bd7ae9dca2ff05ff]
+# red run at 72bf2f98 + uncommitted tests for #312; cmd: cd abx && uv run pytest -q
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-312/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-312/abx
+[… 89 lines cut …]
+        focus, and the keys change nothing: main printed `ok` and kept the value
+        (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+        cdp = HiddenPartsCDP(kind, parts, {n for n, _, _ in parts})
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:383: Failed
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear0-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear0-time-parts1]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear1-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear1-time-parts1]
+4 failed, 1011 passed in 157.23s (0:02:37)
+exit=1

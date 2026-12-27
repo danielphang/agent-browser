@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><title>FW popup</title>
-<body><h1>FW popup</h1>
-<p>#146 r2 verifier page: each control closes this tab at a different moment of an action.</p>
-<p><input id=enter aria-label="Enter code" onkeydown="if (event.key === 'Enter') { opener.document.getElementById('got').textContent = 'got: enter ' + this.value; window.close() }"></p>
-<p><input id=five aria-label="Five" oninput="opener.document.getElementById('got').textContent = 'got: ' + this.value; if (this.value.length >= 5) window.close()"></p>
-<button onmousedown="opener.document.getElementById('got').textContent = 'got: mousedown'; window.close()">Close on mousedown</button>
-</body>

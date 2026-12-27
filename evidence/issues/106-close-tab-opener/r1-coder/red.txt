@@ -1,59 +1,10 @@
+[excerpt: 20 of 71 lines; full file: issues/106-close-tab-opener/r1-coder/red.txt in the raw evidence folder, or that name plus .bb399d2f481c (see slim.py); sha256 bb399d2f481ce35960f14ea277f9119a3dfa9fd71264419db55da56192857b8c]
 Using CPython 3.13.13
 Creating virtual environment at: .venv
    Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-106/abx
       Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-106/abx
 Installed 7 packages in 5ms
-....FF....F............................................................. [ 20%]
-........................................................................ [ 40%]
-........................................................................ [ 61%]
-........................................................................ [ 81%]
-.................................................................        [100%]
-=================================== FAILURES ===================================
-_ test_back_with_no_history_closes_the_adopted_tab_and_continues_in_its_opener _
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-576/test_back_with_no_history_clos0')
-
-    def test_back_with_no_history_closes_the_adopted_tab_and_continues_in_its_opener(home):
-        pages = [page("A"), page("B", opener="A")]
-        FakeTab.history = {"A": 2, "B": 0}
-        run, line1, cdp = back(home, "B", pages)
-    
->       assert line1 == "ok"
-E       AssertionError: assert 'error: no pr...e in this tab' == 'ok'
-E         
-E         - ok
-E         + error: no previous page in this tab
-
-tests/test_back_close.py:105: AssertionError
-_____________ test_next_command_after_closing_stays_in_the_opener ______________
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-576/test_next_command_after_closin0')
-
-    def test_next_command_after_closing_stays_in_the_opener(home):
-        pages = [page("A"), page("B", opener="A")]
-        FakeTab.history = {"A": 2, "B": 0}
-        back(home, "B", pages)
-    
-        nxt = cli.Run(cli.parser().parse_args(["snapshot"]), {"ABX_HOME": str(home)})
-        nxt.state = json.loads(nxt.state_path.read_text())
-        nxt.cdp = FakeCDP(pages)
-        asyncio.run(nxt.attach())
->       assert nxt.tab.target_id == "A" and nxt.lines == []  # no new window, no `new tab:`
-        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-E       AssertionError: assert ('B' == 'A'
-E         
-E         - A
-E         + B)
-
-tests/test_back_close.py:123: AssertionError
-__________ test_opener_left_hidden_after_the_close_is_an_error_not_ok __________
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-576/test_opener_left_hidden_after_0')
-
-    def test_opener_left_hidden_after_the_close_is_an_error_not_ok(home):
-        """Chrome may show another tab than the opener after the close; acting in a hidden tab is tell B5, so say so."""
-        pages = [page("A"), page("B", opener="A"), page("C", opener="A")]
-        FakeTab.history = {"A": 2, "B": 0}
+[… 51 lines cut …]
         FakeTab.visible = {"A": "hidden"}
         run, line1, cdp = back(home, "B", pages)
     

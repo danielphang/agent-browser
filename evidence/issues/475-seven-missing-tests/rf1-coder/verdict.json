@@ -1,0 +1,57 @@
+{
+  "stage": "issue-475-coder-fix",
+  "round": 1,
+  "role": "coder (fix wave after verify r1; folder rf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 475 --json title,body,comments,state",
+    "gh pr view 480 --json state,title,body",
+    "evidence/issues/475-seven-missing-tests/INTENT.md",
+    "evidence/issues/475-seven-missing-tests/REPORT.md",
+    "evidence/issues/475-seven-missing-tests/r1-coder/verdict.json",
+    "evidence/issues/475-seven-missing-tests/r1-verifier/verdict.json",
+    "evidence/issues/475-seven-missing-tests/r1-verifier/replay_v.py",
+    "agent-browser-evidence/issues/475-seven-missing-tests/r1-verifier/replay-v.txt (full file)",
+    "stealth-check/t_abx.py (module setup, check, record, fail_unreported, lines, latest_per_page, in_window, keys_in, ALL_CHECKS tail, check_type_settle)",
+    "stealth-check/www/probe.js (kick, post, the 150 ms timer and 1 s interval)",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_coverage.py",
+    "DECISIONS.md (the #149 and #456 coder entries and rulings)",
+    "evidence/issues/456-only-sigterm-ports/rvf1-coder/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the fix (t_abx.py sha256 e8b9b7830b055575, the file at efa4b8fe), uv run pytest -q -n 12: 1227 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof for the two t_abx.py checks, rerun with the fixed harness (efa4b8fe): both new checks PASS with t_abx.py's own check() on the recorded logs of six integration runs (149 r1/rvf1, 374 r1 main, 456 r1/r2/rvf1; 18 settle runs, each `moved` pair equal), and on broken copies of 456 rvf1 the new check alone FAILs: a Referer on the stale open (nav check), a scroll posted 600 ms after the last key, a mousemove posted 250 ms after type returned, and 3 mousemoves written into settle1's first line after the last key (219 ms after it, [[19, 0, 0], [22, 0, 0]]) and settle2's (5 ms after it, [[23, 0, 0], [26, 0, 0]]); RESULT: as expected, exit 0",
+      "result": "pass",
+      "evidence": "repro-fixed.txt"
+    },
+    {
+      "name": "main-vs-branch: the branch changes no file under abx/abx, skills, stealth-check/www or stealth-check/server.py, only test files and t_abx.py, so abx behaves as on main",
+      "result": "pass",
+      "evidence": "code-diff.txt"
+    },
+    {
+      "name": "tests-untouched diff: after the tests commit c2cbe625, commit efa4b8fe adds 9 lines to stealth-check/t_abx.py and removes 8, all inside the settle check the tests commit added (one ALL_CHECKS entry, moved()'s docstring first line and body, the name at its check() call); no abx/tests change and no merge commit; against main 8cd9cdc3 the branch still adds test lines only. The changed lines await the next verifier's ruling in DECISIONS.md",
+      "result": "not-exercised",
+      "evidence": "The ruling belongs to the next verifier, never the coder (SKILL.md test-change rule); the diff is tests-diff.txt and the coder's DECISIONS.md entry describes it."
+    },
+    {
+      "name": "integration stealth-check/t_abx.py full run with the fixed check live",
+      "result": "not-exercised",
+      "evidence": "Not run: the fix-wave brief says no full t_abx.py run here (lane A owns its ports); the verifier after this wave runs it. No Chrome or server was started, so no screen-state.txt or loadavg.txt."
+    }
+  ],
+  "findings": [],
+  "summary": "V475-1 fixed. Reproduced first: with the harness at 8ade3407, three mousemoves written into the settle run's first probe line after the last key pass the settle check, both where that line came 219 ms after the last key (settle1, moved [[22, 0, 0], [22, 0, 0]]) and 5 ms after it (settle2, [[26, 0, 0], [26, 0, 0]]): `new check PASS (want FAIL)`, RESULT: UNEXPECTED, exit 1 (repro-head.txt). Cause: moved() took its starting counts from `after[:1]`, the first line at or after the last key, so input before that line was posted counted in both compared lines. Fix (efa4b8fe): moved() reads the load's lines once, takes the last line before the last key and the last line by the end of type (+300 ms), and returns before[-1:] + after[-1:]; an empty side still fails the existing len == 2 test. With the fix both variants FAIL ([[19, 0, 0], [22, 0, 0]] and [[23, 0, 0], [26, 0, 0]]), the 18 recorded settle runs still PASS with equal pairs, and the other broken copies still FAIL (repro-fixed.txt). replay_rf1.py is the verifier's replay_v.py with the blind variant run on settle1 and settle2, wanting FAIL, and each run's moved pair printed. The check's name changes in ALL_CHECKS and at its check() call to say `last line before the last key` and `by the end of `type` (+300 ms)`, which also settles nit V475-2. The call keeps its name as text: open PR #480 moves every call to text names and adds a test that fails on a positional ALL_CHECKS read. Changed test lines after the tests commit: 9 added, 8 removed in t_abx.py, recorded in DECISIONS.md for the next verifier's ruling. no-comments applied as a self-check: the diff adds no # comment and changes only the first line of moved()'s existing docstring to match the code."
+}

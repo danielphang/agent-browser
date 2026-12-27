@@ -1,66 +1,12 @@
+[excerpt: 21 of 78 lines; full file: issues/364-pdf-viewer-spike/rvf1-verifier/report-claims.txt in the raw evidence folder, or that name plus .5e3a09c3e1da (see slim.py); sha256 5e3a09c3e1da9f64377a96bd616b7daa0eafcb2afd387313d68ee553e8dac809]
 $ grep -n -i "not.exercised\|not exercised" REPORT.md (stale claim must be gone; only the locked-screen items and the table rows may remain)
 89:- Eleven integration checks, not exercised because the screen was locked: ten focus and frontmost checks and one
 95:tables list these two runs as not-exercised because those rounds did not run them.
 99:gate: `{"gate": "pass", "stage": "issue-364-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-branch regression run"],
 110:| integration run (stealth-check/t_abx.py) | not-exercised | no change to abx/abx or stealth-check/t_abx.py (tests-untouched.txt), so browser behaviour is unchanged; the spike ran its own throwawa
-111:| main-vs-branch regression run | not-exercised | abx/abx on the branch equals origin/main (tests-untouched.txt), so both runs would execute the same code |
-115:gate: `{"gate": "pass", "stage": "issue-364-verifier", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration focus/frontmost checks (11 NOT-EXERCISED lines in t_abx.t
-124:| integration run (stealth-check/t_abx.py, lane A2 9350/8871, load 4.01 4.69 5.69 at start): 230 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | `r1-verifier/integration/t_abx.txt` |
-125:| integration focus/frontmost checks (11 NOT-EXERCISED lines in t_abx.txt) | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; the branch changes no abx code, s
-129:gate: `{"gate": "pass-with-fixes", "stage": "issue-364-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-bra
-136:| integration run (stealth-check/t_abx.py) | not-exercised | reviewer reads the diff; the r1 verifier ran it at ac362f49 (../r1-verifier/integration/t_abx.txt: 230 PASS, 0 FAIL), and 03fe66cb adds
-137:| main-vs-branch regression run | not-exercised | reviewer reads the diff; the r1 verifier ran it (../r1-verifier/main-vs-branch.txt: 0 differing lines) |
-140:- **R1** (should-fix) REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifie
-144:gate: `{"gate": "pass", "stage": "issue-364-review-fix", "round": 1, "role": "coder (review fix wave 1, burn-down loop 5)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0
-
-$ grep -n "the branch runs the same abx code as main" REPORT.md  (old REPORT.md:85 line; expect no match)
-140:- **R1** (should-fix) REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifier's extra path (abx open straight to doc.pdf and doc.pdf#page=2 gives the same result). A reader of the report or the PR is told two checks are missing that exist. — REPORT.md:85 '- The integration run and the main-vs-branch run are `not-exercised`: the branch runs the same abx code as main.'; ../r1-verifier/integration/t_abx.txt 'SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0'; ../r1-verifier/main-vs-branch.txt '0 differing lines after normalizing' for transcript.txt, same-tab-raw.txt, new-tab-raw.txt; ../r1-verifier/direct/direct-transcript.txt
-[exit 0]
-
-$ sed -n "/^## Unproven/,/^## Checks/p" REPORT.md
-## Unproven
-
-- Whether the PDF content frame's AX tree holds the PDF's text. The follow-up's Done-when measures this first (#393).
-- Eleven integration checks, not exercised because the screen was locked: ten focus and frontmost checks and one
-  prerender check (`r1-verifier/integration/t_abx.txt`, `r1-verifier/integration/screen-state.txt`).
-
-## Checks
-
-$ grep -n "r1-verifier/direct/direct-transcript.txt" REPORT.md
-39:`abx wait --text` (`r1-verifier/direct/direct-transcript.txt`).
-140:- **R1** (should-fix) REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifier's extra path (abx open straight to doc.pdf and doc.pdf#page=2 gives the same result). A reader of the report or the PR is told two checks are missing that exist. — REPORT.md:85 '- The integration run and the main-vs-branch run are `not-exercised`: the branch runs the same abx code as main.'; ../r1-verifier/integration/t_abx.txt 'SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0'; ../r1-verifier/main-vs-branch.txt '0 differing lines after normalizing' for transcript.txt, same-tab-raw.txt, new-tab-raw.txt; ../r1-verifier/direct/direct-transcript.txt
-
---- PR body (live, rvf1-verifier/pr-body.txt) ---
-PR body lines: 35  (cap 40)
-$ grep -n -i "not.exercised\|not exercised" <PR body>
-29:- Integration run: 230 PASS, 0 FAIL (`r1-verifier/integration/t_abx.txt`). The locked screen left 11 focus, frontmost and prerender checks not exercised (`r1-verifier/integration/screen-state.txt`).
-
-$ sed -n "/^## Verification/,\$p" <PR body>
-## Verification
+[… 34 lines cut …]
 - Unit suite: 915 passed (`rvf1-coder/unit.txt`).
-- The diff of `abx/tests`, `stealth-check/t_abx.py` and `abx/abx` against main is empty (`r1-coder/tests-untouched.txt`).
-- macOS PDFKit reads the fixture as two pages with both sentences (`r1-coder/fixture-check.txt`).
-- The spike's raw reads sent only allowlisted CDP methods (`r1-coder/run-stdout.txt`).
-- Integration run: 230 PASS, 0 FAIL (`r1-verifier/integration/t_abx.txt`). The locked screen left 11 focus, frontmost and prerender checks not exercised (`r1-verifier/integration/screen-state.txt`).
-- The spike gives the same output on main plus the fixture as on the branch, line for line after normalizing ports, ids, refs and paths (`r1-verifier/main-vs-branch.txt`).
-- `abx open` straight to `doc.pdf` gives the same result as the clicks (`r1-verifier/direct/direct-transcript.txt`).
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)
-
-https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
---- each file the PR Verification section cites exists on the branch ---
-present at HEAD: rvf1-coder/unit.txt
-present at HEAD: r1-coder/tests-untouched.txt
-present at HEAD: r1-coder/fixture-check.txt
-present at HEAD: r1-coder/run-stdout.txt
-present at HEAD: r1-verifier/integration/t_abx.txt
-present at HEAD: r1-verifier/integration/screen-state.txt
-present at HEAD: r1-verifier/main-vs-branch.txt
-present at HEAD: r1-verifier/direct/direct-transcript.txt
-
---- cited numbers vs raw files ---
-1033:SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0
+[… 23 lines cut …]
 NOT-EXERCISED lines: 11
    2 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e10
    1 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e13

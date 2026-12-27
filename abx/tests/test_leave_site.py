@@ -76,11 +76,12 @@ def page(monkeypatch, tmp_path):
     monkeypatch.setattr(cli.CDP, "connect", staticmethod(connect))
     monkeypatch.setattr(cli, "Tab", Tab)
     monkeypatch.setattr(chrome, "ensure", lambda *a: "ws://127.0.0.1:1/devtools/browser/fake")
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     monkeypatch.setattr(cli.human, "dialog_ms", lambda chars, rng: 0)
     monkeypatch.setattr(cli.sys, "platform", "darwin")
-    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
+    for name in ("ABX_PROFILE",):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ABX_HOME", str(tmp_path))
     monkeypatch.setenv("ABX_PORT", "9")
@@ -120,3 +121,24 @@ def test_dialog_accept_still_leaves(page, capsys, argv, landed):
     assert 'dialog: beforeunload "" -> accepted' in out
     assert out[-1] == f"url={landed} title=Booking"
     assert page.answers == [True]
+
+
+class LinkTab(Tab):
+    """The fake tab with a link at every point, in focus: a click on it, or Enter, starts the navigation that asks
+    "Leave site?" while the Input call waits."""
+
+    async def viewport(self):
+        return 800, 600, 0, 0
+
+    async def click_at(self, x, y):
+        await self.cdp.handlers["Page.javascriptDialogOpening"](LEAVE, self.sid)
+
+    async def keys(self, events):
+        await self.cdp.handlers["Page.javascriptDialogOpening"](LEAVE, self.sid)
+
+
+@pytest.mark.parametrize("argv", [["click", "300,200"], ["press", "Enter"]], ids=["click", "press"])
+def test_a_click_or_a_key_that_leaves_hands_off_as_back_and_open_do(page, capsys, monkeypatch, argv):
+    """#316: SKILL.md promises the same hand-off when a click or a key makes the page ask "Leave site?"."""
+    monkeypatch.setattr(cli, "Tab", LinkTab)
+    test_leave_site_keeps_the_page_and_hands_off_to_the_user(page, capsys, argv)

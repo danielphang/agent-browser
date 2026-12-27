@@ -1,0 +1,44 @@
+# red: tree of 971ae7ac (the two-SIGTERM test, t_abx.py without the fix), archived to /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-971ae7ac
+$ uv run --project abx pytest -q -p no:cacheprovider /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-971ae7ac/abx/tests/test_it_run.py -k second_sigterm
+        out = tmp_path / "out"
+        env = dict(os.environ, ABX_IT_BASE=str(tmp_path), ABX_IT_WEB_PORT=str(web), ABX_IT_CDP_PORT=str(cdp))
+        p = subprocess.Popen([sys.executable, "-c", DRIVER_WITH_OUT, str(HARNESS), str(out)], env=env,
+                             stdout=subprocess.PIPE, text=True)
+        try:
+            assert "ready\n" in iter(p.stdout.readline, "")
+            p.send_signal(signal.SIGTERM)
+            end = time.time() + 10
+            while listening(web) and time.time() < end:
+                time.sleep(0.05)
+            p.send_signal(signal.SIGTERM)
+            rc = p.wait(timeout=20)
+            end = time.time() + 2
+            while listening(cdp) and time.time() < end:
+                time.sleep(0.1)
+>           assert (rc, [port for port in (web, cdp) if listening(port)]) == (128 + signal.SIGTERM, [])
+E           assert (143, [36832]) == (143, [])
+E             
+E             At index 1 diff: [36832] != []
+E             Use -v to get more diff
+
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-971ae7ac/abx/tests/test_it_run.py:215: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/red-971ae7ac/abx/tests/test_it_run.py::test_a_second_sigterm_during_the_cleanup_still_stops_chrome_and_copies_the_out_files
+1 failed, 11 deselected in 3.01s
+exit=1
+
+# green: HEAD d7b763b7, test_it_run.py serially, run 1
+$ cd abx && uv run pytest -q -p no:cacheprovider tests/test_it_run.py
+............                                                             [100%]
+12 passed in 9.69s
+exit=0
+# green: HEAD d7b763b7, test_it_run.py serially, run 2
+$ cd abx && uv run pytest -q -p no:cacheprovider tests/test_it_run.py
+............                                                             [100%]
+12 passed in 9.86s
+exit=0
+# green: HEAD d7b763b7, test_it_run.py serially, run 3
+$ cd abx && uv run pytest -q -p no:cacheprovider tests/test_it_run.py
+............                                                             [100%]
+12 passed in 9.73s
+exit=0

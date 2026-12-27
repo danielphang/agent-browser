@@ -1,0 +1,22 @@
+[excerpt: 20 of 296 lines; full file: issues/279-type-unknown-unicode/r1-coder/red.txt in the raw evidence folder, or that name plus .d2099d4ecce1 (see slim.py); sha256 d2099d4ecce13114c9648fec367cfe50670cca09e3e320be3cbdb889499c6b4e]
+# tests commit (pre-fix human.py from main a36d9e70); CPython 3.13.13 unicodedata 15.1.0
+$ cd abx && uv run pytest -q -rf
+........................................................................ [ 10%]
+........................................................................ [ 20%]
+........................................................................ [ 30%]
+[… 276 lines cut …]
+>       _sys.exit(status)
+E       SystemExit: 2
+
+../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/argparse.py:2673: SystemExit
+----------------------------- Captured stderr call -----------------------------
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\U0001fae9' is not a single printable character
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
+5 failed, 703 passed in 66.18s (0:01:06)
+exit=1

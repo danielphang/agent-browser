@@ -1,0 +1,10 @@
+$ git log --merges --oneline 1860a8c9..HEAD   # merge commits on the branch
+(exit 0)
+$ git log --first-parent --no-merges --format="%h %s" 1860a8c9..HEAD -- abx/tests stealth-check/t_abx.py
+5c2e550a test(tabs): match the deal URLs exactly in the compare-in-tabs check (#361)
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+104	0	stealth-check/t_abx.py
+$ git diff --stat origin/main...HEAD -- abx TELLS.md skills README.md DESIGN-abx.md   # empty: no abx code, allowlist, tells or docs change
+(exit 0)
+$ grep -n "Ruling: the #361" DECISIONS.md
+4796:## Ruling: the #361 review fix's changed lines in stealth-check/t_abx.py (2026-12-20, #361, burn-down loop 5, rvf1 verifier)

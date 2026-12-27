@@ -1,0 +1,12 @@
+abx/abx/page.py:277:            await self.send("Input.dispatchKeyEvent", e)
+abx/abx/page.py:285:            await self.send("Input.dispatchKeyEvent", ev[down])
+abx/abx/human.py:81:def _ev(type_, key, code, kc, modifiers=0, **extra):
+abx/abx/human.py:91:        return [_ev("keyDown", *base, text=ch), _ev("keyUp", *base)]
+abx/abx/human.py:92:    return [_ev("rawKeyDown", "Shift", "ShiftLeft", 16, 8), _ev("keyDown", *base, 8, text=ch),
+abx/abx/human.py:93:            _ev("keyUp", *base, 8), _ev("keyUp", "Shift", "ShiftLeft", 16)]
+abx/abx/human.py:104:        out.append(_ev("rawKeyDown", m, code, kc, bits))
+abx/abx/human.py:107:    out += [_ev("keyDown", *main, text=text) if text else _ev("rawKeyDown", *main), _ev("keyUp", *main)]
+abx/abx/human.py:111:        out.append(_ev("keyUp", m, code, kc, bits))
+abx/abx/human.py:117:    return [_ev("rawKeyDown", "Meta", "MetaLeft", 91, 4), _ev("rawKeyDown", "a", "KeyA", 65, 4, commands=["selectAll"]),
+abx/abx/human.py:118:            _ev("keyUp", "a", "KeyA", 65, 4), _ev("keyUp", "Meta", "MetaLeft", 91),
+abx/abx/human.py:119:            _ev("rawKeyDown", "Backspace", "Backspace", 8), _ev("keyUp", "Backspace", "Backspace", 8)]

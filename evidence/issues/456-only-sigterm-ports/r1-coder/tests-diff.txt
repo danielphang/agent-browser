@@ -1,0 +1,22 @@
+[excerpt: 20 of 212 lines; full file: issues/456-only-sigterm-ports/r1-coder/tests-diff.txt in the raw evidence folder, or that name plus .2f54527616cf (see slim.py); sha256 2f54527616cfc7567408403b21ec0432d8a3495e98a760ff7c0065b3b1ea04c9]
+$ git diff 65035faa -- abx/tests stealth-check/t_abx.py   # tests commit 65035faa to HEAD 2bf56117; no merge commits on the branch
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7bd50dad..8a589a62 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+[… 192 lines cut …]
++        globals()[name]()
++        record("INFO", name, f"took {time.time() - t0:.1f} s", "")
++    return exit_code(RESULTS)
++
++
+ def run_checks():
+     U = BASE + "/index.html?tag=it"
+-    pre_pid, pre_bid = chrome.frontmost()
+-    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+-    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+ 
+     # 1 launch -------------------------------------------------------------------------------------------------
+     r = abx("open", U)
+--- numstat
+49	23	stealth-check/t_abx.py

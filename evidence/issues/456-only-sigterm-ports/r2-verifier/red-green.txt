@@ -1,0 +1,32 @@
+# red: the fix wave's new test on a3f6ccc8 (tests commit; t_abx.py as at 2bf56117, before the fix): git archive a3f6ccc8 into /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v456r2/tree-a3f6
+# t_abx.py line at a3f6ccc8: 339:    only = args.only.split(",") if args.only else []
+FAIL forward: open hist-a.html, click to hist-b.html, click to hist-c.html, `back`, `forward`: `back` prints url= of hist-b, `forward` exits 0 with url= of hist-c, and hist-c then shows navigation type `back_forward`, 3 of 3 fresh runs (#351) — not run: abx did not start/launch
+FAIL forward: at the newest entry (hist-c) `forward` exits 1 `error: no next page in this tab`, Chrome requests no page, the probe counts no input on hist-c, and the tab still shows hist-c (#351) — not run: abx did not start/launch
+FAIL forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` exits 3 with the "Leave site?" hand-off and no `ok`, and the next snapshot still reads leaveguard.html (#351) — not run: abx did not start/launch
+FAIL table sort: on 3 of 3 fresh loads of table.html no snapshot line says sorted before any click; after one click on the Points header's button only the Points button line says `sorted ascending`, after a second click only it says `sorted descending` (#353) — not run: abx did not start/launch
+FAIL table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the second click fall from a value at least the largest the first click showed (#353) — not run: abx did not start/launch
+FAIL table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named shadowRoot, and on another load one named parentNode, the snapshot exits 0 and only the Points button line says `sorted ascending` (#353) — not run: abx did not start/launch
+FAIL grid rows: on 3 of 3 fresh loads of table.html the default snapshot lists the Players grid (aria-rowcount=500) as `- grid "Players" (rows 1-30 of 500) [eN]` (#354) — not run: abx did not start/launch
+FAIL grid rows: on each of those loads, after `hover` on the grid's cell "1" and `scroll down 1500`, the grid's line shows a later range: its header row 1, then the player rows the page's `Drawn: rows a-b` line names (#354) — not run: abx did not start/launch
+FAIL wait --ref: on waitstate.html, `wait --ref <From> --value SFO`, `wait --ref <Continue> --state enabled` and, after `click` Fare details, `wait --ref <Fare details> --state expanded` each start before the page's logged change and exit 0 at most 0.5 s after it, 3 of 3 fresh loads (#349) — not run: abx did not start/launch
+FAIL wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded Fare details the click focused, `--value LAX` on the filled From field); `wait --ref` with neither `--state` nor `--value` exits 2 (#349) — not run: abx did not start/launch
+FAIL wait --ref: after the page reloads, `wait --ref` and `click` on a ref from before the reload each exit 1 with `error: stale ref, run snapshot` (#349) — not run: abx did not start/launch
+FAIL wait --ref: the probe counts no click, key, mouse move or wheel during any `wait --ref` (#349) — not run: abx did not start/launch
+FAIL drag: on drag.html, `drag <Task 3> --to <Task 1>` on a To do list sorted with pointer events only exits 0 and the page shows `Order: 3, 1, 2, 4`, 3 of 3 fresh loads (#347) — not run: abx did not start/launch
+FAIL drag: in those drags the probe saw one trusted pointerdown, then 10 or more trusted pointermoves with buttons=1 on a curve (more than 1 px off the straight line) over 150 ms or more at under 3000 px/s, then one trusted pointerup, and no pointercancel (#347) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <map hint> --by 150 -60` and then `--by -200 40` exit 0, and the map's offset changes by each delta within 10 px (#347) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Volume> --by 200 0` on a slider thumb that takes no keys exits 0, and its value goes from 20 to 70 within one step (#347) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Errand A> --to <Errand C>` on a list sorted with HTML5 drag-and-drop (draggable=true) exits 1 with `error: drag: this page uses HTML5 drag-and-drop, which abx does not drive`, and the probe saw no mousedown and no pointerdown during it (#347) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Meeting notes> --by 0 80` on a link exits 1 with `error: drag: Chrome …`; the probe saw one pointerdown, a pointercancel and no pointerup during it, and the next snapshot still reads drag.html (#347) — not run: abx did not start/launch
+FAIL drag: on drag.html?confirm the drop asks `Move Task 3 here?`: `drag <Task 3> --to <Task 1>` prints the confirm dismissed and the order stays 1, 2, 3, 4; the same drag with `--dialog accept` prints it accepted and the order becomes 3, 1, 2, 4 (#347) — not run: abx did not start/launch
+FAIL drag: on drag.html, `drag <Box> --to <Shelf B>`, with 12 px of Shelf B's 36 shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`, 3 of 3 fresh loads (#347 V347-1) — not run: abx did not start/launch
+FAIL drag: in those loads `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, exits 1 with `error: drag: the drop target <ref> is not clickable (covered …); nothing was pressed`, the probe saw no pointerdown, pointerup or move with a button held during it, and the page still shows `Dropped on: shelf-b` (#347 V347-1) — not run: abx did not start/launch
+run dir: /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3252/test_only_with_an_empty_name_l0/run-20261226-014116
+=========================== short test summary info ============================
+FAILED tests/test_it_run.py::test_only_with_an_empty_name_list_is_refused - A...
+1 failed in 1.98s
+exit=1
+
+# green: the same test at HEAD 1fffd083
+...........                                                              [100%]
+11 passed in 7.97s

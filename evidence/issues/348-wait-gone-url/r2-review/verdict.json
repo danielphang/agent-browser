@@ -1,0 +1,36 @@
+{
+  "stage": "issue-348-review",
+  "round": 2,
+  "role": "code reviewer (fresh, burn-down loop 5; whole PR #435 diff at HEAD fcc2d98f vs merge-base origin/main 17418195)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 348 (body; no comments), gh pr view 435 (body, 39 lines), gh pr diff 435 (code part; evidence by listing)",
+    "git diff 17418195 HEAD -- abx/abx abx/tests stealth-check skills README.md DESIGN-abx.md DECISIONS.md",
+    "abx/abx/cli.py cmd_wait (676-712), listed_frames, log_row; abx/abx/page.py Tab.read, Tab.location; abx/tests/test_frames.py TEXTS and FakeChrome(gone=)",
+    "evidence/issues/348-wait-gone-url/INTENT.md, r1-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/{verdict.json,head.txt,url-start.txt,integration.txt,screen-state.txt,repeat-34/tally.txt}, r1-coder/repeat-34/tally.txt, r2-verifier/main-vs-branch.txt",
+    "gh issue view 149 (open, #34 check flaky), gh issue view 340 (#34 flake reports from #355's branch too)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD fcc2d98f: 1091 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit 7b87118a: removed/changed test lines only in c69d5554 and 465c6062 (check 288's ALL_CHECKS text and gate, check_spinner's docstring), each ruled accepted in DECISIONS.md (r1 verifier, rvf1 verifier); 95c7038a, b0a44bbc, 2615488a add lines only; no merge commit", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no CDP method added: no method token in added abx/abx lines; test_allowlist.py and TELLS.md unchanged against origin/main", "result": "pass", "evidence": "cdp-grep.txt"},
+    {"name": "integration t_abx.py at 354e7a6f (same code and fixture as HEAD), raw opened: 286 PASS, 1 FAIL, 23 not exercised; checks 287-290 (#348) PASS. The FAIL is the #34 popup-during-wait check, flaky on main and other branches (#149 open, #340 reports from #355), wait --text CDP traffic identical to main (r1-coder/repeat-34/tally.txt)", "result": "pass", "evidence": "../rvf1-verifier/integration.txt"},
+    {"name": "issue proof, raw opened: wait --gone ends 35-45 ms after the logged removal and began 4.1-6.2 s before it; wait --url began 2473-2562 ms before the logged pushState and ended 38-107 ms after it with url=...&sort=price; timeouts exit 1 naming what is there; zero/two options exit 2; probe counts unchanged across both waits; 3 of 3 loads", "result": "pass", "evidence": "../rvf1-verifier/url-start.txt"},
+    {"name": "main-vs-branch regression run (r2 verifier at 7235e31f; since then only spinner.html's timer and two t_abx.py text lines changed, no abx code): main exits 2 on every new option and matches the branch on wait --text", "result": "pass", "evidence": "../r2-verifier/main-vs-branch.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked in every integration run: ../rvf1-verifier/screen-state.txt (com.apple.loginwindow)"},
+    {"name": "integration run by this reviewer", "result": "not-exercised", "evidence": "reviewer reads the diff; abx code and fixture at HEAD equal 354e7a6f, where the rvf1 verifier ran t_abx.py (since-r2-verifier.txt, git diff --stat 354e7a6f HEAD is DECISIONS.md only)"}
+  ],
+  "findings": [
+    {"id": "R2-N1", "severity": "nit", "lens": "correctness (error message)", "location": "abx/abx/cli.py:705-707; abx/tests/test_frames.py:803-809",
+     "claim": "When `wait --gone` times out only because a listed frame stayed unreadable, the error says the text is \"still on the page\". test_wait_gone_keeps_waiting_while_a_listed_frame_cannot_be_read asserts exactly that message on a page where neither the page (TEXTS['T']) nor frame FB holds \"Searching…\". An agent reading it would take the spinner as still showing. Keeping the wait going is the safe choice; only the wording overstates. The r2 verifier's PDF tab run ended at once (main-vs-branch.txt, pdf gone_absent), so a frame that stays unreadable looks rare.",
+     "evidence": "abx/tests/test_frames.py:419 (TEXTS has no 'Searching…') and :805-809 (expected 'still on the page')", "reproduced": true,
+     "fix": "Optional: when the last poll's page read was False and only an unreadable frame kept the wait going, say so (e.g. '... not confirmed gone: a frame could not be read'); otherwise leave it."},
+    {"id": "R2-N2", "severity": "nit", "lens": "carried from r1-review", "location": "abx/abx/cli.py:160-161, 688-691, 705-706; evidence/issues/348-wait-gone-url/REPORT.md",
+     "claim": "r1 nits RV-2 (raw value in double quotes in the --gone/--url timeout lines), RV-3 (`has` built from json.dumps(None) under --url; `want = gone is None` true for --url by accident of absence), RV-4 (SUPPRESS rationale in cmd_wait's docstring, not at the parser) are unchanged at HEAD. RV-5: REPORT.md does not exist yet, which merge rule (4) needs; RVF1V-N2 asks it to state the --url proof against the push and name the 4 s timer.",
+     "evidence": "../r1-review/verdict.json; ../rvf1-verifier/verdict.json; git diff 17418195 HEAD -- abx/abx/cli.py (lines unchanged since r1)", "reproduced": true,
+     "fix": "Gatekeeper writes REPORT.md before merge; RV-2..RV-4 go on the follow-up issue."}
+  ],
+  "summary": "RV-1 is fixed: spinner.html's sort timer is 4000 ms, and in the rvf1 verifier's run wait --url began 2.47-2.56 s before the pushState (was ~170 ms of margin) and ended 38-107 ms after it. The two test lines that changed with it are ruled in DECISIONS.md. The code is unchanged since round 1 and still correct: --text keeps main's calls and messages; --gone treats an unreadable page or listed frame as still showing and ends only when the page read and every listed frame read are False; --url polls Tab.location(0) and treats an empty url as no answer. Exactly one option via an argparse group, SUPPRESS keeps null keys out of the action-log row. Docs (SKILL.md, README.md, DESIGN-abx.md) describe both options. No CDP method added. Tests drive the CLI and assert exit codes, output, timing and the logged row, with negative cases (page text vs url, unreadable frame). Unit 1091 passed at HEAD. The issue's literal 'within 2.5 s of the click' no longer holds with the 4 s timer; the branch proves the tighter 0-0.5 s after the push instead, recorded as a decision in DECISIONS.md and the PR body, so I do not count it as a failed Done-when. Main already has: the #34 popup-during-wait check is flaky (#149). Two nits, nothing blocking or should-fix."
+}

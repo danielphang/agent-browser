@@ -1,0 +1,17 @@
+HEAD=db37ce0a90fe8468586c6d03422853676db3f09d origin/main=319c655c34cc26467542b5b6942d411813f106d2 merge-base=319c655c34cc26467542b5b6942d411813f106d2
+$ git log --merges --oneline origin/main..HEAD
+$ git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --numstat --format=%h d3addc73 -- abx/tests stealth-check/t_abx.py
+d3addc73
+
+75	0	stealth-check/t_abx.py
+$ git log --oneline origin/main..d3addc73~1 -- abx/tests stealth-check/t_abx.py
+$ git diff --stat origin/main...HEAD -- abx
+$ git diff --name-only origin/main...HEAD -- . :!evidence
+DECISIONS.md
+skills/browser/SKILL.md
+stealth-check/t_abx.py
+stealth-check/www/wizard-done.html
+stealth-check/www/wizard.html
+end

@@ -1,0 +1,66 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 336 (body, no comments); gh issue view 340 (flake comments for the #34 check); gh pr view 411 (body)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (Run.main, attach, act, adopt_new_tab, switch_to, remember, to_opener, close_to_opener, check_status, cmd_snapshot, cmd_text, cmd_wait, cmd_click, cmd_back), abx/abx/page.py (Loading, Tab.send, eval, read, location, settle, click_at, format_snapshot), abx/abx/chrome.py, abx/abx/cdp.py",
+    "abx/tests/test_slow_page.py, test_tabs.py, test_tab_closes.py, test_status.py (fakes), test_open_url.py, test_allowlist.py, test_it_check_ids.py, test_it_coverage.py",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS tail, check_slow_page, check_leave_loading, check_wait_popup, check_focus, run order), stealth-check/server.py, www/waitpopup.html",
+    "skills/browser/SKILL.md (act output, Errors), DESIGN-abx.md (new tabs, status), DECISIONS.md (test-change rulings, tail)",
+    "evidence/issues/235-slow-page-not-hung (INTENT.md, r1-verifier/vrepro.py and vrepro-main.transcript.txt newtab segment, r1-coder/repro/spike_calls.txt), evidence/issues/312-date-field-no-part/r1-coder/verdict.json, evidence/issues/360-press-chords/r1-coder (run_check.py, flake34/repeats.txt, verdict.json)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at ec531b80: 1024 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A (CDP 9335, web 8771) at ec531b80, screen locked: 257 PASS, 1 FAIL, 12 not exercised, exit 1. The FAIL is the #34 wait-popup check (tracked in #149): the server got no GET for /waitpopup.html?popup=1, so the popup never opened, before any code the diff changes runs. 0 of 3 repeats of that check fail (flake34/repeats.txt, each adopting the popup with `new tab: http://127.0.0.1:8771/waitpopup.html?popup=1`), so it is a flake by the workflow's rule, commented on #340",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores including the new #336 click, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt shows com.apple.loginwindow frontmost, and integration.txt lists 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration checks 259 and 260 (#336): `click` on a target=_blank link whose site holds the page prints `new tab: http://127.0.0.1:8780/held` and `url=? (page still loading; run snapshot)` in 3.3 s with no about:blank line; `snapshot` exits 1 `the page is still loading`; after the site sends the page, `wait --text` exits 0 with `url=http://127.0.0.1:8780/held`",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "the same two checks with abx/abx as on main (tree 9df696bc): both fail, the click printing `new tab: about:blank` and `url=about:blank title=` and snapshot exiting 0 with `about:blank ·`",
+      "result": "pass",
+      "evidence": "red-integration.txt"
+    },
+    {
+      "name": "main vs branch on a real Chrome 159, 6 probe cases: only the slow new tab and the 204 new tab change (about:blank on main; `new tab: <url>`, `url=?` and snapshot exit 1 `still loading` on the branch, and the page reads once it arrives); a fast new tab, abx's own about:blank window and two opener-written popups print the same on both",
+      "result": "pass",
+      "evidence": "repro/main-vs-branch.txt"
+    },
+    {
+      "name": "red: at the tests commit 910c3b66, 5 of the 7 cases in test_new_tab_loading.py fail with main's output (`new tab: about:blank`, `url=about:blank title=`, snapshot and text exit 0, `closed tab: about:blank`); the 2 guard cases pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "red: the added test_slow_page.py case (`text` on a page Chrome holds) fails on the tree before the fix (exit 0 where 1 is expected)",
+      "result": "pass",
+      "evidence": "red-text-held.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 910c3b66 -- abx/tests stealth-check/t_abx.py at ec531b80 adds 75 lines (test_open_url.py fake +2, test_slow_page.py +8, t_abx.py +65) and removes or changes none; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "Tab.location reads the history entry of a page that reads as about:blank, as it did for Chrome's error page; a new tab whose first page has not arrived has an entry with no URL, so its url is \"\". The act then prints url=?, `new tab:` and back's `closed tab:` fall back to the URL Chrome listed the tab at when abx adopted it, and snapshot and text raise Loading on an empty url. No new CDP method. Recorded in DECISIONS.md: a new tab whose link answers 204 also reads as still loading, and text (like snapshot) exits 1 still loading when the url stays unreadable for 5 s, which changes text on a page Chrome holds (#235) from ok-and-empty. Two existing test files gained lines only: test_open_url.py's fake answers Page.getNavigationHistory, and test_slow_page.py has the text case. Comment Sicko was not spawned (no Agent tool in this session); the no-comments lens was applied by hand: production code gains docstring sentences and no inline comment. A pre-existing quirk seen on main and the branch alike: once abx reads a new tab's empty first document, Chrome lists the tab at \"\" instead of the URL it is loading (repro/probe-main-pending.txt)."
+}

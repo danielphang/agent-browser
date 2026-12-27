@@ -1,0 +1,22 @@
+[excerpt: 20 of 105 lines; full file: issues/149-wait-popup-flake/r1-review/pr-code-diff.txt in the raw evidence folder, or that name plus .0f08e43e0267 (see slim.py); sha256 0f08e43e0267b6e2511194e1fa751dce76248309e15f990a03e4993d6eaa1104]
+$ git diff origin/main...HEAD -- stealth-check DECISIONS.md   (HEAD b9200621a8231397ce19e39073c2b9bc8a3f699c, origin/main 53cfd54505528e0b8dbc588e84b50b6dd8867054, merge-base 53cfd54505528e0b8dbc588e84b50b6dd8867054)
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 226fb468..4c391763 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 85 lines cut …]
+--- a/stealth-check/www/waitpopup.html
++++ b/stealth-check/www/waitpopup.html
+@@ -1,6 +1,7 @@
+ <!doctype html><meta charset=utf-8><title>Popup during wait</title>
+-<p>Issue #34: the button opens a new tab 4 s after the click (inside Chrome's 5 s user-activation window), i.e. while
+-`abx wait --text` runs, and 6 s after the click puts the text that wait looks for on this page.</p>
+-<button id=go onclick="setTimeout(() => window.open('/waitpopup.html?popup=1', '_blank'), 4000);
+-  setTimeout(() => document.getElementById('st').textContent = 'Opener ' + 'done', 6000)">Open during wait</button>
++<p>Issue #34: the button opens a new tab 6 s after the click, i.e. while `abx wait --text` runs, and 8 s after the
++click puts the text that wait looks for on this page. Chrome's user activation from the click ends after about 5 s,
++so the tab opens only because the test profile allows popups on this origin (#149).</p>
++<button id=go onclick="setTimeout(() => window.open('/waitpopup.html?popup=1', '_blank'), 6000);
++  setTimeout(() => document.getElementById('st').textContent = 'Opener ' + 'done', 8000)">Open during wait</button>
+ <p id=st>waiting</p>
+exit 0

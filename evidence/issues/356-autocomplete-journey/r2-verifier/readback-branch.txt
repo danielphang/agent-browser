@@ -1,0 +1,22 @@
+[excerpt: 20 of 670 lines; full file: issues/356-autocomplete-journey/r2-verifier/readback-branch.txt in the raw evidence folder, or that name plus .e8256fc0b69d (see slim.py); sha256 e8256fc0b69d41a938ed07197984a7c1e77a5d41b6ecc90d59f0cb8607f14b64]
+$ ABX_IT_CDP_PORT=9354 ABX_IT_WEB_PORT=8884 ABX_IT_BASE=$TMPDIR/abx-it-a2r2 uv run --project abx python evidence/issues/356-autocomplete-journey/r2-verifier/../r1-verifier/run_check.py . evidence/issues/356-autocomplete-journey/r2-verifier/readback2.py:readback   # branch abx at 25e0639e5234905d2bcb6f567c97d0f646739459
+abx project: /Users/dphang/dev/agent-browser-wt/issue-356/abx
+
+===== r2fromclick: From
+$ abx open http://127.0.0.1:8884/autocomplete.html?tag=r2fromclick
+[… 650 lines cut …]
+{"tag": "r2fromclick", "field": "From", "exits": [0, 0, 0], "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e3]", "holds": true, "suggestion_lines_left": [], "list_gone": true, "rule_says_picked": true, "page": "SFO / San Francisco, CA", "page_picked": true, "agree": true}
+{"tag": "r2toclick", "field": "To", "exits": [0, 0, 0], "field_line": "- combobox \"To\" (focused) [e59]", "holds": true, "suggestion_lines_left": [], "list_gone": true, "rule_says_picked": true, "page": "SFO / San Francisco, CA", "page_picked": true, "agree": true}
+{"tag": "r2fromkeys", "field": "From", "exits": [0, 0, 0], "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (focused) [e114]", "holds": true, "suggestion_lines_left": [], "list_gone": true, "rule_says_picked": true, "page": "SFO / San Francisco, CA", "page_picked": true, "agree": true}
+{"tag": "r2frompartial", "field": "From", "exits": [0], "field_line": "- combobox \"From\" = \"San F\" (expanded, focused) [e162]", "holds": false, "suggestion_lines_left": ["- option \"San Francisco, CA (SFO)\" [e207]", "- option \"San Fernando, Philippines (SFE)\" [e208]", "- option \"San Felipe, Mexico (SFH)\" [e209]"], "list_gone": false, "rule_says_picked": false, "page": "none", "page_picked": false, "agree": true}
+{"tag": "r2fromtyped", "field": "From", "exits": [0], "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e215]", "holds": true, "suggestion_lines_left": ["- option \"San Francisco, CA (SFO)\" [e260]"], "list_gone": false, "rule_says_picked": false, "page": "none", "page_picked": false, "agree": true}
+{"tag": "r2totyped", "field": "To", "exits": [0], "field_line": "- combobox \"To\" = \"San Francisco, CA (SFO)\" (expanded, focused) [e265]", "holds": true, "suggestion_lines_left": ["- StaticText \"San Francisco, CA (SFO)\" [e311]"], "list_gone": false, "rule_says_picked": false, "page": "none", "page_picked": false, "agree": true}
+{"tag": "r2via", "field": "Stopover", "exits": [0, 0, 1, 0], "field_line": "- combobox \"Stopover\" = \"San Francisco, CA (SFO)\" (focused) [e315]", "holds": true, "list_gone": null, "rule_says_picked": true, "page": "SFO / San Francisco, CA", "page_picked": true, "agree": true}
+{"tag": "r2fromtypedtab", "field": "From", "exits": [0, 0], "field_line": "- combobox \"From\" = \"San Francisco, CA (SFO)\" [e363]", "holds": true, "suggestion_lines_left": [], "list_gone": true, "rule_says_picked": true, "page": "none", "page_picked": false, "agree": false}
+{"tag": "r2totypedtab", "field": "To", "exits": [0, 0], "field_line": "- combobox \"To\" = \"San Francisco, CA (SFO)\" [e411]", "holds": true, "suggestion_lines_left": [], "list_gone": true, "rule_says_picked": true, "page": "none", "page_picked": false, "agree": false}
+recipe cases: rule agrees with the page in 7 of 7
+off-recipe blur cases: rule agrees with the page in 0 of 2
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2r2/run-20261220-104030
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2r2/run-20261220-104030/transcript.txt
+[exit 0]

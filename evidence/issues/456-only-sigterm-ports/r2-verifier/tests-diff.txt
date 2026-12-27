@@ -1,0 +1,22 @@
+[excerpt: 20 of 67 lines; full file: issues/456-only-sigterm-ports/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .732dd88b8ad9 (see slim.py); sha256 732dd88b8ad9cc5e17b6984ee7a6061e7c8fa2b4f573be9360ba4784bda8c4e6]
+# tests-untouched: git diff 65035faa..HEAD -- abx/tests stealth-check/t_abx.py, removed/changed lines only (lines starting with '-' that are not the file header)
+-    uv run --project abx python stealth-check/t_abx.py [--out DIR]
+-  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+-- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+-assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+[… 47 lines cut …]
+@@ -336,7 +336,7 @@ def png_size(path):
+ # ================================================================================================================
+ def main():
+     signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+-    only = args.only.split(",") if args.only else []
++    only = args.only.split(",") if args.only is not None else []
+     unknown = [n for n in only if not (n.startswith("check_") and callable(globals().get(n)))]
+     if unknown:
+         print(f"SETUP ERROR: --only: not a check function in t_abx.py: {', '.join(unknown)}", flush=True)
+
+# merge commits since 65035faa: 0
+# fix wave files: 
+ abx/tests/test_it_run.py | 7 +++++++
+ stealth-check/t_abx.py   | 2 +-
+ 2 files changed, 8 insertions(+), 1 deletion(-)

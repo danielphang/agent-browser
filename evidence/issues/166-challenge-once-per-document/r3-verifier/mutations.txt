@@ -1,100 +1,46 @@
+[excerpt: 51 of 115 lines; full file: issues/166-challenge-once-per-document/r3-verifier/mutations.txt in the raw evidence folder, or that name plus .864455bf84d2 (see slim.py); sha256 864455bf84d27d9255ea31f57592298c95265dcc51af5320549f9decec278ff4]
 # r3 verifier mutation check of the R2-1 fix (8273993, abx/abx/cli.py check_challenge forgetting block).
 # Each mutant is a scratch copy: git -C worktree archive HEAD d944f3b abx | tar -x -C <scratch>/<M>; never the worktree.
 # M1 never forget; M2 round 1's unconditional pop; M3 read only the page, not the frame tabs; M4 inverted comparison
 
 ## M1
-@@ -350,11 +350,6 @@
-             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
-                                  f'then continue')
-             raise Fail("challenge", 3)
--        if counted := self.state.get("challenge_doc"):
--            for tab in looked:
--                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
--                    del self.state["challenge_doc"]
--                    break
- 
-     async def check_status(self, doc_before):
-         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
-$ (cd <scratch>/M1/abx && uv run pytest -q tests/test_challenge_count.py)
+[… 13 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
 1 failed, 6 passed in 7.43s
-exit=0
-$ (cd <scratch>/M1/abx && uv run pytest -q)  (full suite)
+[… 2 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
 FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
 FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
 FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
 4 failed, 512 passed, 11 errors in 21.57s
-
-## M2
-@@ -350,11 +350,7 @@
-             self.lines.insert(0, f'challenge: {kind} — ask the user to solve it in the "{self.agent}" window, '
-                                  f'then continue')
-             raise Fail("challenge", 3)
--        if counted := self.state.get("challenge_doc"):
--            for tab in looked:
--                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
--                    del self.state["challenge_doc"]
--                    break
-+        self.state.pop("challenge_doc", None)
- 
-     async def check_status(self, doc_before):
-         """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
-$ (cd <scratch>/M2/abx && uv run pytest -q tests/test_challenge_count.py)
+[… 16 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
 1 failed, 6 passed in 7.44s
-exit=0
-$ (cd <scratch>/M2/abx && uv run pytest -q)  (full suite)
+[… 2 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
 FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
 FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
 FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
 4 failed, 512 passed, 11 errors in 22.17s
-
-## M3
-@@ -351,7 +351,7 @@
-                                  f'then continue')
-             raise Fail("challenge", 3)
-         if counted := self.state.get("challenge_doc"):
--            for tab in looked:
-+            for tab in looked[:1]:
-                 if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
-                     del self.state["challenge_doc"]
-                     break
-$ (cd <scratch>/M3/abx && uv run pytest -q tests/test_challenge_count.py)
+[… 12 lines cut …]
 7 passed in 7.52s
-exit=0
-$ (cd <scratch>/M3/abx && uv run pytest -q)  (full suite)
+[… 2 lines cut …]
 FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
 FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
 FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
 3 failed, 513 passed, 11 errors in 21.41s
-
-## M4
-@@ -352,7 +352,7 @@
-             raise Fail("challenge", 3)
-         if counted := self.state.get("challenge_doc"):
-             for tab in looked:
--                if (await tab.read(DOC_JS, [None, 0], 0))[0] == counted:
-+                if (await tab.read(DOC_JS, [None, 0], 0))[0] != counted:
-                     del self.state["challenge_doc"]
-                     break
- 
-$ (cd <scratch>/M4/abx && uv run pytest -q tests/test_challenge_count.py)
+[… 12 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
 FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
 2 failed, 5 passed in 7.46s
-exit=0
-$ (cd <scratch>/M4/abx && uv run pytest -q)  (full suite)
+[… 2 lines cut …]
 FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
 FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
 FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
 FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
 FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one
 5 failed, 511 passed, 11 errors in 21.84s
-
-## M0 baseline: the same abx-only archive of HEAD, unmutated
-$ (cd <scratch>/M0/abx && uv run pytest -q)  (full suite)
+[… 3 lines cut …]
 FAILED tests/test_it_scripts.py::test_it_base_default_is_the_system_temp_dir
 FAILED tests/test_it_scripts.py::test_docs_list_both_integration_scripts - Fi...
 FAILED tests/test_site_notes.py::test_default_sites_folder_is_the_shipped_skills_one

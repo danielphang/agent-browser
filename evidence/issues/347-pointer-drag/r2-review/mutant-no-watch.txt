@@ -1,0 +1,8 @@
+# mutant: copy of abx at 62f89e3fbf3d0eb2b2523719c0ce4963b3511ee2 (git archive) in a scratch folder; the worktree is not edited
+$ sed -i '' '/await self.on_ref(el.eval(DRAG_WATCH_JS))/d' abx/cli.py   # cmd_drag no longer arms the pointercancel watch
+$ grep -c 'DRAG_WATCH_JS))' abx/cli.py
+0
+$ uv run pytest -q tests/test_drag.py
+.......................                                                  [100%]
+23 passed in 0.19s
+exit=0

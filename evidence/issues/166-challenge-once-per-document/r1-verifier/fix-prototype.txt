@@ -1,91 +1,10 @@
+[excerpt: 20 of 103 lines; full file: issues/166-challenge-once-per-document/r1-verifier/fix-prototype.txt in the raw evidence folder, or that name plus .de647526baac (see slim.py); sha256 de647526baac70d37a0cc0136d6f5eebcc36e717d827a37411fc2c19d7f715b1]
 Prototype of the V1 fix, NOT the branch: git archive of HEAD 3ef0232 in a scratch dir with this one change to abx/abx/cli.py check_challenge:
 --- /Users/dphang/dev/agent-browser-wt/issue-166/abx/abx/cli.py	2026-12-05 19:34:59
 +++ <scratch>/proto-pop/abx/abx/cli.py	2026-12-05 19:56:31
 @@ -338,6 +338,8 @@
          for tab in (self.tab, *tabs):
-             if kind := await tab.challenge():
-                 break
-+        if not kind:
-+            self.state.pop("challenge_doc", None)
-         if kind:
-             doc = (await tab.read(DOC_JS, [None, 0], 0))[0]
-             new = doc is None or doc != self.state.get("challenge_doc")
-
-$ python3 repro.py <scratch>/proto-pop proto-pop
-code root: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proto-pop (proto-pop) git: n/a (archive)
-started 2026-12-05 19:57:18
-
-== S1 Done-when: [::1] block page (paced), open then snapshot
-   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-proto-pop-28xknyi3/S1-Done-when-1-block-page-paced-open-the
-  $ abx open http://[::1]:8781/challenge.html
-    exit=3 4.5s pacing.json mult=2.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-    url=http://[::1]:8781/challenge.html title=Just a moment...
-  $ abx snapshot
-    exit=3 0.2s pacing.json mult=2.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-  RESULT S1 mult=2.0 (Done-when wants 2.0)
-
-== S2 127.0.0.1 block page (pace_skipped), open then snapshot
-   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-proto-pop-28xknyi3/S2-127-0-0-1-block-page-pace_skipped-ope
-  $ abx open http://127.0.0.1:8781/challenge.html
-    exit=3 1.6s pacing.json mult=None
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-    url=http://127.0.0.1:8781/challenge.html title=Just a moment...
-  $ abx snapshot
-    exit=3 0.2s pacing.json mult=None
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-  RESULT S2 mult=None (Done-when wants 1.0: None means pacing.json holds no mult)
-
-== S3 ABX_PACE=0 on [::1] block page, open then snapshot
-   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-proto-pop-28xknyi3/S3-ABX_PACE-0-on-1-block-page-open-then-
-  $ abx open http://[::1]:8781/challenge.html   {'ABX_PACE': '0'}
-    exit=3 1.7s pacing.json mult=None
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-    url=http://[::1]:8781/challenge.html title=Just a moment...
-  $ abx snapshot   {'ABX_PACE': '0'}
-    exit=3 0.2s pacing.json mult=None
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-  RESULT S3 mult=None (want 1.0/None)
-
-== S4 new document: [::1] block page opened twice (second open = new document), then snapshot
-   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-proto-pop-28xknyi3/S4-new-document-1-block-page-opened-twic
-  $ abx open http://[::1]:8781/challenge.html
-    exit=3 1.7s pacing.json mult=2.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-    url=http://[::1]:8781/challenge.html title=Just a moment...
-  $ abx open http://[::1]:8781/challenge.html?again
-    exit=3 4.6s pacing.json mult=4.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-    url=http://[::1]:8781/challenge.html?again title=Just a moment...
-    stderr: paced: waiting 3.0s
-  $ abx snapshot
-    exit=3 0.2s pacing.json mult=4.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
-  RESULT S4 mult=4.0 (two documents: want 4.0)
-
-== S5 one document challenged twice (SPA-style, title set by script), solved in between
-   ABX_HOME=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-166-proto-pop-28xknyi3/S5-one-document-challenged-twice-SPA-sty
-  $ abx open http://[::1]:8781/rechallenge.html
-    exit=0 1.6s pacing.json mult=None
-    ok
-    url=http://[::1]:8781/rechallenge.html title=Shop
-  $ abx snapshot
-    exit=0 0.2s pacing.json mult=None
-    ok
-  $ abx click e7
-    exit=3 7.6s pacing.json mult=2.0
-    error: challenge
-    challenge: block page (Just a moment...) — ask the user to solve it in the "vf" window, then continue
+[… 83 lines cut …]
     url=http://[::1]:8781/rechallenge.html title=Just a moment...
     stderr: paced: waiting 4.9s
   $ abx snapshot

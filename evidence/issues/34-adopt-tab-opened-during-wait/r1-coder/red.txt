@@ -1,65 +1,10 @@
+[excerpt: 20 of 77 lines; full file: issues/34-adopt-tab-opened-during-wait/r1-coder/red.txt in the raw evidence folder, or that name plus .b6699ed56f34 (see slim.py); sha256 b6699ed56f344748f0e1a31ad55255f20887426bdfeb6b76d73f1c395ceb3dc9]
 $ cd abx && uv run pytest -q tests/test_tabs.py (code at origin/main a29aa5b)
 Using CPython 3.13.13
 Creating virtual environment at: .venv
    Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-34/abx
       Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-34/abx
-Installed 7 packages in 5ms
-FFF.                                                                     [100%]
-=================================== FAILURES ===================================
-_______ test_tab_opened_during_a_non_act_command_is_adopted_next[argv0] ________
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-496/test_tab_opened_during_a_non_a0')
-argv = ['wait', '--text', 'Done']
-
-    @pytest.mark.parametrize("argv", [["wait", "--text", "Done"], ["snapshot"], ["text"]])
-    def test_tab_opened_during_a_non_act_command_is_adopted_next(home, argv):
-        pages = [page("A")]
-        run = command(home, argv, pages)
-        assert run.tab.target_id == "A"
-        pages.append(page("B", opener="A"))  # the page opens a tab while the command runs
-        asyncio.run(run.close())
-    
-        nxt = command(home, ["snapshot"], pages)
->       assert nxt.tab.target_id == "B"
-E       AssertionError: assert 'A' == 'B'
-E         
-E         - B
-E         + A
-
-tests/test_tabs.py:66: AssertionError
-_______ test_tab_opened_during_a_non_act_command_is_adopted_next[argv1] ________
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-496/test_tab_opened_during_a_non_a1')
-argv = ['snapshot']
-
-    @pytest.mark.parametrize("argv", [["wait", "--text", "Done"], ["snapshot"], ["text"]])
-    def test_tab_opened_during_a_non_act_command_is_adopted_next(home, argv):
-        pages = [page("A")]
-        run = command(home, argv, pages)
-        assert run.tab.target_id == "A"
-        pages.append(page("B", opener="A"))  # the page opens a tab while the command runs
-        asyncio.run(run.close())
-    
-        nxt = command(home, ["snapshot"], pages)
->       assert nxt.tab.target_id == "B"
-E       AssertionError: assert 'A' == 'B'
-E         
-E         - B
-E         + A
-
-tests/test_tabs.py:66: AssertionError
-_______ test_tab_opened_during_a_non_act_command_is_adopted_next[argv2] ________
-
-home = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-496/test_tab_opened_during_a_non_a2')
-argv = ['text']
-
-    @pytest.mark.parametrize("argv", [["wait", "--text", "Done"], ["snapshot"], ["text"]])
-    def test_tab_opened_during_a_non_act_command_is_adopted_next(home, argv):
-        pages = [page("A")]
-        run = command(home, argv, pages)
-        assert run.tab.target_id == "A"
-        pages.append(page("B", opener="A"))  # the page opens a tab while the command runs
-        asyncio.run(run.close())
+[… 57 lines cut …]
     
         nxt = command(home, ["snapshot"], pages)
 >       assert nxt.tab.target_id == "B"

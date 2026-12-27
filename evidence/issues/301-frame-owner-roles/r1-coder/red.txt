@@ -1,0 +1,29 @@
+[excerpt: 27 of 423 lines; full file: issues/301-frame-owner-roles/r1-coder/red.txt in the raw evidence folder, or that name plus .bb94b196cc2a (see slim.py); sha256 bb94b196cc2ab89b6e877bf9712740e8f379e1e6346bf9b209197199cb592236]
+# 995b2111 (main) + the #301 tests only, no fix
+$ cd abx && uv run pytest -q tests/test_frames.py -k "whatever_role or cannot_reach" tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+FFFFFFFFFFFFFFF.                                                         [100%]
+=================================== FAILURES ===================================
+_______ test_snapshot_lists_a_frame_whatever_role_its_owner_has[region] ________
+[… 396 lines cut …]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+15 failed, 1 passed, 41 deselected in 0.44s
+exit=1
+
+$ cd abx && uv run pytest -q tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+..                                                                       [100%]
+2 passed in 0.14s
+exit=0

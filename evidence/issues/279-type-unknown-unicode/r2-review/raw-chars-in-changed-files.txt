@@ -1,0 +1,12 @@
+$ scan of the PR's non-evidence changed files for raw code points in categories Zl Zp Co Cn Cf Cc (tab excluded), at HEAD 840b9008
+DECISIONS.md:2316: ['U+2028 Zl at col 40', 'U+2029 Zp at col 47', 'U+E000 Co at col 54']
+   ascii(line) = '  writes U+2028, U+2029 and U+E000 as `"\u2028"`, `"\u2029"`, `"\ue000"` instead of the raw invisible characters.'
+abx/tests/test_human.py:282: ['U+20C1 Cn at col 75']
+   ascii(line) = '@pytest.mark.parametrize("ch", ["\\U0001fae9", "\\U0001fadf", "\\U0001faea", "\u20c1"])'
+stealth-check/t_abx.py:1556: ['U+20C1 Cn at col 31']
+   ascii(line) = '    new = "so tired \\U0001fae9 \u20c1"'
+stealth-check/t_abx.py:1563: ['U+20C1 Cn at col 79']
+   ascii(line) = '          and [(k["code"], k["kc"]) for k in ks if k["key"] in ("\\U0001fae9", "\u20c1")] == [("", 0), ("", 0)]'
+
+$ python3 -c "print(len(open('DECISIONS.md').read().split('\\n')), len(open('DECISIONS.md').read().splitlines()))"
+2325 2326  # split('\n') ends with one empty element after the final newline (2324 lines); splitlines() gives 2326: 2 extra line breaks, U+2028 and U+2029 on line 2316

@@ -1,0 +1,69 @@
+{
+  "stage": "06-code-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation; no-comments/SKILL.md",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 353 (body; no comments)",
+    "evidence/issues/353-table-sort-state/INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/repro/clobber-parent-x3.txt, clobber-parent.html, clobber-host.html, clobber-parent2.html, run.py, r1-coder/flake34/run_check.py",
+    "git diff origin/main..HEAD of abx/abx/page.py, abx/abx/cli.py, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md; tests commit 06a01e26 (abx/tests/test_snapshot.py, stealth-check/t_abx.py check_table_sort)",
+    "abx/abx/page.py Tab (_world, frame_owners, sorts) and the tree-climbing scripts on main 260204a3; stealth-check/www/table.html; DECISIONS.md #353 entry"
+  ],
+  "checks": [
+    {
+      "name": "new integration check 296 (added lines only, test commit 9c6c95fa): table.html sorted by Points on load, inside a form with two hidden inputs named shadowRoot, then one named parentNode. Without the fix it fails (red-check.txt: snapshot exit 1 `DOM.describeNode: Object id doesn't reference a Node`, then exit 3 `page not responding`); with the fix, run alone with checks 294 and 295, 3 PASS 0 FAIL: both snapshots exit 0 and only `button \"Points\"` says `sorted ascending`",
+      "result": "pass",
+      "evidence": "green-check.txt"
+    },
+    {
+      "name": "full unit suite with the fix: 1107 passed, exit 0 (includes the test pinning Tab.sorts to one isolated-world evaluate then one DOM.describeNode, and test_allowlist.py)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py with the fix, lane A ports 9344/8783, screen locked: 293 PASS, 0 FAIL, 23 not exercised (every one names the locked screen), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, checks 294 and 295 in that run: on 3 of 3 fresh loads of table.html no line says sorted before a click, only the Points button says `sorted ascending` after one click and `sorted descending` after two, 8 of 8 commands exit 0, and the Points values `text` prints rise then fall; check 296 passes in the same run",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch rerun of finding V353-1's reproduction, the verifier's run.py on clobber-parent.html, 3 fresh Chromes per side: main and branch each exit 0 in 0.13-0.14 s and the page's main world answers afterwards (before the fix the branch exited 3 after 16.15 s, 3 of 3)",
+      "result": "pass",
+      "evidence": "repro/clobber-parent-after.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, a fresh throwaway Chrome per case, open + snapshot of table.html, table.html?form=parentNode&sort=points, table.html?form=shadowRoot,shadowRoot&sort=points and table.html?form=parentNode: every snapshot exits 0 in 0.13-0.15 s on both sides and the page answers afterwards; the branch prints the same Points line as main plus `(sorted ascending)` on the two sorted pages",
+      "result": "pass",
+      "evidence": "repro/main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: since the tests commit 06a01e26 the branch's commits change abx/tests and stealth-check/t_abx.py only in 9c6c95fa, with 10 added lines and none removed or changed; no merge commits",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); t_abx.py reported 23 checks NOT-EXERCISED, each naming the locked screen. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C353-rf1-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py on main 260204a3: BLOCKED_JS, COVER_JS, OFF_PANE_JS and WHEEL_JS climb `e.parentNode || e.host`; STYLE_JS, SCROLL_BOX_JS, STRIP_JS, FRAME_BOX_JS, COVER_JS and SEEN_JS climb `parentElement || getRootNode().host`; CLIPS_JS climbs `assignedSlot || parentElement || getRootNode().host`",
+      "claim": "Problem main already has, outside this issue: `abx click` on a button inside a <form> holding a control named parentNode exits 3 after 16.2 s (`page not responding`) and leaves the page's main thread hung, on main 260204a3 and on this branch alike. The click path's own isolated-world scripts climb parentNode, which the form's control shadows. Which script loops was not isolated. Proposed as a new issue.",
+      "evidence": "repro/click-hang-main.txt",
+      "reproduced": true,
+      "fix": "Read parentNode, parentElement, assignedSlot and getRootNode through the prototypes' getters and methods in those scripts, as SORTED_JS now does, and add a t_abx.py check that clicks the Points button on table.html?form=parentNode."
+    }
+  ],
+  "summary": "done. Finding V353-1 fixed at its root. SORTED_JS read parentNode and shadowRoot off the node, and a <form> answers to its controls' names ahead of its own properties, in the abx world too (repro/shadow-probe.txt; document-level names do not reach the abx world). It now reads both through the getters on Node.prototype and Element.prototype, and keeps its climb and its one DOM.describeNode. The same root cause had a second effect, which the new check exposed: with two controls named shadowRoot the script threw and the snapshot exited 1. New integration check 296 failed before the fix for both reasons and passes after. Unit 1107 passed; integration 293 PASS, 0 FAIL, 23 lock-forced not exercised; the verifier's reproduction now passes 3 of 3 on main and branch alike. Not changed: the exceptionDetails guard (nit V353-2), since no page found makes the script throw now, and the click-path hang that main already has (nit C353-rf1-1, proposed issue). Decisions in DECISIONS.md under the #353 rf1 entry."
+}

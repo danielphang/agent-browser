@@ -1,0 +1,14 @@
+# Production code since the r3 verifier's runs (c477cc5) and the r1 review (d261447).
+$ git diff --stat c477cc5 HEAD
+ abx/tests/test_back_commit.py                      |   7 +
+ .../171-back-slow-url/r1-review/bound-mutant.txt   |  30 ++
+ .../issues/171-back-slow-url/r1-review/gate.txt    |   1 +
+ .../issues/171-back-slow-url/r1-review/head.txt    |   1 +
+ .../171-back-slow-url/r1-review/pr-code-diff.txt   | 379 +++++++++++++++++++++
+ .../issues/171-back-slow-url/r1-review/pytest.txt  |   5 +
+ .../171-back-slow-url/r1-review/tests-diff.txt     |   5 +
+ .../171-back-slow-url/r1-review/verdict.json       |  61 ++++
+ 8 files changed, 489 insertions(+)
+
+$ git diff --stat c477cc5 HEAD -- abx/abx stealth-check skills DESIGN-abx.md TELLS.md DECISIONS.md
+(empty above = no production code, integration test, probe page, skill or design doc changed; r3-verifier/integration.txt and main-vs-branch.txt ran on the same code)

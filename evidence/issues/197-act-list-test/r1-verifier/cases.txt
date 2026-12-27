@@ -1,203 +1,32 @@
+[excerpt: 34 of 215 lines; full file: issues/197-act-list-test/r1-verifier/cases.txt in the raw evidence folder, or that name plus .0fb405ce027d (see slim.py); sha256 0fb405ce027d613f40afcc88ed737c909aad7ce02a9ea65abc22a7f679227ed1]
 $ python3 -I evidence/issues/197-act-list-test/r1-verifier/verify.py <worktree> $WORK   # worktree HEAD 2aae58b3, origin/main a70bcc17
 == case branch-head: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: pass
 abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/branch-head/abx/abx/cli.py
 .                                                                        [100%]
 1 passed in 0.02s
-exit=0 result=pass expected=pass OK
-
-== case main: git archive origin/main (a70bcc17) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: pass
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/main/abx/abx/cli.py
-.                                                                        [100%]
+[… 5 lines cut …]
 1 passed in 0.03s
-exit=0 result=pass expected=pass OK
-
-== case b4c1679-drift: git archive b4c1679 (b4c1679d) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: fail
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/b4c1679-drift/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli...'scroll', ...] == ['open', 'cli... 'press', ...]
-E         
-E         At index 4 diff: 'press' != 'select'
-E         Right contains 2 more items, first extra item: 'upload'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 21 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=fail OK
-
-== case drop-last-name: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: fail
---- HEAD:skills/browser/SKILL.md
-+++ edited:skills/browser/SKILL.md
-@@ -128,3 +128,3 @@
- 
--Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
-+Every act command (`open click hover type select press scroll upload`) ends with `url=<url> title=<title>`. Extra lines when relevant:
- `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/drop-last-name/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli... 'press', ...] == ['open', 'cli... 'press', ...]
-E         
-E         Right contains one more item: 'back'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 27 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=fail OK
-
-== case doc-names-non-act: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: fail
---- HEAD:skills/browser/SKILL.md
-+++ edited:skills/browser/SKILL.md
-@@ -128,3 +128,3 @@
- 
--Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
-+Every act command (`open click hover type select press scroll upload back wait`) ends with `url=<url> title=<title>`. Extra lines when relevant:
- `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/doc-names-non-act/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli... 'press', ...] == ['open', 'cli... 'press', ...]
-E         
-E         Left contains one more item: 'wait'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 27 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=fail OK
-
-== case new-act-after-wait: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: fail
---- HEAD:abx/abx/cli.py
-+++ edited:abx/abx/cli.py
-@@ -153,2 +153,3 @@
-     sub.add_parser("back", help="go back one page", parents=[act])
-+    sub.add_parser("reload", help="reload", parents=[act])
-     s = sub.add_parser("wait", help="wait until the page text contains a string")
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/new-act-after-wait/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli... 'press', ...] == ['open', 'cli... 'press', ...]
-E         
-E         Right contains one more item: 'reload'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 26 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=fail OK
-
-== case new-act-documented: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: pass
---- HEAD:abx/abx/cli.py
-+++ edited:abx/abx/cli.py
-@@ -153,2 +153,3 @@
-     sub.add_parser("back", help="go back one page", parents=[act])
-+    sub.add_parser("reload", help="reload", parents=[act])
-     s = sub.add_parser("wait", help="wait until the page text contains a string")
---- HEAD:skills/browser/SKILL.md
-+++ edited:skills/browser/SKILL.md
-@@ -128,3 +128,3 @@
- 
--Every act command (`open click hover type select press scroll upload back`) ends with `url=<url> title=<title>`. Extra lines when relevant:
-+Every act command (`open click hover type select press scroll upload back reload`) ends with `url=<url> title=<title>`. Extra lines when relevant:
- `new tab: <url>` (a link opened a new tab; abx switched to it — later commands act there; this line can also
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/new-act-documented/abx/abx/cli.py
-.                                                                        [100%]
+[… 18 lines cut …]
 1 passed in 0.02s
-exit=0 result=pass expected=pass OK
-
-== case alias-on-act: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: probe
---- HEAD:abx/abx/cli.py
-+++ edited:abx/abx/cli.py
-@@ -152,3 +152,3 @@
-     s.add_argument("files", nargs="+", type=file_arg, metavar="file")
--    sub.add_parser("back", help="go back one page", parents=[act])
-+    sub.add_parser("back", aliases=["prev"], help="go back one page", parents=[act])
-     s = sub.add_parser("wait", help="wait until the page text contains a string")
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/alias-on-act/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli... 'press', ...] == ['open', 'cli... 'press', ...]
-E         
-E         Right contains one more item: 'prev'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 27 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=probe OK
-
-== case non-act-gains-dialog: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: probe
---- HEAD:abx/abx/cli.py
-+++ edited:abx/abx/cli.py
-@@ -129,3 +129,4 @@
-                    help="only elements whose role, name or value has TEXT, plus their ancestors")
--    sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
-+    sub.add_parser("text", help="visible text of the page").add_argument("--dialog")
-+    sub.add_parser("text-x", help="x").add_argument("--max", type=int, default=20000)
-     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
-abx.cli from: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v197-1797614110/non-act-gains-dialog/abx/abx/cli.py
-F                                                                        [100%]
-=================================== FAILURES ===================================
-______________ test_skill_lists_every_act_command_in_parser_order ______________
-
-    def test_skill_lists_every_act_command_in_parser_order():
-        documented = re.search(r"Every act command \(`([^`]*)`\)", SKILL.read_text()).group(1).split()
-        subs = next(a for a in cli.parser()._actions if isinstance(a, argparse._SubParsersAction))
-        acts = [name for name, sp in subs.choices.items() if any("--dialog" in a.option_strings for a in sp._actions)]
->       assert documented == acts
-E       AssertionError: assert ['open', 'cli... 'press', ...] == ['text', 'ope...'select', ...]
-E         
-E         At index 0 diff: 'open' != 'text'
-E         Right contains one more item: 'back'
-E         Use -v to get more diff
-
-tests/test_skill_act_list.py:17: AssertionError
-=========================== short test summary info ============================
+[… 29 lines cut …]
 FAILED tests/test_skill_act_list.py::test_skill_lists_every_act_command_in_parser_order
 1 failed in 0.03s
-exit=1 result=fail expected=probe OK
+[… 1 lines cut …]
 
 == case second-list-sentence: git archive HEAD (2aae58b3) abx skills + abx/tests/test_skill_act_list.py from b8ea805d; expected: probe
 --- HEAD:skills/browser/SKILL.md

@@ -1,0 +1,51 @@
+$ git log -p --first-parent --no-merges 1860a8c9..HEAD -- abx/tests stealth-check/t_abx.py   # tests commit 1860a8c9, HEAD 5c2e550a; no merge commits on the branch
+commit 5c2e550a85ea17c8d30b806170b0174923f3155a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 17:54:57 2026 -0800
+
+    test(tabs): match the deal URLs exactly in the compare-in-tabs check (#361)
+    
+    Check 278 matched `new tab:` and `closed tab:` by prefix, so for the
+    redirecting deal it also accepted the pre-redirect URL ?id=3. It now
+    compares each deal's lines with the URL the tab lands on, as the chain
+    check does (review R1).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 691a58a1..69630720 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -746,9 +746,10 @@ ALL_CHECKS = [
+     "(scrollY > 0), and Home and PageUp on a focused slider move it and scroll nothing: the probe counts no scroll "
+     "without a wheel (#357)",
+     "tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new "
+-    "tab:` with that deal's tabsdetail.html, `wait --text \"per night\"` and `snapshot` read the price and rating the "
+-    "deal shows (one draws its price 5 s after load, one first redirects with location.replace), and `back` prints "
+-    "`closed tab:` and then url= of tabsjourney.html, 2 of 2 fresh loads (#361)",
++    "tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it lands on), `wait --text "
++    "\"per night\"` and `snapshot` read the price and rating the deal shows (one draws its price 5 s after load, one "
++    "first redirects with location.replace), and `back` prints `closed tab:` with the same URL and then url= of "
++    "tabsjourney.html, 2 of 2 fresh loads (#361)",
+     "tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next "
+     "chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then url= of the page before it, the "
+     "last chain.html?n=1; `abx tabs` after each of them lists the chain, 2 to 5 tabs and back to 1, the last one "
+@@ -2505,10 +2506,9 @@ def check_tabs_journey():
+         runs.append({"open": o.code, "start": start, "deals": read})
+ 
+     def deal_ok(start, k, d):
+-        page = f"{BASE}/tabsdetail.html?id={k + 1}"
+-        return (d["exits"] == [0] * 5 and (d["new tab"] or "").startswith(f"new tab: {page}") and d["read"] == deals[k]
+-                and len(d["back"]) == 2 and d["back"][0].startswith(f"closed tab: {page}")
+-                and d["back"][1].startswith(f"url={start} "))
++        page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
++        return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
++                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
+     check(ALL_CHECKS[278], all(r["open"] == 0 and all(deal_ok(r["start"], k, d) for k, d in enumerate(r["deals"]))
+                                for r in runs), f"runs={runs}", "#361 compare-in-tabs journey")
+ 
+exit=0
+
+$ git log --merges --oneline 1860a8c9..HEAD
+exit=0

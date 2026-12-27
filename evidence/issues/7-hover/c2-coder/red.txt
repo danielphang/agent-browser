@@ -1,56 +1,10 @@
+[excerpt: 20 of 68 lines; full file: issues/7-hover/c2-coder/red.txt in the raw evidence folder, or that name plus .78598925cdd7 (see slim.py); sha256 78598925cdd718d55e09545769cf83a2f0ef7b069b53cf27bb536fd89f84537e]
 $ cd abx && uv run pytest -q tests/test_hover.py   # new tests vs pre-fix page.py (837e46a)
 .....FF                                                                  [100%]
 =================================== FAILURES ===================================
 ____________ test_hover_ok_when_what_it_reveals_covers_the_element _____________
 
-    def test_hover_ok_when_what_it_reveals_covers_the_element():
-        """R3V1: a product card's hover overlay ('Quick view') covers the hovered link; that is the hover working."""
-        cdp = ClosingMenuCDP()  # after the move another node is hit, as when the overlay appears
-        tab = Tab(cdp, "T", "S", mouse=(500.0, 600.0))
->       asyncio.run(tab.hover_node(7))
-
-tests/test_hover.py:106: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/page.py:389: in hover_node
-    await self.click_node(backend_id, press=False)
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <abx.page.Tab object at 0x108a96c40>, backend_id = 7, text = True
-press = False
-
-    async def click_node(self, backend_id, text=True, press=True):
-        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
-        until the point is hittable."""
-        if reason := await self.call(backend_id, STYLE_JS, {"value": text}) or await self.call(backend_id, BLOCKED_JS):
-            raise NotClickable(reason)
-        fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
-        last = None
-        for _ in range(30):
-            vw, vh, sx, sy = await self.viewport()
-            x, y, w, h = await self.box(backend_id)
-            px, py = x + fx * w, y + fy * h
-            sc = await self.call(backend_id, SCROLLER_JS)
-            in_view = 0 <= px < vw and 0 <= py < vh
-            clipped = sc and not (sc[0] <= px < sc[0] + sc[2] and sc[1] <= py < sc[1] + sc[3])
-            if in_view and not clipped:
-                if reason := await self.cover(backend_id, px + sx, py + sy):
-                    raise NotClickable(reason)
-                await self.move_to(px, py, w)
-                # Again after the move: the path can leave a hover menu, which then closes; never press what replaced it.
-                if reason := await self.cover(backend_id, px + sx, py + sy):
->                   raise NotClickable(reason)
-E                   abx.page.NotClickable: covered by p
-
-abx/page.py:411: NotClickable
+[… 48 lines cut …]
 ______________ test_hover_refuses_when_element_hidden_after_move _______________
 
     def test_hover_refuses_when_element_hidden_after_move():

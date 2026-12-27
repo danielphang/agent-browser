@@ -1,0 +1,100 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 301",
+    "gh issue view 393",
+    "evidence/issues/278-presentational-iframe (INTENT.md, r1-coder/ax-roles.txt, repro-main.txt, roles-branch.txt, verdict.json)",
+    "evidence/issues/364-pdf-viewer-spike/REPORT.md",
+    "abx/abx/cli.py (Run, read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait, frame_tab, doc_of)",
+    "abx/abx/page.py (FRAMES_SEEN_JS, FRAME_BOX_JS, iframe_line, format_snapshot, Tab: _world, eval, _object, call, frame geometry, hit_cover)",
+    "abx/abx/cdp.py",
+    "abx/abx/chrome.py (launch)",
+    "abx/tests/test_frames.py",
+    "abx/tests/test_snapshot.py (the two FakeTabs)",
+    "abx/tests/test_challenge_count.py (FakeChrome, FramedChrome)",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/t_abx.py (ALL_CHECKS, check_frames, check_presentational_frame, fref, text_sections, run order)",
+    "stealth-check/www/frames.html, frame.html, pdflink.html",
+    "stealth-check/server.py",
+    "DESIGN-abx.md (Iframes #9)",
+    "TELLS.md (B13)",
+    "DECISIONS.md (#309, #361 entries: format)",
+    "skills/browser/SKILL.md (snapshot, text, wait)"
+  ],
+  "checks": [
+    {
+      "name": "tests red before the fix: tests commit cbad2941 on main's code, the 15 new owner-role tests fail for the issue's reason (snapshot has no `- iframe \"Booking\"` line and lists a button-role owner as `- button \"Booking\" [e14]`; text has no frame sections; click is `stale ref, run snapshot` because no frame was recorded); the closed-shadow-root guard and the two test_snapshot.py FakeTab tests pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite at f25f2a3c: 1063 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (unit): for owner AX roles region, application, button, PluginObject and EmbeddedObject, snapshot lists the frames' buttons as f1e9 and f2e3 under `- iframe` lines and records frames FA and FB, text prints both frames' text under those lines, wait --text finds it, click on f1e9 and f2e3 presses inside each frame's button; an <object> with no frame is not listed; an AX Iframe page script cannot reach is still listed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (integration, the four #301 checks on roleframes.html: role=region, cross-site role=application, cross-site role=none, <object>, <embed>; and pages whose only frame is the <object> or the <embed>): wait --text, snapshot, text and click all PASS (integration.txt lines 164-167)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at 553e48b8 (lane A, CDP 9335, web 8771, screen locked): 282 PASS, 0 FAIL, 23 not exercised, exit 0; every not-exercised line names the locked screen. Later commits change only a docstring (unit.txt shows that diff)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof on real Chrome 159 (headless), same fixture: main's snapshot and text show only the role=none frame and wait --text times out for the region and object frames (repro-main.txt); the branch lists all five, prints their text, wait --text finds each, all five clicks show `<name> clicked trusted=true`, and wait finds the <object>/<embed> text on a page with no <iframe>",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "tests-untouched at f25f2a3c: git diff cbad2941 -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 140 lines and removes or changes none",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED lines, each naming the locked screen. The diff touches no launch or focus code."
+    },
+    {
+      "name": "main-vs-branch regression run (full t_abx.py on main)",
+      "result": "not-exercised",
+      "evidence": "left to the verifier. The coder compared main and the branch on the issue's fixture (repro-main.txt, repro-branch.txt), on PDF pages (pdf-main-vs-branch.txt) and on nested and late frames (nested-late.txt) only."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/page.py OWNERS_JS",
+      "claim": "An <iframe> with an ARIA role, or an <object>/<embed>, inside a closed shadow root is still not listed: page script cannot reach it and its AX role does not mark it. Main misses it too. Inferred from the mechanism; probe-owners.txt shows the walk missing a plain iframe in a closed shadow root, which the AX Iframe check still lists (edge-branch.txt).",
+      "evidence": "probe-owners.txt, edge-branch.txt",
+      "reproduced": false
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/page.py OWNERS_JS (:not([type=\"application/x-google-chrome-pdf\"]))",
+      "claim": "A page that holds a PDF in an <object> or <embed> now gets the PDF viewer frame listed (an `- iframe` line for chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html under the PDF's frame), as a PDF tab already does on main. The PDF content frame stays unattached pending the owner's ruling (#393), which also asks whether TELLS.md B13 should name the viewer frame.",
+      "evidence": "pdf-main-vs-branch.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "read_frames (abx/abx/cli.py) now lists a frame whose owner element a script in the abx isolated world finds (Tab.frame_owners, OWNERS_JS in abx/abx/page.py: each <iframe>, <frame>, <object> and <embed> in the document and its open shadow roots, read one index at a time, DOM.describeNode giving each one's backend id and frame), whatever AX role Chrome gives it. It still lists an AX Iframe or IframePresentational node page script cannot reach (closed shadow root), which main lists (probe-owners.txt, edge-branch.txt). FRAMES_SEEN_JS counts the same elements, so text and wait --text look into a page whose only frame is an <object> or <embed>. Choices recorded in DECISIONS.md: the PDF viewer's own <embed type=application/x-google-chrome-pdf> is left out, so abx still never attaches to the PDF content frame (#393 asks the owner; a PDF tab records the same one frame as main, pdf-main-vs-branch.txt); owners are read per index because a by-reference read of the whole array broke 54 tests whose fakes answer evaluate by value (prototype-suites.txt), at a measured +30 to 50 ms per snapshot or text on 16 000 elements and 20 iframes (timing-big-page.txt). No new CDP method; TELLS.md B13, DESIGN-abx.md and SKILL.md updated. Tests first (cbad2941, added lines only): 16 test_frames.py cases, a frame_owners stub on the two duck-typed FakeTabs in test_snapshot.py, fixture roleframes.html and t_abx checks 282-285. Unit 1063 passed; t_abx 282 PASS, 0 FAIL, 23 not exercised (locked screen). Nested frames, objects inside a cross-site frame and a role=group iframe added late also work on the branch, none on main (nested-late.txt). Comment Sicko (no-comments) was not spawned: this agent has no subagent tool; the diff adds one comment block above OWNERS_JS in page.py's per-constant style and no inline comment."
+}

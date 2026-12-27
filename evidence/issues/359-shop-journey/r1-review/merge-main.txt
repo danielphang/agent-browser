@@ -1,0 +1,26 @@
+$ git merge-tree --write-tree --name-only origin/main HEAD
+b9638e64d448cfe1a86360f0b06dd092b779bb79
+9c7f70717c4309e3c564e962f3b0ab5fc81bc4bb
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit=1
+$ grep -n "ALL_CHECKS\[258\]" at origin/main
+1727:    check(ALL_CHECKS[258], o.code == 0 and s.code == 0 and a.code == 0 and values == ["2027-01-02", "10:05"]
+$ ... at HEAD
+1926:    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+1929:    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+1932:    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+1944:    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+1984:    check(ALL_CHECKS[254], all(r["exits"] == [0] * 16 and r["review"] == want for r in runs),
+1986:    check(ALL_CHECKS[255], all(r["state"] == r["where"] == [False, True] for r in runs),
+1994:    check(ALL_CHECKS[256], held == [] and submit.code == 0 and sent() == [f"/wizard-done.html?{query}"],
+2005:    check(ALL_CHECKS[257], [o.code, s.code, typed.code, before.code, tab.code, after.code] == [0] * 6
+2060:    check(ALL_CHECKS[258], all(r["exits"] == [0] * 19 and r["counts"] == want
+2067:    check(ALL_CHECKS[259], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+2078:    check(ALL_CHECKS[260], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+2088:    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],

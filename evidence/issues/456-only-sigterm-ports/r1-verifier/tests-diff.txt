@@ -1,0 +1,22 @@
+[excerpt: 20 of 215 lines; full file: issues/456-only-sigterm-ports/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .78870d4b4ac1 (see slim.py); sha256 78870d4b4ac1ee5e1493b4c5b762dbe0a1d457231ad3863a4f5823ff2ffc560b]
+# git diff 65035faa HEAD -- abx/tests stealth-check/t_abx.py  (tests commit 65035faa..HEAD 8fbe7299)
+ stealth-check/t_abx.py | 72 ++++++++++++++++++++++++++++++++++----------------
+ 1 file changed, 49 insertions(+), 23 deletions(-)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 7bd50dad..8a589a62 100644
+[… 195 lines cut …]
++        record("INFO", name, f"took {time.time() - t0:.1f} s", "")
++    return exit_code(RESULTS)
++
++
+ def run_checks():
+     U = BASE + "/index.html?tag=it"
+-    pre_pid, pre_bid = chrome.frontmost()
+-    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+-    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+ 
+     # 1 launch -------------------------------------------------------------------------------------------------
+     r = abx("open", U)
+# git log -p --first-parent --no-merges 65035faa..HEAD -- abx/tests stealth-check/t_abx.py: commits
+2bf56117 feat(stealth-check): t_abx.py --only, cleanup on SIGTERM, all ten web ports checked first (#456)
+# merges since tests commit:

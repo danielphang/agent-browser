@@ -1,0 +1,22 @@
+[excerpt: 20 of 179 lines; full file: issues/336-newtab-about-blank/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .2de90401da10 (see slim.py); sha256 2de90401da109380f8018041629155edbb614f4ff788452d9f950e093f31996b]
+# tests commit 910c3b66 (tests for #336). Branch commits after it, first-parent, no merges, touching tests:
+$ git log --first-parent --merges --oneline 910c3b66..HEAD
+(merges above; empty = none)
+$ git log -p --first-parent --no-merges 910c3b66..HEAD -- abx/tests stealth-check/t_abx.py
+commit ec531b80432ba39cf6c212c37177b84b0f78c8e4
+[… 159 lines cut …]
+             return {}
++        if method == "Page.getNavigationHistory":
++            return {"currentIndex": 0, "entries": [{"id": 1, "url": self.href}]}
+         if method == "Page.navigate":
+             self.href, self.doc = params["url"], 2.0
+             return {"frameId": "T"}
+
+# removed/changed test lines (lines starting with "-" that are not "---" headers):
+count=0
+$ git diff --numstat 910c3b66 HEAD -- abx/tests stealth-check/t_abx.py
+2	0	abx/tests/test_open_url.py
+8	0	abx/tests/test_slow_page.py
+65	0	stealth-check/t_abx.py
+# the tests commit itself vs its parent (origin/main b9638e64): numstat
+202	0	abx/tests/test_new_tab_loading.py

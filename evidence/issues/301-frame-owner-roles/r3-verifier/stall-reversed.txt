@@ -1,0 +1,44 @@
+# r3 verifier: does the round-2 branch outlier in stall.txt follow the code or the run position? Same as stall.txt with each round's order reversed (branch, then main), 5 rounds on the three pages that had an outlier plus the control page; decision written before the run: outliers moving to main's slot, or appearing on both sides, mean position or noise, not the branch's code
+# loadavg at start: { 3.50 3.69 4.05 }
+$ ROUNDS=5 uv run --project abx python r3-verifier/scripts/stall_reversed.py <scratch> <worktree> _imgembed2.html _svgbig.html _usvg.html _imgnone.html
+_imgembed2.html round=1 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgembed2.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgembed2.html round=2 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=3 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=3 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=4 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=4 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgembed2.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=1 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_svgbig.html round=2 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_svgbig.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=3 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_svgbig.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=4 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_svgbig.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=5 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_svgbig.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=1 main   abx text exit=0 secs=0.14 page's longest heartbeat gap ms=12
+_usvg.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=2 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_usvg.html round=3 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=4 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_usvg.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=5 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_usvg.html round=5 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=13
+_imgnone.html round=2 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=13
+_imgnone.html round=2 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=3 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=3 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=4 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=4 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+_imgnone.html round=5 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=5 main   abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+exit=0

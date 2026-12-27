@@ -1,53 +1,10 @@
+[excerpt: 20 of 65 lines; full file: issues/11-close-js-dialogs/r3-coder/e2e-v3-before.txt in the raw evidence folder, or that name plus .0e11d007a131 (see slim.py); sha256 0e11d007a131c47a41f51afeaad257cf648c989385f400aaa86103ac9c436877]
 $ abx open http://127.0.0.1:8795/late.html?tag=acc1   [start 1796389693898]
 ok
 url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
 [exit 0] [end 1796389697906]
 $ abx click e6 --dialog accept   [start 1796389698011]
-ok
-dialog: confirm "loop 1" -> accepted
-dialog: confirm "loop 2" -> accepted
-dialog: confirm "loop 3" -> accepted
-dialog: confirm "loop 4" -> accepted
-url=http://127.0.0.1:8795/late.html?tag=acc1 title=Late
-[exit 0] [end 1796389706566]
-$ abx snapshot   [start 1796389708607]
-ok
-http://127.0.0.1:8795/late.html?tag=acc1 · Late
-$ abx open http://127.0.0.1:8795/late.html?tag=acc2   [start 1796389708730]
-ok
-url=http://127.0.0.1:8795/late.html?tag=acc2 title=Late
-[exit 0] [end 1796389709838]
-$ abx click e18 --dialog accept   [start 1796389709941]
-ok
-dialog: confirm "loop 1" -> accepted
-dialog: confirm "loop 2" -> accepted
-dialog: confirm "loop 3" -> accepted
-dialog: confirm "loop 4" -> accepted
-url=http://127.0.0.1:8795/late.html?tag=acc2 title=Late
-dialog: confirm "loop 5" -> accepted
-[exit 0] [end 1796389717082]
-$ abx snapshot   [start 1796389719118]
-ok
-http://127.0.0.1:8795/late.html?tag=acc2 · Late
-$ abx open http://127.0.0.1:8795/late.html?tag=acc3   [start 1796389719250]
-ok
-url=http://127.0.0.1:8795/late.html?tag=acc3 title=Late
-[exit 0] [end 1796389720376]
-$ abx click e30 --dialog accept   [start 1796389720479]
-ok
-dialog: confirm "loop 1" -> accepted
-dialog: confirm "loop 2" -> accepted
-dialog: confirm "loop 3" -> accepted
-dialog: confirm "loop 4" -> accepted
-url=http://127.0.0.1:8795/late.html?tag=acc3 title=Late
-[exit 0] [end 1796389727167]
-$ abx snapshot   [start 1796389729208]
-error: page not responding (JS dialog open, or page hung) — ask the user to check the "coder3" window, then continue
-[exit 3] [end 1796389744312]
---- page answers (probe log)
-{"page":"late","t":1796389700595,"ev":"answer","msg":"loop 1","r":true,"openms":1477,"vis":"visible"}
-{"page":"late","t":1796389701879,"ev":"answer","msg":"loop 2","r":true,"openms":1057,"vis":"visible"}
-{"page":"late","t":1796389703358,"ev":"answer","msg":"loop 3","r":true,"openms":1238,"vis":"visible"}
+[… 45 lines cut …]
 {"page":"late","t":1796389705105,"ev":"answer","msg":"loop 4","r":true,"openms":1517,"vis":"visible"}
 {"page":"late","t":1796389706503,"ev":"answer","msg":"loop 5","r":true,"openms":1311,"vis":"visible"}
 {"page":"late","t":1796389707247,"ev":"answer","msg":"loop 6","r":false,"openms":1,"vis":"hidden"}

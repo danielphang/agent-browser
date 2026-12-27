@@ -1,76 +1,10 @@
+[excerpt: 20 of 88 lines; full file: issues/168-newtab-focus-checks/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .1ebbcaaf38e9 (see slim.py); sha256 1ebbcaaf38e9bd08a686fe36bfe88847116ba89e64a663e18ed79a9738b09dd9]
 # rvf1 fix wave, R168-1: tests-untouched diff for this wave's own commits (a2c720a..313acb1), no merge commits
 $ git log --merges --oneline a2c720a..313acb1
 [exit 0] (empty = no merges)
 
 $ git diff --numstat a2c720a 313acb1 -- abx/tests stealth-check/t_abx.py
-10	0	abx/tests/test_it_focus.py
-4	2	stealth-check/t_abx.py
-
-$ git diff a2c720a 313acb1 -- abx/abx abx/tests/test_allowlist.py abx/pyproject.toml TELLS.md   (empty = no abx code, CDP method or tell change)
-[exit 0]
-
-$ git log -p --first-parent --no-merges a2c720a..313acb1 -- abx/tests stealth-check/t_abx.py
-commit 313acb16a6109d11e5575ab61c451201b2b2ec7a
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sun Dec 6 01:34:14 2026 -0800
-
-    fix(harness): focus checks fail when the monitor saw no front pid (#168)
-    
-    R168-1: the focus monitor now reads abx's own chrome.frontmost(), so a
-    frontmost() that loses the pid would blind abx's restore and the harness
-    together, and the no-steal and restored-after-new-tab checks passed on
-    samples that saw no app. The no-steal gate now counts samples that carry a
-    front pid instead of samples taken, and each restored check needs at least
-    one pid in its 0.7-1.0 s window (any(after), was bool(after)).
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index 2e4e783..3029730 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -781,7 +781,9 @@ def check_focus(launch_end):
-     newtabs = [c for c in CMDS if c.argv[:1] == ("click",) and "new tab:" in c.out]
-     stolen = [" ".join(c.argv) for c in CMDS[1:]
-               if c not in (*newtabs, WAIT_POPUP.get("cmd")) and c.t0 > launch_end + 1.0 and steal(c)]
--    check(ALL_CHECKS[42], len(SAMPLES) > 10 and not stolen, f"samples={len(SAMPLES)} stolen during={stolen[:5]}",
-+    seen = sum(1 for _, fp_, _ in SAMPLES if fp_)
-+    check(ALL_CHECKS[42], seen > 10 and not stolen,
-+          f"samples={len(SAMPLES)} with a front pid={seen} stolen during={stolen[:5]}",
-           "Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing")
-     for c in newtabs:
-         check("focus: new-tab (target=_blank) click activates Chrome?", True, f"{' '.join(c.argv)}: stole={steal(c)}",
-@@ -796,7 +798,7 @@ def check_focus(launch_end):
-     for c in newtabs:
-         after = [fp_ for (t, fp_, _) in SAMPLES if c.t1 + 0.7 <= t <= c.t1 + 1.0]
-         by_harness = [h for h in HARNESS_RESTORES if c.t1 <= h <= c.t1 + 1.0]
--        check("focus: frontmost app restored after new-tab click", bool(after) and cpid not in after and not by_harness,
-+        check("focus: frontmost app restored after new-tab click", any(after) and cpid not in after and not by_harness,
-               f"{' '.join(c.argv)}: frontmost pids 0.7-1.0 s after: {after[:5]} chrome={cpid} "
-               f"harness restores within 1 s: {len(by_harness)}", "DESIGN v2.2 focus restore")
-     if not newtabs:
-
-commit 76c18264d1797859871bee2e2716d4a8d7904bc9
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sun Dec 6 01:21:19 2026 -0800
-
-    test(harness): focus samples with no front pid must fail, not pass (#168)
-    
-    R168-1: the harness's focus monitor now reads abx's own chrome.frontmost().
-    If that ever loses the pid, every sample has front pid None and the no-steal
-    and restored-after-new-tab checks pass while the test Chrome sits in front.
-    This test feeds such samples and expects FAIL; red at a2c720a (red.txt).
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_it_focus.py b/abx/tests/test_it_focus.py
-index 5c5900d..449c9cf 100644
---- a/abx/tests/test_it_focus.py
-+++ b/abx/tests/test_it_focus.py
-@@ -98,6 +98,16 @@ def test_no_new_tab_click_fails_the_restored_check(t):
-     assert statuses(lines[RESTORED]) == ["FAIL"]
+[… 68 lines cut …]
  
  
 +def test_samples_that_never_saw_a_front_pid_fail(t):

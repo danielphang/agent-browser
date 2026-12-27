@@ -1,0 +1,56 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "gh issue view 347 (body; no comments)",
+    "r1-review/verdict.json (R347-1)",
+    "rvf1-coder/verdict.json, rvf1-coder/repro/strip.py, rvf1-coder/repro/www/strip.html",
+    "r2-verifier/repro/partial.py, partial.txt, www/partial.html",
+    "git diff ed6ce81b..5388e925 (DECISIONS.md, DESIGN-abx.md, abx/abx/page.py, abx/tests/test_drag.py, skills/browser/SKILL.md)",
+    "abx/abx/page.py: _outside, Tab.box, Tab.drop_point, Tab.click_node, Tab.cover, Tab.hit_at, Tab.hit_cover, Tab.name_cover",
+    "stealth-check/t_abx.py header (ABX_IT_* ports, --out)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at eaaa9063 (merge base = origin/main d2c53a0c, no merge needed): 1192 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at eaaa9063, lane ports CDP 9346, web 8781-8787, screen locked: 308 PASS, 0 FAIL, 23 not exercised (all 23 screen-locked), exit 0; the nine drag checks (lines 220-228) pass, among them 228: a Tray under a banner over all of it is still refused with no pointer event",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "R347-1 fixed: drag --to a target partly under a fixed banner, fresh loads per run. Head eaaa9063: half 12/12, strip (bottom 10 px) 6/6, left half covered 6/6, middle band covered 6/6, banner of 12 links over the top half 6/6 exit 0 with `Dropped on: half`; a target the banner covers wholly is still refused 3/3 with `covered by div; nothing was pressed` and 0 presses. Before the fix (ed6ce81b) the same cases drop on the target in 5/12, 0/6, 3/6, 0/6, 2/6",
+      "result": "pass",
+      "evidence": "repro/summary.txt"
+    },
+    {
+      "name": "R347-1 docs and tests: SKILL.md:335-337 says a covered target is refused and a partly covered one gets the release on the part that shows; DECISIONS.md:5157-5158 drops `nor tries a second point` and states the 4-point cut; DESIGN-abx.md:353 matches; two unit tests (half, strip; 20 drags each) pass",
+      "result": "pass",
+      "evidence": "docs-and-tests.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit db50d574: no removed or changed line in abx/tests or stealth-check/t_abx.py, no merges; this wave adds 20 lines to test_drag.py (added lines only, no ruling needed); test_allowlist.py unchanged vs origin/main; no CDP method name added or removed under abx/abx in this wave",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression: main has no drag command, so the comparison is the head before the fix wave (ed6ce81b) vs the fix on the same six cover cases; the fix does better on every partly covered case and equal on the wholly covered one",
+      "result": "pass",
+      "evidence": "repro/summary.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restores, tabs and tabs-journey frontmost) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED, each screen-locked. The fix wave touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "R347-1 is fixed. Tab.drop_point now cuts the covering node's box out of the target's shown part and tries again, 4 points at most. On fresh loads at the head, a drop target half under a banner gets the release in 12 of 12 (the reviewer's case; 5 of 12 on ed6ce81b in this run, 7 of 12 in r2). Four more layouts also drop in 6 of 6 each: a bottom strip of 10 px, the right half, top and bottom bands, and a banner made of 12 links. Before the fix those dropped 0, 3, 0 and 2 of 6. A target the banner covers wholly is still refused before the press, 3 of 3 with 0 presses. SKILL.md, DESIGN-abx.md and the rf1 DECISIONS entry describe the cut, and two unit tests cover it. Regression: unit 1192 passed. Integration has 308 PASS, 0 FAIL and 23 not exercised, all from the locked screen. Tests only gained lines and the allowlist is unchanged. No new findings. Outside this wave: two orphaned processes hold lane ports, a Chrome on 9335 (PID 94306, from an earlier #347 run) and a python server on 8797 (PID 20258). Both were left running."
+}

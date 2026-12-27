@@ -1,0 +1,15 @@
+$ git log --oneline origin/main..HEAD
+a94c9a95 docs(type): evidence, report and decisions for #228
+1d057c9d fix(type): refuse when the click puts the caret in a mention chip (#228)
+9d3947b0 test(type): tests for #228, type into an editor whose click lands on a mention chip
+$ git log --merges af9ed17a..HEAD
+$ git show --stat 9d3947b0 -- abx/tests stealth-check
+9d3947b0869d7a07c1cbc7bfd23d47261aeaa1c0 test(type): tests for #228, type into an editor whose click lands on a mention chip
+
+ stealth-check/t_abx.py      | 60 +++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/chip.html | 23 +++++++++++++++++
+ 2 files changed, 83 insertions(+)
+$ git show 9d3947b0 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (removed/changed test lines in the tests commit)
+0
+$ git log -p --first-parent --no-merges 9d3947b0..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/chip.html (empty = untouched after the tests commit)
+[end]

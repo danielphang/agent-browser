@@ -1,0 +1,22 @@
+[excerpt: 20 of 271 lines; full file: issues/72-probe-key-location/r4-verifier/tests-diff.txt in the raw evidence folder, or that name plus .246cd9a6a2c5 (see slim.py); sha256 246cd9a6a2c59d0805ca0c250c18b411a6739af3c460858ee001c1c11b5dedcc]
+# head=48268999; tests commit 9181a7c1
+$ git log -p --first-parent --no-merges 9181a7c1..HEAD -- abx/tests stealth-check/t_abx.py
+commit 112268aed9e906ace93f5baf2782a497f66c61af
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 11:56:41 2026 -0800
+[… 251 lines cut …]
+     "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+@@ -964,11 +961,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-<<<<<<< 4c65ed90 (evidence: #72 loop-3 gatekeeper (REPORT.md, gates, rebased tests, DECISIONS))
+     check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
+-=======
+-    check(ALL_CHECKS[51], {k for _, k, _ in seen} == mod_names and not bad_loc,
+->>>>>>> 671dd405 (evidence: #72 r1 review - gate pass (1 nit))
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------

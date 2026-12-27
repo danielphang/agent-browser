@@ -1,0 +1,64 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave after r1 verify)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 348 (no comments); gh pr view 435",
+    "evidence/issues/348-wait-gone-url/INTENT.md, r1-coder/verdict.json, r1-verifier/verdict.json, r1-verifier/adhoc-branch/results.json, r1-verifier/integration.txt (#348 lines), r1-verifier/integration/transcript.txt (click and wait --url timings)",
+    "DECISIONS.md (#348 r1 ruling on check 288)",
+    "stealth-check/t_abx.py (header, check, R, abx, ALL_CHECKS 287-290, check_spinner), stealth-check/www/spinner.html, abx/abx/cli.py (settle, cmd_wait, log_row, main)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on the tree committed as 95c7038a: 1091 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py on the tree committed as 95c7038a, lane ports 9341/8781, screen locked (load 3.31): 287 PASS, 0 FAIL, 23 not exercised (lock-forced), exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt (com.apple.loginwindow)"
+    },
+    {
+      "name": "tests-untouched: since tests commit 7b87118a this wave adds one line to check 288's gate (95c7038a, 1 insertion, 0 deletions); c69d5554's two changed lines are ruled in DECISIONS.md by the r1 verifier; no merge commit",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, check 288 with the new gate: wait --url was spawned 305 to 426 ms before the page's logged pushState (abx's main() 251 to 366 ms before it) and exited 0 with url=...&sort=price 24 to 125 ms after it, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "url-start.txt"
+    },
+    {
+      "name": "issue proof, checks 287, 289 and 290: wait --gone began 4.3 to 6.5 s before the overlay's logged removal and exited 21 to 122 ms after it; the timeouts exit 1 and the usage errors exit 2; the probe counts no input during either wait, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "this wave changes no abx code, docs or fixture (code-diff.txt shows only the one t_abx.py line); r1-verifier/main-vs-branch.txt covers the abx code at this head"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RF1-N1",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py check_spinner (check 288, r[\"url\"][4] = u.t0 * 1000 < pushed)",
+      "claim": "The new gate compares the harness's spawn time of wait --url with the push. abx's main() began 54 to 60 ms after the spawn, and its first url read comes after its CDP connect, later still. The spawn came 1804 to 1823 ms after the page's logged click, because click settles for 1.5 s. On this locked screen the page's 2 s timer fired 128 to 244 ms late. With the timer on time, abx's main() would begin about 120 to 140 ms before the push. Check 288 would then pass, but with little room to show that the wait polled before the push. A harness spawn delayed by another 177 to 196 ms would fail the gate.",
+      "evidence": "url-start.txt (spawn_after_click, abx_main_minus_spawn, push_after_click per load); integration/wait-url-rows.jsonl",
+      "reproduced": true,
+      "fix": "None in this wave. Widening the margin means a longer timer in spinner.html than the issue's 2 s, or a click that returns sooner. Both are outside this finding."
+    }
+  ],
+  "summary": "V1-F1 is fixed with one added line: check 288 now also requires r[\"url\"][4], whether wait --url began before the page's logged pushState (commit 95c7038a). Reproduction: t_abx.py's real check_spinner, with abx and the probe log stubbed, passes check 288 at bb71c934 for a wait that starts 300 ms after the push (repro-before.txt) and fails it after the change (repro-after.txt); a wait that starts 1000 ms before the push passes both times. Check 289 fails in both stubbed runs only because the stub answers every command with exit 0. The diff since the tests commit gains one line and loses none, so under the test-change rule it needs no ruling. Unit 1091 passed; integration 287 PASS, 0 FAIL, 23 not exercised (screen locked), and check 288 passes with the new gate in 3 of 3 loads. One nit: the gate measures the harness's spawn time, which with the page's timer on time would come 177 to 196 ms before the push (RF1-N1)."
+}

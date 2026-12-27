@@ -1,0 +1,76 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 361 (body and comments); gh pr view 428 (ready, head fa36e670, body 35 lines)",
+    "git diff ea107988..HEAD -- . ':!evidence' (DECISIONS.md, stealth-check/t_abx.py, www/tabsjourney.html, tabsdetail.html, chain.html); git log -p 1860a8c9..HEAD for test lines",
+    "stealth-check/t_abx.py: check/record, monitor and SAMPLES, abx(), restore_front_if_chrome, latest_per_page, wait_for, check_tabs (2413-2467), check_tabs_journey (2470-2556), ALL_CHECKS (282 entries; 278-281 are the new ones)",
+    "abx/abx/cli.py adopt_new_tab, switch_to, to_opener (419-456)",
+    "evidence/issues/361-compare-tabs-journey: REPORT.md; r1-review/verdict.json; rvf1-verifier/verdict.json, integration.txt (lines 236-239, 1710), head.txt, screen-state.txt; r1-coder/mutation.txt, slow-wait.txt; it/focus-samples.json of all four integration runs (sample gaps)",
+    "r2-review/sample-gaps.txt (written by this reviewer from the four runs' it/focus-samples.json)"
+  ],
+  "checks": [
+    {
+      "name": "tests-untouched at fa36e670: no merge commits; the only test lines changed after tests commit 1860a8c9 are 5c2e550a's (check 278's description and deal_ok), ruled accepted in DECISIONS.md by the rvf1 verifier; no file under abx/, TELLS.md, skills/, README.md or DESIGN-abx.md changes, so no CDP method is added",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "full unit suite at fa36e670: 1047 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof and integration run, read from the raw lane-A2 run at d1120ab2 (code at fa36e670 differs from it only in DECISIONS.md, tests-untouched.txt): checks 278, 279 and 281 PASS with the exact deal URLs, the full abx tabs listings and 13 probe loads; 280 NOT-EXERCISED (screen locked); SUMMARY 278 PASS, 0 FAIL, 23 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "main-vs-branch: no file under abx/ differs from origin/main (merge base ea107988 is origin/main), so the branch runs main's abx; the change adds fixtures and checks only",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "the journey's focus check (280) and the run's other focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost app com.apple.loginwindow (screen-state.txt, ../rvf1-verifier/screen-state.txt); this reviewer ran no integration"
+    }
+  ],
+  "findings": [
+    {
+      "id": "N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "evidence/issues/361-compare-tabs-journey/REPORT.md:60; PR #428 body, Verification",
+      "claim": "REPORT.md still says the R1 test change waits for a ruling ('The verifier of the next round rules them in DECISIONS.md'), its checks tables stop at rvf1-coder (no rvf1-verifier or r2-review section), and its 'Decisions made without you' leaves out the 1 s pause that DECISIONS.md and the PR body record. The PR body says the same in the future tense ('the verifier rules them'). The ruling is in DECISIONS.md ('Ruling: the #361 review fix's changed lines').",
+      "evidence": "report-stale.txt (REPORT.md line 60 and its ### sections); tests-untouched.txt (grep of the ruling in DECISIONS.md)",
+      "reproduced": true,
+      "fix": "Before merge, regenerate the tables with scripts/report.py, change line 60 to say the rvf1 verifier ruled the lines accepted, add the 1 s pause to the decisions list, and put the ruling in the past tense in the PR body."
+    },
+    {
+      "id": "N2",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "stealth-check/t_abx.py:2541-2545",
+      "claim": "Carried from r1 review R2, not addressed: front_back is a third copy of the before/after focus-sample read (front_kept at 2428, check_focus), and `for ok, seen in [front_back(c)]` binds a tuple inside a comprehension, so a reader works out the binding before seeing what fails.",
+      "evidence": "stealth-check/t_abx.py:2545 `moved = [(\" \".join(c.argv), seen) for c in steps for ok, seen in [front_back(c)] if not ok]`",
+      "reproduced": true,
+      "fix": "A plain loop over steps that appends the failing (command, seen) pairs; a shared helper can be its own change."
+    },
+    {
+      "id": "N3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:2470-2534",
+      "claim": "check_tabs_journey closes its tabs only through the journey's own `back`s; the docstring says so. If a click or back regresses mid-journey, up to 4 chain or deal tabs stay open for the rest of the run, where check_tabs (2464-2467) and a dozen other checks close theirs through /json/close. Later checks run as other agents, so the likely cost is a noisier run after a real failure; not reproduced.",
+      "evidence": "stealth-check/t_abx.py:2464-2467 (check_tabs closes its tabs at the end) against check_tabs_journey, which has no /json/close",
+      "reproduced": false,
+      "fix": "Optional: end check_tabs_journey with the same /json/close loop over tabsdetail.html and chain.html pages."
+    }
+  ],
+  "summary": "Round 2 review of PR #428 at fa36e670. The PR adds three local fixture pages and check_tabs_journey (checks 278-281). It changes no abx code and adds no CDP method. Its only test lines changed after the tests commit are the R1 fix, which is ruled accepted in DECISIONS.md. R1 is fixed: deal_ok compares each deal's tab lines with the exact URL the tab lands on (?id=3&r=1 for the redirecting deal). The checks assert what an agent sees: the new tab: and closed tab: lines, url= after back, the price and rating that snapshot reads after wait on the slow page, and the full abx tabs listing after each chain step. The raw run at d1120ab2 (same code as HEAD) passes 278, 279 and 281. Check 280 is not exercised because the screen was locked. The mutation runs show each check fails when its behaviour breaks. Across all four runs, the focus monitor never left a gap over 0.292 s, so the 0.7 to 1.0 s window always held samples (sample-gaps.txt). Unit suite: 1047 passed at HEAD. Three nits: REPORT.md and the PR body are stale about the ruling, R2's comprehension binding is unaddressed, and tabs are left open if the journey fails partway. No blocking or should-fix finding."
+}

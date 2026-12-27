@@ -1,0 +1,27 @@
+# tests commit cbad2941 (main's code + the new tests), verifier re-run
+            return self.tab
+        if key not in self.frame_tabs:
+            frames = (self.state.get("snapshot") or {}).get("frames", [])
+            if key > len(frames):
+>               raise Fail("stale ref, run snapshot")
+E               abx.cli.Fail: stale ref, run snapshot
+
+abx/cli.py:541: Fail
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_snapshot_lists_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_text_and_wait_read_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[region]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[application]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[button]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[PluginObject]
+FAILED tests/test_frames.py::test_click_reaches_a_frame_whatever_role_its_owner_has[EmbeddedObject]
+15 failed, 105 passed in 21.46s
+# (the exit above is tail's; pytest reported 15 failed, 105 passed: the 15 new owner-role tests are red on main's code)

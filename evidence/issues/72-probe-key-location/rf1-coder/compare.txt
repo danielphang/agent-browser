@@ -1,0 +1,14 @@
+$ python3 evidence/issues/72-probe-key-location/loop5-r1-verifier/compare.py evidence/issues/72-probe-key-location/loop5-r1-verifier/main-integration-run/results.json evidence/issues/72-probe-key-location/rf1-coder/integration-run/results.json stealth-check/t_abx.py <origin/main 2c4ac47 t_abx.py>
+# main side = the loop-5 verifier's origin/main 41c5f95 run; branch side = this round's run at 7004f07 (which merges main 2c4ac47). 41c5f95..2c4ac47 changes abx/abx/cli.py (type, #313) and unit tests, not stealth-check/
+ abx/abx/cli.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+main: {'PASS': 213, 'NOT-EXERCISED': 6, 'INFO': 676, 'FAIL': 2}  branch: {'PASS': 215, 'NOT-EXERCISED': 6, 'INFO': 677, 'FAIL': 1}
+DIFF 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)': main=None branch=['PASS']
+DIFF 'type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1)': main=['FAIL'] branch=['PASS']
+regressions (PASS on main, not all PASS on branch): []
+main FAIL lines not lock-forced: [('type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exi', "exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]"), ('wait: tab the page opened during `wait --text` is adopted by the next command (#34)', "click exit=0 (2.1s) new tab=False; wait exit=0 (5.4s) new tab=False; next snapshot exit=0 out='ok\\nhttp://127.0.0.1:8871/waitpopup.html · Popup during wait\\n- S")]
+branch FAIL lines not lock-forced: [('wait: tab the page opened during `wait --text` is adopted by the next command (#34)', "click exit=0 (2.2s) new tab=False; wait exit=0 (5.3s) new tab=False; next snapshot exit=0 out='ok\\nhttp://127.0.0.1:8871/waitpopup.html · Popup during wait\\n- S")]
+branch ALL_CHECKS names reported != once: [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 0)]
+main ALL_CHECKS names reported != once: [('snapshot: off-screen aria-modal drawer stays in the page; the open modal is listed first (#3, #40)', 0)]
+C13 rows on branch: [["PASS", "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)", "modifier (type, key, location) seen=[('d', 'Alt', 1), ('d', 'Control', 1), ('d', 'Meta', 1), ('d', 'Shift', 1), ('u', 'Alt', 1), ('u', 'Control', 1), ('u', 'Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=258", "C13"]]
+exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/171-back-slow-url/r4-verifier-loop6/redirect-branch.txt in the raw evidence folder, or that name plus .de5e9d6524da (see slim.py); sha256 de5e9d6524da633a42a9d76e7a9016bc79ac29b7ee2b751934c38687862f15db]
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9342, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v4-171-branch-kpc4nw4h
+$ abx open http://127.0.0.1:8795/s?t=branch1
+[exit 0] [3.79s]
+--- stdout
+ok
+[… 102 lines cut …]
+ok
+url=http://127.0.0.1:8795/s2?t=branch3 title=Start two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s]
+--- stdout
+ok
+http://127.0.0.1:8795/s2?t=branch3 · Start two
+- heading "Start two" [e59]
+- StaticText "after the redirect" [e62]
+--- stderr
+
+RESULT redirect run 3: exit 0, back 2.87s, 'url=http://127.0.0.1:8795/s2?t=branch3 title=Start two', tab after 3 s: 'http://127.0.0.1:8795/s2?t=branch3 · Start two'
+HITS [(1798333181.03, '/s?t=branch1'), (1798333181.03, '/favicon.ico'), (1798333183.24, '/l?t=branch1'), (1798333185.0, '/s?t=branch1'), (1798333185.0, '/s2?t=branch1'), (1798333191.03, '/s?t=branch2'), (1798333192.72, '/l?t=branch2'), (1798333194.49, '/s?t=branch2'), (1798333194.49, '/s2?t=branch2'), (1798333200.55, '/s?t=branch3'), (1798333202.27, '/l?t=branch3'), (1798333204.02, '/s?t=branch3'), (1798333204.02, '/s2?t=branch3')]

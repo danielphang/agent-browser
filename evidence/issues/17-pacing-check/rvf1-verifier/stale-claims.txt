@@ -1,75 +1,14 @@
+[excerpt: 22 of 87 lines; full file: issues/17-pacing-check/rvf1-verifier/stale-claims.txt in the raw evidence folder, or that name plus .5e85c6daee37 (see slim.py); sha256 5e85c6daee37cfabeec1740883bb3116a52e86ebf0eede16cb774dd8d9a052b8]
 $ git rev-parse HEAD origin/issue/17-pacing-check
 09e6a898baafca88ef87cff7d474154975a182b7
 09e6a898baafca88ef87cff7d474154975a182b7
 
 $ grep -n -i -E "no ruling|no main-vs-branch|needs a verifier ruling" REPORT.md
-187:- **G4-1** (should-fix) The branch is 35 commits behind origin/main and the merge is non-trivial, so the merge rule (3) cannot be met by a gatekeeper. (1) Main now prints `paced: waiting Ns` before the sleep; the branch's check ALL_CHECKS[43] asserts `paced: waited` in stderr, so a keep-both resolution makes the issue's own integration proof fail. Changing that assertion is a test-line change in a conflict resolution that needs a verifier ruling in DECISIONS.md. (2) ALL_CHECKS[43]/[44] now belong to main's checks (main's list has 104 entries); the pacing checks must be appended and re-indexed. (3) Section 11b must stay after the challenge section (multiplier 2) and before check_wait_popup, which main requires to be the last page check. (4) DESIGN-abx.md says 'No per-window caps in this build', which main's #12 caps make false; ACCEPTANCE.md Part A was edited on both sides (main dropped PLAN.md, the branch added skills/browser/sites/). — merge-conflicts.txt
-231:- **R2-1** (should-fix) REPORT.md's Unproven section says the loop-5 test-line changes 'have no ruling yet' and that there is 'No main-vs-branch regression run in loop 5'. Both are false at this head: the r4 verifier ruled the four lines accepted in DECISIONS.md:3920-3936 and ran main 7d09915b vs the branch (r4-verifier/main-vs-branch.txt: 0 shared checks main passes and the branch fails). The proof table has no r4-verifier rows (gate pass, tests-diff ruling, main-vs-branch, floor_repro main 1.10 % under 1 s vs branch 0). The PR body still says 'Needs a verifier ruling in DECISIONS.md'. A cold reader of the report or the PR would hold the merge for work that is done. — code-refs.txt (REPORT.md:53-61, DECISIONS.md:3920-3936, r4-verifier/main-vs-branch.txt, PR body bullet)
-exit 0
-
-$ grep -n r4-verifier REPORT.md
+[… 5 lines cut …]
 47:| Unit suite at the merged head, verifier re-run (916 passed) | pass | r4-verifier/pytest.txt |
-48:| Test lines changed since tests commit 8ad7668 are the ones the loop-5 verifier ruled accepted in DECISIONS.md ("Ruling: the #17 merge with main changes four test lines"); the floor tests in `test_pace.py` only moved | pass | r4-verifier/tests-diff.txt |
-49:| Integration, verifier re-run at the merged head (3455b326): 232 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | r4-verifier/integration.txt |
-50:| Integration, verifier re-run: back-to-back presses on pace.localhost wait (`waited_s` 7.77 s and 7.87 s, stderr `paced: waiting 7.8s` and `7.9s`) | pass | r4-verifier/integration.txt (line 136), r4-verifier/pace-transcript.txt |
-51:| Integration, verifier re-run: act starts ≥ FLOOR_S apart (log gaps 8.948 s and 9.806 s; page keydown gap 9.806 s) | pass | r4-verifier/integration.txt (line 137), r4-verifier/pace-actions.jsonl |
-52:| Same reproduction on main 7d09915 and the branch: of 200k act gaps, main has 2206 under 1 s (1.10 %, min 0.331 s) and the branch none (min 1.000 s) | pass | r4-verifier/floor-repro-main.txt, r4-verifier/floor-repro-branch.txt |
-53:| Main vs branch, `t_abx.py` on main 7d09915 and on the branch: 0 shared checks pass on main and fail on the branch | pass | r4-verifier/main-vs-branch.txt |
-54:| Gate: loop-5 verifier (r4) pass, no findings | pass | r4-verifier/gate.txt |
-64:  screen (c2-coder/screen-state.txt, r4-verifier/screen-state.txt), so their 11 focus, frontmost and prerender checks
-203:### r4-verifier — verifier round 4
+[… 9 lines cut …]
 209:| unit suite at branch head 3455b326: 916 passed | pass | `r4-verifier/pytest.txt` |
-210:| integration at branch head 3455b326 (lane ports 9335/8771): 232 PASS, 0 FAIL, 11 not exercised, exit 0 | pass | `r4-verifier/integration.txt` |
-212:| tests-untouched diff since tests commit 8ad7668c (first-parent log plus remerge-diff of f8b91d6c): changed lines in t_abx.py (indices 43/44 -> 233/234, comment 11b -> 11a, `paced: waited` -> `paced: waiting`) and the CONTRACT.md sample_gap row, ruled accepted in DECISIONS.md by this verifier; test_pace.py floor tests only moved (19 identical lines) (ruling sources: paced-string.txt, check-ids-mutation.txt) | pass | `r4-verifier/tests-diff.txt` |
-213:| issue proof end to end: back-to-back acts on pace.localhost wait (press waited_s 7.77 and 7.87 s, `paced: waiting 7.8s`/`7.9s` on stderr) and start no closer than FLOOR_S 1.0 (log start gaps 8.948 and 9.806 s, page keydown gap 9.806 s); checks ALL_CHECKS[233]/[234] PASS (integration.txt lines 136-137; raw rows pace-actions.jsonl, stderr pace-transcript.txt) | pass | `r4-verifier/integration.txt` |
-214:| issue proof, same reproduction on main 7d09915b and the branch: one low draw (0.4 s) gives a 0.400 s back-to-back wait on main and 1.000 s on the branch; 200k seeded act gaps: main 2206 under 1 s (1.10 %, min 0.331 s), branch 0 (min 1.000 s) (main side: floor-repro-main.txt; script floor_repro.py) | pass | `r4-verifier/floor-repro-branch.txt` |
-215:| main-vs-branch regression run: t_abx.py on main 7d09915b (the main merged into the branch) vs the branch, same lane ports: 0 shared checks main passes and the branch fails; main 229 PASS 1 FAIL, branch 232 PASS 0 FAIL (raw runs integration-main.txt and integration.txt, script compare_runs.py, main-run state loadavg-main.txt and screen-state-main.txt) | pass | `r4-verifier/main-vs-branch.txt` |
-226:| issue proof re-read from the r4 verifier's raw run at 3455b326 (head a9178688 differs only in evidence and the DECISIONS.md ruling): presses on pace.localhost waited 7.77 s and 7.87 s, start gaps 8.948 s and 9.806 s >= FLOOR_S, ALL_CHECKS[233]/[234] are the two pacing names (integration.txt lines 136-137; index check in code-refs.txt) | pass | `r1-review2/../r4-verifier/integration.txt` |
-227:| main-vs-branch regression run re-read: 0 shared checks main passes and the branch fails | pass | `r1-review2/../r4-verifier/main-vs-branch.txt` |
-231:- **R2-1** (should-fix) REPORT.md's Unproven section says the loop-5 test-line changes 'have no ruling yet' and that there is 'No main-vs-branch regression run in loop 5'. Both are false at this head: the r4 verifier ruled the four lines accepted in DECISIONS.md:3920-3936 and ran main 7d09915b vs the branch (r4-verifier/main-vs-branch.txt: 0 shared checks main passes and the branch fails). The proof table has no r4-verifier rows (gate pass, tests-diff ruling, main-vs-branch, floor_repro main 1.10 % under 1 s vs branch 0). The PR body still says 'Needs a verifier ruling in DECISIONS.md'. A cold reader of the report or the PR would hold the merge for work that is done. — code-refs.txt (REPORT.md:53-61, DECISIONS.md:3920-3936, r4-verifier/main-vs-branch.txt, PR body bullet)
-241:| integration run (t_abx.py) | not-exercised | not re-run: no code or test file changed since the r4 verifier's t_abx.py run at 3455b326 (wave-diff.txt: outside evidence/, only DECISIONS.md changed, with the r4 ruling); that run is ../r4-verifier/integration.txt |
-242:| main-vs-branch regression run | not-exercised | not re-run, for the same reason as the integration run; the loop-5 run is ../r4-verifier/main-vs-branch.txt (0 shared checks main passes and the branch fails) |
-
-$ sed -n 3918,3940p DECISIONS.md
-  the unit suite passes after merging `origin/main`. A nit gets no fix wave.
-- **Evidence.** `evidence/issues/209-key-window-prev-keyup/gates.txt`, `spot-check.txt`, `rebased-tests.txt`,
-  `r1-review/verdict.json`.
-- **Undo.** Close #391 and make the two edits on a branch of their own.
-
-## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
-- **What.** After tests commit 8ad7668c, the branch changes test lines in two places
-  (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
-  `abx/tests/CONTRACT.md` to add "at least `FLOOR_S` (1.0)". It also adds `abx/tests/test_it_check_ids.py`, which only
-  adds lines. (2) The merge of `origin/main` 7d09915b (f8b91d6c) resolves `stealth-check/t_abx.py` with three changed
-  lines in the pacing section. The two check calls move from `ALL_CHECKS[43]`/`[44]` to `[233]`/`[234]`, the section
-  comment changes from `11b` to `11a`, and the stderr assertion changes from `"paced: waited"` to `"paced: waiting"`.
-  In `abx/tests/test_pace.py` the same merge moves the branch's floor tests below main's tests with no line changed
-  (19 lines removed, the same 19 added).
-- **Ruling: accepted.** No check loses a condition. The CONTRACT row now states the floor that `pace.sample_gap`
-  applies. The new indices point at the two pacing names this branch appends at the end of `ALL_CHECKS`, and main's
-  own checks hold indices 43 and 44; `test_it_check_ids.py` fails when two call sites share one index
-  (`r4-verifier/check-ids-mutation.txt`). The stderr string follows main: main's #13 moved the announcement into
-  `Pacer.before`, which prints `paced: waiting {s}s` before it sleeps and only when it waits, and no `paced: waited`
-  string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
-  the branch head (`r4-verifier/integration.txt`).
-- **Undo.** Revert the #17 squash commit.
-
-$ ls r4-verifier
-check-ids-mutation.txt
-compare_runs.py
-floor_repro.py
-floor-repro-branch.txt
-floor-repro-main.txt
-gate.txt
-integration-main.txt
-integration.txt
-loadavg-main.txt
-loadavg.txt
-main-vs-branch.txt
-pace-actions.jsonl
-pace-transcript.txt
-paced-string.txt
-pytest.txt
+[… 51 lines cut …]
 screen-state-main.txt
 screen-state.txt
 tests-diff.txt

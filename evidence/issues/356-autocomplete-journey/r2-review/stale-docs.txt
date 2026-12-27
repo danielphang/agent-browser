@@ -1,0 +1,13 @@
+$ grep -n 'no ruling' REPORT.md
+117:- The merge's four changed index lines in `t_abx.py` (265-268 to 266-269) have no ruling in `DECISIONS.md` yet. The
+184:| tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty at 3bde1079 and the branch has no merge commit; this wave changes only skills/browser/SKILL.md outside evidence/ (fix-wave-diff.txt), so DECISIONS.md needs no ruling | pass | `rf1-coder/tests-untouched.txt` |
+$ grep -n '^### ' REPORT.md   (no rvf1-verifier table)
+136:### r1-coder — coder round 1
+154:### r1-verifier — verifier round 1
+175:### rf1-coder — coder round 2
+188:### r2-verifier — verifier round 2
+202:### r1-review — code-reviewer round 1
+216:### rvf1-coder — coder round 3
+$ gh pr view 418 --json body | grep 'next verifier'
+$ gh pr view 418 --json body --jq .body | grep -n 'next verifier'
+22:The integration run gains 12 page loads and 84 commands, 117 s in this run; the probe-wide checks cover them. Main's change for `back` in a tab still loading (#334, PR #417) merged first and took check 265, so the merge of main moves these four checks from 265-268 to 266-269. That merge changes four test lines, which the next verifier rules in `DECISIONS.md`. Open PR #302 also edits `ALL_CHECKS`; the later of the two to merge renumbers its checks.

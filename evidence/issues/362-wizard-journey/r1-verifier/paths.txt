@@ -1,0 +1,53 @@
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8881 ABX_IT_BASE=$TMPDIR/abx-it-a2-v uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/r1-verifier/hunt.py:paths   (HEAD 474a2ad3)
+{ 5.06 6.48 6.40 }
+PATH1 Enter on step 1 (State focused): exit=0 heading after=- heading "Step 1 of 3: Your details" [e15] log=['/wizard.html?tag=venter1']
+--- PATH2 snapshot after Enter in Tell us where: $ abx snapshot exit=0
+ok
+http://127.0.0.1:8881/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on · Application sent
+- heading "Application sent" [e166]
+PATH2 Enter in Tell us where, step 2 complete: exit=0 heading after=- heading "Application sent" [e166] log before=['/wizard.html?tag=venter1', '/wizard.html?tag=venter2'] log after=['/wizard.html?tag=venter1', '/wizard.html?tag=venter2', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on']
+--- PATH3 second click on the Next ref after the review step shows: $ abx click e195 exit=1
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v/run-20261219-195230/home/runs/2026-12-19/195356-click.png
+PATH3 stale Next ref e195: first exit=0 second exit=1 heading after=- heading "Step 3 of 3: Review" [e242] log before=['/wizard.html?tag=venter1', '/wizard.html?tag=venter2', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on', '/wizard.html?tag=vstale'] log after=['/wizard.html?tag=venter1', '/wizard.html?tag=venter2', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on', '/wizard.html?tag=vstale']
+--- PATH4 snapshot after correcting the email and Next: $ abx snapshot exit=0
+ok
+http://127.0.0.1:8881/wizard.html?tag=vfix · Apply
+- heading "Step 2 of 3: About you" [e323]
+- StaticText "How did you hear about us?" [e327]
+- radio "Search engine" (invalid) [e277]
+- radio "A friend" (invalid) [e278]
+- radio "Other" (invalid) [e279]
+- switch "Email me updates" [e304]
+- checkbox "I agree to the terms" (invalid) [e280]
+- button "Next" (focused) [e297]
+PATH4 corrected email: error listed before fix=True type exit=0 Next exit=0 heading after=- heading "Step 2 of 3: About you" [e323]
+PATH5 State listed after Country back to Canada: False
+PATH6 Tell us where listed after Other then A friend: False
+--- PATH7 snapshot after Next with I agree unticked: $ abx snapshot exit=0
+ok
+http://127.0.0.1:8881/wizard.html?tag=vcountry · Apply
+- heading "Step 2 of 3: About you" [e406]
+- StaticText "How did you hear about us?" [e410]
+- radio "Search engine" [e360]
+- radio "A friend" (checked) [e361]
+- radio "Other" [e362]
+- switch "Email me updates" [e387]
+- checkbox "I agree to the terms" (invalid) [e363]
+- StaticText "Complete this step to continue" [e435]
+- button "Next" (focused) [e380]
+--- PATH5/6 review text: $ abx text exit=0
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+PATH log at end=['/wizard.html?tag=venter1', '/wizard.html?tag=venter2', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on', '/wizard.html?tag=vstale', '/wizard.html?tag=vfix', '/wizard.html?tag=vcountry']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v/run-20261219-195230
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v/run-20261219-195230/transcript.txt
+exit=0

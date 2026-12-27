@@ -1,0 +1,29 @@
+{
+  "stage": "issue-72-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72",
+    "stealth-check/www/probe.js",
+    "stealth-check/t_abx.py",
+    "abx/abx/human.py",
+    "abx/abx/cli.py (cmd_press)",
+    "abx/tests/test_focus.py::test_left_modifiers_carry_location_1",
+    "TELLS.md"
+  ],
+  "checks": [
+    {"name": "red: new C13 check FAILs on the tests commit (probe does not log location; loc=None)", "result": "pass", "evidence": "red.txt"},
+    {"name": "issue proof: t_abx.py 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)' PASSes; all four modifiers seen with loc 1 on keydown and keyup, 96 key events, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "check can fail: with human.py's location:1 line removed (mutation.diff, not committed) the C13 check FAILs (modifiers loc 0)", "result": "pass", "evidence": "mutation-run.txt"},
+    {"name": "integration run: every non-focus check PASS (50 PASS; the 3 FAILs are lock-forced NOT EXERCISED lines)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before every run"},
+    {"name": "unit suite (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch: red.txt is main's abx+probe with the new check (49 PASS; FAILs = C13 + 3 lock-forced), integration.txt the branch (50 PASS; FAILs = 3 lock-forced); no other check changed", "result": "pass", "evidence": "red.txt"}
+  ],
+  "findings": [],
+  "summary": "probe.js logs KeyboardEvent.location as `loc` on keydown/keyup; t_abx.py (tests commit 8bdc22c) adds `abx press Control+Alt+Meta+Shift+End` and a probe-wide C13 check: modifier keys loc 1, all other keys loc 0, all four modifiers must appear. Red on the unchanged probe, green with the probe change, and red again when abx's location fix is removed. TELLS C13 -> TESTED locally. No abx code, CDP method or allowlist change. Screen was locked: focus checks not exercised."
+}

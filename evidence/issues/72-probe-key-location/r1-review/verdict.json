@@ -1,0 +1,38 @@
+{
+  "stage": "issue-72-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 (json)",
+    "gh pr view 91; gh pr diff 91 --name-only",
+    "git diff origin/main...HEAD -- TELLS.md stealth-check/ (saved as pr-code-diff.txt)",
+    "stealth-check/t_abx.py (ALL_CHECKS, keys_in, wait_for, press section ~l.510-520, probe-wide section ~l.676-700)",
+    "evidence/issues/72-probe-key-location/INTENT.md",
+    "evidence/issues/72-probe-key-location/r1-coder/{verdict.json,red.txt,integration.txt,mutation-run.txt,mutation.diff,tests-diff.txt,screen-state.txt}",
+    "evidence/issues/72-probe-key-location/r1-verifier/{verdict.json,integration.txt,main-integration.txt,compare.txt,key-paths.txt}"
+  ],
+  "checks": [
+    {"name": "unit suite on branch HEAD 131be8e (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 8bdc22c (empty diff)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (reviewed, not re-run): C13 check FAILs on unchanged probe (loc=None, red.txt:56), PASSes on branch with all four modifiers d+u loc 1 and bad=[] (r1-coder/integration.txt:55, r1-verifier/integration.txt:55), FAILs with abx's location:1 removed (r1-coder/mutation-run.txt:55)", "result": "pass", "evidence": "../r1-verifier/integration.txt"},
+    {"name": "main-vs-branch regression (reviewed, not re-run): regressions [] ; only difference is the new C13 check", "result": "pass", "evidence": "../r1-verifier/compare.txt"},
+    {"name": "no abx code / CDP method / allowlist change in the PR", "result": "pass", "evidence": "pr-code-diff.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "not re-run by reviewer; coder and verifier screen-state.txt show com.apple.loginwindow (screen locked)"}
+  ],
+  "findings": [
+    {
+      "id": "R72-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:518-519",
+      "claim": "The new `abx press Control+Alt+Meta+Shift+End` step ignores its exit code and the wait_for result; if the press itself fails (parse error, non-zero exit), the only symptom is the probe-wide C13 check ~180 lines later reporting Alt/Control missing from `seen`, with no exit code in its detail. The check still fails correctly, so this is diagnosability only.",
+      "evidence": "t_abx.py:518 `r = abx(\"press\", \"Control+Alt+Meta+Shift+End\")` followed by a bare `wait_for(...)`; C13 detail (t_abx.py:699) prints seen/bad/count only",
+      "reproduced": false,
+      "fix": "Keep the press result (e.g. `mod_press = abx(...)`) and add `exit={mod_press.code}` to the C13 check detail."
+    }
+  ],
+  "summary": "PR #91 is small and correct against issue #72: probe.js adds `loc: ev.location` to every key event; t_abx.py (tests commit 8bdc22c, untouched since) sends all four left modifiers via `press` and gates probe-wide that modifiers report location 1 and all other keys 0, requiring all four modifiers to be seen; TELLS C13 moved to TESTED locally with evidence paths. ALL_CHECKS[51] is the new label (list length 52). No abx code, CDP method or allowlist change. Raw evidence opened and matches the claims: red (loc None), green (8 modifier d/u entries loc 1, bad=[], 96 events), mutation (loc 0 -> FAIL), main-vs-branch regressions []. Unit suite re-run: 191 passed. One nit (press exit code not surfaced). No blocking or should-fix findings."
+}

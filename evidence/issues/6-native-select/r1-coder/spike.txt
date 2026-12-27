@@ -1,52 +1,10 @@
+[excerpt: 20 of 64 lines; full file: issues/6-native-select/r1-coder/spike.txt in the raw evidence folder, or that name plus .7b4b1a2cb4bd (see slim.py); sha256 7b4b1a2cb4bddfec70bba649d2b154ef05d5ce1aa61fcf4e86040eb46f84a419]
 $ evidence/.../spike.sh <scratch>
 frontmost:     bundleID="com.apple.loginwindow"
 $ abx open http://127.0.0.1:8797/select.html?tag=spike
 ok
 url=http://127.0.0.1:8797/select.html?tag=spike title=Select page
-[exit 0]
-$ abx snapshot
-ok
-http://127.0.0.1:8797/select.html?tag=spike · Select page
-- heading "Select page" [e133]
-- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e135]
-- StaticText "Country" [e137]
-- combobox "Country" [e129]
-  - option "Choose…" [e149]
-  - option "Canada" [e150]
-  - option "France" [e151]
-  - option "United Kingdom" [e152]
-  - option "United States" [e153]
-  - option "Uruguay" [e154]
-- StaticText "Size" [e140]
-- combobox "Size" [e130]
-  - option "Small" [e157]
-  - option "Medium" [e158]
-  - option "Large" [e159]
-[exit 0]
-$ abx click e130
-ok
-url=http://127.0.0.1:8797/select.html?tag=spike title=Select page
-[exit 0]
-$ ax.py (Size combobox AX)
-combobox Size {'invalid': 'false', 'focusable': True, 'focused': True, 'hasPopup': 'menu', 'expanded': True, 'labelledby': None} {'type': 'string', 'value': 'Small'}
-$ abx press Escape
-ok
-url=http://127.0.0.1:8797/select.html?tag=spike title=Select page
-[exit 0]
-$ ax.py (Size combobox AX)
-combobox Size {'invalid': 'false', 'focusable': True, 'focused': True, 'hasPopup': 'menu', 'expanded': True, 'labelledby': None} {'type': 'string', 'value': 'Small'}
-$ abx press ArrowDown
-ok
-url=http://127.0.0.1:8797/select.html?tag=spike title=Select page
-[exit 0]
-$ ax.py (Size combobox AX)
-combobox Size {'invalid': 'false', 'focusable': True, 'focused': True, 'hasPopup': 'menu', 'expanded': True, 'labelledby': None} {'type': 'string', 'value': 'Small'}
-$ abx press Enter
-ok
-url=http://127.0.0.1:8797/select.html?tag=spike title=Select page
-[exit 0]
-$ ax.py (Size combobox AX)
-combobox Size {'invalid': 'false', 'focusable': True, 'focused': True, 'hasPopup': 'menu', 'expanded': True, 'labelledby': None} {'type': 'string', 'value': 'Small'}
+[… 44 lines cut …]
 $ keys.py L  (Input.dispatchKeyEvent for "L", Shift-wrapped)
 ['size', 'Large']
 $ ax.py (Size combobox AX)

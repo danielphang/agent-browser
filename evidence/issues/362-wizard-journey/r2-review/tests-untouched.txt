@@ -1,0 +1,11 @@
+HEAD=ef5fe44dc2a69722bb446b64cb327daced8e5b8a origin/main=319c655c34cc26467542b5b6942d411813f106d2 merge-base=319c655c34cc26467542b5b6942d411813f106d2
+$ git log --merges --oneline origin/main..HEAD
+$ git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git show --numstat --format=%h d3addc73 -- abx/tests stealth-check/t_abx.py
+d3addc73
+
+75	0	stealth-check/t_abx.py
+$ git diff --stat origin/main...HEAD -- abx
+$ git diff --stat d9e870c3 HEAD -- . :!evidence
+end

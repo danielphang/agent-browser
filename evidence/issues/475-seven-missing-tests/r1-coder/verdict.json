@@ -1,0 +1,31 @@
+{
+  "stage": "issue-475-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md", "gh issue view 475 --comments", "gh issue view 461", "gh pr view 480",
+    "abx/abx/page.py (Tab.cover, hit_cover, name_cover, ax_tree, _object, call)", "abx/abx/cdp.py (CDPError, _read_until, _on_event)",
+    "abx/abx/cli.py (Run.act, on_dialog, check_challenge, check_status, max_wait, cmd_click, cmd_press)",
+    "abx/abx/pace.py (MAX_WAIT_S, Pacer.before, Pacer.response)", "abx/tests/test_cover.py",
+    "abx/tests/test_challenge_count.py", "abx/tests/test_paced_refusal.py", "abx/tests/test_leave_site.py",
+    "abx/tests/test_status.py", "abx/tests/test_dialog.py", "abx/tests/test_it_run.py", "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_coverage.py", "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py (header, helpers, nav_headers_checks, check_type_settle, run_checks sections 1-9b, ALL_CHECKS)",
+    "stealth-check/www/probe.js", "stealth-check/www/typesettle.html", "skills/browser/SKILL.md (pacing, Leave site)",
+    "evidence/issues/189-paced-wait-limit/r2-review/default_limit_probe_test.py",
+    "evidence/issues/456-only-sigterm-ports/REPORT.md",
+    "agent-browser-evidence/issues/456-only-sigterm-ports/rvf1-verifier/integration/ (headers.jsonl, probe-abx.jsonl, transcript.txt, results.json)",
+    "agent-browser-evidence/issues/14-nav-header-parity/r2-verifier/integration/headers.jsonl"],
+  "checks": [
+    {"name": "red run: each new unit test passes on main's abx code and fails under the mutant its issue section names, while the file's other tests pass under it: except ZeroDivisionError in name_cover (CDPError escapes cover), looked[:1] in check_challenge (multiplier 2.0, want 4.0), MAX_WAIT_S 0, 3 and 3000 (no sleep; a 545 s hold slept), a beforeunload hand-off only for back and open (click and press exit 0 `ok`), start_status (0, 429) (streak {}, want {'twitter.test': 1}); abx/abx clean after the run", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green with the new tests at the tests commit c2cbe625 (1227 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: empty diff under abx/tests and stealth-check/t_abx.py after the tests commit c2cbe625; the tests commit itself adds 112 lines and removes 0 against main 8cd9cdc3", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof for the two t_abx.py checks: replayed offline on main's last recorded integration run (456 rvf1-verifier, commit d7b763b7, same abx code, harness, pages and server as main), each new check passes, and on a copy with the broken behaviour written in (the stale open sending Sec-Fetch-Site same-origin and a Referer; 5 mousemoves and 1 wheel during settle1's settle) it alone fails while checks 99, 100, 101, 217 and 218 still pass", "result": "pass", "evidence": "replay.txt"},
+    {"name": "main-vs-branch: the branch changes no file under abx/abx, skills, stealth-check/www or stealth-check/server.py, so abx behaves as on main", "result": "pass", "evidence": "code-diff.txt"},
+    {"name": "integration stealth-check/t_abx.py with the two new checks live", "result": "not-exercised", "evidence": "Not run: the brief reserves t_abx.py for lane A's ports (unit tests only). replay.txt runs both new checks' code on the recorded logs of main's last full run instead; no browser was launched, so no screen-state.txt or loadavg.txt."}
+  ],
+  "findings": [],
+  "summary": "Tests only, added lines only, no abx code change. Unit: test_cover (a failed AX read while naming a cover keeps `covered by div`), test_challenge_count (ClearingFramedChrome: a frame captcha that clears and returns in the same frame document counts again, mult 4.0), test_paced_refusal (ABX_MAX_WAIT unset: a 535 s hold is slept, a 545 s hold refused), test_leave_site (LinkTab: `click 300,200` and `press Enter` raising \"Leave site?\" hand off exactly as the back/open test asserts, by calling that test), test_status (the 503 row runs the parametrized streak test with ('act', None, 503, {'twitter.test': 1})). The 503 row and the click/press cases are their own test functions because adding them to the existing parametrize lists changes each list's ids= line, a changed test line that needs a verifier ruling. Integration: nav_headers_checks asserts the typed-URL profile for the open of index.html?tag=stale from page2.html; check_type_settle compares the probe's mmEv, wheels and scrolls in the load's first line after the last key and its last line by the end of `type`. Both pass their check names as text, the form open PR #480 moves every call to, so neither merge order renumbers them. Limit of the settle check: input in the first ~0.2 s after the last key, before the probe posts the line holding that key, counts in the first line and is not seen (replay.txt: settle1's first line came 219 ms after the last key; type ended 1.78 s after it). Process note: no-comments applied as a lens by the coder (this session has no agent-spawning tool); the diff adds no # comments, only test docstrings as the files already use."
+}

@@ -1,0 +1,24 @@
+$ python3 idxcheck.py stealth-check/t_abx.py   # at HEAD dcd5722
+ALL_CHECKS entries: 218
+duplicates: []
+ALL_CHECKS[n] literal uses: 190
+index used twice: [31, 32]
+line 2744: ALL_CHECKS[217] = 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)'
+C13 string at index: [217]
+
+$ python3 idxcheck.py <origin/main 41c5f95>/stealth-check/t_abx.py
+ALL_CHECKS entries: 217
+duplicates: []
+ALL_CHECKS[n] literal uses: 189
+index used twice: [31, 32]
+C13 string at index: []
+
+i-based uses (check(ALL_CHECKS[i]...)) start indexes: see grep below
+748:        check(ALL_CHECKS[i], r.code == 3 and "Leave site?" in r.line1 and "ok" not in r.out.splitlines()
+1168:        check(ALL_CHECKS[i], all(r.code == 0 and r.line1 == "ok" for r in rs.values()) and rows == 4
+1241:        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and r.code == 0 and picked == str(n) and len(cl) == 1
+1747:        check(ALL_CHECKS[i], ok(name, lambda st: st.get("grid") == "0" and st.get("clicked") == "export"),
+2573:        is clicked. Checks ALL_CHECKS[i], [i+1], [i+2]."""
+2582:        check(ALL_CHECKS[i], o.code == 0 and s.code == 0 and bool(link) and r.code == 1 and bool(m) and not hits,
+2588:        check(ALL_CHECKS[i + 1], c.code == 0 and s2.code == 0 and name not in s2.out
+2594:        check(ALL_CHECKS[i + 2], r.code == 0 and bool(cl),

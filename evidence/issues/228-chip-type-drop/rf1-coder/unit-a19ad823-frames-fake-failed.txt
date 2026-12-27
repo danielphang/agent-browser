@@ -1,0 +1,17 @@
+$ cd abx && uv run pytest -q   (HEAD a19ad823)
+            raise Fail(f"nothing typed (focus is on {where})")
+        if self.args.clear:
+            await self.tab.keys(human.clear_key_events())
+        elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
+            await self.tab.keys(human.press_key_events(chord))
+        stuck = await self.on_ref(el.call(ref.node, CHIP_CARET_JS))
+        await self.tab.type_text(self.args.text)
+        if stuck is not None and stuck == await self.on_ref(el.call(ref.node, CHIP_CARET_JS)):
+>           raise Fail("nothing typed (focus is on a part of the field that takes no text)")
+E           abx.cli.Fail: nothing typed (focus is on a part of the field that takes no text)
+
+abx/cli.py:749: Fail
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_type_on_frame_ref_clicks_in_the_frame_then_keys_go_to_the_page
+1 failed, 1036 passed in 183.70s (0:03:03)
+[exit 1]

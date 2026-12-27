@@ -43,6 +43,8 @@ class FakeCDP:
             return {"targetInfos": [{"targetId": "T", "type": "page", "url": self.href}]}
         if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):
             return {}
+        if method == "Page.getNavigationHistory":
+            return {"currentIndex": 0, "entries": [{"id": 1, "url": self.href}]}
         if method == "Page.navigate":
             self.href, self.doc = params["url"], 2.0
             return {"frameId": "T"}

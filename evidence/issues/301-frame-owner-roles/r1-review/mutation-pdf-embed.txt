@@ -1,0 +1,10 @@
+# mutation: abx/abx/page.py OWNERS_JS selector 'embed:not([type="application/x-google-chrome-pdf"])' -> 'embed' (git archive of HEAD e8b77dca, evidence/ left out, into the scratchpad)
+64c64
+<   return [...root.querySelectorAll('iframe, frame, object, embed:not([type="application/x-google-chrome-pdf"])'),
+---
+>   return [...root.querySelectorAll('iframe, frame, object, embed'),
+$ uv run pytest -q
+........................................................................ [ 94%]
+................................................................         [100%]
+1072 passed in 201.62s (0:03:21)
+exit=0

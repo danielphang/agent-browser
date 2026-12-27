@@ -1,0 +1,49 @@
+{
+  "stage": "07-review-fix-verify",
+  "round": 1,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 393 (body: Done-when)",
+    "evidence/issues/301-frame-owner-roles/r1-review/verdict.json; rvf1-coder/verdict.json, mutation-pdf-check-mut.txt, proto-probe.sh",
+    "git show 12de61fa (stealth-check/t_abx.py check_pdf_frames, ALL_CHECKS[286]); git show 82a8078c -- DECISIONS.md",
+    "DECISIONS.md #364 PDF spike entry (lines 3955-3970) and the new #301 review-fix entry",
+    "abx/abx/page.py OWNERS_JS (lines 59-66); stealth-check/t_abx.py run_checks head"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 82a8078c: 1072 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 82a8078c (CDP 9347, web 8792, loadavg 4.52 at start, screen locked): 283 PASS, 0 FAIL, 23 NOT-EXERCISED (each names the locked screen), exit 0. The new PDF check passes at line 169",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's proof: the #301 Done-when checks on roleframes.html (wait --text, snapshot, text, click inside the five frames) pass at 82a8078c (integration.txt lines 165-168)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched for the fix wave b1dc7fc9..HEAD: stealth-check/t_abx.py +24 -0, abx/tests unchanged, 0 removed or changed test lines, no merge commit on the branch (HEAD contains origin/main 995b2111); non-evidence changes are DECISIONS.md and t_abx.py only",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run of the new check: trimmed harness (launch + check_pdf_frames) with main's abx/abx (995b2111) passes, the same as with the branch's abx/abx; recorded frames are identical, one chrome-extension:// viewer frame",
+      "result": "pass",
+      "evidence": "pdf-check-trimmed-main.txt"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, tabs and tabs-journey focus) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt is com.apple.loginwindow; all 23 NOT-EXERCISED lines in integration.txt name the lock. The fix wave touches no launch or focus code (tests-untouched.txt, non-evidence files)"
+    }
+  ],
+  "findings": [],
+  "summary": "RV1 is fixed. The new t_abx.py check check_pdf_frames (ALL_CHECKS[286], the last entry, index verified) opens doc.pdf, waits until /json/list shows the PDF content frame, runs snapshot and asserts the agent state records exactly one frame, the chrome-extension:// viewer. Independent mutation (git archive of HEAD, OWNERS_JS `embed:not([type=\"application/x-google-chrome-pdf\"])` -> `embed`, trimmed harness on CDP 9347): FAIL with recorded=[viewer, http://127.0.0.1:8792/doc.pdf], exit 1 (pdf-check-trimmed-mut.txt); the unmutated copy PASSes with one recorded frame (pdf-check-trimmed-branch.txt); main's abx code PASSes too (pdf-check-trimmed-main.txt), so the check holds today's behaviour. The check is not vacuous: `content` must be True, so a run where Chrome never makes the PDF content frame fails. DECISIONS.md records why #364's deferral does not cover it, and its reading of #393's Done-when (snapshot lists the sentences, text prints one, wait --text finds it) matches the issue body. Full regression: unit 1072 passed; integration 283 PASS 0 FAIL, 23 focus/prerender checks not exercised because the screen is locked. No new findings."
+}

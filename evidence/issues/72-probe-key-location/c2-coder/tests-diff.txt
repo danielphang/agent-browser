@@ -1,0 +1,22 @@
+[excerpt: 20 of 99 lines; full file: issues/72-probe-key-location/c2-coder/tests-diff.txt in the raw evidence folder, or that name plus .a9241a8d9dac (see slim.py); sha256 a9241a8d9dac13c4f4c2f2ad517341915205f096b6f5b7510ddfa6685e5f68a3]
+$ git show --remerge-diff d6b1eb6b -- abx/tests stealth-check/t_abx.py
+commit d6b1eb6b428041f84caf5f7ba3e3899b81ea356d
+Merge: 112268ae 0594742b
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 11:56:51 2026 -0800
+[… 79 lines cut …]
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 230524a3..a7d4f434 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -2851,7 +2851,8 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[222], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check("probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
++          {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------
+exit 0

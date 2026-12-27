@@ -1,0 +1,12 @@
+$ git diff 1d33a87c HEAD -- abx/tests stealth-check/t_abx.py   (tests commit 1d33a87c to HEAD 93d8b306; no merge of origin/main on the branch)
+exit=0 (empty diff = no test line changed after the tests commit)
+
+$ git log --merges --oneline origin/main..HEAD
+(none)
+
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py   (added / removed lines against main)
+196	0	abx/tests/test_forward.py
+65	0	stealth-check/t_abx.py
+
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed test lines)
+0

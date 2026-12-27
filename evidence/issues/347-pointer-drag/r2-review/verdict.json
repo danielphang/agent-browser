@@ -1,0 +1,83 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, principle-minimize-reader-load, principle-test-behavior-not-implementation",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 347 (body; no comments)",
+    "gh pr view 450 (body, head 62f89e3f, ready) and gh pr diff 450",
+    "git diff origin/main...HEAD (merge base = origin/main d2c53a0c): abx/abx/cli.py, abx/abx/page.py, abx/tests/test_drag.py, stealth-check/t_abx.py, stealth-check/www/drag.html, stealth-check/www/probe.js, skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/page.py: _overlap, _outside, Tab._world, eval, read, move_to, press, drag, box, cuts, drop_point, click_node, hit_at, hit_cover; abx/abx/human.py click_point, mouse_path",
+    "abx/abx/cli.py: act, check_ref, frame_tab, ref_tab, on_ref, click_ref, cmd_click, cmd_hover, cmd_drag",
+    "evidence/issues/347-pointer-drag/r1-review/verdict.json",
+    "evidence/issues/347-pointer-drag/rvf1-verifier/verdict.json, integration.txt (lines 1, 220-228, PASS/FAIL counts), screen-state.txt, head-sha.txt",
+    "evidence/issues/347-pointer-drag/REPORT.md (section headings and check tables)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at the PR head 62f89e3f (merge base is origin/main d2c53a0c, so no merge needed): 1192 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since the tests commit db50d574: no removed or changed line in abx/tests or stealth-check/t_abx.py, no merges, only added lines (a1749e19, b3e31368); test_allowlist.py unchanged vs origin/main and passes; no CDP method name added under abx/abx (drag sends Input.dispatchMouseEvent, on the allowlist)",
+      "result": "pass",
+      "evidence": "cdp-and-tests.txt"
+    },
+    {
+      "name": "issue Done-when proof: the rvf1 verifier's integration run at eaaa9063, whose code equals the head (eaaa9063..HEAD adds evidence files only: head-vs-verified.txt): 308 PASS, 0 FAIL; lines 220-228 show (a) order 3, 1, 2, 4 in 3 of 3 loads with 1 trusted down, 37-44 trusted moves with buttons=1, 4.6-9.4 px off the chord, 177-221 px/s, 1 up; (c) offsets [150,-60] then [-50,-20]; (d) volume 20 to 70; (b) HTML5 list refused with the issue's text and no mousedown or pointerdown; the link drag exits 1; --dialog dismiss and accept both behave as for click",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "focus checks and the #233 prerender check in the verifier's integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: ../rvf1-verifier/screen-state.txt shows com.apple.loginwindow; the diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R347-2",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/abx/cli.py:800-815; abx/abx/page.py:963-966",
+      "claim": "Still open from round 1. The drop point comes through three hops: cmd_drag's `drop` closure is passed in a lambda as click_node's `then`, which hands it to Tab.drag, which awaits it before the press. A reader asking where the release point comes from traces cli -> page.click_node -> page.drag -> cli.drop.",
+      "evidence": "cli.py:815 `then=lambda x, y: self.tab.drag(x, y, drop)`; page.py:966 `ex, ey = await drop(x, y)`",
+      "reproduced": true,
+      "fix": "Make `then` an async function in cmd_drag that computes (ex, ey) and calls `self.tab.drag(x, y, ex, ey)`; Tab.drag then takes two points, as press takes one."
+    },
+    {
+      "id": "R347-3",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_drag.py:52-54, 65-66, 175-181",
+      "claim": "Still open from round 1, now reproduced. FakeChrome reports a pointercancel on any held move whether or not cmd_drag armed the watch, so deleting the DRAG_WATCH_JS call leaves all 23 drag unit tests green. Integration check 308 still catches that deletion; nothing tests that a second drag in the same document after a taken one reports ok.",
+      "evidence": "mutant-no-watch.txt (the watch call removed in a scratch copy: 23 passed, exit 0)",
+      "reproduced": true,
+      "fix": "Have the fake arm only when DRAG_WATCH_JS runs (clear the flag there, set it on a held move only when armed), and add a test: a taken drag, then a plain drag on the same fake, returns None."
+    },
+    {
+      "id": "R347-5",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_drag.py:159-164",
+      "claim": "test_drag_to_a_target_off_screen_is_refused_and_presses_nothing asserts only `str(err).startswith(\"drag: \")`, so it passes for any drag refusal, such as a wrong `covered` reason. The scroll-box case at line 281 asserts the whole message.",
+      "evidence": "test_drag.py:163 `assert err is not None and str(err).startswith(\"drag: \")`",
+      "reproduced": true,
+      "fix": "Assert `str(err) == f\"drag: the drop target e{TARGET} is not clickable (off-screen); nothing was pressed\"`."
+    },
+    {
+      "id": "R347-6",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:798-815; skills/browser/SKILL.md:326-330",
+      "claim": "cmd_drag accepts a `--to` ref in another frame than the source. Chrome routes the moves and the release after a press to the frame that got the press, so a drop target in another frame would likely see no pointer events while abx prints ok. Not reproduced; no fixture has a cross-frame drag.",
+      "evidence": "cli.py:798 `target = await self.ref_tab(to) if to is not None else None` takes the target's frame with no check against the source's (`ref.frame` vs `to.frame`)",
+      "reproduced": false,
+      "fix": "Reproduce on a page with two same-origin iframes; if confirmed, refuse `--to` in another frame before any input (`drag: the drop target <ref> is in another frame than <ref>`) and say so in SKILL.md."
+    }
+  ],
+  "summary": "Round 2 review of PR #450 at 62f89e3f. The round-1 should-fix R347-1 is fixed: Tab.drop_point now cuts the covering node's box out of the target's shown part and retries, at most 4 points; two unit tests cover a half and a strip, and the rvf1 verifier's repro and integration run confirm it. The rest of the diff still does what #347 asks with only Input.dispatchMouseEvent: --to/--by, the click's guards on the source, HTML5 sources refused before input and pacing, Chrome's own link/image drag caught by an isolated-world pointercancel listener, one paced act, --dialog as for click. SKILL.md, README, DESIGN-abx, TELLS C21 and DECISIONS match the code, and the round-1 long SKILL.md line (R347-4) is rewrapped. Unit suite 1192 passed at the head; since the tests commit, test files gained lines only; the allowlist is unchanged and no CDP method was added. The verifier's integration run at the same code proves every Done-when item (308 PASS, 0 FAIL, focus checks not exercised on a locked screen). No blocking or should-fix finding. Four nits: the round-1 callback chain (R347-2) and unit fake that ignores the watch (R347-3, now reproduced by a mutant), a loose assertion in the off-screen --to test, and an unreproduced cross-frame --to case."
+}

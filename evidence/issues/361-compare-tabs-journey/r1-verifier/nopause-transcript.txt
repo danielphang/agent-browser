@@ -1,0 +1,22 @@
+[excerpt: 20 of 485 lines; full file: issues/361-compare-tabs-journey/r1-verifier/nopause-transcript.txt in the raw evidence folder, or that name plus .b404ca4016c7 (see slim.py); sha256 b404ca4016c724ff52b7ee877e593ee8271faa618c5fcc8734f2eb484df4e99b]
+$ abx open http://127.0.0.1:8871/tabsjourney.html?tag=tj0
+[exit 0] [3.84s] [t0=1797817640.743]
+--- stdout
+ok
+url=http://127.0.0.1:8871/tabsjourney.html?tag=tj0 title=Hotel results
+[… 465 lines cut …]
+$ abx back
+[exit 0] [0.30s] [t0=1797817691.653]
+--- stdout
+ok
+closed tab: http://127.0.0.1:8871/chain.html?n=2
+url=http://127.0.0.1:8871/chain.html?n=1 title=Chain 1
+--- stderr
+
+$ abx tabs
+[exit 0] [0.13s] [t0=1797817691.996]
+--- stdout
+ok
+- http://127.0.0.1:8871/chain.html?n=1 · Chain 1 (current)
+--- stderr
+

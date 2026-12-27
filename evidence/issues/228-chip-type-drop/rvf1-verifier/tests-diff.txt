@@ -1,0 +1,26 @@
+[excerpt: 22 of 148 lines; full file: issues/228-chip-type-drop/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .6d81e7103ea4 (see slim.py); sha256 6d81e7103ea475763134c748e11526c3dccfabb0ab2fec619e9cda818dfa25d3]
+$ git diff --stat 14b4cbf1 HEAD   (the code rf1 shipped vs this head: what changed since)
+ DECISIONS.md                                       |    28 +-
+ evidence/issues/228-chip-type-drop/REPORT.md       |   115 +-
+ .../r1-review/calls-plain-type.txt                 |     3 +
+ .../issues/228-chip-type-drop/r1-review/gate.txt   |     1 +
+[… 109 lines cut …]
+-  unit 2 failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`, `rf1-coder/unit.txt`,
+[… 1 lines cut …]
++  two unit cases failed with `DID NOT RAISE`; checks 266, 268 and 269 failed), `rf1-coder/green/`,
+[… 16 lines cut …]
++  match: exit 1, the same error line, the keys the page saw equal to the typed text, and the field unchanged. A
++  refusal with no key, or with only some keys, now fails the check. "No key on a refusal" was r1's own design, not
++  main's behaviour and not the issue's ask (the issue asks for an error instead of `ok` when the text did not land).
++  INTENT.md's Done-when still says "sends no key"; DECISIONS.md "#228 rf1 coder" supersedes that line.
+ - **Undo.** Revert the #228 squash commit.
+[end of diff]
+
+$ git log --oneline 14b4cbf1..HEAD
+03fdb35a docs(type): state the page question every `type` adds (#228)
+d4aff52f docs(type): r1 code review evidence for #228
+3e1c13ee docs(type): r2 verifier evidence and test-change ruling for #228
+e625306f docs(type): rf1 evidence, report and decisions for #228
+
+$ git log --merges --oneline origin/main..HEAD   (no merges)
+[end]

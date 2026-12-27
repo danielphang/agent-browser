@@ -1,0 +1,69 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, principle-minimize-reader-load/SKILL.md, principle-test-behavior-not-implementation/SKILL.md",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 301 (JSON: title, body, comments); gh issue view 393 (title, state, labels)",
+    "gh pr view 430 (title, body); gh pr diff 430, read without evidence/: DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_frames.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/roleframes.html",
+    "abx/abx/cli.py read_frames, listed_frames, cmd_snapshot, cmd_text, cmd_wait, Run error handling; abx/abx/page.py Tab.send, _world, frame_owners, read, OWNERS_JS, FRAMES_SEEN_JS; abx/tests/test_allowlist.py",
+    "evidence/issues/301-frame-owner-roles/REPORT.md; r3-verifier/verdict.json, proof-branch.txt; r2-verifier/integration/integration.txt (the four #301 checks and the summary); r1-coder/pdf-main-vs-branch.txt; rf1-coder/seen-after.txt (the _shembed.html line)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at e8b77dca: 1072 passed, exit 0 (reviewer re-run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit cbad2941: the tests commit adds 140 lines and removes none; later commits change only lines added after it (946ab2f1, ad5511fa), both ruled accepted in DECISIONS.md by the r2 and r3 verifiers; no merge commit",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when proof: read, not rerun. The r3 verifier's run at ef76a62d shows snapshot refs, text, wait --text and trusted clicks for all five frames and the ?only=object / ?only=embed pages (26 of 26 commands exit 0). abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical from 08f47c56 to HEAD e8b77dca (unchanged-since-proof.txt)",
+      "result": "pass",
+      "evidence": "../r3-verifier/proof-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at e8b77dca",
+      "result": "not-exercised",
+      "evidence": "not rerun by the reviewer: the code t_abx.py runs is byte-identical to 08f47c56 (unchanged-since-proof.txt), where the r2 verifier's run passed 282, failed 0 (../r2-verifier/integration/integration.txt). Screen locked now (screen-state.txt: com.apple.loginwindow)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "test-behavior",
+      "location": "abx/abx/page.py:64",
+      "claim": "No test guards the PDF exclusion in OWNERS_JS (`embed:not([type=\"application/x-google-chrome-pdf\"])`). DECISIONS.md (#301, choice 1) says abx must not attach to the PDF content frame until the owner rules on #393 (open, needs-user). With the `:not(...)` clause deleted, the full unit suite still passes 1072 of 1072. SeenChrome's fake querySelectorAll drops everything after ':' in a selector, and t_abx.py has no PDF check (#364 deferred them). A later edit to the selector would make `snapshot` attach to the PDF content frame, the attach #393 has not ruled on, and nothing would fail.",
+      "evidence": "mutation-pdf-embed.txt; r1-coder/pdf-main-vs-branch.txt shows the behaviour today: one recorded frame (the chrome-extension viewer) on a PDF tab, on main and on the branch",
+      "reproduced": true,
+      "fix": "Add a t_abx.py check on stealth-check/www/doc.pdf (fixture from #364) that `snapshot` records exactly one frame, the chrome-extension:// viewer, as r1-coder/pdf-main-vs-branch.txt reads it from the state file. Record in DECISIONS.md that this check guards the status quo #393 asks about and does not read the PDF, so #364's deferral of PDF checks does not cover it. A test that fails with the clause deleted, verified by the same mutation, closes it."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/abx/page.py:686",
+      "claim": "The frame_owners docstring says the owners are read one index at a time but not why. A reader sees the whole-document walk evaluated N+1 times and has to find the reason in DECISIONS.md: the cost (about 0.2 s at 100 iframes on 20 000 elements) and the test fakes that answer every Runtime.evaluate by value. That second reason means the fakes set the production code's shape; the OwnersChrome fake also matches the exact `OWNERS_JS[i]` expression, so a single-walk rewrite with the same observable result breaks those tests.",
+      "evidence": "abx/abx/page.py:685-698; abx/tests/test_frames.py OwnersChrome.send (regex on re.escape(OWNERS_JS) + r\"\\[(\\d+)\\]\"); DECISIONS.md #301 choice (2)",
+      "reproduced": true,
+      "fix": "Add one clause to the docstring naming the tradeoff and pointing at DECISIONS.md #301. Leave the single-walk rewrite (one by-reference evaluate, then Runtime.callFunctionOn per index, both allowlisted) to a follow-up if the cost matters."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/301-frame-owner-roles/REPORT.md:77",
+      "claim": "REPORT.md is stale: its 'Unproven' list still says a full t_abx.py run on main is 'left to the verifier', and it has no r3-verifier section. The PR body is 41 lines, one over the 40-line limit.",
+      "evidence": "REPORT.md line 77 and line 97; `gh pr view 430 --json body -q .body | wc -l` gave 41",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py, reword line 77 to what the verifiers ran (the Done-when and stall reproductions on main, not a full t_abx.py run), and trim one line from the PR body."
+    }
+  ],
+  "summary": "The change does what #301 asks. read_frames lists a frame when its owner element is in Tab.frame_owners, whatever the owner's AX role, and keeps the AX Iframe path for owners page script cannot reach. No new CDP method: Runtime.evaluate and DOM.describeNode by objectId are already allowlisted. Vendor frames are still never scripted, because frame_owners runs only on queued, non-vendor frames. Docs (DESIGN-abx.md, TELLS.md B13/B14, SKILL.md) match the behaviour. The raw evidence proves the Done-when: the r3 proof run shows all five frames listed, read, waited on and clicked with trusted=true, against main's single frame, and the r2 integration run passes the four #301 checks. Unit suite: 1072 passed at e8b77dca. Test changes after the tests commit are ruled. One should-fix: the PDF <embed> exclusion has no test (deleting it passes all 1072 unit tests), and it is the only thing that keeps abx off the attach #393 is waiting on. Two nits: the per-index walk's reason is missing from the docstring, and REPORT.md and the PR body need a refresh. No blocking finding."
+}

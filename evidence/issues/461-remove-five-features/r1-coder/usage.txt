@@ -1,0 +1,25 @@
+[excerpt: 22 of 144 lines; full file: issues/461-remove-five-features/r1-coder/usage.txt in the raw evidence folder, or that name plus .68d7cf28c01e (see slim.py); sha256 68d7cf28c01ee557a48168790383446a0f29218b7cb02dc67fdd7044a69c53f4]
+=== main: abx --help
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,drag,type,select,press,scroll,upload,back,forward,wait} ...
+
+abx: drive the agent's own visible Chrome window like a person. Line 1 of
+stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
+[… 57 lines cut …]
+stdout is `ok` or `error: <reason>`. Exit codes: 0 ok, 1 error, 2 usage, 3
+[… 65 lines cut …]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: --url sort=price
+exit=2
+$ abx wait --ref e12 --value SFO
+usage: abx wait [-h] (--text TEXT | --gone TEXT |
+                --state {enabled,disabled,expanded,collapsed,checked,unchecked})
+                [--ref REF] [--timeout TIMEOUT]
+abx wait: error: one of the arguments --text --gone --state is required
+exit=2
+$ abx wait --ref e12 --state enabled --value SFO
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: --value SFO
+exit=2

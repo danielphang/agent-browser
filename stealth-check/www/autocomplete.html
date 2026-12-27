@@ -1,0 +1,145 @@
+<!doctype html><meta charset=utf-8><title>Find flights</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} label{display:block;margin:12px 4px 4px}
+input{font-size:18px;width:18em}
+#from-list{position:absolute;z-index:1;margin:0;padding:0;background:#fff;border:1px solid #888;list-style:none}
+#from-list li,.rs__option{padding:6px 10px;font-size:17px;cursor:default}
+#from-list li[aria-selected=true]{background:#cde}
+.rs{position:relative;width:18em;margin:0 4px} .rs__control{display:flex;border:1px solid #888;background:#fff}
+.rs__value{position:relative;flex:1;min-height:28px} .rs__single{position:absolute;left:4px;top:4px;font-size:18px}
+.rs__value input{border:0;outline:0;width:100%;background:transparent}
+.rs__menu{position:absolute;top:100%;left:0;right:0;z-index:1;background:#fff;border:1px solid #888}
+</style>
+<body>
+<h1>Find flights</h1>
+<label for=from>From</label>
+<input id=from role=combobox aria-autocomplete=list aria-expanded=false aria-controls=from-list autocomplete=off>
+<input type=hidden name=airport_id id=from-id>
+<label id=to-label>To</label>
+<div class=rs>
+  <div class=rs__control>
+    <div class=rs__value><div class=rs__single id=to-single></div><input id=to aria-labelledby=to-label
+      role=combobox aria-autocomplete=list aria-expanded=false autocomplete=off></div>
+  </div>
+  <div class=rs__menu id=to-menu hidden></div>
+</div>
+<input type=hidden name=to_airport_id id=to-id>
+<label for=via>Stopover</label>
+<input id=via list=airports>
+<datalist id=airports></datalist>
+<input type=hidden name=via_airport_id id=via-id>
+<div id=result><p id=res-from>From: none</p><p id=res-to>To: none</p><p id=res-via>Stopover: none</p>
+<p id=picks>Picks: none</p></div>
+<script>
+const $ = id => document.getElementById(id);
+const AIRPORTS = [['SFO', 'San Francisco, CA'], ['SFE', 'San Fernando, Philippines'], ['SFH', 'San Felipe, Mexico'],
+  ['SJC', 'San Jose, CA'], ['SAN', 'San Diego, CA'], ['LAX', 'Los Angeles, CA']];
+const label = ([id, city]) => `${city} (${id})`;
+const NAMES = {from: 'From', to: 'To', via: 'Stopover'}, picks = [];
+
+function commit(field, airport) {
+  $(`${field}-id`).value = airport ? airport[0] : '';
+  $(`res-${field}`).textContent = `${NAMES[field]}: ${airport ? `${airport[0]} / ${airport[1]}` : 'none'}`;
+  if (!airport) return;
+  picks.push(`${field}:${airport[0]}`);
+  $('picks').textContent = `Picks: ${picks.join(',')}`;
+}
+
+function suggest(input, show) {
+  let timer, asked = 0;
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    show(null);
+    const q = input.value.toLowerCase(), n = ++asked;
+    if (q) timer = setTimeout(() => setTimeout(() => {
+      if (n === asked) show(AIRPORTS.filter(a => label(a).toLowerCase().startsWith(q)));
+    }, 400), 300);
+  });
+  input.addEventListener('blur', () => { ++asked; clearTimeout(timer); show(null); });
+}
+
+const from = $('from'), list = document.createElement('ul');
+list.id = 'from-list';
+list.setAttribute('role', 'listbox');
+list.setAttribute('aria-label', 'Airports');
+list.hidden = true;
+document.body.append(list);
+let fromShown = [], active = -1;
+function showFrom(found) {
+  fromShown = found || [];
+  active = -1;
+  from.removeAttribute('aria-activedescendant');
+  list.replaceChildren(...fromShown.map((a, i) => {
+    const li = document.createElement('li');
+    li.id = `from-opt-${i}`;
+    li.setAttribute('role', 'option');
+    li.setAttribute('aria-selected', 'false');
+    li.textContent = label(a);
+    return li;
+  }));
+  const r = from.getBoundingClientRect();
+  Object.assign(list.style, {left: `${r.left + scrollX}px`, top: `${r.bottom + scrollY}px`, width: `${r.width}px`});
+  list.hidden = !fromShown.length;
+  from.setAttribute('aria-expanded', String(!list.hidden));
+}
+function pickFrom(i) {
+  from.value = label(fromShown[i]);
+  commit('from', fromShown[i]);
+  showFrom(null);
+}
+suggest(from, showFrom);
+from.addEventListener('input', () => commit('from', null));
+from.addEventListener('keydown', e => {
+  if (list.hidden) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    active = (active + (e.key === 'ArrowDown' ? 1 : fromShown.length - 1)) % fromShown.length;
+    [...list.children].forEach((li, i) => li.setAttribute('aria-selected', String(i === active)));
+    from.setAttribute('aria-activedescendant', `from-opt-${active}`);
+  } else if (e.key === 'Enter' && active >= 0) {
+    e.preventDefault();
+    pickFrom(active);
+  } else if (e.key === 'Escape') {
+    showFrom(null);
+  }
+});
+list.addEventListener('mousedown', e => e.preventDefault());
+list.addEventListener('click', e => {
+  const li = e.target.closest('[role=option]');
+  if (li) pickFrom([...list.children].indexOf(li));
+});
+
+const to = $('to'), menu = $('to-menu');
+let toShown = [];
+function showTo(found) {
+  toShown = found || [];
+  menu.replaceChildren(...toShown.map(a => {
+    const div = document.createElement('div');
+    div.className = 'rs__option';
+    div.textContent = label(a);
+    return div;
+  }));
+  menu.hidden = !toShown.length;
+  to.setAttribute('aria-expanded', String(!menu.hidden));
+}
+suggest(to, showTo);
+to.addEventListener('input', () => {
+  $('to-single').textContent = '';
+  commit('to', null);
+});
+menu.addEventListener('mousedown', e => e.preventDefault());
+menu.addEventListener('click', e => {
+  const i = [...menu.children].findIndex(div => div.contains(e.target));
+  if (i < 0) return;
+  to.value = '';
+  $('to-single').textContent = label(toShown[i]);
+  commit('to', toShown[i]);
+  showTo(null);
+});
+
+const via = $('via');
+$('airports').replaceChildren(...AIRPORTS.map(a => Object.assign(document.createElement('option'), {value: label(a)})));
+via.addEventListener('input', () => commit('via', AIRPORTS.find(a => label(a) === via.value)));
+</script>
+<script src=probe.js></script>
+</body>

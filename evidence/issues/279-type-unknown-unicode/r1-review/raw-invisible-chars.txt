@@ -1,0 +1,13 @@
+# reviewer r1 at 819ca857: non-ASCII code points of categories Zl/Zp/Co/Cn/Cf/Zs written raw (not escaped) in the PR's added source lines
+$ python3 scan (physical lines split on LF only)
+abx/tests/test_human.py:282 ['U+20C1 Cn'] | '@pytest.mark.parametrize("ch", ["\\U0001fae9", "\\U0001fadf", "\\U0001faea", "\u20c1"])'
+abx/tests/test_human.py:291 ['U+2028 Zl', 'U+2029 Zp', 'U+E000 Co'] | '@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\\ud83d", "\ue000"])'
+stealth-check/t_abx.py:1556 ['U+20C1 Cn'] | 'new = "so tired \\U0001fae9 \u20c1"'
+stealth-check/t_abx.py:1563 ['U+20C1 Cn'] | 'and [(k["code"], k["kc"]) for k in ks if k["key"] in ("\\U0001fae9", "\u20c1")] == [("", 0), ("", 0)]'
+
+# the same test_human.py line as 'gh pr diff 302' prints it in a terminal (raw bytes passed through):
+291-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+
+# precedent in the same file: neighbouring invisible characters are escaped
+233:@pytest.mark.parametrize("ch", ["\t", "\n", "\x00", "\u200d", "ab", ""])
+272:@pytest.mark.parametrize("ch", ["\u3000", "\u00a0", "\u202f"])

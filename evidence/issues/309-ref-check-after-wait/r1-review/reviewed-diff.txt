@@ -1,0 +1,22 @@
+[excerpt: 20 of 184 lines; full file: issues/309-ref-check-after-wait/r1-review/reviewed-diff.txt in the raw evidence folder, or that name plus .38ed0c9ebc22 (see slim.py); sha256 38ed0c9ebc2235ad62542825674fd7702e06ae639a09b29d509433eaba900f31]
+# git diff origin/main...HEAD (HEAD aea55c33, origin/main a47d5775) -- code, tests, docs
+diff --git a/DECISIONS.md b/DECISIONS.md
+index ec432155..18a8abc9 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 164 lines cut …]
++    old = ref_to(out, "button", "Help")
++    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old), lambda: setattr(fake, "frame", step2()))
++    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
++
++
++@pytest.mark.parametrize("argv", [["click", "{}"], ["type", "{}", "hi"]], ids=lambda a: a[0])
++@pytest.mark.parametrize("name", ["Top button", "Help"])
++def test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn(monkeypatch, tmp_path, argv, name):
++    """The whole act, its wait included, refuses no ref whose documents stayed: a page ref, and a frame ref."""
++    fake = FakeChrome()
++    booking(fake)
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", name)))
++    assert err is None, err
++    assert fake.pressed == [name]

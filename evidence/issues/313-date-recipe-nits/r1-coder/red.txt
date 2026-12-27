@@ -1,79 +1,10 @@
+[excerpt: 20 of 91 lines; full file: issues/313-date-recipe-nits/r1-coder/red.txt in the raw evidence folder, or that name plus .400be31589b3 (see slim.py); sha256 400be31589b3f5369960b0e12b8ae9055f5d160c1dbdeece7a2ac79971a8d5ac]
 # branch issue/313-date-recipe-nits, tests only on e1c12349 (origin/main e1c12349) + uncommitted tests
 $ cd abx && uv run pytest -q
 ........................................................................ [  9%]
 ........................................................................ [ 18%]
 ........................................................................ [ 28%]
-........................................................................ [ 37%]
-........................................................................ [ 46%]
-........................................................................ [ 56%]
-........................................................................ [ 65%]
-........................................................................ [ 74%]
-........................................................................ [ 84%]
-........................................................................ [ 93%]
-.......................F...........................                      [100%]
-=================================== FAILURES ===================================
-_ test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part _
-
-self = <test_type.RebuiltPartsCDP object at 0x107f412b0>
-method = 'DOM.resolveNode'
-params = {'backendNodeId': 35, 'executionContextId': 1}, session_id = 'S'
-kw = {}
-
-    async def send(self, method, params=None, session_id=None, **kw):
-        if method == "DOM.resolveNode" and params["backendNodeId"] in self.gone:
->           raise cli.CDPError("DOM.resolveNode: No node with given id found")
-E           abx.cdp.CDPError: DOM.resolveNode: No node with given id found
-
-tests/test_type.py:341: CDPError
-
-During handling of the above exception, another exception occurred:
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1083156a0>
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2267/test_date_field_rebuilt_while_0')
-
-    def test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part(monkeypatch, tmp_path):
-        """#313 (#283 review R3): the pacer can hold an act for seconds before its first input. A page that rebuilds the
-        field's parts in that wait leaves the agent's ref good, so `type` still presses the first part and types."""
-        cdp = RebuiltPartsCDP("date", DATE_PARTS)
-    
-        async def act(self, kind, fn, domain=None):  # the pacer's wait, then the act
-            cdp.rebuild()
-            await fn()
-    
-        async def no_sleep(_):
-            pass
-    
-        monkeypatch.setattr(cli.Run, "act", act)
-        monkeypatch.setattr(page.asyncio, "sleep", no_sleep)
-        run = cli.Run(cli.parser().parse_args(["type", "e7", "01/15/2028", "--clear"]), {"ABX_HOME": str(tmp_path)})
-        run.tab, run.state = PageTab(cdp, "T", "S", mouse=(500.0, 600.0)), {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
->       asyncio.run(run.cmd_type())
-
-tests/test_type.py:361: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:665: in cmd_type
-    await self.act("act", go)
-tests/test_type.py:352: in act
-    await fn()
-abx/cli.py:653: in go
-    await self.on_ref(el.click_node(node, text=False))  # keys need a focusable element, not its text
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <abx.cli.Run object at 0x1087b1ae0>
-aw = <coroutine object Tab.click_node at 0x107fb7a40>
-
-    async def on_ref(self, aw):
-        """Await `aw`, which acts on a snapshot ref; a node or frame that is gone, or a node that can't be clicked,
+[… 71 lines cut …]
         becomes the agent's error."""
         try:
             return await aw

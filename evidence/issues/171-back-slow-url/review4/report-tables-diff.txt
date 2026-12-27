@@ -1,0 +1,21 @@
+$ python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/171-back-slow-url, compared (blank lines dropped) with the part of REPORT.md from "## Checks" on, at HEAD 4eedb7e3
+1d0
+< ## Checks
+279a279,290
+> ### rvf1-verifier-loop6 — verifier round 6
+> gate: `{"gate": "pass", "stage": "issue-171-verify", "round": 6, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and the issue's Done-when proof at this head", "main-vs-branch regression run", "focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+> | check | result | evidence file |
+> |---|---|---|
+> | full unit suite (cd abx && uv run pytest -q -n 12) at HEAD cb71db55: 1219 passed, exit 0 | pass | `rvf1-verifier-loop6/pytest.txt` |
+> | tests-untouched diff for the review fix wave: git diff --stat 9b603574..HEAD outside evidence/ is empty, so abx/tests and stealth-check/t_abx.py are untouched and need no ruling; the last code/doc commit is still 21ecdf14 | pass | `rvf1-verifier-loop6/fix-wave-diff.txt` |
+> | integration t_abx.py and the issue's Done-when proof at this head | not-exercised | The fix wave changed only evidence/ (fix-wave-diff.txt), so the kickoff's docs-or-evidence exception applies. The last run, at 3c30275e with the same abx code 21ecdf14, is ../r5-verifier/integration.txt: SUMMARY 306 PASS, 0 FAIL, both #171 checks PASS (report-quotes-spotcheck.txt quotes the lines). |
+> | main-vs-branch regression run | not-exercised | No code changed since the r5 verifier's run at 3c30275e (fix-wave-diff.txt); that run is ../r5-verifier/regress/runs-compared.txt. |
+> | focus/frontmost checks of t_abx.py | not-exercised | No integration run this round; the last run's screen was locked (../r5-verifier/screen-state.txt: com.apple.loginwindow). |
+> Nits:
+> - **V8-1** RV5-1 is fixed. REPORT.md now names abx code 21ecdf14 (line 12), the last code commit. Lines 17-18 describe the 'back: still on its way to <url>; ...' line. The status line (3) says the review round ran and this verifier round has not. Lines 91-92 say the PR closes #236 and #235 was closed by PR #333; 'Filed in loop 4' and 326d8077 appear 0 times. The prose cites rf4-coder/ 3 times, r4-verifier-loop6/ 4 times and r5-verifier/ 11 times. The tables below '## Checks' match report.py's output at this head line for line (only a leading blank line differs). Every quoted line in Proof matches its raw file: integration.txt lines 242-243 and SUMMARY 306 PASS, 0 FAIL; runs-compared.txt rows F/D/R run 1, F run 1 branch-only line, row M 1.11 s vs 10.26 s and its still-on-its-way line, A 2.87-3.06 s vs 2.87-2.88 s, the largest other gap +0.26 s (row G run 2), 1 'back:' line in 28 runs; lands transcript line 38; twice jsonl (branch ends on P1, main prints the page left twice); spa-guard RESULT replace 1.15-1.16 / 1.14-1.17 / 10.24-10.36 s; unit 1219 in both pytest files. — report-recheck.txt, report-quotes-spotcheck.txt, report-numbers-check.txt
+> - **V8-2** The status line says the report waits for this verifier round; the next writer (gatekeeper) has to update it and regenerate the tables so this round's section appears. Also, this round writes to rvf1-verifier-loop6/ because rvf1-verifier/ holds an earlier loop's round, as the other -loop6 folders do. — report-recheck.txt
+diff exit=1
+
+$ sed -n 3,4p REPORT.md
+**Status: waiting for the verifier round on the loop 6 review fix wave** (`rvf1-coder-loop6/`). Loop 6 ran a coder
+round (`c2-coder-loop6/`), a verifier round (`r4-verifier-loop6/`), a fix wave (`rf4-coder/`), a second verifier round

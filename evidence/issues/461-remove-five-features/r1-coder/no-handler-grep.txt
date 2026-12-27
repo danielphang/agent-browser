@@ -1,0 +1,41 @@
+$ rg -n "cmd_forward|cmd_tabs|step_history|history_entry|has_value|SORTS|HEADERS|sorts|aria-sort|--url|--value|\"forward\"|\"tabs\"|location\(0\)" abx/abx/
+exit=1 (1: no match)
+
+$ the same pattern on main (8cd9cdc3), for comparison
+cli.py:18:from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS, HEADERS,
+cli.py:20:                   NotClickable, Tab, TabClosed, _url, format_snapshot, has_value, iframe_line, in_state, modal_ids,
+cli.py:136:    sub.add_parser("tabs", help="the agent's tabs: this one, the tabs that opened it, and the tabs those opened")
+cli.py:168:    sub.add_parser("forward", help="go forward one page (undo a back)", parents=[act])
+cli.py:174:    until.add_argument("--url", metavar="TEXT", help="until the tab's url contains TEXT")
+cli.py:176:    until.add_argument("--value", metavar="TEXT", help="until the --ref node's value contains TEXT")
+cli.py:177:    s.add_argument("--ref", type=ref_arg, help="the snapshot ref --state or --value waits on (e12; f2e5 in an iframe)")
+cli.py:648:        sorts = await self.tab.sorts() if roles & HEADERS else {}
+cli.py:651:                                         find=self.args.find, on_screen=shown, frames=trees, sorts=sorts, rows=rows))
+cli.py:673:    async def cmd_tabs(self):
+cli.py:694:        #348), or until the tab's url as `url=` prints it has the string (`--url`: a history.pushState counts). Text
+cli.py:703:        `--ref` with `--state` or `--value` (#349): until the ref's AX node is in the state (`page.in_state`) or its
+cli.py:704:        value has the string (`page.has_value`), as `snapshot` reads them. The ref is checked as an act checks it,
+cli.py:728:                found = node is not None and (in_state(node, state) if state else has_value(node, value))
+cli.py:730:                current = (await self.tab.location(0))[0]
+cli.py:963:        await self.step_history(-1)
+cli.py:965:    async def cmd_forward(self):
+cli.py:966:        await self.step_history(1)
+cli.py:968:    async def step_history(self, step):
+cli.py:974:        if not (entry := await self.history_entry(step)):
+cli.py:980:            if not (now := await self.history_entry(step)):
+cli.py:988:    async def history_entry(self, step):
+cli.py:1047:        p.error("wait: --ref goes with --state or --value, and each of those with --ref")
+page.py:82:# Called with an attribute's name (`aria-sort`, #353; `aria-rowcount`, #354): the deepest node in one document that
+page.py:416:HEADERS = {"columnheader", "rowheader"}
+page.py:417:SORTS = ("ascending", "descending", "other")  # the aria-sort values that print, as `sorted <value>` (#353)
+page.py:452:def has_value(node, text):
+page.py:582:                    sorts=None, rows=None):
+page.py:589:    `sorts` = {backend id: aria-sort} of the page's elements (`Tab.sorts`). A column or row header of the page whose
+page.py:590:    value is one of SORTS adds `sorted <value>` to the states of its own line, or, when it is not listed, of the first
+page.py:594:    frames, sorts, rows = frames or {}, sorts or {}, rows or {}
+page.py:617:        sorted_header = key == 0 and role in HEADERS and sorts.get(node.get("backendDOMNodeId")) in SORTS
+page.py:619:            sort = f'sorted {sorts[node["backendDOMNodeId"]]}'
+page.py:818:    async def sorts(self):
+page.py:819:        """{backend id: aria-sort} of the elements in this document that set aria-sort, for `format_snapshot` (#353).
+page.py:821:        top = await self._holder("aria-sort")
+page.py:822:        return {n["backendNodeId"]: value for n, value in _attrs(top, "aria-sort")} if top else {}

@@ -1,0 +1,10 @@
+$ python3 -I evidence/issues/72-probe-key-location/c2-coder/name_counts.py stealth-check/t_abx.py evidence/issues/72-probe-key-location/r4-verifier/integration-run/results.json   (HEAD 48268999)
+ALL_CHECKS: 307 names; C13 at [306], reported 1x
+C13 rows: [('PASS', "Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=1646")]
+names reported != once: [(70, 'snapshot: off-screen aria-modal drawer stays in the page; the open mod', 2)]
+FAIL lines: []
+status counts: {'PASS': 304, 'NOT-EXERCISED': 20, 'INFO': 1557}
+exit 0
+
+$ grep -n '(C13)' evidence/issues/72-probe-key-location/r4-verifier/integration.txt
+286:PASS probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13) — modifier (type, key, location) seen=[('d', 'Alt', 1), ('d', 'Control', 1), ('d', 'Meta', 1), ('d', 'Shift', 1), ('u', 'Alt', 1), ('u', 'Control', 1), ('u', 'Meta', 1), ('u', 'Shift', 1)] bad=[] key events checked=1646  [C13]

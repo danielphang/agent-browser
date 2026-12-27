@@ -1,0 +1,22 @@
+[excerpt: 20 of 1633 lines; full file: issues/228-chip-type-drop/r1-verifier/hunt-main.transcript.txt in the raw evidence folder, or that name plus .61981d7dc315 (see slim.py); sha256 61981d7dc315600c34f45d23649d3c15d1d29959ea84a123ab129f39d2de6627]
+$ abx open http://127.0.0.1:8795/hunt.html?f=chip&run=1
+[exit 0] [4.04s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/hunt.html?f=chip&run=1 title=Hunt
+[… 1613 lines cut …]
+--- stdout
+ok
+url=http://127.0.0.1:8795/hunt.html?f=frame&run=3 title=Hunt
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.14s]
+--- stdout
+ok
+Hunt page
+DUMP{"f":"frame","text":"Hi there, see you soon yo","sel":"#text(\"Hi there, see you soon yo\")@25 in body","active":"body","ev":[[1917.8,"mousedown",241,13,"body",true,"none"],[2053.1,"mouseup",241,13,"body",true,"#text(\"Hi there, see you soon\\n\")@22 in body"],[2054.4,"after-mouseup","#text(\"Hi there, see you soon\\n\")@22 in body"],[2061.3,"keydown","Meta",true,true,"#text(\"Hi there, see you soon\\n\")@22 in body"],[2120.5,"keydown","ArrowDown",true,true,"#text(\"Hi there, see you soon\\n\")@22 in body"],[2346.8,"keydown"," ",false,true,"#text(\"Hi there, see you soon\\n\")@22 in body"],[2347,"beforeinput","insertText"," ","#text(\"Hi there, see you soon\\n\")@22 in body"],[2347.8,"input","insertText"," ","#text(\"Hi there, see you soon \")@23 in body"],[2545.6,"keydown","y",false,true,"#text(\"Hi there, see you soon \")@23 in body"],[2545.7,"beforeinput","insertText","y","#text(\"Hi there, see you soon \")@23 in body"],[2547.1,"input","insertText","y","#text(\"Hi there, see you soon y\")@24 in body"],[2789.5,"keydown","o",false,true,"#text(\"Hi there, see you soon y\")@24 in body"],[2789.6,"beforeinput","insertText","o","#text(\"Hi there, see you soon y\")@24 in body"],[2790.7,"input","insertText","o","#text(\"Hi there, see you soon yo\")@25 in body"]]}PMUD
+- iframe "Frame editor" -> http://127.0.0.1:8795/frameed.html
+Hi there, see you soon yo
+--- stderr
+

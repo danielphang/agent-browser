@@ -1,0 +1,26 @@
+# git log --first-parent --no-merges 65035faa..HEAD -- abx/tests stealth-check/t_abx.py
+2392cfa4 fix(stealth-check): t_abx.py --only '' exits 2 instead of starting the full run (#456 V456-1)
+a3f6ccc8 test(stealth-check): t_abx.py --only '' is refused before the run starts (#456 V456-1)
+2bf56117 feat(stealth-check): t_abx.py --only, cleanup on SIGTERM, all ten web ports checked first (#456)
+# merges in 65035faa..HEAD:
+# removed lines under abx/tests since 65035faa:
+0
+# removed/changed lines in t_abx.py since 65035faa:
+22
+# t_abx.py removed lines since the r1 ruling's commit 8fbe7299 (fix wave):
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 8a589a62..e7081183 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -336,7 +336,7 @@ def png_size(path):
+ # ================================================================================================================
+ def main():
+     signal.signal(signal.SIGTERM, lambda *_: sys.exit(128 + signal.SIGTERM))
+-    only = args.only.split(",") if args.only else []
++    only = args.only.split(",") if args.only is not None else []
+     unknown = [n for n in only if not (n.startswith("check_") and callable(globals().get(n)))]
+     if unknown:
+         print(f"SETUP ERROR: --only: not a check function in t_abx.py: {', '.join(unknown)}", flush=True)
+# precise counts (lines starting '-' minus '--- ' headers), 65035faa..HEAD:
+t_abx.py removed/changed: 23 (the r1 ruling in DECISIONS.md lists 23)
+abx/tests removed/changed: 0

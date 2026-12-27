@@ -1,0 +1,37 @@
+# at HEAD 61ca69ea
+$ python3 -I evidence/issues/279-type-unknown-unicode/c2-coder/naive_merge.py <worktree> <scratchpad>
+real merge: len(ALL_CHECKS)=306 index of #279 name=305 ALL_CHECKS[186]='challenge: a paced [::1] page titled `mysql - Access denied for user .'
+naive merge: len(ALL_CHECKS)=306 index of #279 name=186 ALL_CHECKS[186]="type: emoji and symbols newer than Python's Unicode tables land as tru"
+
+$ (real merge) uv run --project <worktree>/abx pytest -q -p no:cacheprovider --rootdir <worktree> <worktree>/abx/tests/test_it_check_ids.py <worktree>/abx/tests/test_it_check_sites.py
+..                                                                       [100%]
+2 passed in 0.13s
+exit=0
+
+$ (naive merge) uv run --project <worktree>/abx pytest -q -p no:cacheprovider --rootdir <scratchpad>/naive <scratchpad>/naive/abx/tests/test_it_check_ids.py <scratchpad>/naive/abx/tests/test_it_check_sites.py
+.F                                                                       [100%]
+=================================== FAILURES ===================================
+____________ test_no_check_name_has_two_call_sites_by_index_or_text ____________
+
+    def test_no_check_name_has_two_call_sites_by_index_or_text():
+        tree = ast.parse(HARNESS.read_text())
+        names = next(ast.literal_eval(n.value) for n in tree.body
+                     if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", None) == "ALL_CHECKS")
+        by_index = [names[n.slice.value] for n in ast.walk(tree) if isinstance(n, ast.Subscript)
+                    and getattr(n.value, "id", None) == "ALL_CHECKS" and isinstance(n.slice, ast.Constant)]
+        by_text = [n.args[0].value for n in ast.walk(tree) if isinstance(n, ast.Call)
+                   and getattr(n.func, "id", None) == "check" and n.args and isinstance(n.args[0], ast.Constant)
+                   and n.args[0].value in names]
+>       assert {name: k for name, k in Counter(by_index + by_text).items() if k > 1} == {}
+E       assert {'type: emoji...ey (#279)': 2} == {}
+E         
+E         Left contains 1 more item:
+E         {"type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)": 2}
+E         Use -v to get more diff
+
+<scratchpad>/naive/abx/tests/test_it_check_sites.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../..<scratchpad>/naive/abx/tests/test_it_check_sites.py::test_no_check_name_has_two_call_sites_by_index_or_text
+1 failed, 1 passed in 0.13s
+exit=1
+exit=0

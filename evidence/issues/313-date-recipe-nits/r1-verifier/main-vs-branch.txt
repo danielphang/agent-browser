@@ -1,51 +1,13 @@
+[excerpt: 22 of 63 lines; full file: issues/313-date-recipe-nits/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .fa0f6c5ca764 (see slim.py); sha256 fa0f6c5ca764570b80e3449cb52abe930cb0c201b9edc10062ffe7786bb7c1d0]
 # main-vs-branch: origin/main e1c1234988cff4d3d12bd72f7d43fba23f73620a code (git archive) + branch HEAD f7396cb6ae7de09417cbc56c8dee4b19dfb1d5a2 tests/test_type.py and tests/test_allowlist.py
 $ diff <(git show origin/main:abx/abx/cli.py) /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/313-main/abx/abx/cli.py  (main code untouched)
 [exit 0]
 $ cd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/313-main/abx && uv run pytest -q tests/test_type.py tests/test_allowlist.py
 
-tests/test_type.py:361: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:665: in cmd_type
-    await self.act("act", go)
-tests/test_type.py:352: in act
-    await fn()
-abx/cli.py:653: in go
-    await self.on_ref(el.click_node(node, text=False))  # keys need a focusable element, not its text
-    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-
-self = <abx.cli.Run object at 0x1094a5f20>
-aw = <coroutine object Tab.click_node at 0x1093a1c40>
-
-    async def on_ref(self, aw):
-        """Await `aw`, which acts on a snapshot ref; a node or frame that is gone, or a node that can't be clicked,
-        becomes the agent's error."""
-        try:
-            return await aw
-        except NotClickable as e:
-            raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
-        except CDPError as e:  # node gone, or its frame (no frame / no target with that id)
-            if re.search(r"resolveNode|createIsolatedWorld|attachToTarget", str(e)):
->               raise Fail("stale ref, run snapshot")
-E               abx.cli.Fail: stale ref, run snapshot
-
-abx/cli.py:505: Fail
-=========================== short test summary info ============================
+[… 37 lines cut …]
 FAILED tests/test_type.py::test_date_field_rebuilt_while_the_act_waits_its_turn_is_still_pressed_in_its_first_part
 1 failed, 37 passed in 0.30s
-[exit 1]
-
-# same two files on the branch
-$ cd /Users/dphang/dev/agent-browser-wt/issue-313/abx && uv run pytest -q tests/test_type.py tests/test_allowlist.py
+[… 4 lines cut …]
 ......................................                                   [100%]
 38 passed in 0.21s
 [exit 0]

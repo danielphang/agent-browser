@@ -1,0 +1,22 @@
+[excerpt: 20 of 454 lines; full file: issues/351-forward/r1-verifier/proof-main.txt in the raw evidence folder, or that name plus .418d2a2f7409 (see slim.py); sha256 418d2a2f7409c669e66ef63346a1be936c9d5de150ae33354897da13ba84d50a]
+main SHA=102a57a0603bfd2930422aa472a82a2ce492f048 abx=<scratchpad>/main-abx/abx (git archive origin/main abx) fixtures from the branch's stealth-check/www; ports cdp 9343 web 8795 loadavg={ 5.34 4.48 5.09 } start=2026-12-21 22:44:09
+$ python3 evidence/issues/351-forward/r1-verifier/proof.py <scratchpad>/main-abx/abx main 9343 8795 <scratchpad>/proof-main
+
+===== main run 0 (fresh profile run0/profile) =====
+$ abx open http://127.0.0.1:8795/hist-a.html?tag=main0
+[… 434 lines cut …]
+- button "Arm" (focused) [e122]
+
+$ abx forward --dialog accept
+[exit 2] [0.06s]
+usage: abx [-h] [--profile NAME]
+           {snapshot,text,screenshot,tabs,open,click,hover,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'forward' (choose from snapshot, text, screenshot, tabs, open, click, hover, type, select, press, scroll, upload, back, wait)
+
+
+SUMMARY main
+{"run": 0, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main0 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: navigate (restored from the back/forward cache)"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main0 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run0/home/runs/2026-12-21/224425-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"run": 1, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main1 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: navigate (restored from the back/forward cache)"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main1 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run1/home/runs/2026-12-21/224441-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"run": 2, "back": ["url=http://127.0.0.1:8795/hist-b.html?tag=main2 title=History B"], "forward": [2, ""], "forward_GETs": [], "nav": ["navigation type: back_forward"], "forward_at_newest": [2, []], "newest_GETs": [], "text_after_newest": ["History B"], "back_x3": [[0, "url=http://127.0.0.1:8795/hist-a.html?tag=main2 title=History A"], [0, "url=about:blank title="], [1, "screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/proof-main/run2/home/runs/2026-12-21/224456-back.png"]], "forward_x2": [[2, ""], [2, ""]], "nav_after_forward_x2": []}
+{"same_doc_back": [0, "url=http://127.0.0.1:8795/hist-b.html?tag=main2sd title=History B"], "same_doc_forward": [2, ""], "guard_back": [0, "url=http://127.0.0.1:8795/leaveguard.html title=Leave guard"], "guard_forward": [2, []], "guard_after": ["http://127.0.0.1:8795/leaveguard.html \u00b7 Leave guard"], "guard_accept": [2, ""]}
+exit=0 end=2026-12-21 22:45:09

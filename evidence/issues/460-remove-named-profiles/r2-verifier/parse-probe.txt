@@ -1,0 +1,42 @@
+[main] $ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-6ce90c93/abx/.venv/bin/python r2-verifier/parse_probe.py
+''                                                                                                             -> /Users/dphang/Library/Application Support/Google/Chrome
+'ssh -N -L 9343:127.0.0.1:9222 build-box'                                                                      -> /Users/dphang/Library/Application Support/Google/Chrome
+'socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222'                                                      -> /Users/dphang/Library/Application Support/Google/Chrome
+'/opt/homebrew/bin/python3 repro.py /tmp/s main branch www'                                                    -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'                                                 -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'                    -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome -psn_0_12345'                                    -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/tmp/a b --remote-debugging-port=9222' -> /tmp/a b
+'/Users/u/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'            -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary --remote-debugging-port=9222'      -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome https://example.test/'                           -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Volumes/Apps - Work/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'             -> /Users/dphang/Library/Application Support/Google/Chrome
+exit=0
+
+[main] $ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-6ce90c93/abx/.venv/bin/python r2-verifier/tunnel_unit.py
+chrome.user_data_dir(9343) -> /Users/dphang/Library/Application Support/Google/Chrome
+{'ABX_PORT': '9343'}: lines=[]
+{'ABX_PORT': '9343', 'ABX_PROFILE': '~/.agent-chrome'}: lines=['warning: the Chrome on port 9343 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /Users/dphang/.agent-chrome; commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json']
+exit=0
+
+[branch] $ /Users/dphang/dev/agent-browser-wt/issue-460/abx/.venv/bin/python r2-verifier/parse_probe.py
+''                                                                                                             -> None
+'ssh -N -L 9343:127.0.0.1:9222 build-box'                                                                      -> None
+'socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222'                                                      -> None
+'/opt/homebrew/bin/python3 repro.py /tmp/s main branch www'                                                    -> None
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'                                                 -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'                    -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome -psn_0_12345'                                    -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/tmp/a b --remote-debugging-port=9222' -> /tmp/a b
+'/Users/u/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'            -> /Users/dphang/Library/Application Support/Google/Chrome
+'/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary --remote-debugging-port=9222'      -> None
+'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome https://example.test/'                           -> None
+'/Volumes/Apps - Work/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9222'             -> None
+exit=0
+
+[branch] $ /Users/dphang/dev/agent-browser-wt/issue-460/abx/.venv/bin/python r2-verifier/tunnel_unit.py
+chrome.user_data_dir(9343) -> None
+{'ABX_PORT': '9343'}: lines=[]
+{'ABX_PORT': '9343', 'ABX_PROFILE': '~/.agent-chrome'}: lines=[]
+exit=0
+

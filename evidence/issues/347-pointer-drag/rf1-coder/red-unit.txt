@@ -1,0 +1,18 @@
+# HEAD eef485cf3306af8dd1c385cd78fd0971380978cd + uncommitted test additions (abx/tests/test_drag.py), before the fix
+$ cd abx && uv run pytest -q
+    def test_drag_to_a_target_its_scroll_box_hides_is_refused_and_presses_nothing(monkeypatch, tmp_path):
+        fake = DropChrome(clips=[[50.0, 100.0, 600.0, 80.0, True]])  # ends at y 180, above the target
+        err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
+>       assert str(err) == f"drag: the drop target e{TARGET} is not clickable (off-screen); nothing was pressed"
+E       AssertionError: assert 'None' == 'drag: the dr...g was pressed'
+E         
+E         - drag: the drop target e9 is not clickable (off-screen); nothing was pressed
+E         + None
+
+tests/test_drag.py:279: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_drag.py::test_drag_to_a_target_under_a_banner_is_refused_and_presses_nothing
+FAILED tests/test_drag.py::test_drag_to_a_target_its_scroll_box_half_hides_releases_on_the_half_that_shows
+FAILED tests/test_drag.py::test_drag_to_a_target_its_scroll_box_hides_is_refused_and_presses_nothing
+3 failed, 1187 passed in 261.46s (0:04:21)
+exit=1

@@ -1,0 +1,18 @@
+$ ABX_IT_CDP_PORT=9341 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=<scratch>/abx-it-149 uv run --project abx python /Users/dphang/dev/agent-browser-wt/issue-149/evidence/issues/149-wait-popup-flake/r1-coder/exp/exp149.py . 6000 8000 3 
+allow popups: False | front: (633, 'com.apple.loginwindow')
+launch open: 0 ok
+run 0: FAIL click 0 2.5s new tab=False; wait 0 7.2s new tab=False; next snapshot new tab=False; load={ 6.61 18.66 16.09 }
+    {'at': 'click', 'vis': 'visible', 'act': True}
+    {'at': 'popup', 'due': 6000, 'el': 6667, 'act': False, 'opened': False, 'vis': 'hidden'}
+    {'at': 'text', 'due': 8000, 'el': 8720, 'vis': 'hidden'}
+run 1: FAIL click 0 2.1s new tab=False; wait 0 7.2s new tab=False; next snapshot new tab=False; load={ 6.12 18.16 15.94 }
+    {'at': 'click', 'vis': 'visible', 'act': True}
+    {'at': 'popup', 'due': 6000, 'el': 6692, 'act': False, 'opened': False, 'vis': 'hidden'}
+    {'at': 'text', 'due': 8000, 'el': 8796, 'vis': 'hidden'}
+run 2: FAIL click 0 2.2s new tab=False; wait 0 7.0s new tab=False; next snapshot new tab=False; load={ 15.17 19.56 16.48 }
+    {'at': 'click', 'vis': 'visible', 'act': True}
+    {'at': 'popup', 'due': 6000, 'el': 6747, 'act': False, 'opened': False, 'vis': 'hidden'}
+    {'at': 'text', 'due': 8000, 'el': 8593, 'vis': 'hidden'}
+RESULT: 0/3 passed (popup 6000 ms, text 8000 ms, allow popups False)
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-it-149/run-20261225-163105
+exit 0

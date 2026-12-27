@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/348-wait-gone-url/r1-review/review-greps.txt in the raw evidence folder, or that name plus .f9d0dec62ad7 (see slim.py); sha256 f9d0dec62ad786cdf89459d5a6d2f6740bfdcac4a7013e51bf81cf90febdd0e0]
+$ sed -n 160,166p abx/abx/cli.py
+    s = sub.add_parser("wait", help="wait until the page text contains a string, or no longer does, or the url does",
+                       argument_default=argparse.SUPPRESS)
+    until = s.add_mutually_exclusive_group(required=True)
+    until.add_argument("--text", help="until the page or a frame shows TEXT")
+[… 102 lines cut …]
+2615488a tests for #348: wait --gone and listed frames
+7b87118a tests for #348: wait --gone and --url
+
+$ git diff --stat 7b87118a..HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_frames.py        | 24 ++++++++++++++++++++++++
+ abx/tests/test_wait_gone_url.py | 13 +++++++++++++
+ stealth-check/t_abx.py          |  6 ++++--
+ 3 files changed, 41 insertions(+), 2 deletions(-)
+
+$ git log -p --first-parent --no-merges 7b87118a..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"
+-    "URL, no earlier than the page's logged pushState and within 2.5 s of its logged click, 3 of 3 fresh loads (#348)",
+-                               and None not in r["url"][2:4] and r["url"][2] <= 2500 and r["url"][3] >= 0
+
+$ ls evidence/issues/348-wait-gone-url/REPORT.md
+ls: evidence/issues/348-wait-gone-url/REPORT.md: No such file or directory

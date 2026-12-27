@@ -1,0 +1,35 @@
+$ git log --merges --oneline origin/main..HEAD
+(no merge commits above means none)
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+commit caf4b711e0e0629dd3e048980fd3618b19af70d7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:36:30 2026 -0800
+
+    test(shop): type the maximum price with --clear so a spin-button step cannot prefix it (#359)
+    
+    abx's type click can land on the Maximum price field's spin-up arrow, which
+    steps the empty number field to 1 before the keys; type then appends 150
+    and prints ok, leaving 1150 (finding V1, abx defect #412). --clear selects
+    all and deletes after the click, so check 258 reads the value it typed.
+    abx code stays out of this issue's scope; #412 tracks the abx fix.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index b7af6b6f..a1909764 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -2042,7 +2042,7 @@ def check_shop():
+         s3 = abx("snapshot")
+         ten = abx("click", ref(s3.out, "checkbox", "10") or "e0")
+         s4 = abx("snapshot")
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")
++        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+         go = abx("click", ref(s4.out, "button", "Go") or "e0")
+         s5 = abx("snapshot")
+         sort = abx("select", ref(s5.out, "combobox", "Sort by") or "e0", "Price: low to high")
+$ git diff --numstat cab03eb7 HEAD -- abx/tests stealth-check/t_abx.py
+1	1	stealth-check/t_abx.py
+$ git diff --stat origin/main HEAD -- abx stealth-check/server.py
+(empty: no file under abx/ and not server.py differs from origin/main)

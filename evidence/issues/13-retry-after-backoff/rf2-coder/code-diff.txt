@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/13-retry-after-backoff/rf2-coder/code-diff.txt in the raw evidence folder, or that name plus .373a8537be41 (see slim.py); sha256 373a8537be41121d2942fb0f8a6d56d5b2bed2b7efcbe2e70c4a03c12b81758a]
 $ git diff -- abx/abx
 diff --git a/abx/abx/cli.py b/abx/abx/cli.py
 index a79e3cc..e146466 100644
 --- a/abx/abx/cli.py
 +++ b/abx/abx/cli.py
-@@ -196,7 +196,8 @@ class Run:
-             raise Fail("challenge", 3)
- 
-     async def check_status(self, doc_before):
--        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain (pace.Pacer.response),
-+        """If the act loaded a new document, log its HTTP status; on 429/503 hold its domain and the act's (a redirect
-+        may sit between them; pace.Pacer.response),
-         print any other error status, or that the load failed with no response (Tab.location shows the URL tried)."""
-         doc, status = await self.tab.read(DOC_JS, [doc_before, 0])
-         if doc == doc_before:
-@@ -206,7 +207,7 @@ class Run:
-         self.status, domain = status, pace.domain_of(url) or self.domain
-         if not status and (err := await self.tab.read(LOAD_ERROR_JS, "")):
-             self.lines.append(f"load failed: {err}")
--        elif wait := self.pacer.response(domain, status):
-+        elif wait := self.pacer.response(self.domain, status, domain):
-             self.lines.append(f"backoff: HTTP {status} from {domain}; the next act there waits {wait:.0f}s")
-         elif status >= 400:
-             self.lines.append(f"HTTP {status}")
-diff --git a/abx/abx/pace.py b/abx/abx/pace.py
-index 7773749..86e2d6d 100644
---- a/abx/abx/pace.py
-+++ b/abx/abx/pace.py
-@@ -75,19 +75,24 @@ class Pacer:
-                 st["next"][d] = self.clock() + gap
-         return gap
- 
--    def response(self, domain, status):
--        """A new document on `domain` came with HTTP `status`. 429/503: hold the domain (never shortening a later
--        slot) and return the wait; anything else ends the domain's backoff streak and returns 0."""
--        if pace_skipped(domain, self.env):
-+    def response(self, domain, status, landed_domain=None):
-+        """A new document came with HTTP `status` after an act paced on `domain` that landed on `landed_domain` (they
-+        differ after a redirect). 429/503: hold both (never shortening a later slot) and return the longest wait;
-+        anything else ends their backoff streaks and returns 0."""
-+        domains = [d for d in dict.fromkeys((domain, landed_domain)) if d and not pace_skipped(d, self.env)]
-+        if not domains:
-             return 0
-+        wait = 0
-         with self._state() as st:
-             streak = st.setdefault("backoff", {})
--            if status not in BACKOFF_STATUS:
--                streak.pop(domain, None)
+[… 43 lines cut …]
 -                return 0
 -            streak[domain] = n = streak.get(domain, 0) + 1
 -            wait = min(BACKOFF_S * 2 ** (n - 1), BACKOFF_MAX_S) * self.rng.uniform(1.0, 1.2)

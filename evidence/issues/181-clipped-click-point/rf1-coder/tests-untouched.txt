@@ -1,107 +1,10 @@
+[excerpt: 20 of 119 lines; full file: issues/181-clipped-click-point/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .2a9a3e31d2dd (see slim.py); sha256 2a9a3e31d2dd6f6be2b4c032b21714146655bab8f28239fd7e5f1df63acfb24a]
 $ git log -p --first-parent --no-merges c47b8ba..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave, per commit (HEAD b082604)
 commit d886380ff49d9ac2d457e950ebed466c4cccd2f3
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Mon Dec 7 07:54:42 2026 -0800
 
-    test(clipped): a scroller or frame inside a box that clips is still wheeled; overflow-x:clip cuts only x (#181)
-    
-    r1 verifier F1-F3: unit case for a link below a scroller's fold inside an
-    overflow:hidden shell, and t_abx.py checks 142-144 on clipped.html for the
-    shell, an iframe in an overflow:hidden card, and an absolute dropdown below an
-    overflow-x:clip header. Red at c47b8ba: refused 'scrolled out of its container'.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_clipped_click.py b/abx/tests/test_clipped_click.py
-index 90694fe..fcb3ae1 100644
---- a/abx/tests/test_clipped_click.py
-+++ b/abx/tests/test_clipped_click.py
-@@ -137,3 +137,27 @@ def test_element_under_the_panes_sticky_header_is_wheeled_over_the_pane_not_its_
-     click(fake)
-     [(px, py)] = fake.presses
-     assert fake.inner < 200 and "mouseWheel" in fake.mouse and fake.hit(px, py) == 5
-+
-+
-+class FakeShell(FakePane):
-+    """FakePane inside an app shell at viewport x 0..`width`, y 260..600 that clips (overflow:hidden) and does not
-+    scroll: the pane's list scrolls inside it."""
-+
-+    def __init__(self, top, inner, width):
-+        self.width = width
-+        super().__init__(top, inner)
-+
-+    def place(self):
-+        super().place()
-+        self.clips.append([0, 260, self.width, 340, False])
-+
-+
-+@pytest.mark.parametrize("width", [300, 120], ids=["shell-as-wide-as-the-pane", "shell-cuts-the-panes-right-side"])
-+def test_element_below_a_scroller_inside_a_box_that_clips_is_wheeled_in_and_pressed_where_it_shows(width):
-+    """The shell bounds where the pane shows its list, not where the list can scroll to: the element 100 px below the
-+    pane's bottom edge is wheeled in, not refused. The shell's width still cuts where it is pressed."""
-+    for seed in range(5):
-+        fake = FakeShell(top=400, inner=0, width=width)
-+        click(fake, seed)
-+        [(px, py)] = fake.presses
-+        assert fake.inner > 0 and fake.hit(px, py) == 5, f"seed {seed}: pressed ({px:.1f}, {py:.1f})"
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index a489b07..a8090e4 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -445,6 +445,12 @@ ALL_CHECKS = [
-     "clipped: buttons an overflow:hidden box does not cut (absolute with its containing block outside it, fixed) are "
-     "clicked; 6 clicks on an absolute link two thirds outside its own positioned overflow:hidden box land on it (#181)",
-     "clipped: a link in an inline span with overflow:hidden, which cuts nothing on an inline box, is clicked (#181)",
-+    "clipped: 6 clicks on a link in an absolute dropdown below a header with overflow-x:clip (its overflow-y stays "
-+    "visible) all land on it (#181)",
-+    "clipped: a link below the fold of a scrolling list inside an overflow:hidden app shell is wheeled into view and "
-+    "clicked, from 3 fresh loads (#181)",
-+    "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
-+    "from 3 fresh loads (#181)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- 
-@@ -813,6 +819,33 @@ def check_clipped():
-     check(ALL_CHECKS[141], r.code == 0 and len(downs(pl, "inlink")) == 1,
-           f"exit={r.code} line1={r.line1!r} landed={len(downs(pl, 'inlink'))}", "#181")
- 
-+    dd = tries("link", "Dropdown item")
-+    pl = probe()
-+    check(ALL_CHECKS[142], all(r.code == 0 for r in dd) and len(downs(pl, "ddlink")) == 6,
-+          f"exits={[r.code for r in dd]} refusals={sorted({r.line1 for r in dd if r.code})} "
-+          f"landed={len(downs(pl, 'ddlink'))} press y={[c['y'] for c in downs(pl, 'ddlink')]}", "#181")
-+
-+    deep, fdeep, said, wheels = [], [], [], []
-+    for _ in range(3):  # a fresh load each time: the shell's list and the card's frame start scrolled to the top
-+        o = abx("open", BASE + "/clipped.html?tag=clipdeep")
-+        for _ in range(10):  # the iframe loads after the page
-+            s = abx("snapshot")
-+            if o.code or s.code or fref(s.out, "button", "Frame deep"):
-+                break
-+            time.sleep(0.5)
-+        deep.append(abx("click", ref(s.out, "link", "Deep row link") or "e0"))
-+        fdeep.append(abx("click", fref(s.out, "button", "Frame deep") or "e0"))
-+        said.append(re.search(r"Frame deep clicked trusted=(\w+) wheels=(\d+)", abx("text").out))
-+        time.sleep(1.2)
-+        wheels.append((page_line("clipped.html", "clipdeep") or {"x": {}})["x"].get("wheels") or 0)
-+    landed = [r for r in deep if r.code == 0 and any(c["el"] == c["clicked"] == "deep" for c in clicks_in(r))]
-+    check(ALL_CHECKS[143], len(landed) == 3 and all(wheels),
-+          f"exits={[r.code for r in deep]} refusals={sorted({r.line1 for r in deep if r.code})} "
-+          f"landed={len(landed)} wheels per load={wheels}", "#181")
-+    check(ALL_CHECKS[144], all(r.code == 0 for r in fdeep) and all(m and m[1] == "true" and int(m[2]) for m in said),
-+          f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
-+          f"frame text={[m and m[0] for m in said]}", "#181")
-+
- 
- def check_roles():
-     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
-
---- removed or changed test lines in this wave's commits (lines starting '-' other than '---' headers):
-0
---- numstat c47b8ba..HEAD
-24	0	abx/tests/test_clipped_click.py
-33	0	stealth-check/t_abx.py
+[… 99 lines cut …]
 
 $ git diff --numstat c6348fb..HEAD -- abx/tests stealth-check/t_abx.py   # since the tests commit; the 7 changed fake lines below were ruled accepted by the r1 verifier (DECISIONS.md #181)
 1	1	abx/tests/test_click_guard.py

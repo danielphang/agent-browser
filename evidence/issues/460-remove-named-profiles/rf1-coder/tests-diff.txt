@@ -1,0 +1,56 @@
+$ git log -p --first-parent --no-merges fbf5dc35..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave's test commits (the fix commit after it touches no test file)
+commit 24fe113472d0a8cf7002a2b37255cd777d684f8d
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 07:53:22 2026 -0800
+
+    test(abx): a listener that is not Google Chrome and has no --user-data-dir gives no warning (#460, V460-1)
+    
+    The verifier found that with ABX_PORT alone pointed at an ssh tunnel, socat or
+    another forwarder to a Chrome, abx reads the forwarder's command line as
+    Chrome's and warns that the everyday Chrome's data dir runs there. The new test
+    drives check_profile with such listeners and expects no line, and with Google
+    Chrome without the flag (remote debugging turned on in the everyday Chrome)
+    expects the warning. Red on fbf5dc35: 6 failed, 4 passed (rf1-coder/red.txt).
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_profiles.py b/abx/tests/test_profiles.py
+index c1731a83..11d2de10 100644
+--- a/abx/tests/test_profiles.py
++++ b/abx/tests/test_profiles.py
+@@ -149,6 +149,29 @@ def test_a_chrome_with_another_profile_on_the_port_prints_the_warning(tmp_path,
+     assert run.lines[0].startswith(f"warning: the Chrome on port 9338 runs profile {tmp_path / 'other'}, not {expected}")
+ 
+ 
++@pytest.mark.parametrize("profile", [None, "work"])
++@pytest.mark.parametrize("listener, warns", [
++    ("ssh -N -L 9343:127.0.0.1:9222 build-box", False),
++    ("socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222", False),
++    ("/Applications/Google Chrome Canary.app/Contents/MacOS/Google Chrome Canary --remote-debugging-port=9343", False),
++    ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", True),
++    ("/Applications/Google Chrome.app/Contents/MacOS/Google Chrome --remote-debugging-port=9343", True),
++])
++def test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile(tmp_path, monkeypatch, listener, warns,
++                                                                               profile):
++    """A tunnel or port forward to a Chrome elsewhere, or another Chrome build, has no --user-data-dir that tells its
++    profile, so abx prints no warning; Google Chrome without one runs the everyday Chrome's data dir (V460-1)."""
++    monkeypatch.setattr(chrome, "chrome_pid", lambda port: 4242 if port == 9343 else None)
++    monkeypatch.setattr(chrome, "command_line", lambda pid: listener if pid == 4242 else "")
++    run = run_with(tmp_path, {"ABX_PORT": "9343"} | ({"ABX_PROFILE": str(tmp_path / profile)} if profile else {}))
++    run.check_profile()
++    if warns:
++        assert len(run.lines) == 1
++        assert run.lines[0].startswith(f"warning: the Chrome on port 9343 runs profile {DEFAULT_DIR}, not ")
++    else:
++        assert run.lines == []
++
++
+ @pytest.mark.parametrize("actual", ["same", "symlink", "unknown"])
+ def test_match_prints_nothing(tmp_path, monkeypatch, actual):
+     (tmp_path / "work").mkdir()
+exit=0
+
+$ git log -p --first-parent --no-merges fbf5dc35..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^-[^-]' | wc -l   # removed or changed test lines
+0
+$ git status --short -- abx/tests stealth-check/t_abx.py   # uncommitted test changes

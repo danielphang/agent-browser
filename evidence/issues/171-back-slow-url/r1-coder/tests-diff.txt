@@ -1,0 +1,12 @@
+$ git diff f97a3a2 -- abx/tests stealth-check/t_abx.py   # after the tests commit (empty = untouched)
+[exit 0]
+
+$ git show --numstat --format='%h %s' f97a3a2   # the tests commit: lines added / removed
+f97a3a2 tests for #171: back to a no-store page Chrome must fetch again prints its url=
+
+5	0	stealth-check/server.py
+19	0	stealth-check/t_abx.py
+14	0	stealth-check/www/back.html
+
+$ git show f97a3a2 -- stealth-check/t_abx.py | grep -c '^-[^-]'   # removed t_abx.py lines
+0

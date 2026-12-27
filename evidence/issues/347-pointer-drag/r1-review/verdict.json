@@ -1,0 +1,78 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, principle-minimize-reader-load, principle-test-behavior-not-implementation",
+    "gh issue view 347 (body; no comments)",
+    "gh pr view 450 (body)",
+    "git diff origin/main...7e040648 -- abx/abx/cli.py abx/abx/page.py abx/tests/test_drag.py stealth-check/t_abx.py stealth-check/www/drag.html stealth-check/www/probe.js skills/browser/SKILL.md README.md DESIGN-abx.md TELLS.md DECISIONS.md",
+    "abx/abx/page.py: _overlap, _shown, Tab.__init__, eval, call, read, viewport, move_to, press, drag, box, origin, cuts, clips, strip, drop_point, click_node, cover, hit_at, hit_cover",
+    "abx/abx/cli.py: Ref, target_arg, ref_arg, act, check_ref, frame_tab, ref_tab, on_ref, cmd_click settle, cmd_drag",
+    "abx/abx/human.py mouse_path timing (TELLS C21 numbers)",
+    "evidence/issues/347-pointer-drag/REPORT.md",
+    "evidence/issues/347-pointer-drag/r2-verifier/verdict.json",
+    "evidence/issues/347-pointer-drag/r2-verifier/integration.txt (lines 221-229, summary)",
+    "evidence/issues/347-pointer-drag/r2-verifier/screen-state.txt",
+    "evidence/issues/347-pointer-drag/r2-verifier/repro/partial.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 7e040648 (PR head; merge base is origin/main d2c53a0c, so no merge needed): 1190 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit db50d574: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py, no merges; test_allowlist.py unchanged vs main; no CDP method name added under abx/abx (drag uses Tab.mouse_event, i.e. Input.dispatchMouseEvent)",
+      "result": "pass",
+      "evidence": "cdp-and-tests.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R347-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:1077-1080 (Tab.drop_point); skills/browser/SKILL.md:335-336; DECISIONS.md:5157",
+      "claim": "drop_point hit-tests one random click_point of the target's shown part and refuses on a cover there. A drop target only partly under a banner (a sticky header over the top of a list item is common) is therefore refused at random: 5 of 12 fresh loads exit 1 `not clickable (covered by div)` while the other 7 drop on the target with ok. The refusal is safe (nothing pressed), but the agent gets a coin flip, and SKILL.md tells it a target 'under a banner' is refused, which reads as deterministic.",
+      "evidence": "../r2-verifier/repro/partial.txt (runs 0,3,6,8,10 refused; 1,2,4,5,7,9,11 ok, Dropped on: half); code page.py:1077-1080 picks one point and raises on its cover",
+      "reproduced": true,
+      "fix": "When the first point is covered, try a few more click_points of the same shown part (or cut the cover's box out of it) before raising NotClickable; keep the refusal when no tried point hits the target. Update the rf1 DECISIONS entry ('nor tries a second point') and the SKILL.md sentence to say a target wholly under a banner is refused. Add a unit case: target half under the banner, 20 runs, every release lands on the target."
+    },
+    {
+      "id": "R347-2",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/abx/cli.py:800-815; abx/abx/page.py:953-956",
+      "claim": "Where the drop point comes from takes three hops of callbacks: cmd_drag passes `then` to click_node, `then` calls Tab.drag with the async `drop` callback, and `drop` calls drop_point or does the --by arithmetic (its x, y unused for --to). Tab.drag takes a callback only so the drop point is read before the press.",
+      "evidence": "cli.py:815 `then=lambda x, y: self.tab.drag(x, y, drop)`; page.py:956 `ex, ey = await drop(x, y)`",
+      "reproduced": true,
+      "fix": "Make `then` an async function in cmd_drag that computes (ex, ey) and calls `self.tab.drag(x, y, ex, ey)`; Tab.drag then takes two points like press takes one, with no callback parameter."
+    },
+    {
+      "id": "R347-3",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/tests/test_drag.py:52-54, 65-66, 175",
+      "claim": "FakeChrome sets `cancelled` on any held move whether or not DRAG_WATCH_JS ran, and never clears it when DRAG_WATCH_JS runs again. Deleting the watch call, or dropping its `abxTaken = false` reset, leaves the unit tests green. Integration check 308 catches a deleted watch (r1-coder mutant), but nothing tests the reset: a second drag in the same document after a link drag would wrongly fail.",
+      "evidence": "test_drag.py:54 `self.cancelled = True` is set from Input.dispatchMouseEvent alone; DRAG_WATCH_JS falls through to value None at line 63-67",
+      "reproduced": false,
+      "fix": "Have the fake arm on DRAG_WATCH_JS (clear the flag, report a cancel only when armed), and add a test: a taken drag, then a plain drag on the same fake, exits ok."
+    },
+    {
+      "id": "R347-4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:336",
+      "claim": "The added line runs to 139 characters where the surrounding list wraps near 118.",
+      "evidence": "line 336: 'with `not clickable (covered by …)`. A list that uses the browser's own drag-and-drop (`draggable`) is refused before anything is sent:'",
+      "reproduced": true,
+      "fix": "Rewrap the paragraph."
+    }
+  ],
+  "summary": "The diff does what #347 asks with only Input.dispatchMouseEvent: --to and --by, the click's guards on the source, HTML5 sources refused before input and pacing, Chrome's own link/image drag caught by an isolated-world pointercancel listener, one paced act, --dialog as for click. Docs (SKILL.md, README, DESIGN-abx, TELLS C21, DECISIONS) match the code, and TELLS C21's timing matches human.mouse_path. The r2 verifier's integration run (308 PASS, 0 FAIL, lines 221-229) proves each Done-when item; I opened it and the partial-cover repro. Unit suite 1190 passed at the head; tests only added since db50d574; allowlist unchanged. No blocking finding. One should-fix: a drop target partly under a banner is refused at random (5 of 12), from drop_point testing a single point. Three nits: a callback chain that a plain two-point Tab.drag would remove, a unit fake that does not model the pointercancel watch or its reset, and one long SKILL.md line."
+}

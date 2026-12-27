@@ -1,71 +1,10 @@
+[excerpt: 20 of 83 lines; full file: issues/360-press-chords/rvf1-coder/red.txt in the raw evidence folder, or that name plus .0528553b6297 (see slim.py); sha256 0528553b6297871257376fcfe99f676c6644f176b9503210fef158da2e6ee9c5]
 $ git rev-parse --short HEAD
 94f747b6
 $ uv run pytest -q tests/test_human.py -k repeated_modifier
 FFFFF                                                                    [100%]
 =================================== FAILURES ===================================
-______________ test_cli_refuses_a_repeated_modifier[Meta+Meta+T] _______________
-
-spec = 'Meta+Meta+T'
-capsys = <_pytest.capture.CaptureFixture object at 0x1073e8ad0>
-
-    @pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-                                      "Meta+Meta+ArrowUp"])
-    def test_cli_refuses_a_repeated_modifier(spec, capsys):
-        from abx import cli
->       with pytest.raises(SystemExit) as e:
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE SystemExit
-
-tests/test_human.py:509: Failed
-______________ test_cli_refuses_a_repeated_modifier[Meta+Meta+,] _______________
-
-spec = 'Meta+Meta+,'
-capsys = <_pytest.capture.CaptureFixture object at 0x1074d7390>
-
-    @pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-                                      "Meta+Meta+ArrowUp"])
-    def test_cli_refuses_a_repeated_modifier(spec, capsys):
-        from abx import cli
->       with pytest.raises(SystemExit) as e:
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE SystemExit
-
-tests/test_human.py:509: Failed
-___________ test_cli_refuses_a_repeated_modifier[Shift+Meta+Shift+T] ___________
-
-spec = 'Shift+Meta+Shift+T'
-capsys = <_pytest.capture.CaptureFixture object at 0x1074d6e90>
-
-    @pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-                                      "Meta+Meta+ArrowUp"])
-    def test_cli_refuses_a_repeated_modifier(spec, capsys):
-        from abx import cli
->       with pytest.raises(SystemExit) as e:
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE SystemExit
-
-tests/test_human.py:509: Failed
-_____________ test_cli_refuses_a_repeated_modifier[Shift+Shift+k] ______________
-
-spec = 'Shift+Shift+k'
-capsys = <_pytest.capture.CaptureFixture object at 0x1074c9480>
-
-    @pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-                                      "Meta+Meta+ArrowUp"])
-    def test_cli_refuses_a_repeated_modifier(spec, capsys):
-        from abx import cli
->       with pytest.raises(SystemExit) as e:
-             ^^^^^^^^^^^^^^^^^^^^^^^^^
-E       Failed: DID NOT RAISE SystemExit
-
-tests/test_human.py:509: Failed
-___________ test_cli_refuses_a_repeated_modifier[Meta+Meta+ArrowUp] ____________
-
-spec = 'Meta+Meta+ArrowUp'
-capsys = <_pytest.capture.CaptureFixture object at 0x1074cab10>
-
-    @pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-                                      "Meta+Meta+ArrowUp"])
+[… 63 lines cut …]
     def test_cli_refuses_a_repeated_modifier(spec, capsys):
         from abx import cli
 >       with pytest.raises(SystemExit) as e:

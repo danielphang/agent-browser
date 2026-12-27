@@ -1,0 +1,12 @@
+$ grep -n "releases over that part\|covers is refused" skills/browser/SKILL.md
+335:  shorter distance (`--by`). A drop target that a banner or a dialog covers is refused the same way, before the
+$ grep -n "nor tries a second point\|4 points at most" DECISIONS.md DESIGN-abx.md abx/abx/page.py
+DESIGN-abx.md:353:  of the remaining part above, below, left or right of that node's box, 4 points at most (#347 R347-1). Nothing on
+abx/abx/page.py:1081:        largest part outside that node's box, 4 points at most: a banner over half the element leaves the other half
+DECISIONS.md:5158:  largest part of what is left above, below, left or right of the box of the node it hit, 4 points at most (rvf1,
+$ grep -n "def test_drag_to_a_target_half_under_a_banner\|def test_drag_to_a_target_a_banner_covers_but_for_a_strip" abx/tests/test_drag.py
+285:def test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows(monkeypatch, tmp_path):
+294:def test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip(monkeypatch, tmp_path):
+$ cd abx && uv run pytest -q tests/test_drag.py -k "half_under or but_for_a_strip"
+..                                                                       [100%]
+2 passed, 21 deselected in 0.10s

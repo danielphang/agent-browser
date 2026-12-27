@@ -1,0 +1,45 @@
+== main
+ run  1  press on <div>  caret after press: #text("Hi there ")@4 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  2  press on <span>  caret after press: #text("@Bob")@2 in span[ne]
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ''  text 'Hi there @Bob'  -> ok, unchanged
+ run  3  press on <div>  caret after press: #text("Hi there ")@5 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  4  press on <div>  caret after press: #text("Hi there ")@6 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  5  press on <div>  caret after press: #text("Hi there ")@4 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  6  press on <span>  caret after press: #text("Hi there ")@9 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  7  press on <span>  caret after press: #text("@Bob")@3 in span[ne]
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ''  text 'Hi there @Bob'  -> ok, unchanged
+ run  8  press on <span>  caret after press: #text("@Bob")@1 in span[ne]
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ''  text 'Hi there @Bob'  -> ok, unchanged
+ run  9  press on <div>  caret after press: #text("Hi there ")@7 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run 10  press on <div>  caret after press: #text("Hi there ")@6 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ tally: {'appended': 7, 'refused, no key': 0, 'ok, unchanged': 3, 'other': 0}
+== branch
+ run  1  press on <span>  caret after press: #text("@Bob")@1 in span[ne]
+         type exit 1 'error: nothing typed (focus is on a part of the field that takes no text)'  keydowns []  inserted ''  text 'Hi there @Bob'  -> refused, no key
+ run  2  press on <span>  caret after press: #text("Hi there ")@9 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  3  press on <div>  caret after press: #text("Hi there ")@8 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  4  press on <div>  caret after press: #text("Hi there ")@5 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  5  press on <div>  caret after press: #text("Hi there ")@6 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  6  press on <span>  caret after press: #text("@Bob")@2 in span[ne]
+         type exit 1 'error: nothing typed (focus is on a part of the field that takes no text)'  keydowns []  inserted ''  text 'Hi there @Bob'  -> refused, no key
+ run  7  press on <div>  caret after press: #text("Hi there ")@7 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run  8  press on <span>  caret after press: #text("@Bob")@1 in span[ne]
+         type exit 1 'error: nothing typed (focus is on a part of the field that takes no text)'  keydowns []  inserted ''  text 'Hi there @Bob'  -> refused, no key
+ run  9  press on <div>  caret after press: #text("Hi there ")@9 in div
+         type exit 0 'ok'  keydowns ['Meta', 'ArrowDown', ' ', 'y', 'o']  inserted ' yo'  text 'Hi there @Bob\xa0yo'  -> appended
+ run 10  press on <span>  caret after press: #text("@Bob")@2 in span[ne]
+         type exit 1 'error: nothing typed (focus is on a part of the field that takes no text)'  keydowns []  inserted ''  text 'Hi there @Bob'  -> refused, no key
+ tally: {'appended': 6, 'refused, no key': 4, 'ok, unchanged': 0, 'other': 0}
+exit=0

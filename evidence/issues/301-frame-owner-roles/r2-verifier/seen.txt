@@ -1,0 +1,21 @@
+# r2 verifier: FRAMES_SEEN_JS of main (origin/main 995b2111) and the branch (08f47c56) in the abx isolated world of each page; headless Chrome 159 on 9343, server.py on 8792 serving stealth-check/www plus the r1/rf1/r2 scratch pages; non-empty means text and wait --text read the AX tree
+# loadavg: { 9.05 4.94 4.02 } (integration run in progress on 9341)
+$ uv run --project abx python r2-verifier/scripts/seen.py <main page.py> abx/abx/page.py <pages>
+_imgobject.html: FRAMES_SEEN_JS main='' branch='' window.length=0 child frames in frame tree=0
+_uimgobject.html: FRAMES_SEEN_JS main='' branch='' window.length=0 child frames in frame tree=0
+_imgembed.html: FRAMES_SEEN_JS main='' branch='' window.length=0 child frames in frame tree=0
+_uimgembed.html: FRAMES_SEEN_JS main='' branch='' window.length=0 child frames in frame tree=0
+_hidimgembed.html: FRAMES_SEEN_JS main='' branch='' window.length=1 child frames in frame tree=1
+_svgobject.html: FRAMES_SEEN_JS main='' branch='' window.length=2 child frames in frame tree=2
+_usvg.html: FRAMES_SEEN_JS main='' branch='' window.length=2 child frames in frame tree=2
+_svgbig.html: FRAMES_SEEN_JS main='' branch='' window.length=1 child frames in frame tree=1
+_svgx.html: FRAMES_SEEN_JS main='1' branch='01' window.length=8 child frames in frame tree=5
+_imgnone.html: FRAMES_SEEN_JS main='' branch='' window.length=0 child frames in frame tree=0
+_uhtml.html: FRAMES_SEEN_JS main='' branch='10' window.length=2 child frames in frame tree=2
+_imgobjframe.html: FRAMES_SEEN_JS main='1' branch='1' window.length=1 child frames in frame tree=1
+roleframes.html?only=object: FRAMES_SEEN_JS main='' branch='1' window.length=1 child frames in frame tree=1
+roleframes.html?only=embed: FRAMES_SEEN_JS main='' branch='0' window.length=1 child frames in frame tree=1
+roleframes.html: FRAMES_SEEN_JS main='100' branch='10010' window.length=5 child frames in frame tree=3
+frames.html: FRAMES_SEEN_JS main='101' branch='101' window.length=3 child frames in frame tree=2
+_v301.html: FRAMES_SEEN_JS main='11111' branch='1111001011' window.length=8 child frames in frame tree=7
+exit=0

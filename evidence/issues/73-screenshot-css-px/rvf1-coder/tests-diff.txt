@@ -1,50 +1,10 @@
+[excerpt: 20 of 62 lines; full file: issues/73-screenshot-css-px/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .4c4d61ca8d40 (see slim.py); sha256 4c4d61ca8d40c56cc3743d898e4966cd940aaf8eec5af68e241e7828fc4e9abc]
 diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
 index 6b704c6..92411dd 100644
 --- a/stealth-check/t_abx.py
 +++ b/stealth-check/t_abx.py
 @@ -25,6 +25,7 @@ import shutil
- import signal
- import socket
- import statistics
-+import struct
- import subprocess
- import sys
- import tempfile
-@@ -286,6 +287,12 @@ def link_url(out, name):
-     return None
- 
- 
-+# ---- PNG (issue #73, TELLS C14) --------------------------------------------------------------------------------------
-+def png_size(path):
-+    """(width, height) from the IHDR chunk."""
-+    return struct.unpack(">II", Path(path).read_bytes()[16:24])
-+
-+
- # ================================================================================================================
- def main():
-     if port_open(CDP_PORT):
-@@ -391,6 +398,8 @@ ALL_CHECKS = [
-     "nav headers: open sends the typed-URL profile (Sec-Fetch-Site none, User ?1, no Referer)",
-     "nav headers: link click sends the link profile (same-origin, User ?1, Referer = page clicked on)",
-     "nav headers: open and link click send the same header names in the same order, apart from Referer",
-+    "screenshot: PNG size == innerWidth x innerHeight (CSS px, C14)",
-+    "click x,y: point read off the screenshot lands on that button (C14)",
- ]
- CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
- 
-@@ -1052,6 +1061,27 @@ def run_checks():
-     check(ALL_CHECKS[74], r.code == 1 and r.line1.startswith("error:") and "Huge" in r.line1 and "Medium" in r.line1
-           and len(pl["x"].get("changes", [])) == n0 and pl["fields"].get("size") == "Small",
-           f"exit={r.code} line1={r.line1!r} changes {n0}->{len(pl['x'].get('changes', []))}", "#6")
-+    # 10a screenshot in CSS px; a point read off it is a point for `click x,y` (#73, TELLS C14) -------------------------
-+    o = abx("open", BASE + "/shot.html?tag=shot")
-+    shot2 = RUN / "shot-c14.png"
-+    t = abx("screenshot", str(shot2))
-+    pl = wait_for(lambda: page_line("shot.html", "shot"))
-+    inner = pl["inner"] if pl else None
-+    size = png_size(shot2) if t.code == 0 and shot2.exists() else None
-+    check(ALL_CHECKS[102], bool(size and inner) and abs(size[0] - inner[0]) <= 1 and abs(size[1] - inner[1]) <= 1,
-+          f"open exit={o.code} screenshot exit={t.code} png={size} inner={inner}", "abx screenshot clip scale; C14")
+[… 42 lines cut …]
 +    # With PNG px == CSS px (checked above), a point in the screenshot is the same point on the page, so the click
 +    # goes to the button's centre as shot.html fixes it (left 300, top 180, 160x60). This does not catch a clip-origin
 +    # shift that keeps the size right.

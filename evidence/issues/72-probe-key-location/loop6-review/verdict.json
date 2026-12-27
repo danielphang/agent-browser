@@ -1,0 +1,44 @@
+{
+  "stage": "issue-72-review-loop6",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (as review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments; gh pr view 91 (head cdc48766, ready, OPEN); gh pr view 480 (OPEN, not merged)",
+    "git diff origin/main...HEAD outside evidence/: DECISIONS.md, TELLS.md, abx/tests/test_it_c13_name.py, stealth-check/t_abx.py, stealth-check/www/probe.js",
+    "stealth-check/t_abx.py check(), record(), fail_unreported(), latest_per_page(), keys_in(), the #279 check, the press step at 3914-3916, the C13 check at 4548-4554; abx/abx/human.py:157; abx/tests/test_focus.py:52-58",
+    "origin/issue/374-check-by-name:stealth-check/t_abx.py (no ALL_CHECKS[i] reads left)",
+    "evidence/issues/72-probe-key-location/REPORT.md; r4-verifier/verdict.json, compare.txt, name-counts.txt, red.txt, integration.txt (excerpt and the full raw file, line 286, sha256 matches the excerpt header); c2-coder/gate.txt; r2-verifier/mutation-run.txt; loop3-r1-verifier/red-run.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD cdc48766 (origin/main 0594742b already merged): 1201 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff at HEAD: the branch's own commits after tests commit 9181a7c1 change one test line (112268ae, C13's check() passes its name as text) and add test_it_c13_name.py; each merge's remerge-diff changes only C13's index ([51]->[75]->[104]->[217]->[219]->[222]) or moves its ALL_CHECKS name line with the same text; every changed line has a verifier ruling in DECISIONS.md (loop-3, loop-5, rvf1 and loop-6 r4 entries)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof re-read from the r4 verifier's raw files: C13 PASS once under its own name at 48268999, all four left modifiers at location 1 on keydown and keyup, bad=[] (full raw integration.txt line 286); C13 FAIL with abx's location fix removed (r2-verifier/mutation-run.txt line 63) and with main's probe (loop3-r1-verifier/red-run.txt line 29); the code diff since 48268999 is DECISIONS.md only", "result": "pass", "evidence": "../r4-verifier/name-counts.txt"},
+    {"name": "main-vs-branch regression run (r4 verifier, main 0594742b, same ports): regressions [], no FAIL on either side; origin/main has not moved since", "result": "pass", "evidence": "../r4-verifier/compare.txt"}
+  ],
+  "findings": [
+    {
+      "id": "L6R-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/72-probe-key-location/REPORT.md:5, :9, :42; PR #91 body (Verification bullet 'Waiting for a verifier ruling')",
+      "claim": "REPORT.md and the PR body still say the branch is 'ready for the verifier' and that two test changes 'wait for a verifier ruling'. The r4 verifier ruled all three accepted in DECISIONS.md (commit cdc48766), and REPORT.md has no r4-verifier section. A reader of the PR sees an open blocker that is closed.",
+      "evidence": "REPORT.md line 5: '**Status (loop-6 c2 coder, ...): ready for the verifier.**'; line 9: 'Two test changes wait for a verifier ruling'; ../r4-verifier/verdict.json summary: 'I ruled all three unruled test changes accepted in DECISIONS.md'",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py (adds r4-verifier and this round), rewrites the status paragraph and the 'Unproven' line, and updates the PR body's Verification section."
+    },
+    {
+      "id": "L6R-2",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_it_c13_name.py:17-21",
+      "claim": "The test pins the form of C13's call (an ast.Constant first argument), not only the behaviour (C13 reported under its own name). A refactor to check(C13_NAME, ...) reports the same name and fails this test. At runtime, fail_unreported() (stealth-check/t_abx.py:117) already FAILs an ALL_CHECKS name nothing reported. Same conclusion as R4V-1: delete it when PR #480 merges, since #480's name tests cover every call.",
+      "evidence": "test_it_c13_name.py:18 'by_text = [a for a in firsts if isinstance(a, ast.Constant) and a.value == C13]'; t_abx.py:117-121 fail_unreported(); origin/issue/374-check-by-name has no ALL_CHECKS[i] reads",
+      "reproduced": false,
+      "fix": "None now. In the merge of #480, drop test_it_c13_name.py with a ruling in DECISIONS.md."
+    }
+  ],
+  "summary": "The PR does what #72 asks with five small changes: probe.js logs `loc` on keydown/keyup, t_abx.py adds one `press Control+Alt+Meta+Shift+End` step and one probe-wide C13 check that passes its name as text, TELLS.md marks C13 tested, and test_it_c13_name.py guards the call. No abx code, CDP method or allowlist change, so no new tell. The check is correct: it fails on main's probe (loc=None) and with abx's location fix removed, passes at 48268999 with all four modifiers at 1, and a right-hand or numpad modifier would land in bad. Every changed test line since tests commit 9181a7c1 has a verifier ruling. Unit 1201 passed at cdc48766. Two nits: REPORT.md and the PR body still describe the rulings as pending, and the C13-only name test pins the call form and becomes redundant when #480 merges. No blocking or should-fix finding."
+}

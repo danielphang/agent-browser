@@ -1,0 +1,11 @@
+# rf1 coder: FRAMES_SEEN_JS on main 995b2111 vs the branch before the fix (9c9017a2); headless Chrome 159 on 9346, server.py on 8785 (scratch copy of stealth-check/www plus the r1 verifier's pages); scripts/seen.py
+$ uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/seen.py <main page.py> <pre-fix page.py> _imgobject.html _imgembed.html _imgnone.html 'roleframes.html?only=object' 'roleframes.html?only=embed' roleframes.html _v301.html _pdfembed.html
+_imgobject.html: FRAMES_SEEN_JS main='' branch='0' child frames in frame tree=0 getFullAXTree nodes=32008 ms=770
+_imgembed.html: FRAMES_SEEN_JS main='' branch='0' child frames in frame tree=0 getFullAXTree nodes=32007 ms=741
+_imgnone.html: FRAMES_SEEN_JS main='' branch='' child frames in frame tree=0 getFullAXTree nodes=32007 ms=743
+roleframes.html?only=object: FRAMES_SEEN_JS main='' branch='1' child frames in frame tree=1 getFullAXTree nodes=7 ms=2
+roleframes.html?only=embed: FRAMES_SEEN_JS main='' branch='0' child frames in frame tree=1 getFullAXTree nodes=7 ms=2
+roleframes.html: FRAMES_SEEN_JS main='100' branch='10010' child frames in frame tree=3 getFullAXTree nodes=11 ms=1
+_v301.html: FRAMES_SEEN_JS main='11111' branch='1111001011' child frames in frame tree=7 getFullAXTree nodes=17 ms=1
+_pdfembed.html: FRAMES_SEEN_JS main='' branch='01' child frames in frame tree=2 getFullAXTree nodes=8 ms=1
+exit=0

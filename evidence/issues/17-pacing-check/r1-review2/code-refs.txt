@@ -1,52 +1,10 @@
+[excerpt: 20 of 64 lines; full file: issues/17-pacing-check/r1-review2/code-refs.txt in the raw evidence folder, or that name plus .68f3f48bfaba (see slim.py); sha256 68f3f48bfabaa6fdde14a3084e535876052ca54dee095b60b914ed31ac0841b9]
 ## REPORT.md:53-61 (stale: ruling and main-vs-branch run exist since r4-verifier)
 - **Focus checks at the merged head.** The loop-5 integration run also ran on a locked screen
   (c2-coder/screen-state.txt), so its 11 focus, frontmost and prerender checks are not exercised.
 - **Test lines changed in the loop-5 merge have no ruling yet.** A verifier rules them in DECISIONS.md
   (c2-coder/tests-diff.txt). In the `t_abx.py` conflict resolution, `"paced: waited"` became `"paced: waiting"`,
-  `ALL_CHECKS[43]` and `[44]` became `[233]` and `[234]`, and the section label `11b` became `11a`. In
-  `abx/tests/CONTRACT.md`, the `sample_gap` row gained "at least `FLOOR_S` (1.0)".
-- **No main-vs-branch regression run in loop 5.** The branch run has 0 FAIL, so no harness check shows main doing
-  better.
-- **The new check 11 has not been used in a real acceptance run.** It was only checked by re-grading acceptance r1's
-
-## DECISIONS.md:3920-3936 (the ruling REPORT.md says is missing)
-## Ruling: the #17 merge with main changes four test lines (2026-12-19, burn-down loop 5, r4 verifier)
-- **What.** After tests commit 8ad7668c, the branch changes test lines in two places
-  (`evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt`). (1) Commit 51c3d8c2 rewrites the `sample_gap` row of
-  `abx/tests/CONTRACT.md` to add "at least `FLOOR_S` (1.0)". It also adds `abx/tests/test_it_check_ids.py`, which only
-  adds lines. (2) The merge of `origin/main` 7d09915b (f8b91d6c) resolves `stealth-check/t_abx.py` with three changed
-  lines in the pacing section. The two check calls move from `ALL_CHECKS[43]`/`[44]` to `[233]`/`[234]`, the section
-  comment changes from `11b` to `11a`, and the stderr assertion changes from `"paced: waited"` to `"paced: waiting"`.
-  In `abx/tests/test_pace.py` the same merge moves the branch's floor tests below main's tests with no line changed
-  (19 lines removed, the same 19 added).
-- **Ruling: accepted.** No check loses a condition. The CONTRACT row now states the floor that `pace.sample_gap`
-  applies. The new indices point at the two pacing names this branch appends at the end of `ALL_CHECKS`, and main's
-  own checks hold indices 43 and 44; `test_it_check_ids.py` fails when two call sites share one index
-  (`r4-verifier/check-ids-mutation.txt`). The stderr string follows main: main's #13 moved the announcement into
-  `Pacer.before`, which prints `paced: waiting {s}s` before it sleeps and only when it waits, and no `paced: waited`
-  string is left in `abx/abx` at 7d09915b. Kept as it was, the assertion could never pass. The pacing checks pass at
-  the branch head (`r4-verifier/integration.txt`).
-- **Undo.** Revert the #17 squash commit.
-
-## r4-verifier/main-vs-branch.txt
-main: SUMMARY: 229 PASS, 1 FAIL, 11 not exercised, 788 INFO; exit 1
-branch: SUMMARY: 232 PASS, 0 FAIL, 11 not exercised, 791 INFO; exit 0
-check names: main 234, branch 236, shared 234
-only on branch: ['pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)', 'pacing: back-to-back acts on one site wait (waited_s > 0)']
-only on main: []
-shared checks main passes and branch fails: 0
-shared checks branch passes and main fails: 1
-  BETTER wait: tab the page opened during `wait --text` is adopted by the next command (#34) ['FAIL'] ['PASS']
-
-## PR #44 body, Verification bullet (gh pr view 44 --json body)
-- Needs a verifier ruling in DECISIONS.md: in the merge, the pacing check's stderr assertion became `paced: waiting` (main's wording) and its indices moved from 43/44 to 233/234; CONTRACT.md's `sample_gap` row names the floor.
-
-## TELLS.md:70 (D1 row: no mention of the floor DECISIONS.md:100-106 ties to D1)
-| D1 | Superhuman action rate; also too-regular gaps (`beh.timing.regular`: CV < 0.05) and per-window caps (10 s / 1 min / 10 min / 1 h / 24 h per session, IP, query) | pacing engine with multi-window budgets per domain; log-normal gaps, CV ≥ 0.3 | abx unit test on pacing timings; t_abx.py "caps: …" | TESTED locally (#12: per-domain caps 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h, `evidence/issues/12-pacing-window-caps/`); per-IP/per-query caps not modelled (one IP; abx has no notion of a query); two agents on one domain keep a sampled gap between turns (#114, `test_pace.py`) |
-
-## DECISIONS.md:100-106
-## Pacing floor (2026-12-04, #17)
-- Gaps between acts on one domain are floored at 1 s (`pace.FLOOR_S`, × challenge multiplier). Why: acceptance r1
+[… 44 lines cut …]
   check 11 could only be graded on `waited_s` > 0, which a slow-thinking agent never triggers; "no two acts closer than
   the floor" is gradable from `actions.jsonl` and is now something abx guarantees (unclamped σ 0.4 put ~1 % of act gaps
   under 1 s). Possible tell: a point mass at 1 s in gap timing (D1 `beh.timing.regular`); it only catches the ~1 % of

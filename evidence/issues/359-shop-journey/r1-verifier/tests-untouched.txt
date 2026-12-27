@@ -1,0 +1,22 @@
+$ git rev-parse HEAD
+d65e959dca93bddeda99107e31acdcea997a6a6a
+exit 0
+$ git log --oneline origin/main..HEAD
+d65e959d docs(shop): #359 r1 coder evidence and REPORT.md
+21a6c303 test(shop): shop fixture with search, facets, price, sort and pages (#359)
+cab03eb7 test(shop): tests for #359 shop journey
+exit 0
+$ git show --numstat --format=%H%n%s cab03eb7
+cab03eb7b9fda988f60bca0f64e47503be62b0d9
+test(shop): tests for #359 shop journey
+
+91	0	stealth-check/t_abx.py
+exit 0
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0
+$ git log --merges --oneline origin/main..HEAD
+exit 0
+$ git diff --stat origin/main...HEAD -- abx/
+exit 0
+$ git diff origin/main...HEAD -- stealth-check/server.py abx/tests/test_allowlist.py
+exit 0

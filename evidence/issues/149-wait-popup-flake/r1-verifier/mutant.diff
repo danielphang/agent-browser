@@ -1,0 +1,11 @@
+--- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v149/head/abx/abx/cli.py	2026-12-25 17:29:35
++++ abx/abx/cli.py	2026-12-25 17:33:49
+@@ -344,7 +344,7 @@
+         mouse = tuple(self.state["mouse"]) if "mouse" in self.state else None
+         self.tab = Tab(self.cdp, tid, await self.cdp.attach(tid), mouse)
+         # a page our tab opened after the last command ended (late window.open) becomes the current tab
+-        if late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid):
++        if False and (late := chrome.pick_new_tab([{"targetId": t} for t in self.state.get("seen", [])], infos, tid)):
+             await self.switch_to(late)
+ 
+     # ---- shared act machinery -------------------------------------------------------------------------------------

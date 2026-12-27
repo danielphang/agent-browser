@@ -1,0 +1,20 @@
+$ git log --oneline origin/main..HEAD
+8f01ec29 evidence: #475 coder round 1
+c2cbe625 tests for #475
+
+$ git diff --numstat origin/main c2cbe625 -- abx/tests stealth-check/t_abx.py   # tests commit vs main: added, removed
+31	0	abx/tests/test_challenge_count.py
+14	0	abx/tests/test_cover.py
+21	0	abx/tests/test_leave_site.py
+17	0	abx/tests/test_paced_refusal.py
+7	0	abx/tests/test_status.py
+22	0	stealth-check/t_abx.py
+
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed or changed test lines, whole branch
+0
+
+$ git log -p --first-parent --no-merges c2cbe625..HEAD -- abx/tests stealth-check/t_abx.py | wc -l   # test changes after the tests commit
+       0
+
+$ git log --merges origin/main..HEAD | wc -l   # merge commits on the branch
+       0

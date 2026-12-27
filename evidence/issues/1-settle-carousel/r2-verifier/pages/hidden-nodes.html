@@ -1,7 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Hidden nodes page</title>
-<body><h1>Hidden nodes</h1><p>Static visible text. NODES-PAGE</p><div id=sink hidden></div>
-<script>
-// Verifier r2 repro: visible text never changes, but an invisible element is appended every 200 ms forever
-// (e.g. ad/analytics scripts injecting pixels/script tags). Base settles on text length alone.
-setInterval(() => document.getElementById('sink').appendChild(document.createElement('span')), 200);
-</script></body>

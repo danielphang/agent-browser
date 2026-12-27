@@ -1,0 +1,86 @@
+{
+  "stage": "issue-171-code",
+  "round": 6,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/slim.py, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 171 --comments, gh issue view 374, gh pr view 234",
+    "evidence/issues/171-back-slow-url: REPORT.md, gates.txt, review2/verdict.json, review2/repro_spa_guard.py, review2/spa-guard-main.txt, review2/spa-guard-branch.txt, c2-coder/verdict.json, c2-coder/repro_c2.py, r3-verifier/repro_r3.py, r1-verifier/repro_v.py, rvf1-coder-loop5/verdict.json, rvf1-verifier-loop5/regress/main-vs-branch.txt",
+    "origin/main 6d416c4f: abx/abx/cli.py (act, settle, check_status, cmd_back, previous_entry, close_to_opener), abx/abx/page.py (Tab.send, Tab.read, Tab.location, Tab.settle, Loading, Crashed), abx/abx/cdp.py (timeout), stealth-check/t_abx.py (check, fail_unreported, main, run_only, ALL_CHECKS), DESIGN-abx.md (back), commit 6ce90c93 (#461 forward removal), evidence/INDEX.md row L6-O1",
+    "branch: abx/tests/test_back_commit.py, DECISIONS.md #171 entries, DESIGN-abx.md, stealth-check/t_abx.py #171 checks"
+  ],
+  "checks": [
+    {
+      "name": "unit suite after `git merge origin/main` (6d416c4f into the branch as e0365fc1; conflicts in cli.py, t_abx.py, DESIGN-abx.md and DECISIONS.md resolved keeping both sides), before the RV4-1 fix: 1215 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest-merge.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q -n 12) at the fix 326d8077: 1216 passed (1215 + the RV4-1 test), exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "RV4-1 tests first: the new single-page-app test fails at e0365fc1 (back took 10.06 s, limit 1.5 s; 14 others pass) and passes at 326d8077 (15 passed); each condition of the wait removed alone fails at least one test, and the merge's entry-id comparison fails the new test",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "tests-untouched diff for this round: commit 87c3fe7a adds 17 lines to test_back_commit.py and changes none; the merge's remerge diff (git show --remerge-diff e0365fc1) keeps both sides of ALL_CHECKS and run_checks and changes two t_abx.py lines (check(ALL_CHECKS[235], ...) and check(ALL_CHECKS[236], ...) now pass the check's name, conditions unchanged), listed in DECISIONS.md '#171 loop 6 coder' for the next verifier's ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 326d8077 (lane ports 9335/8771, ABX_IT_BASE=$TMPDIR/abx-it-171, screen locked, loadavg 5.95 7.86 8.16): 306 PASS, 0 FAIL, 20 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's Done-when proof: both #171 t_abx.py checks PASS at 326d8077, now called by name (integration.txt line 242: back to the 2 s no-store page Chrome fetches again prints url=back.html?nostore&tag=back171 in 2.8 s; line 243: V1, back 4.6 s, prints the url= of the page gone back to)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "RV4-1 on real Chrome, the reviewer's harness review2/repro_spa_guard.py unchanged, main 6d416c4f vs branch 326d8077, 3 runs per tree: replace rows main 1.17/1.12/1.15 s, branch 1.14/1.14/1.15 s, all exit 0 with url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2 title=SPA guard; pushguard control main 1.15-1.16 s, branch 1.15-1.17 s",
+      "result": "pass",
+      "evidence": "spa-guard-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, r3-verifier/repro_r3.py via regress_r3.py (www-extra pages read from the raw folder), main 6d416c4f vs branch 326d8077, 28 runs per tree, 13 scenarios: V1 rows F, D, R main 0/8 right url=, branch 8/8 with the tab there; every other run prints the same url= line and exits on both trees, the branch at most 0.12 s slower, except row M (10 s bound): same url= line, exits [0, 0, 0] and empty stderr on both, main 1.11 s, branch 10.28 s",
+      "result": "pass",
+      "evidence": "regress/runs-compared.txt"
+    },
+    {
+      "name": "main-vs-branch run of c2-coder/repro_c2.py rows H, P, Q, F, R (normal #hash, opaque-origin #hash, opaque-origin same-URL push, iframe-only back, sign-in redirect), 2 runs each per tree: same url= line and exits in every run, the branch at most 0.02 s slower",
+      "result": "pass",
+      "evidence": "regress-c2/runs-compared.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, tabs journey, no focus steal, restore after new-tab click) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; 20 NOT-EXERCISED lines in integration.txt. This round does not touch launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C6-1",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/171-back-slow-url/c2-coder-loop6/",
+      "claim": "The kickoff named c2-coder/ for this round's evidence; c2-coder/ already holds loop 5's coder round (its verdict.json and files cited in DECISIONS.md), so this round writes to c2-coder-loop6/, as loop 5 used rvf1-coder-loop5/.",
+      "evidence": "../c2-coder/verdict.json (round 5)",
+      "reproduced": true
+    },
+    {
+      "id": "C6-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "no-comments step",
+      "claim": "Skipped in Claude Code: the Comment Sicko spawn of the no-comments skill. This session has no Agent tool. The round adds no inline comment; it rewords the ENTRY_JS comment (RV4-2) and the cmd_back docstring.",
+      "reproduced": true
+    }
+  ],
+  "summary": "Merged origin/main 6d416c4f (e0365fc1) keeping both sides: cmd_back's #171 wait is rebuilt on main's previous_entry, skips a tab abx could not read (#334; without that three of main's crashed-tab tests fail), and the #171 t_abx checks pass their names (#374, RV4-4). RV4-1 fixed in 326d8077: pending() compares the URL of Chrome's current entry with the URL the back goes to, which ends the wait for a dropped back and for a single-page app that restores the URL with replaceState; real Chrome now 1.14-1.15 s vs main 1.12-1.17 s with the same url= (was 10.26-10.30 s). RV4-2 comment reworded; REPORT.md rewritten for this head (RV4-3). Unit 1216 passed, integration 306 PASS 0 FAIL, both #171 checks pass; main-vs-branch runs unchanged from loop 5 apart from RV4-1. Two t_abx.py lines changed in the merge need the next verifier's ruling."
+}

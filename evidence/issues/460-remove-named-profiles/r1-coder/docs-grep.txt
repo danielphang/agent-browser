@@ -1,0 +1,23 @@
+$ rg -n -i 'profiles\.json|ABX_PROFILE_NAME|--profile|named profile|t_profiles' README.md skills/browser/SKILL.md DESIGN-abx.md TELLS.md abx/abx/   # branch at bd465fe5
+README.md:164:Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
+exit=0
+
+$ the same search on main (6ce90c93)
+README.md:103:| A second agent profile (e.g. "work" logins) | yes | add it to `~/.abx/profiles.json` (below), then `abx --profile work …` or `ABX_PROFILE_NAME=work abx …` (abx launches it on first use) |
+README.md:107:Named profiles live in `~/.abx/profiles.json`, one entry per Chrome, each with its own dir and port:
+README.md:124:taken from the directory abx runs in, and a relative `dir` from the folder that holds `profiles.json`.
+README.md:139:| environment | `ABX_PROFILE_NAME` or `--profile NAME` (entry in `~/.abx/profiles.json`) · `ABX_AGENT` (main, or the profile name) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
+README.md:149:uv run --project abx python stealth-check/t_profiles.py     # integration: two named profiles on throwaway Chromes (9336/9337)
+README.md:168:Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
+skills/browser/SKILL.md:495:`ABX_PROFILE_NAME=<name>` or `abx --profile <name> …` (a Chrome profile the user set up in `~/.abx/profiles.json`;
+DESIGN-abx.md:63:stealth-check/t_profiles.py integration test: two named profiles (#19) on throwaway Chromes
+DESIGN-abx.md:70:Named profiles (#19): `abx --profile NAME` or `ABX_PROFILE_NAME=NAME` reads `$ABX_HOME/profiles.json`
+DESIGN-abx.md:74:relative profiles.json dir is joined to `$ABX_HOME`, then the dir is made absolute against abx's cwd, so the
+TELLS.md:16:| A7 | Debug port discoverable from the page (page probes `ws://127.0.0.1:9222`, a known port-scan technique) | bind 127.0.0.1; rely on Chrome Local Network Access gating. The port is the well-known default 9222 unless `ABX_PORT` or a named profile sets another | public-origin page tries ws/fetch to the port | RESEARCH |
+abx/abx/cli.py:123:    p.add_argument("--profile", metavar="NAME", help="named profile from $ABX_HOME/profiles.json (default: "
+abx/abx/cli.py:124:                                                      "$ABX_PROFILE_NAME); sets the Chrome profile dir, port and agent")
+abx/abx/cli.py:195:    $ABX_HOME/profiles.json = {"<name>": {"dir": "<path>", "port": <n>}} (#19). Fail(code 2) on a non-numeric
+abx/abx/cli.py:203:        path = home / "profiles.json"
+abx/abx/cli.py:223:        raise Fail('the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path', 2)
+abx/abx/cli.py:244:        name = args.profile or env.get("ABX_PROFILE_NAME")
+abx/abx/cli.py:305:                              f"commands go to that Chrome — check ABX_PORT / ABX_PROFILE / profiles.json")

@@ -1,91 +1,10 @@
+[excerpt: 20 of 103 lines; full file: issues/167-frame-shadow-text/r2-verifier/proof.txt in the raw evidence folder, or that name plus .19626f95ac61 (see slim.py); sha256 19626f95ac6178493d4952defd108d62dca27cc18291eaaa74f3b5476695538f]
 #167 Done-when proof at branch HEAD 9ed4cf1 (r2 verifier, local pages only, throwaway Chrome 158 on 9335, screen locked).
 
 1. Unit (test_frames.py among them): unit.txt -> 541 passed, exit 0.
 
 2. Integration: the five #167 t_abx.py checks, both runs at this head:
---- integration.txt
-PASS frames: wait --text finds each iframe's click result, which only that iframe shows (#167) — wait exits=[0, 0] [0.1, 0.1]s outs=['ok\nurl=http://127.0.0.1:8771/frames.html?tag=frames title=Frames\n', 'ok\nurl=http://127.0.0.1:8771/frames.html?tag=frames title=Frames\n']  [#167 wait --text inside iframes]
-PASS frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167) — open exit=0 wait exits=[0, 0] [0.8, 0.1]s outs=['ok\nurl=http://127.0.0.1:8771/frames.html?tag=framelate&late=1500 title=Frames\n', 'ok\nurl=http://127.0.0.1:8771/frames.html?tag=framelate&late=1500 title=Frames\n']  [#167 wait --text: frames listed again while waiting]
-PASS frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167) — exit=0 sections={'': 'Frames\nTop button', '- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=': 'same frame button \n\nnot clicked\n\nnothing typed\n\nsame tee times loaded', '- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=c': 'cross frame button \n\nnot
-PASS shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167) — open exit=0 wait exits=[0, 0] [0.5, 0.1]s outs=['ok\nurl=http://127.0.0.1:8771/shadow.html?tag=shadow title=Shadow\n', 'ok\nurl=http://127.0.0.1:8771/shadow.html?tag=shadow title=Shadow\n']  [#167 wait --text inside open shadow roots]
-PASS shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167) — exit=0 out='ok\nTee times\n3 tee times found\nNested note ready\n'  [#167 text inside open shadow roots]
---- integration-2.txt
-PASS frames: wait --text finds each iframe's click result, which only that iframe shows (#167) — wait exits=[0, 0] [0.1, 0.1]s outs=['ok\nurl=http://127.0.0.1:8771/frames.html?tag=frames title=Frames\n', 'ok\nurl=http://127.0.0.1:8771/frames.html?tag=frames title=Frames\n']  [#167 wait --text inside iframes]
-PASS frames: wait --text finds an iframe the page adds 1.5 s after loading, and late text in another (#167) — open exit=0 wait exits=[0, 0] [0.8, 0.2]s outs=['ok\nurl=http://127.0.0.1:8771/frames.html?tag=framelate&late=1500 title=Frames\n', 'ok\nurl=http://127.0.0.1:8771/frames.html?tag=framelate&late=1500 title=Frames\n']  [#167 wait --text: frames listed again while waiting]
-PASS frames: text prints each iframe's text under its `- iframe` line, not in the page's text (#167) — exit=0 sections={'': 'Frames\nTop button', '- iframe "Same-origin frame" -> http://127.0.0.1:8771/frame.html?name=': 'same frame button \n\nnot clicked\n\nnothing typed\n\nsame tee times loaded', '- iframe "Cross-site frame" -> http://localhost:8771/frame.html?name=c': 'cross frame button \n\nnot
-PASS shadow: wait --text finds text an open shadow root renders 1.5 s after loading, a nested one's too (#167) — open exit=0 wait exits=[0, 0] [1.4, 0.1]s outs=['ok\nurl=http://127.0.0.1:8771/shadow.html?tag=shadow title=Shadow\n', 'ok\nurl=http://127.0.0.1:8771/shadow.html?tag=shadow title=Shadow\n']  [#167 wait --text inside open shadow roots]
-PASS shadow: text prints the open shadow roots' text, not their <style> or the text they replaced (#167) — exit=0 out='ok\nTee times\n3 tee times found\nNested note ready\n'  [#167 text inside open shadow roots]
-
-   Main's code fails exactly these checks: r1-coder/integration-red.txt (tests commit 694f6d7 with main's abx), not re-run this round.
-
-3. Same reproductions, main's code vs this head (repro/summary.txt, r1-verifier's verify167.py unchanged):
-- R1 wait late frame
-    main:   exit=1 10.33s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 1.14s AX=7 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
-- R1 wait late same text
-    main:   exit=1 10.35s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.17s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?tag=v1&late=1500 title=Frames'
-- R1 text
-    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Top button'
-    branch: exit=0 0.15s AX=4 attach=3 isoWorld=4 | 'nothing typed'
-- R2 wait shadow
-    main:   exit=1 10.33s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 1.11s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
-- R2 wait nested shadow
-    main:   exit=1 10.36s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'url=http://127.0.0.1:8773/shadow.html?tag=v2 title=Shadow'
-- R2 text
-    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Tee times'
-    branch: exit=0 0.14s AX=0 attach=1 isoWorld=1 | 'Nested note ready'
-- R3 wait shadowed frame late text
-    main:   exit=1 10.3s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.14s AX=2 attach=2 isoWorld=2 | 'url=http://127.0.0.1:8773/v-shadowframe.html?tag=v3 title=Shadow frame'
-- R3 text
-    main:   exit=0 0.16s AX=0 attach=1 isoWorld=1 | 'Shadow frame'
-    branch: exit=0 0.15s AX=2 attach=2 isoWorld=2 | 'shadowed tee times loaded'
---
-- R5 wait through nav loop, frame text
-    main:   exit=1 6.31s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.17s AX=3 attach=2 isoWorld=3 | 'url=http://127.0.0.1:8773/v-navloop.html?n=60 title=Nav loop'
-- R6 wait across navigation, late frame
-    main:   exit=1 12.44s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.15s AX=4 attach=3 isoWorld=4 | 'url=http://127.0.0.1:8773/frames.html?late=700 title=Frames'
---
-- R7 wait last frame
-    main:   exit=1 10.32s AX=0 attach=1 isoWorld=1 | 'screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-895'
-    branch: exit=0 0.16s AX=13 attach=13 isoWorld=13 | 'url=http://127.0.0.1:8773/v-many.html?tag=v7 title=Many frames'
-
-4. text prints frame text under each '- iframe' line and shadow text without CSS (repro/branch/transcript.txt):
-$ abx text
-[exit 0] [0.15s]
---- stdout
-ok
-Frames
-Top button
-- iframe "Same-origin frame" -> http://127.0.0.1:8773/frame.html?name=same&late=1500
-same frame button 
-
-not clicked
-
-nothing typed
-
-same tee times loaded
-- iframe "Cross-site frame" -> http://localhost:8773/frame.html?name=cross
-cross frame button 
-
-not clicked
-
-nothing typed
-- iframe "Late frame" -> http://localhost:8773/frame.html?name=late
-late frame button 
-
-not clicked
-
-nothing typed
---- stderr
-$ abx text
-[exit 0] [0.14s]
---- stdout
+[… 83 lines cut …]
 ok
 Tee times
 3 tee times found

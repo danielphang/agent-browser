@@ -1,0 +1,22 @@
+[excerpt: 20 of 87 lines; full file: issues/301-frame-owner-roles/r1-coder/edge-branch.txt in the raw evidence folder, or that name plus .af61b4c598f4 (see slim.py); sha256 af61b4c598f41da97667177556560d3acfa8fccb0bb1a88d895a5526836d4c2d]
+# branch + fix; scratch pages _edge.html and _frameset.html (sources in probe-owners.txt); headless Chrome 159 on 9343
+$ abx open http://127.0.0.1:8785/_edge.html
+ok
+url=http://127.0.0.1:8785/_edge.html title=Edge
+exit=0
+[… 67 lines cut …]
+$ abx text
+ok
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=left
+left frame button 
+
+not clicked
+
+nothing typed
+- iframe "Right" -> http://127.0.0.1:8785/frame.html?name=right
+right frame button 
+
+not clicked
+
+nothing typed
+exit=0

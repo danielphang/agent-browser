@@ -1,0 +1,22 @@
+[excerpt: 20 of 94 lines; full file: issues/301-frame-owner-roles/rf1-coder/stall-after.txt in the raw evidence folder, or that name plus .a91e09aa8313 (see slim.py); sha256 a91e09aa83139498b79c729d6912dd0c1269becdc9abf20f900d0eb518fdf7e2]
+# rf1 coder: page-measured longest main-thread gap during one `abx text`, main 995b2111 vs the branch with the final rf1 fix (working tree on 946ab2f1), 10 interleaved rounds; headless Chrome 159 on 9346, server.py on 8785; scripts/stall.py (the r1 verifier's, ports changed, ROUNDS added). _imgembed2.html is _imgembed.html with the heartbeat lines of _imgobject.html; _svgbig.html shows an SVG in an <object> (pages/)
+# loadavg: { 2.47 2.43 3.04 }
+$ ROUNDS=10 uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/stall.py <scratch> <worktree> _imgobject.html _imgembed2.html _svgbig.html _imgnone.html
+_imgobject.html round=1 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=13
+_imgobject.html round=1 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+[… 74 lines cut …]
+_imgnone.html round=9 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=14
+_imgnone.html round=9 branch abx text exit=0 secs=0.15 page's longest heartbeat gap ms=12
+_imgnone.html round=10 main   abx text exit=0 secs=0.16 page's longest heartbeat gap ms=15
+_imgnone.html round=10 branch abx text exit=0 secs=0.16 page's longest heartbeat gap ms=12
+exit=0
+# loadavg at end: { 1.60 2.11 2.82 }
+# summary per page and side: longest gaps in ms (sorted), median, text secs min-max, exits
+# _imgembed2.html branch: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 12, 13] median=12.0 secs=0.14-0.16 exits=[0]
+# _imgembed2.html main: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 13, 13] median=12.0 secs=0.15-0.16 exits=[0]
+# _imgnone.html branch: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 12, 13] median=12.0 secs=0.15-0.16 exits=[0]
+# _imgnone.html main: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 14, 15] median=12.0 secs=0.15-0.16 exits=[0]
+# _imgobject.html branch: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 12, 48] median=12.0 secs=0.15-0.17 exits=[0]
+# _imgobject.html main: gaps=[12, 12, 12, 12, 12, 12, 12, 13, 13, 13] median=12.0 secs=0.14-0.16 exits=[0]
+# _svgbig.html branch: gaps=[12, 12, 12, 12, 12, 12, 12, 12, 12, 12] median=12.0 secs=0.15-0.16 exits=[0]
+# _svgbig.html main: gaps=[12, 12, 12, 12, 12, 12, 12, 13, 13, 14] median=12.0 secs=0.15-0.17 exits=[0]

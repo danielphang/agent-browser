@@ -1,0 +1,22 @@
+[excerpt: 20 of 175 lines; full file: issues/351-forward/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .aa19ed3ce0b9 (see slim.py); sha256 aa19ed3ce0b96e11261dca553d18f1e1299a200ab342c6cd2e678a370fcd28f9]
+$ git diff 1d33a87c 25471e82
+diff --git a/DECISIONS.md b/DECISIONS.md
+index f69b563d..5e05351a 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 155 lines cut …]
++  raises is handed to the user, as with `back` (see JS dialogs below).
+ - `abx upload <eN> <file> [<file>...]` — choose files for an upload: clicks the ref the way `click` does and answers
+   the file dialog with the files (no dialog appears). The ref is the file input itself (listed as a `button` with the
+   input's label and its value, e.g. `- button "Resume" = "No file chosen" [e9]`) or the button/label the page uses to open it ("Choose file",
+@@ -379,8 +383,8 @@ and prints `dialog: confirm "Delete this item?" -> dismissed`. By default it ans
+ a prompt returns nothing). To answer **OK** instead, repeat the same act with `--dialog accept` (any act command takes
+ it; a prompt gets its pre-filled text). Read the dialog text first: OK on "Delete …?", "Confirm purchase?" and the like
+ is a commit — ask the user (Rules, Autonomy).
+-A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `open`, a click or a key
+-raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
++A **"Leave site?"** (the page holds unsaved changes, often what you typed) that `back`, `forward`, `open`, a click or
++a key raises is answered Cancel too, so you stay on the page, and the act exits 3: `error: this page asks before leaving
+ ("Leave site?") and abx stayed on it — ask the user whether to leave …`. Leaving drops those changes: ask the user,
+ and only if they say leave, repeat the act with `--dialog accept`. (When `back` would close the tab, the dialog stays
+ up in the window for the user to answer instead; see `back`.)

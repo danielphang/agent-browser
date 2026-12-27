@@ -1,0 +1,41 @@
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8872 ABX_IT_BASE=$TMPDIR/abx-it-a2-v2 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/r2-verifier/recipe.py:recipe   (HEAD 62fcbe4b)
+$ abx open http://127.0.0.1:8872/wizard.html?tag=v2recipe  exit=0
+$ abx snapshot  exit=0
+$ abx type e4 Ada Lovelace  exit=0
+$ abx type e5 ada@example.test  exit=0
+$ abx press Tab  exit=0
+$ abx snapshot  exit=0
+$ abx select e6 United States  exit=0
+$ abx snapshot  exit=0
+$ abx select e7 California  exit=0
+$ abx snapshot  exit=0
+$ abx click e28  exit=0
+$ abx snapshot  exit=0
+$ abx click e11  exit=0
+$ abx snapshot  exit=0
+$ abx type e8 A podcast  exit=0
+$ abx press Tab  exit=0
+$ abx snapshot  exit=0
+$ abx click e35  exit=0
+$ abx snapshot  exit=0
+$ abx click e12  exit=0
+$ abx snapshot  exit=0
+$ abx click e28  exit=0
+$ abx text  exit=0
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: United States
+State: California
+Heard about us: Other (A podcast)
+Email me updates: Yes
+Terms: Agreed
+Submit application
+RESULT exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+RESULT request log paths for /wizard*: ['/wizard.html?tag=v2recipe']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v2/run-20261219-210026
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-v2/run-20261219-210026/transcript.txt
+exit=0

@@ -1,0 +1,38 @@
+$ git diff -- abx/abx/cli.py   # the fix V1 proposes, tried at 4bc9db30 and reverted
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 9cf5721d..fc641e6f 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -713,7 +713,7 @@ class Run:
+                 if time.monotonic() >= relist:
+                     start = time.monotonic()
+                     node = await self.on_ref(tab.ax_node(ref.node))
+-                    relist = time.monotonic() + 9 * (time.monotonic() - start)
++                    relist = min(end, time.monotonic() + 9 * (time.monotonic() - start))
+                 await self.check_ref()
+                 found = node is not None and (in_state(node, state) if state else has_value(node, value))
+             elif url is not None:
+$ cd abx && uv run pytest -q tests/test_wait_state.py -k 'slow or timeout_names_the_state_the_node_is_in_at'
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait ___
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3124/test_a_slow_accessibility_tree0')
+
+    def test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait(tmp_path):
+        """TELLS B14: Chrome builds the AX tree on the page's main thread (about 1 s on a 16 000-element page), so the page
+        stalls for each read. Here each read takes 0.2 s."""
+        chrome = Chrome(page(ax("button", "Continue", disabled=True)), ax_secs=0.2)
+        code, _, secs = wait(tmp_path, chrome, "--ref", "e12", "--state", "enabled", "--timeout", "3")
+        busy = sum(end - start for start, end in chrome.ax_reads)
+        assert code == 1
+>       assert len(chrome.ax_reads) >= 2 and busy <= 0.1 * secs + 0.2
+E       assert (3 >= 2 and 0.6053170831874013 <= ((0.1 * 3.3204681668430567) + 0.2))
+E        +  where 3 = len([(2296038.091828916, 2296038.295536666), (2296040.406461041, 2296040.607916083), (2296041.211493125, 2296041.411647416)])
+E        +    where [(2296038.091828916, 2296038.295536666), (2296040.406461041, 2296040.607916083), (2296041.211493125, 2296041.411647416)] = <test_wait_state.Chrome object at 0x10b71de80>.ax_reads
+
+tests/test_wait_state.py:235: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_state.py::test_a_slow_accessibility_tree_is_read_at_most_about_a_tenth_of_the_wait
+1 failed, 2 passed, 48 deselected in 10.24s
+[exit 1]

@@ -1,0 +1,64 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 460 (body; no comments)",
+    "r1-verifier/verdict.json, repro.py, noread.py, tunnel_unit.py; rf1-coder/verdict.json, compare.py",
+    "fix wave diff fbf5dc35..ff00b33f: abx/abx/chrome.py, abx/tests/test_profiles.py (24fe1134), DESIGN-abx.md, README.md, DECISIONS.md",
+    "abx/abx/cli.py check_profile; abx/tests/test_launch.py profile_pid tests; DECISIONS.md #460 entries and ruling"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ff00b33f, -n 12: 1188 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at ff00b33f (CDP 9335, web 8771, load 5.46, screen locked): SUMMARY 302 PASS, 0 FAIL, 20 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; all 20 NOT-EXERCISED lines in integration.txt name the locked screen"
+    },
+    {
+      "name": "tests-untouched diff: the fix wave fbf5dc35..HEAD removes or changes 0 test lines (24fe1134 adds one parametrized test); no merge commits on the branch; the 129 removed lines of bd465fe5 are ruled in DECISIONS.md ('Ruling: the #460 removed and changed test lines'); nothing uncommitted under abx/tests or t_abx.py",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof at ff00b33f: ABX_PORT alone with Chrome A on another profile prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/v460r2/other, not <scratch>/v460r2/fakehome/.agent-chrome` on snapshot and open, main prints none (1, 1b); `abx --profile x snapshot` exits 2 invalid choice (5); ABX_PROFILE_NAME=x is ignored and the audit hook records profiles.json opened `never` (6); the kept checks exit 2 on both builds (7, 8, 9); rg finds no named-profile mention in README.md, DESIGN-abx.md, TELLS.md, skills/, abx/abx/ (exit 1)",
+      "result": "pass",
+      "evidence": "repro.txt"
+    },
+    {
+      "name": "V460-1 re-check: with ABX_PORT alone through a forwarder to Chrome B, branch and main both print `ok` and no warning (case 10, same lines); with ABX_PROFILE set to Chrome B's dir the branch prints no warning where main prints the false `runs profile <scratch>/v460r2/fakehome/Library/Application Support/Google/Chrome` (10b); in-process, an ssh -L listener gives user_data_dir None and no line on the branch",
+      "result": "pass",
+      "evidence": "compare.txt"
+    },
+    {
+      "name": "main 6ce90c93 vs branch ff00b33f regression run, the r1 verifier's 13 cases on two throwaway Chromes (CDP 9340, 9341), a forwarder on 9343 and stealth-check/www on 8790: 2, 3, 5b, 7, 8, 10 give the same exit code and lines; 1, 1b, 4 (hint loses `/ profiles.json`), 5, 6, 9 (message) differ as the issue intends; 10b loses main's false warning; no case where main does better; branch at most 0.16 s slower in one run per case (case 6)",
+      "result": "pass",
+      "evidence": "compare.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V460r2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/chrome.py:53",
+      "claim": "parse_user_data_dir keeps the default dir only when the text before the first ` -` ends in `/Contents/MacOS/Google Chrome`. A Google Chrome command line whose first argument is not a flag (`... Google Chrome https://example.test/`) or whose install path holds ` -` (`/Volumes/Apps - Work/Google Chrome.app/...`) now gives None where main gave the everyday data dir, so with ABX_PROFILE set the warning main printed is gone. Not reproduced end to end: it needs the everyday Chrome on a debugging port, which the project rules forbid; the in-process probe shows the parse difference only.",
+      "evidence": "parse-probe.txt ([main] and [branch] lines for `Google Chrome https://example.test/` and `/Volumes/Apps - Work/...`)",
+      "reproduced": false,
+      "fix": "Optional: match the executable with `re.match(r\".*?/Contents/MacOS/Google Chrome(?= |$)\", cmdline)` instead of splitting on ` -`."
+    }
+  ],
+  "summary": "Narrowed round 2. V460-1 is fixed: with ABX_PORT alone through a forwarder to a Chrome on the default profile the branch prints what main prints (ok, no warning), and with ABX_PROFILE set it also drops the false everyday-Chrome warning main prints (compare.txt cases 10, 10b; parse-probe.txt tunnel_unit lines). Unit 1188 passed; integration 302 PASS, 0 FAIL, 20 not exercised (all screen locked); the fix wave adds test lines only. The main-vs-branch run of the 13 cases shows only the intended differences and no case where main does better. One nit on the fix's executable match (V460r2-1). No new should-fix."
+}

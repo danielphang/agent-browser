@@ -1,0 +1,60 @@
+# r2 review probe: does FRAMES_SEEN_JS's new getSVGDocument() call throw on a same-site, cross-origin (in-process) iframe and so hide frames from text / wait --text? Headless Chrome 159.0.8154.112 on 9341; page pages/_samesite.html on 127.0.0.1:8798, its iframe on 127.0.0.1:8799; driver pages/drive.sh
+# main 995b2111
+$ abx open http://127.0.0.1:8798/_samesite.html
+ok
+url=http://127.0.0.1:8798/_samesite.html title=Same site
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8798/_samesite.html · Same site
+- heading "Same site" [e6]
+- iframe "Other port" -> http://127.0.0.1:8799/frame.html?name=port
+  - button "port frame button" [f1e8]
+  - textbox "port frame field" [f1e4]
+  - StaticText "not clicked" [f1e12]
+  - StaticText "nothing typed" [f1e14]
+exit=0
+$ abx text
+ok
+Same site
+- iframe "Other port" -> http://127.0.0.1:8799/frame.html?name=port
+port frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text port frame button --timeout 4
+ok
+url=http://127.0.0.1:8798/_samesite.html title=Same site
+exit=0
+
+# branch 8e1cc038
+$ abx open http://127.0.0.1:8798/_samesite.html
+ok
+url=http://127.0.0.1:8798/_samesite.html title=Same site
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8798/_samesite.html · Same site
+- heading "Same site" [e7]
+- iframe "Other port" -> http://127.0.0.1:8799/frame.html?name=port
+  - button "port frame button" [f1e9]
+  - textbox "port frame field" [f1e5]
+  - StaticText "not clicked" [f1e13]
+  - StaticText "nothing typed" [f1e15]
+exit=0
+$ abx text
+ok
+Same site
+- iframe "Other port" -> http://127.0.0.1:8799/frame.html?name=port
+port frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text port frame button --timeout 4
+ok
+url=http://127.0.0.1:8798/_samesite.html title=Same site
+exit=0

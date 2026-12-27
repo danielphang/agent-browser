@@ -1,0 +1,52 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 356 --comments; gh pr view 418 (title, body); gh pr view 302 (state)",
+    "evidence/issues/356-autocomplete-journey: REPORT.md, r1-review/verdict.json, r1-review/merge-tree.txt, rf1-coder/verdict.json",
+    "the merge conflicts in stealth-check/t_abx.py (ALL_CHECKS tail) and DECISIONS.md (the #334 and #356 entries); stealth-check/t_abx.py check_autocomplete check calls and check_leave_loading's ALL_CHECKS[265]"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 9d616906, after git merge origin/main (af9ed17a): 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 9d616906, screen locked (screen-state.txt, loadavg.txt, loadavg-end.txt): 267 PASS, 0 FAIL, 12 not exercised, exit 0. Main's back-while-loading check passes (line 232); the probe-wide checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof after the merge: the four autocomplete checks, now ALL_CHECKS 266 to 269 (click journeys on From and To, keyboard on From, full value on Stopover, trusted input and no early pick), pass at integration.txt lines 203-206, each under its own #356 tag; label 265 prints once under #334 (line 232); every label 258-269 prints exactly one result line and no FAIL names an unreported label",
+      "result": "pass",
+      "evidence": "labels-run.txt"
+    },
+    {
+      "name": "tests-untouched, the branch's own commits: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty at 9d616906; against origin/main the branch adds 108 lines to t_abx.py and removes none, and changes no file under abx/ (abx-vs-main.txt); ALL_CHECKS holds 270 labels with no duplicate and each literal index is called once (labels.txt)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "test lines changed in the merge's conflict resolution (git show --remerge-diff 9d616906): the back-while-loading label placed before the four autocomplete labels, and check_autocomplete's four check(ALL_CHECKS[...]) indices moved from 265-268 to 266-269; no label text, condition, detail or tag changes; nothing under abx/tests changes. Ruling in DECISIONS.md",
+      "result": "not-exercised",
+      "evidence": "the coder may not rule on changed test lines; the next verifier round rules them in DECISIONS.md from remerge-diff.txt. Unruled at the gatekeeper they are blocking under Severity (e)"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ against origin/main af9ed17a (abx-vs-main.txt), so main and the branch run the same abx; the integration run at 9d616906 runs every check main has plus the four autocomplete checks"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED (lines 4, 223, 227, 281, 291-298). The merge brings no launch, focus or prerender change to this branch's diff"
+    }
+  ],
+  "findings": [],
+  "summary": "Review finding R356-1 fixed by a plain merge of origin/main (af9ed17a) into the branch, commit 9d616906, no rebase and no force-push. The ALL_CHECKS conflict resolves with main's back-while-loading label at 265 and the four autocomplete labels at 266-269; check_autocomplete's four check calls move from 265-268 to 266-269; DECISIONS.md keeps main's #334 entries and then the branch's #356 entry. At 9d616906: 1034 unit tests pass; the lane A2 integration run gives 267 PASS, 0 FAIL, 12 not exercised (screen locked), with each label 258-269 printed once under its own tag. REPORT.md gains the section 'Merge of main after review r1', and its prose names the checks by what they check where the old numbers went stale. The four changed index lines in the conflict resolution still need the verifier's ruling in DECISIONS.md."
+}

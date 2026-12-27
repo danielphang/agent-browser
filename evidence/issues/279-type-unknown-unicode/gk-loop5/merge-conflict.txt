@@ -1,0 +1,25 @@
+$ git merge origin/main --no-edit   (HEAD 9d712ad0, origin/main 41c5f953, merge-base a36d9e70)
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging DESIGN-abx.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+Automatic merge failed; exit 1
+
+$ git diff --name-only --diff-filter=U
+DECISIONS.md
+stealth-check/t_abx.py
+
+$ git diff stealth-check/t_abx.py | head -12
+diff --cc stealth-check/t_abx.py
+index 6f0c4eca,8eef9beb..00000000
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@@ -501,7 -515,78 +515,82 @@@ ALL_CHECKS = 
+      "frames: snapshot lists a role=presentation iframe's button with a frame ref under its `- iframe \"\"` line (#278)",
+      "frames: text prints a role=presentation iframe's text under its `- iframe` line, not in the page's text (#278)",
+      "frames: click on a role=presentation iframe's button lands in that frame, trusted (#278)",
+++<<<<<<< HEAD
+ +    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+++=======
++     "challenge: a paced [::1] page titled `mysql - Access denied for user ... - Stack Overflow` is not a block page: "

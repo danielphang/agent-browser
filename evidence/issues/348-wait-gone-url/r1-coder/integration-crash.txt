@@ -1,0 +1,44 @@
+[excerpt: 33 of 93 lines; full file: issues/348-wait-gone-url/r1-coder/integration-crash.txt in the raw evidence folder, or that name plus .ffa3159f7283 (see slim.py); sha256 ffa3159f72837521391481c392bc21bcb49860c9c70d836e3e340b4dde586bcb]
+$ ABX_IT_CDP_PORT=9343 ABX_IT_WEB_PORT=8781 ABX_IT_BASE=$TMPDIR/abx-it-348 uv run --project abx python stealth-check/t_abx.py --out evidence/issues/348-wait-gone-url/r1-coder/integration   (worktree 7b87118a + uncommitted implementation)
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=24330  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+[… 3 lines cut …]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 44, 'movesEv': 44, 'buttons': 1, 'button': 0, 'tr': True, 'x': 95, 'y': 176, 'dx': -0.05, 'dy': -0.299, 't': 2966, 'wall': 1797898422245, 'hold': 54, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+[… 7 lines cut …]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+[… 6 lines cut …]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 94, 'movesEv': 94, 'buttons': 1, 'button': 0, 'tr': True, 'x': 116, 'y': 351, 'dx': 0.257, 'dy': 0.209, 't': 26080, 'wall': 1797898445360, 'hold': 49, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+[… 2 lines cut …]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 65, 'movesEv': 65, 'buttons': 1, 'button': 0, 'tr': True, 'x': 83, 'y': 362, 'dx': -0.442, 'dy': -0.196, 't': 32415, 'wall': 1797898451695, 'hold': 139, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+[… 5 lines cut …]
+PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e72 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 44, 'movesEv': 44, 'buttons': 1, 'button': 0, 'tr': True, 'x': 360, 'y': 390, 'dx': -0.024, 'dy': -0.223, 't': 40982, 'wall': 1797898460261, 'hold': 140, 'upButtons': 0, 'clicked': 'spanbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e73 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 30, 'movesEv': 30, 'buttons': 1, 'button': 0, 'tr': True, 'x': 425, 'y': 393, 'dx': -0.287, 'dy': -0.061, 't': 43577, 'wall': 1797898462857, 'hold': 122, 'upButtons': 0, 'clicked': 'divbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield'), ('d', 't', 'latefield'), ('u', 't', 'latefield'), ('d', 'e', 'latefield'), ('u', 'e', 'latefield')]  [Issue #164 V1]
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+[… 1 lines cut …]
+PASS scroll container: inner button clicked via wheel — exit=0 line1='ok' clicks=[{'el': 'innerbtn', 'moves': 66, 'movesEv': 66, 'buttons': 1, 'button': 0, 'tr': True, 'x': 93, 'y': 518, 'dx': 0.143, 'dy': -0.308, 't': 57257, 'wall': 1797898476537, 'hold': 88, 'upButtons': 0, 'clicked': 'innerbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] sdivTop=3851 wheels=52 scrollNoWheel=0  [Integration: target inside a scrollable div; C7/C11]
+[… 5 lines cut …]
+PASS new tab: act on adopted tab — snapshot header='http://127.0.0.1:8781/page2.html?tag=p2 · Page two' click exit=0 probe={'el': 'p2btn', 'moves': 26, 'movesEv': 26, 'buttons': 1, 'button': 0, 'tr': True, 'x': 103, 'y': 200, 'dx': -0.041, 'dy': -0.213, 't': 3200, 'wall': 1797898504512, 'hold': 66, 'upButtons': 0, 'clicked': 'p2btn', 'vis': 'visible', 'focus': True, 'page': '/page2.html'}  [new tab adoption; B5]
+[… 9 lines cut …]
+PASS back: click in the opener after the close lands visible and focused (#106) — snapshot header='http://127.0.0.1:8781/index.html?tag=it · probe' click exit=0 probe={'el': 'btn', 'moves': 31, 'movesEv': 31, 'buttons': 1, 'button': 0, 'tr': True, 'x': 63, 'y': 185, 'dx': -0.294, 'dy': -0.077, 't': 94110, 'wall': 1797898513390, 'hold': 122, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [#106; B5]
+[… 9 lines cut …]
+PASS snapshot: field values and states shown (value, checked, mixed, expanded, disabled, focused), password masked (#105) — open exit=0 snapshot exit=0 missing=[] password leaked=False  [abx snapshot: values and states; #105]
+PASS snapshot: after type and click, the next snapshot shows the typed value and the ticked checkbox (#105) — type exit=0 click exit=0 snapshot exit=0 missing=[] lines=['- StaticText "Empty box" [e218]', '- textbox "Empty box" = "hello" [e192]', '- checkbox "Early bird" (checked, focused) [e205]']  [abx snapshot: verify step after type/click; #105]
+[… 13 lines cut …]
+PASS probe control: raw main-world Runtime.evaluate -> B3 foreign frame reported — exit=0 eval={'id': 1, 'result': {'result': {'type': 'string', 'value': 'Probe page'}}} b3={'hooked': 13, 'foreign': 2, 'samples': ['querySelector:     at <anonymous>:1:10', 'textContent:     at <anonymous>:1:29']}  [B3 control (stack signatures)]
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-348/run-20261221-161335
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-348/stealth-check/t_abx.py", line 4269, in <module>
+    rc = main()
+  File "/Users/dphang/dev/agent-browser-wt/issue-348/stealth-check/t_abx.py", line 339, in main
+    return run_checks()
+  File "/Users/dphang/dev/agent-browser-wt/issue-348/stealth-check/t_abx.py", line 3978, in run_checks
+    check_caps()
+    ~~~~~~~~~~^^
+  File "/Users/dphang/dev/agent-browser-wt/issue-348/stealth-check/t_abx.py", line 1077, in check_caps
+    if "/cap" in row["args"].get("url", ""):
+       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: argument of type 'NoneType' is not iterable
+[exit 1]

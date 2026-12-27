@@ -1,0 +1,79 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py (evidence rules)",
+    "gh issue view 149 --comments (body and all comments)",
+    "git diff origin/main..HEAD: stealth-check/t_abx.py, stealth-check/www/waitpopup.html, DECISIONS.md",
+    "stealth-check/t_abx.py: Preferences setup, check_wait_popup, check_self_close, check_upload (activation is only logged), WAIT_POPUP step 14; stealth-check/www/selfclose.html; abx/abx/cli.py late-tab adoption (pick_new_tab at command start)",
+    "../r1-coder: INTENT.md, REPORT.md, verdict.json, run_check.py, repeat.sh, ab.sh, red.txt, main-vs-branch.txt (excerpt), exp-6000-block.txt, exp-6000-allow.txt, exp-main-lifespan.txt, exp-main-4000.txt (raw folder), main-fail-headers.txt, loadavg.txt, screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d67347d5: 1209 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at d67347d5, lane ports 9345/8785, screen locked, load { 4.02 5.29 6.06 } before: 308 PASS, 0 FAIL, 23 NOT-EXERCISED (all lock-forced), exit 0; the #34 check passed with page's tab opened=True, wait 7.0 s; self-close checks 231/232 passed",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: from main, 336af9ae changes 2 docstring lines (adds 4) and adds the opened read and detail line; b54ccb36 changes the Preferences line and adds a comment; no merge commits; ruled accepted in DECISIONS.md (Ruling: the #149 changed lines)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, green: check_wait_popup alone on the branch d67347d5 passed 10 of 10 on a locked screen, each with page's tab opened=True, wait 6.8-7.5 s",
+      "result": "pass",
+      "evidence": "green.txt"
+    },
+    {
+      "name": "issue proof, red: on the tests commit 336af9ae (tab at 6 s, no popup exception) check_wait_popup failed 3 of 3, each with page's tab opened=False: the exception is what opens the tab",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "issue proof, the check decides on adoption alone: the branch with late-tab adoption switched off in abx/cli.py (mutant.diff) failed 3 of 3 with page's tab opened=True and no new tab: line in the next snapshot",
+      "result": "pass",
+      "evidence": "mutant.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, check_wait_popup alternating 8 pairs on one lane: origin/main 53cfd545 passed 8 of 8 (wait 4.8-5.3 s), the branch d67347d5 passed 8 of 8 (wait 6.9-7.3 s)",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow before the integration run, and every repeat run logs front=com.apple.loginwindow; the 23 NOT-EXERCISED lines in integration.txt all say screen locked; the diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V149-1",
+      "severity": "nit",
+      "lens": "test coverage",
+      "location": "stealth-check/t_abx.py:81 (popup exception for all of BASE); stealth-check/www/selfclose.html:6",
+      "claim": "The popup exception covers the whole probe origin. Before it, the self-close page's window.open (checks 231/232) opened only if abx's click gave Chrome user activation, so those checks would also fail if a click stopped granting activation. Now no t_abx.py check depends on activation: check_upload only logs act= in check 150's detail. A click without activation would still show as untrusted in probe.js, so the loss is narrow.",
+      "evidence": "t_abx.py:81 and selfclose.html:6 (onclick window.open); grep of t_abx.py for act= finds only the check 150 detail line (t_abx.py:3728)",
+      "reproduced": false,
+      "fix": "Serve waitpopup.html from a second local origin (one of the lane's spare web ports) and allow popups only there, or say in the DECISIONS #149 entry that the self-close popup no longer needs activation."
+    },
+    {
+      "id": "V149-2",
+      "severity": "nit",
+      "lens": "explain-the-number",
+      "location": "evidence/issues/149-wait-popup-flake/REPORT.md (Proof)",
+      "claim": "The main-vs-branch rate comparison alone cannot show the fix: main failed 2 of 12 in the coder's session and 0 of 8 in this one, so 8 or 18 clean branch runs sit within noise of a 10-15% flake. The proof rests on the mechanism: a window.open after activation ends is blocked without the exception (red 3 of 3, opened=False) and opens with it (19 of 19 branch runs here, opened=True), and the mutant shows the check still fails when adoption breaks. REPORT.md could say this, so a reader does not take 8 of 8 vs 7 of 8 as the evidence.",
+      "evidence": "main-vs-branch.txt; red.txt; green.txt; mutant.txt",
+      "reproduced": true,
+      "fix": "One sentence in REPORT.md's Proof naming red and mutant as the proof and the rate comparison as a regression check only."
+    }
+  ],
+  "summary": "The issue's Done-when holds at d67347d5. The #34 check now fails only when abx's tab adoption breaks: switching late-tab adoption off fails it 3 of 3 with the page's tab open, removing the popup exception fails it 3 of 3 with no tab, and the branch passes 10 of 10 alone, 8 of 8 alternating with main (main 8 of 8), and in a full t_abx.py run (308 PASS, 0 FAIL, 23 lock-forced NOT-EXERCISED). Unit suite 1209 passed. No abx code, CDP method or shipped profile setting changed, so no new automation tell; the popup exception lives only in the throwaway test profile. The coder's changed test lines are ruled accepted in DECISIONS.md. The coder's cause claims match its raw files (exp-6000-block/allow, exp-main-lifespan, main-fail-headers). Two nits: the exception also removes the self-close check's incidental dependence on user activation, and REPORT.md leans on a rate comparison that is within noise. Focus checks not exercised: screen locked."
+}

@@ -1,0 +1,54 @@
++(eval):1> date '+%F %T %Z'
++(eval):1> echo '# R2-INCOMPLETE reproduction, 2026-12-06 11:38:04 PST'
+# R2-INCOMPLETE reproduction, 2026-12-06 11:38:04 PST
++(eval):1> echo '$ ls r2-verifier'
+$ ls r2-verifier
++(eval):1> ls -G /Users/dphang/dev/agent-browser-wt/issue-171/evidence/issues/171-back-slow-url/r2-verifier
+head.txt
+pytest.txt
+repro_r2.py
+repro-main-run.txt
+repro-main.jsonl
+repro-main.transcript.txt
+screen-state-repro.txt
+screen-state.txt
+summarize_r2.py
+tests-diff.txt
++(eval):1> echo '$ test -e r2-verifier/verdict.json; echo $?'
+$ test -e r2-verifier/verdict.json; echo $?
++(eval):1> test -e /Users/dphang/dev/agent-browser-wt/issue-171/evidence/issues/171-back-slow-url/r2-verifier/verdict.json
++(eval):1> echo 1
+1
++(eval):1> echo '$ test -e r2-verifier/repro-branch.jsonl; echo $?'
+$ test -e r2-verifier/repro-branch.jsonl; echo $?
++(eval):1> test -e /Users/dphang/dev/agent-browser-wt/issue-171/evidence/issues/171-back-slow-url/r2-verifier/repro-branch.jsonl
++(eval):1> echo 1
+1
++(eval):1> echo '$ wc -l r2-verifier/repro-main.jsonl; cut scenario,run'
+$ wc -l r2-verifier/repro-main.jsonl; cut scenario,run
++(eval):1> wc -l
+       7
++(eval):1> python3 -c 'import json,sys;[print(r['\''scenario'\''][:60], '\''run'\'', r['\''run'\'']) for r in map(json.loads, open(sys.argv[1]))]' /Users/dphang/dev/agent-browser-wt/issue-171/evidence/issues/171-back-slow-url/r2-verifier/repro-main.jsonl
+F: V1 as shipped, backframe.html (iframe beforeunload 1.5 s) run 1
+D: V1 as r1 found it, bunextfr.html?bu=3000, slow no-store S run 1
+A: issue route, slow no-store S, Next page sets a cookie run 1
+G: "Leave site?" dismissed, Chrome drops the back run 1
+H: same document, entry pushed with the same URL run 1
+I: same document, #hash run 1
+J: back/forward cache, fast page run 1
++(eval):1> echo '$ ps (orphaned throwaway Chrome of the killed r2 main run, parent launchd)'
+$ ps (orphaned throwaway Chrome of the killed r2 main run, parent launchd)
++(eval):1> ps -o pid,ppid,etime,command -p 84514
++(eval):1> cut -c1-220
+  PID  PPID ELAPSED COMMAND
+84514     1   03:02 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v171-main-r4v__0sp/profile --remote-debugging-port=9346 --remote-debugging
++(eval):1> echo '$ lsof port 9346'
+$ lsof port 9346
++(eval):1> lsof -nP -iTCP:9346 -sTCP:LISTEN
+COMMAND     PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+Google    84514 dphang   55u  IPv4 0x6433508200041d5a      0t0  TCP 127.0.0.1:9346 (LISTEN)
++(eval):1> echo '$ git rev-parse origin/main HEAD'
+$ git rev-parse origin/main HEAD
++(eval):1> git -C /Users/dphang/dev/agent-browser-wt/issue-171 rev-parse origin/main HEAD
+826c34a347df6a2669830e5e80019d23347f3b00
+da14a2e5653bcfac65b673599702acb69bb5a6c1

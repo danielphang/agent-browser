@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf-8><title>Apply</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} p{margin:8px 4px} fieldset{margin:8px 4px}
+.err{color:#b00020}</style>
+<body>
+<form action=wizard-done.html>
+<section>
+  <h2>Step 1 of 3: Your details</h2>
+  <p><label>Full name <input name=fullname required></label></p>
+  <p><label>Email <input name=email type=email required aria-describedby=email-error></label>
+    <span id=email-error class=err></span></p>
+  <p><label>Country <select name=country required><option value="">Choose a country</option><option>Canada</option>
+    <option>United Kingdom</option><option>United States</option></select></label></p>
+  <p id=state-row hidden><label>State <select name=state required disabled><option value="">Choose a state</option>
+    <option>California</option><option>New York</option><option>Texas</option></select></label></p>
+</section>
+<section hidden>
+  <h2>Step 2 of 3: About you</h2>
+  <fieldset><legend>How did you hear about us?</legend>
+    <label><input type=radio name=heard value="Search engine" required> Search engine</label>
+    <label><input type=radio name=heard value="A friend"> A friend</label>
+    <label><input type=radio name=heard value=Other> Other</label></fieldset>
+  <p id=other-row hidden><label>Tell us where <input name=other required disabled></label></p>
+  <p><button type=button role=switch aria-checked=false id=email-me>Email me updates</button>
+    <input type=hidden name=updates value=No></p>
+  <p><label><input type=checkbox name=agree required> I agree to the terms</label></p>
+</section>
+<section hidden>
+  <h2>Step 3 of 3: Review</h2>
+  <ul id=review></ul>
+  <button>Submit application</button>
+</section>
+<p role=alert id=step-error class=err></p>
+<p id=nav><button type=button id=next>Next</button></p>
+</form>
+<script>
+const form = document.forms[0], steps = form.querySelectorAll('section'), $ = id => document.getElementById(id);
+const emailMe = $('email-me');
+let step = 0, emailChecked = Promise.resolve();
+form.country.addEventListener('change', () => {
+  form.state.disabled = $('state-row').hidden = form.country.value !== 'United States';
+});
+for (const radio of form.heard) radio.addEventListener('change', () => {
+  form.other.disabled = $('other-row').hidden = form.heard.value !== 'Other';
+});
+emailMe.addEventListener('click', () => {
+  emailMe.ariaChecked = String(emailMe.ariaChecked !== 'true');
+  form.updates.value = emailMe.ariaChecked === 'true' ? 'Yes' : 'No';
+});
+form.email.addEventListener('blur', () => {
+  const sent = form.email.value;
+  emailChecked = new Promise(done => setTimeout(() => {
+    if (form.email.value === sent) {
+      const error = sent === 'taken@example.test' ? 'This email is already registered' : '';
+      form.email.setCustomValidity(error);
+      $('email-error').textContent = error;
+    }
+    done();
+  }, 500));
+});
+$('next').addEventListener('click', async () => {
+  await emailChecked;
+  const fields = [...steps[step].querySelectorAll('input, select')];
+  $('step-error').textContent = fields.every(el => el.checkValidity()) ? '' : 'Complete this step to continue';
+  if ($('step-error').textContent) return;
+  steps[step].hidden = true;
+  steps[++step].hidden = false;
+  if (step < 2) return;
+  $('nav').hidden = true;
+  const rows = [['Full name', form.fullname.value], ['Email', form.email.value], ['Country', form.country.value],
+    ...form.country.value === 'United States' ? [['State', form.state.value]] : [],
+    ['Heard about us', form.heard.value === 'Other' ? `Other (${form.other.value})` : form.heard.value],
+    ['Email me updates', form.updates.value], ['Terms', 'Agreed']];
+  $('review').replaceChildren(...rows.map(([k, v]) => Object.assign(document.createElement('li'), {textContent: `${k}: ${v}`})));
+});
+</script>
+<script src=probe.js></script>
+</body>

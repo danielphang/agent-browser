@@ -1,0 +1,74 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load and test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md (passes 1-3)",
+    "gh issue view 356 (body and comments); gh issue view 206; gh pr view 418 (title, body, commits)",
+    "git diff origin/main...HEAD -- skills stealth-check DECISIONS.md TELLS.md DESIGN-abx.md README.md abx (the whole non-evidence diff)",
+    "abx/abx/cli.py cmd_select (lines 751-760), abx/abx/page.py SELECT_JS, DESIGN-abx.md lines 316-338",
+    "evidence/issues/356-autocomplete-journey: REPORT.md, r1-review/verdict.json, rvf1-verifier/verdict.json, rvf1-verifier/integration.txt (lines 200-210, SUMMARY), rvf1-verifier/screen-state.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at e19ae727 (head of PR #418; origin/main af9ed17a is an ancestor): 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty; the merge 9d616906's remerge diff changes only the four check_autocomplete index lines (265-268 to 266-269), ruled accepted in DECISIONS.md line 4584; nothing under abx/ differs from origin/main",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof and integration run: the rvf1-verifier lane A2 run at d17af104 prints PASS for the four autocomplete checks (lines 203-206) and SUMMARY 267 PASS, 0 FAIL, 12 not exercised; d17af104..e19ae727 changes only DECISIONS.md and rvf1-verifier evidence, nothing under abx/, stealth-check/ or skills/",
+      "result": "pass",
+      "evidence": "head-vs-verified.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ against origin/main (tests-untouched.txt, last command), so main and the branch run the same abx; not run by this reviewer"
+    },
+    {
+      "name": "focus checks and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked in the run this review relies on (rvf1-verifier/screen-state.txt: com.apple.loginwindow); the diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-356-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/356-autocomplete-journey/REPORT.md:117; PR #418 body line 22 (Blast Radius); REPORT.md:134-230 (Checks)",
+      "claim": "Confirms the verifier's RVF1-N1 at e19ae727: REPORT.md's unproven list and the PR body still say the merge's four changed test lines wait for a ruling, which DECISIONS.md line 4584 now gives. REPORT.md's Checks section also has no table for the rvf1-verifier round, so the latest verifier gate is missing from the report.",
+      "evidence": "r2-review/stale-docs.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: rewrite REPORT.md:117 and the PR body's Blast Radius sentence to cite the ruling, and rerun scripts/report.py so the rvf1-verifier and r2-review tables appear."
+    },
+    {
+      "id": "R2-356-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load); crisp-writing",
+      "location": "skills/browser/SKILL.md:57-71",
+      "claim": "The Suggestion boxes and custom dropdowns pattern is one 282-word bullet that carries seven separate steps or cases: type and snapshot, wait --text, two ways to pick, the read-back, the click-opened dropdown, the select caveat and the datalist fallback. An agent scanning for the read-back or the datalist case must read the whole block. Line 65-66 also uses the 'X, not Y' shape crisp-writing asks to split ('..., not the letters you typed').",
+      "evidence": "r2-review/code-excerpts.txt (first block and word count)",
+      "reproduced": true,
+      "fix": "Optional: split the bullet into short sub-items (type and list; pick; read back; other dropdowns), and state the read-back failure in its own sentence ('If the field still holds the letters you typed, nothing was picked.'). Add no facts."
+    },
+    {
+      "id": "R2-356-3",
+      "severity": "nit",
+      "lens": "test behaviour",
+      "location": "stealth-check/t_abx.py:2223-2224, 2264-2268",
+      "claim": "The `held` regex accepts any state list on the field's line, including `(expanded)`, and the keyboard journey (check 267) has no `left` field. So check 267 does not exercise the read-back step SKILL.md:66-67 now requires (no suggestion line, no `expanded`) after Enter; check 266 covers it for the click journeys only through `left`. On this fixture pickFrom closes the list, so nothing fails today.",
+      "evidence": "r2-review/code-excerpts.txt (held regex and keyboard journey excerpt)",
+      "reproduced": false,
+      "fix": "In a later test change: tighten `held` to reject `expanded`, or add the `left` list to the keyboard rows. Any change to these lines needs a verifier ruling, so defer it to the follow-up issue rather than this PR."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. The diff meets the issue's Done-when: the fixture has the three widgets the issue names; checks 266-269 run the issue's commands on From and To (3 of 3 each), ArrowDown and Enter on From, the full value on the datalist field, and the trusted-input, keydown and no-early-pick assertions; SKILL.md says `abx select` is for a native <select> only, names the real `error: cannot select (not a <select>)` text (cli.py:759, raised before any click), and gives the autocomplete recipe, which closes #206. No file under abx/ changes and no CDP method is added. The branch's own commits change no test line after the tests commit, and the merge's four renumbered lines are ruled in DECISIONS.md. Unit suite 1034 passed at e19ae727; the verifier's integration run at d17af104 (code-identical to head) passes all four checks with 0 FAIL on a locked screen. Three nits: stale REPORT.md/PR body sentence and a missing rvf1-verifier table (confirms RVF1-N1), a long SKILL.md bullet, and a keyboard check that does not assert the list closed. Already-recorded nits C356-1 and V356-4 still stand; not repeated here."
+}

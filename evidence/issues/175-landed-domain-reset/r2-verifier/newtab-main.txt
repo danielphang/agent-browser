@@ -1,83 +1,10 @@
+[excerpt: 20 of 95 lines; full file: issues/175-landed-domain-reset/r2-verifier/newtab-main.txt in the raw evidence folder, or that name plus .d280b69632e7 (see slim.py); sha256 d280b69632e74842940aed59891f8f6204a233792593bdac9f075179d18d1f5c]
 $ python3 r2-verifier/e2e_newtab.py --abx <main 8027dd3 git-archive>/abx --cdp 9366 --pa 8821 --pb 8823 --label main-newtab
 $ abx open http://x.localhost:8821/   [t0=1796492212.249 t1=1796492216.849 took=4.6s exit=0]
 --- stdout
 ok
 url=http://x.localhost:8821/ title=List
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'x.localhost': 2.8}
-
-$ abx snapshot   [t0=1796492216.850 t1=1796492217.000 took=0.2s exit=0]
---- stdout
-ok
-http://x.localhost:8821/ · List
-- heading "results" [e3]
-- link "result 1" [e6] -> http://[::1]:8823/r1
-- link "result 2" [e9] -> http://[::1]:8823/r2
-- link "result 3" [e12] -> http://[::1]:8823/r3
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'x.localhost': 2.6}
-
-$ abx click e6   [t0=1796492217.001 t1=1796492223.131 took=6.1s exit=0]
---- stdout
-ok
-new tab: http://[::1]:8823/r1
-url=http://[::1]:8823/r1 title=Y 429
-backoff: HTTP 429 from ::1; the next act there waits 143s
---- stderr
-paced: waiting 2.5s
---- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 130.0, '::1': 143.3}
-
-$ abx back   [t0=1796492223.132 t1=1796492223.472 took=0.3s exit=0]
---- stdout
-ok
-closed tab: http://[::1]:8823/r1
-url=http://x.localhost:8821/ title=List
---- stderr
-
---- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 129.7, '::1': 143.0}
-
-$ abx snapshot   [t0=1796492223.472 t1=1796492223.622 took=0.1s exit=0]
---- stdout
-ok
-http://x.localhost:8821/ · List
-- heading "results" [e3]
-- link "result 1" (focused) [e6] -> http://[::1]:8823/r1
-- link "result 2" [e9] -> http://[::1]:8823/r2
-- link "result 3" [e12] -> http://[::1]:8823/r3
---- stderr
-
---- pacing.json backoff={'x.localhost': 1, '::1': 1} next-minus-t1={'x.localhost': 129.5, '::1': 142.9}
-
-$ abx click e9   [t0=1796492223.622 t1=1796492356.249 took=132.6s exit=0]
---- stdout
-ok
-new tab: http://[::1]:8823/r2
-url=http://[::1]:8823/r2 title=Y 200
---- stderr
-paced: waiting 129.4s
---- pacing.json backoff={} next-minus-t1={'x.localhost': 2.1, '::1': 10.2}
-
-$ abx back   [t0=1796492356.250 t1=1796492356.585 took=0.3s exit=0]
---- stdout
-ok
-closed tab: http://[::1]:8823/r2
-url=http://x.localhost:8821/ title=List
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'x.localhost': 1.7, '::1': 9.9}
-
-$ abx snapshot   [t0=1796492356.585 t1=1796492356.739 took=0.2s exit=0]
---- stdout
-ok
-http://x.localhost:8821/ · List
-- heading "results" [e3]
-- link "result 1" [e6] -> http://[::1]:8823/r1
-- link "result 2" (focused) [e9] -> http://[::1]:8823/r2
-- link "result 3" [e12] -> http://[::1]:8823/r3
---- stderr
-
+[… 75 lines cut …]
 --- pacing.json backoff={} next-minus-t1={'x.localhost': 1.6, '::1': 9.7}
 
 $ abx click e12   [t0=1796492356.740 t1=1796492361.395 took=4.7s exit=0]

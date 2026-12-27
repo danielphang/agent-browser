@@ -1,0 +1,42 @@
+$ git log -p --first-parent --no-merges 57468723..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '| grep -c '^-'
+0
+
+$ git show --remerge-diff f8f59f3f746255a6c65909c7b4b7557f8d3b2978 -- abx/tests stealth-check/t_abx.py
+commit f8f59f3f746255a6c65909c7b4b7557f8d3b2978
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index ed7379f8..fc2a0a4e 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -692,10 +692,6 @@ ALL_CHECKS = [
+     "and `url=? (page still loading; run snapshot)`, and no line of its output names about:blank (#336)",
+     "new tab: then `snapshot` in that tab exits 1 with `the page is still loading`; once the site sends the page, "
+     "`wait --text` for its text exits 0 with its url= line (#336)",
+-<<<<<<< cef57769 (evidence(#334): r1 review: gate pass, three nits (merge renumbers check 261 to 265))
+-    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
+-    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+-=======
+     "shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 "
+     "in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` "
+     "Page 2, then `click` Esker Ridgeline Mid WP: every command exits 0, the snapshots between them read 60, 30, 20, "
+@@ -707,7 +703,8 @@ ALL_CHECKS = [
+     "URL; each row whose url differs from the row before it is a click, press or select (#359)",
+     "shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the "
+     "probe-wide checks cover them (#359)",
+->>>>>>> 401d9d0d (test(shop): multi-page shop fixture and a check that finds one product and never adds to cart (#359) (#410))
++    "back while loading: after `open` /a and `open` /b, `open` of a page whose site never answers exits 1 `the page "
++    "is still loading`; then `back` exits 0 with url= of /a, the entry before /b, the page the tab still shows (#334)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1466,7 +1463,7 @@ def check_leave_loading():
+         benv = dict(ENV, ABX_AGENT="leaveback", ABX_HOME=str(bhome))
+         steps = [abx("open", site + path, env=benv) for path in ("/a", "/b", "/never")]
+         b = abx("back", env=benv)
+-        check(ALL_CHECKS[261], [s.code for s in steps] == [0, 0, 1]
++        check(ALL_CHECKS[265], [s.code for s in steps] == [0, 0, 1]
+               and steps[2].line1.startswith("error: the page is still loading")
+               and b.code == 0 and b.line1 == "ok" and f"url={site}/a " in b.out,
+               f"open /a, /b, /never exits={[s.code for s in steps]} ({steps[2].secs:.1f}s); back exit={b.code} "
+exit=0

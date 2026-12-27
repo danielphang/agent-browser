@@ -1,0 +1,32 @@
+$ git rev-parse HEAD origin/main
+e19ae727db5de71cece4c96d4b3fdb3fb3c88f38
+af9ed17af330010a3578c7e66bc9b1429d676639
+$ git merge-base --is-ancestor origin/main HEAD; echo $?
+0
+$ git diff --stat d17af104 HEAD   (d17af104 = head of the rvf1-verifier integration run)
+ DECISIONS.md                                       |   16 +
+ .../rvf1-verifier/branch-vs-main.txt               |    9 +
+ .../rvf1-verifier/gate.txt                         |    2 +
+ .../rvf1-verifier/head.txt                         |    2 +
+ .../rvf1-verifier/integration.txt                  | 1500 ++++++++++++++++++++
+ .../rvf1-verifier/labels-run.txt                   |   19 +
+ .../rvf1-verifier/labels.txt                       |   17 +
+ .../rvf1-verifier/labels_check.py                  |   27 +
+ .../rvf1-verifier/loadavg-end.txt                  |    1 +
+ .../rvf1-verifier/loadavg.txt                      |    1 +
+ .../rvf1-verifier/merge-tree.txt                   |    5 +
+ .../rvf1-verifier/remerge-diff.txt                 |   80 ++
+ .../rvf1-verifier/run_labels.py                    |   20 +
+ .../rvf1-verifier/screen-state.txt                 |    7 +
+ .../rvf1-verifier/tests-untouched.txt              |    2 +
+ .../rvf1-verifier/unit.txt                         |   17 +
+ .../rvf1-verifier/verdict.json                     |   67 +
+ 17 files changed, 1792 insertions(+)
+$ git diff --stat d17af104 HEAD -- abx stealth-check skills   (expect empty)
+exit 0
+$ grep -n '^PASS autocomplete\|^FAIL\|^SUMMARY' evidence/issues/356-autocomplete-journey/rvf1-verifier/integration.txt | cut -c1-160
+203:PASS autocomplete: on autocomplete.html, `type` San F into From (an ARIA combobox) and into To (a react-select style combobox whose options have no role), `
+204:PASS autocomplete: on From, `type` San F --settle, then `snapshot` lists the three San F airports; `press ArrowDown`, `snapshot` marks `San Francisco, CA (S
+205:PASS autocomplete: on Stopover (an <input list> with a <datalist>), the snapshot after `type` San F --settle lists no suggestion; `type` of the full `San Fr
+206:PASS autocomplete: in those 12 loads the probe saw only trusted input, the page's keydowns (Shift aside) are the typed characters and the keys pressed, and 
+1499:SUMMARY: 267 PASS, 0 FAIL, 12 not exercised, 1216 INFO; exit 0

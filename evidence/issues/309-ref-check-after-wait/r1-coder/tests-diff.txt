@@ -1,0 +1,10 @@
+# tests-untouched check at HEAD 6e1a0b43, tests commit 910bdf48
+$ git diff 910bdf48 -- abx/tests stealth-check/t_abx.py | wc -l
+0
+$ git log --merges --oneline 910bdf48..HEAD | wc -l
+0
+$ git diff --stat origin/main 910bdf48 -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_stale_ref.py | 72 +++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 72 insertions(+)
+$ git diff origin/main 910bdf48 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

@@ -1,0 +1,24 @@
+[excerpt: 21 of 79 lines; full file: issues/171-back-slow-url/rvf1-verifier-loop6/report-quotes-spotcheck.txt in the raw evidence folder, or that name plus .4adc718ad359 (see slim.py); sha256 4adc718ad359468b5619a0dffb3a65f1915f5dcec9d1659264601579c0bd4e73]
+Spot-check: each quoted line of REPORT.md's Proof section against the raw file it cites (raw folder /Users/dphang/dev/agent-browser-evidence/issues/171-back-slow-url)
+
+$ sed -n 242,243p r5-verifier/integration.txt; grep SUMMARY
+PASS back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the page it left (#171) — click exit=0 back exit=0 (2.9s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171 title=Back test' server GETs=2  [abx back; #171]
+PASS back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the url= of the page it went back to, not the page it left (#171 V1) — back exit=0 (4.7s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171f title=Back test' server GETs=2  [abx back; #171 V1]
+[… 2 lines cut …]
+SUMMARY: 306 PASS, 0 FAIL, 20 not exercised, 1564 INFO; exit 0
+[… 56 lines cut …]
+1219 passed in 69.36s (0:01:09)
+exit=0
+
+==> evidence/issues/171-back-slow-url/rvf1-coder-loop6/pytest.txt <==
+1219 passed in 69.55s (0:01:09)
+exit=0
+
+$ cat r5-verifier/screen-state.txt
+[ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+
+Sat Dec 26 17:33:03 PST 2026

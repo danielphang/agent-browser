@@ -1,0 +1,13 @@
+$ git diff 1d33a87c -- abx/tests stealth-check/t_abx.py
+exit=0 (empty diff above: no test line changed after the tests commit)
+
+$ git diff --stat 102a57a0 1d33a87c -- abx/tests stealth-check   (102a57a0 = origin/main when the branch was cut)
+ abx/tests/test_forward.py     | 196 ++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py        |  65 ++++++++++++++
+ stealth-check/www/hist-a.html |  13 +++
+ stealth-check/www/hist-b.html |  13 +++
+ stealth-check/www/hist-c.html |  13 +++
+ 5 files changed, 300 insertions(+)
+
+$ git diff 102a57a0 1d33a87c -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+0

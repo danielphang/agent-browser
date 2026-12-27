@@ -1,0 +1,63 @@
+{
+  "stage": "06-code-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "gh issue view 228 (no comments); gh pr view 419; gh issue list --state all --limit 200 (dedup for the follow-up proposal); gh label list",
+    "evidence/issues/228-chip-type-drop: INTENT.md, REPORT.md, r1-coder/verdict.json, main-vs-branch.txt, run_check.py, integration.txt (head and tail); r1-verifier/verdict.json, tally.txt, tally.py, hunt.py, run-hunt.sh, www/hunt.html, main-tree.txt",
+    "abx/abx/cli.py (cmd_type, on_ref, imports), abx/abx/page.py (NO_TEXT_JS, FOCUS_JS, END_KEY_JS, call, type_text), abx/tests/test_type.py, test_frames.py (FakeChrome), test_it_check_ids.py, test_it_coverage.py",
+    "stealth-check/t_abx.py (ALL_CHECKS tail, abx, keys_in, check_chip_editors), stealth-check/www/chip.html, probe.js (key log)",
+    "skills/browser/SKILL.md (type entry, When stuck), DESIGN-abx.md (type section), DECISIONS.md (#228 r1 entry, supersession style)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 14b4cbf1: 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 14b4cbf1 on lane ports (CDP 9344, web 8785), screen locked: 267 PASS, 0 FAIL, 12 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, 8 new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost, and integration.txt lists 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration checks 266-269 (#228) in the full run: Reply and Shadow reply exit 1 `nothing typed (focus is on a part of the field that takes no text)` after the page saw ` thanks`, text unchanged, 3 of 3; Note and Shadow note append ` tomorrow`, 3 of 3; Keys (the page inserts keys itself) prints ok and reads `Hi @Robert Johnson-Smith thanks`, 3 of 3; Chip appends ` yo` in 3 of 6 loads and refuses after the keys with the field unchanged in 3, never ok with the field unchanged",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main vs branch on the r1 verifier's hunt page (r1-verifier/hunt.py, www/hunt.html), 11 editor shapes, 52 runs per side, same ports and fixture: main af9ed17a printed ok with nothing typed in 29 runs (Chip 4 of 10; Mid, Lead, Clear, Slate, Textin 5 of 5 each), the branch in 0, refusing after the keys in 28 (Chip 3 of 10; the five shapes 5 of 5 each); on Keyins (V228-1) both appended 5 of 5; Allsel, Inner, Norm, Frame both appended 12 of 12 [tally.py is r1-verifier/tally.py plus a `refused after keys` class]",
+      "result": "pass",
+      "evidence": "hunt/tally.txt"
+    },
+    {
+      "name": "red: the rf1 tests at r1's code (216418a0 code + tests commit 952ec866 uncommitted then): the two unit cases for an unchanged chip editor fail with DID NOT RAISE (1035 passed); checks 266 and 268 fail (r1 sent no key before the refusal) and 269 fails (r1 refused Keys); 267 passes",
+      "result": "pass",
+      "evidence": "red/integration-red.txt"
+    },
+    {
+      "name": "tests diff since the tests commit 9d3947b0 (no merge commits): rf1 adds check 269, the Keys fixture field, two unit tests, one FakeCDP line and two test_frames.py FakeChrome lines; it changes five lines of stealth-check/t_abx.py (ALL_CHECKS[266] and [268] texts, the two assertions that expected no key on a refusal), listed for the r2 verifier's ruling in DECISIONS.md under #228 rf1 coder",
+      "result": "not-exercised",
+      "evidence": "five changed test lines await the round's verifier ruling (the coder does not rule): tests-diff.txt lists them; DECISIONS.md #228 rf1 coder, Test files"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RF1-228-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:746-749 (the read after the keys)",
+      "claim": "A page that replaces the editor element while the caret sits in its chip is not exercised: the read of CHIP_CARET_JS after the keys runs on the clicked node and was not tried on such a page. Recorded under Unproven in REPORT.md.",
+      "reproduced": false
+    }
+  ],
+  "summary": "V228-1 (blocking) fixed: r1 refused before any key when the caret sat in a contenteditable=false part, and the r1 verifier's keyins editor, which inserts keys itself from keydown, took them on main (10 of 10) while r1 refused (10 of 10); reproduced at r1's head (repro/summary.txt: main 3 of 3 typed, r1 3 of 3 refused with no keydown). FOCUS_JS is main's again. After the end chord or the clear, CHIP_CARET_JS returns the focused editor's text when its caret sits in a contenteditable=false part, else null; the keys go out as on main, and `type` exits 1 `nothing typed (focus is on a part of the field that takes no text)` when the text reads the same after the last key. Code diff against main: one JS constant and three lines in cmd_type; no new CDP method, no new input. On the hunt page the branch never printed ok with nothing typed (main: 29 of 52) and typed on Keyins 5 of 5 like main. V228-2 (should-fix) fixed in skills/browser/SKILL.md: run the same `type` once more, and after a second refusal stop and report it. Tests first (952ec866, red in red/), fix a19ad823, then 14b4cbf1 adds two lines to test_frames.py's fake page, whose blanket \"\" answer read as an empty editor with the caret in a chip (unit-a19ad823-frames-fake-failed.txt). Five changed test lines in t_abx.py await the r2 verifier's ruling. Comment Sicko was not spawned (no agent tool in this session); the no-comments lens was applied by hand: cmd_type gains no comment, and CHIP_CARET_JS carries the contract comment every page constant has. Follow-up proposed: `type` cannot add text to an editor whose chip covers the click band."
+}

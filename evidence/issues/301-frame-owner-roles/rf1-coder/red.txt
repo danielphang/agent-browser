@@ -1,0 +1,48 @@
+# rf1 coder: the first rf1 tests (as committed in f89b9ec3) against the branch's page.py before the fix (9c9017a2)
+$ cd abx && uv run pytest -q tests/test_frames.py -k 'objects_show_images or embeds_hold'
+
+    @pytest.mark.parametrize("elements, child_frames", [([IMAGE_OBJECT], 0), ([EMBED], 0),
+                                                        ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
+                             ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
+    def test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images(tmp_path, elements, child_frames):
+        fake = SeenChrome({}, elements, child_frames)
+        fake.texts, fake.frames["S"][None] = {"T": "Frames\nTop button"}, FRAMELESS
+        assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
+        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "1"], fake) == (
+            1, ["error: timeout: text 'nowhere' not on the page after 1 s"])
+>       assert ax_reads(fake) == []
+E       assert [{}, {}, {}] == []
+E         
+E         Left contains 3 more items, first extra item: {}
+E         Use -v to get more diff
+
+tests/test_frames.py:730: AssertionError
+_ test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe] _
+
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-2911/test_text_and_wait_read_no_ax_3')
+elements = [{'localName': 'iframe', 'contentWindow': {}, 'contentDocument': {}, 'shown': False}, {'localName': 'embed'}]
+child_frames = 1
+
+    @pytest.mark.parametrize("elements, child_frames", [([IMAGE_OBJECT], 0), ([EMBED], 0),
+                                                        ([IMAGE_OBJECT, EMBED], 0), ([HIDDEN_IFRAME, EMBED], 1)],
+                             ids=["object", "embed", "object and embed", "embed and a hidden iframe"])
+    def test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images(tmp_path, elements, child_frames):
+        fake = SeenChrome({}, elements, child_frames)
+        fake.texts, fake.frames["S"][None] = {"T": "Frames\nTop button"}, FRAMELESS
+        assert observe(tmp_path, ["text"], fake) == (0, ["Frames", "Top button"])
+        assert observe(tmp_path, ["wait", "--text", "nowhere", "--timeout", "1"], fake) == (
+            1, ["error: timeout: text 'nowhere' not on the page after 1 s"])
+>       assert ax_reads(fake) == []
+E       assert [{}, {}, {}] == []
+E         
+E         Left contains 3 more items, first extra item: {}
+E         Use -v to get more diff
+
+tests/test_frames.py:730: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[object and embed]
+FAILED tests/test_frames.py::test_text_and_wait_read_no_ax_tree_when_the_pages_objects_show_images[embed and a hidden iframe]
+4 failed, 2 passed, 55 deselected in 4.77s
+exit=1

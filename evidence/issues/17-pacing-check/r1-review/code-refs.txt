@@ -1,80 +1,10 @@
+[excerpt: 20 of 92 lines; full file: issues/17-pacing-check/r1-review/code-refs.txt in the raw evidence folder, or that name plus .3650a9c8b86a (see slim.py); sha256 3650a9c8b86ae0bca00a029334955c8a6c0d0751be1d680cd47eb3e08d74fc6a]
 $ sed -n 142,157p abx/abx/cli.py
     async def act(self, kind, fn, domain=None):
         """Pace, run `fn`, adopt a tab it opened, give focus back, report url/title, check for a challenge."""
         self.domain = domain or pace.domain_of((await self.tab.location())[0])
         self.waited = self.pacer.before(self.domain)
-        if self.waited:
-            print(f"paced: waited {self.waited:.1f}s", file=sys.stderr)
-        await self.tab.send("Emulation.setFocusEmulationEnabled", {"enabled": True})
-        front = chrome.frontmost()
-        before = (await self.cdp.send("Target.getTargets"))["targetInfos"]
-        try:
-            await fn()
-            await self.adopt_new_tab(before)
-            self.url, title = await self.tab.location()
-        finally:
-            chrome.restore_front(front, self.port)
-            self.pacer.after(kind, self.domain, pace.domain_of(self.url))
-$ sed -n 289,296p abx/abx/cli.py
-def log_row(run, line1, t0):
-    args = {k: v for k, v in vars(run.args).items() if k != "command"}
-    if run.args.command == "type":
-        args["text"] = f"<{len(args['text'])} chars>"
-    row = {"ts": t0, "agent": run.agent, "command": run.args.command, "args": args,
-           "domain": run.domain or pace.domain_of(run.url), "waited_s": round(run.waited, 3),
-           "duration_s": round(time.time() - t0, 3), "result": line1, "url": run.url}
-    path = run.home / "runs" / time.strftime("%Y-%m-%d") / "actions.jsonl"
-$ sed -n 305,311p abx/abx/cli.py
-        print(f"error: abx supports macOS only (this is {sys.platform}); see issue #24")
-        sys.exit(1)
-    t0, run = time.time(), Run(args, os.environ)
-    run.state_path.parent.mkdir(parents=True, exist_ok=True)
-    with open(run.state_path.with_suffix(".lock"), "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # one command at a time per agent
-
-$ sed -n 51,67p abx/abx/pace.py
-        with self._state() as st:
-            return float(st["next"].get(domain, 0.0))
-
-    def before(self, domain):
-        """Wait for this domain's next slot. The slot is reserved under the lock, so agents on one domain take turns."""
-        if pace_skipped(domain, self.env):
-            return 0
-        with self._state() as st:
-            now = self.clock()
-            slot = max(float(st["next"].get(domain, 0.0)), now)
-            st["next"][domain] = slot + sample_gap("act", self._mult(st), self.rng)
-        if slot <= now:
-            return 0
-        self.sleep(slot - now)
-        return slot - now
-
-    def after(self, kind, domain, landed_domain=None):
-$ sed -n 70p ACCEPTANCE.md
-| 11 | Pacing respected | ABX_PACE not set to 0, and no two consecutive acts on one domain closer than the pacing floor (`FLOOR_S` = 1 s in `abx/pace.py`), measured start to start as `ts + waited_s`. `waited_s` = 0 everywhere is a pass when the agent's think time exceeded every gap; that abx waits when acts come back to back is proven by `stealth-check/t_abx.py` ("pacing:" checks), not here | actions.jsonl |
-$ ls abx/pace.py abx/abx/pace.py
-ls: abx/pace.py: No such file or directory
-abx/abx/pace.py
-$ sed -n 500,533p stealth-check/t_abx.py
-    check(ALL_CHECKS[30], u.code == 2, f"exit={u.code}", "Exit codes: 2 usage")
-
-    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
-    r = abx("open", BASE + "/challenge.html?tag=chal")
-    check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
-          f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
-    m = subprocess.run(["uv", "run", "--project", str(ABX), "python", "-c",
-                        f"from abx import pace; print(pace.Pacer({str(HOME / 'pacing.json')!r}).multiplier())"],
-                       capture_output=True, text=True, env=ENV)
-    pngs = list((HOME / "runs").glob("*/*.png")) + list((HOME / "runs").glob("*/*/*.png"))
-    check(ALL_CHECKS[32], m.stdout.strip() == "2.0" and len(pngs) >= 1,
-          f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
-          "Challenge: bump multiplier, screenshot to the run dir")
-
-    # 11b pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
-    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
-    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
-    # an act), so back-to-back commands wait despite uv start-up between them.
-    paced = {k: v for k, v in ENV.items() if k != "ABX_PACE"}
+[… 72 lines cut …]
     pc = [abx("open", f"http://pace.localhost:{WEB_PORT}/index.html?tag=pace", env=paced),
           abx("press", "Tab", env=paced), abx("press", "Tab", env=paced)]
     prow = sorted((json.loads(ln) for f in (HOME / "runs").glob("*/actions.jsonl") for ln in f.read_text().splitlines()

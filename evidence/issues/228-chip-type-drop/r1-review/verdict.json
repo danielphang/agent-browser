@@ -1,0 +1,57 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 228 --json title,body,comments,state (no comments); gh pr view 419 --json title,body,headRefOid,isDraft,commits,files",
+    "git diff origin/main...HEAD -- abx DESIGN-abx.md skills stealth-check DECISIONS.md README.md TELLS.md (the whole non-evidence diff)",
+    "abx/abx/cli.py cmd_type (lines 725-752) and on_ref (548-558); abx/abx/page.py Tab._object and Tab.call (658-668); abx/tests/test_type.py FakeCDP and helpers (1-80)",
+    "evidence/issues/228-chip-type-drop: INTENT.md, REPORT.md, r2-verifier/verdict.json, r2-verifier/tally.txt, r2-verifier/head.txt, r2-verifier/integration.txt (#228 lines 179-182, summary), r2-verifier/unit.txt, r2-verifier/tests-diff.txt; rf1-coder file listing"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 3e1c13ee (cd abx && uv run pytest -q)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 9d3947b0: no merge commits; no code or test change after the r2 verifier's head e625306f; the only removed or changed test lines are the five t_abx.py lines the r2 verifier ruled accepted in DECISIONS.md (\"Ruling: the #228 rf1 coder's five changed lines\")",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1-228-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "PR #419 body, ## Blast Radius; abx/abx/cli.py:746",
+      "claim": "The PR body says \"Everywhere else, the same calls as main.\" That is false. cli.py:746 asks CHIP_CARET_JS on every `type` (one DOM.resolveNode and one Runtime.callFunctionOn in the isolated world, after the chord and before the first key), including <input>, <textarea> and editors whose caret sits in editable text. Only the second read (cli.py:748) is limited to a caret in a chip. A user reading the merged PR to judge risk is told the common path is unchanged when it gains a page round trip between the chord and the first key.",
+      "evidence": "r1-review/calls-plain-type.txt: a plain `type e7 hi` with the caret not in a chip makes 1 CHIP_CARET_JS call (12 Runtime.callFunctionOn in all) at HEAD; main has no such call",
+      "reproduced": true,
+      "fix": "Rewrite the Blast Radius line: every `type` asks the page one more isolated-world question after the chord; with the caret in a contenteditable=false part it asks again after the keys. No new CDP method, no new input."
+    },
+    {
+      "id": "R1-228-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:746-748",
+      "claim": "`stuck` reads as a flag, but it holds the editor's text (or None) that line 748 compares against the text after the keys. A reader has to open CHIP_CARET_JS to learn that `stuck == ...` is a text compare.",
+      "reproduced": true,
+      "fix": "Name it for what it holds, e.g. `chip_text` (\"the editor's text while the caret sits in a chip\")."
+    },
+    {
+      "id": "R1-228-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:748 (via on_ref, cli.py:554-557)",
+      "claim": "Assumption, not reproduced: with the caret in a chip, if the page replaces the editor element while handling the keys, the read after the keys fails to resolve ref.node and `type` exits 1 `stale ref, run snapshot` after the text landed, where main printed ok. REPORT.md already lists this shape as not exercised. Real editors keep their root element, so this is unlikely.",
+      "reproduced": false,
+      "fix": "None needed now. If it is ever seen, treat a stale ref on the read after the keys as `ok`."
+    }
+  ],
+  "summary": "The fix meets the issue. After the chord or the clear, `type` reads the focused editor's text when its caret sits in a contenteditable=false part (CHIP_CARET_JS, page.py:290-301 with its comment, the function at 294-301), sends the keys as main does, and exits 1 `nothing typed (focus is on a part of the field that takes no text)` when the text reads the same (cli.py:746-749). The code change is 12 lines of JS and 3 lines in cmd_type, with locals only, and it adds no CDP method (the diff adds no `send(` and no method name; abx/tests/test_allowlist.py is untouched) and no new input, so there is no new tell. DESIGN-abx.md and skills/browser/SKILL.md describe the new error and the retry-once-then-report rule. The evidence proves the Done-when: r2-verifier/integration.txt lines 179-182 show checks 266-269 PASS with the raw per-run tuples (Reply and Shadow reply refused after the page saw ` thanks`, text unchanged; Keys typed). r2-verifier/tally.txt shows main printing ok with nothing typed on chip 7 of 10 and on mid, lead, clear, clearempty, slate and textin, while the branch does that in 0 runs and matches main on keyins, keyraf, keyrafx, allsel, inner, norm and frame. Test lens: the two new unit tests drive cmd_type through its public entry and assert the keys sent and the error. Three mutations of cmd_type each fail them: never refusing, refusing on the caret alone, and reading the text only after the keys (r1-review/mutations.txt). The five changed t_abx.py lines are ruled in DECISIONS.md. Reader-load lens: one finding, the name `stuck` (R1-228-2). One should-fix: the PR body's Blast Radius says the common path makes the same calls as main, but every `type` now asks CHIP_CARET_JS once (R1-228-1). INTENT.md's stale \"sends no key\" Done-when is the r2 verifier's V2-228-1 and is not repeated here."
+}

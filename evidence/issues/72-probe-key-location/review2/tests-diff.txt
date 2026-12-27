@@ -1,0 +1,6 @@
+$ git log --format='%h %s' origin/main..HEAD -- stealth-check/t_abx.py abx/tests
+9181a7c tests for #72: t_abx.py gates KeyboardEvent.location on every key event (C13)
+$ git diff 9181a7c HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty diff above = untouched since tests commit)
+$ git diff --stat origin/main HEAD -- abx
+exit=0 (empty = no abx code/allowlist change)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 1328 lines; full file: issues/171-back-slow-url/rf2-coder/repro-branch.transcript.txt in the raw evidence folder, or that name plus .dc15c7eb02db (see slim.py); sha256 dc15c7eb02db27ca25ab4b8d90880717f071e412a048d16b2fbc856ca276f2f9]
+$ abx open http://127.0.0.1:8786/back.html?nostore&r2=F1
+[exit 0] [6.41s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&r2=F1 title=Back test
+[… 1308 lines cut …]
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r2=1 title=BU frame next
+--- stderr
+
+$ abx snapshot
+[exit 0] [3.14s]
+--- stdout
+ok
+http://127.0.0.1:8786/bunextfr.html?bu=12000&r2=1 · BU frame next
+- heading "BU frame next" [e1169]
+- StaticText "#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free." [e1172]
+- iframe "" -> http://localhost:8786/bufr.html?bu=12000
+  - StaticText "frame" [f1e3]
+--- stderr
+

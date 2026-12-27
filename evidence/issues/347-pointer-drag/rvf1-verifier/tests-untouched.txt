@@ -1,0 +1,48 @@
+$ git log --merges --oneline db50d574..HEAD
+[exit 0]
+$ git diff db50d574 HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" (removed/changed lines)
+[grep exit 1 ; 1 = none]
+$ git diff --stat db50d574 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_drag.py | 74 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py | 42 ++++++++++++++++++++++++++++
+ 2 files changed, 116 insertions(+)
+$ git diff ed6ce81b HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave)
+diff --git a/abx/tests/test_drag.py b/abx/tests/test_drag.py
+index 73b17a0b..cb2f9e6e 100644
+--- a/abx/tests/test_drag.py
++++ b/abx/tests/test_drag.py
+@@ -238,6 +238,8 @@ class DropChrome(FakeChrome):
+     def __init__(self, clips=(), banner=None):
+         super().__init__()
+         self.clips, self.banner = [list(c) for c in clips], banner
++        if banner:
++            self.boxes[BANNER] = list(banner)
+ 
+     def at(self, x, y):
+         if self.banner and inside((x, y), self.banner):
+@@ -278,3 +280,21 @@ def test_drag_to_a_target_its_scroll_box_hides_is_refused_and_presses_nothing(mo
+     err = drag(monkeypatch, tmp_path, fake, "--to", f"e{TARGET}")
+     assert str(err) == f"drag: the drop target e{TARGET} is not clickable (off-screen); nothing was pressed"
+     assert all(e["type"] == "mouseMoved" and e["buttons"] == 0 for e in mouse(fake))
++
++
++def test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows(monkeypatch, tmp_path):
++    """The target spans y 200 to 240 and a banner covers it down to y 220: every release lands on the target."""
++    for i in range(20):
++        fake = DropChrome(banner=[50.0, 150.0, 600.0, 70.0])
++        assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
++        _, _, _, release, _ = phases(fake)
++        assert fake.at(release["x"], release["y"]) == TARGET
++
++
++def test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip(monkeypatch, tmp_path):
++    """The banner covers the target down to y 234 of its 200 to 240, below every point a first try can take."""
++    for i in range(20):
++        fake = DropChrome(banner=[50.0, 150.0, 600.0, 84.0])
++        assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
++        _, _, _, release, _ = phases(fake)
++        assert fake.at(release["x"], release["y"]) == TARGET
+$ git diff origin/main HEAD -- abx/tests/test_allowlist.py
+[exit 0; empty = unchanged]
+$ git diff ed6ce81b HEAD -- abx/abx | grep -oE "\"[A-Z][A-Za-z]+\.[a-z][A-Za-z]+\"" (CDP method names added/removed in this wave)
+[grep exit 1 ; 1 = none]

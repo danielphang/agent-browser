@@ -1,0 +1,22 @@
+[excerpt: 20 of 61 lines; full file: issues/309-ref-check-after-wait/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .e8360db6ef01 (see slim.py); sha256 e8360db6ef01fd9d3c1ab90ce02596b832260d3897a65e13fdee885abe858d41]
+# main = origin/main a47d5775 abx (git archive into <scratchpad>/main309/abx); branch = HEAD 17485f0d abx (worktree); pages = worktree stealth-check/www
+# $ for side in main branch; for c in page frame: uv run --project abx python repro.py <side abx> stealth-check/www repro-<c>-<side>.txt <c> 3   (all four exit 0)
+== repro-page-main.txt
+## run 1
+  load during the wait
+[… 41 lines cut …]
+  page shows: cross typed hello
+== repro-frame-branch.txt
+## run 1
+  load during the wait
+  [exit 1] error: stale ref, run snapshot
+## run 2
+  load during the wait
+  [exit 1] error: stale ref, run snapshot
+## run 3
+  load during the wait
+  [exit 1] error: stale ref, run snapshot
+## run 4 (control: nothing loads during the wait)
+  [exit 0] ok
+  page shows: cross typed hello
+# frame runs 1-3 on both sides: `abx text` after the type shows "nothing typed" for all three frames (same-origin, the moved cross frame, presentation); see repro-frame-*.txt

@@ -1,0 +1,22 @@
+[excerpt: 20 of 130 lines; full file: issues/336-newtab-about-blank/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .7f1f6592f54f (see slim.py); sha256 7f1f6592f54fb36677c7a7656b1f2b83227d12eb39f1272c3ce850537b2472a4]
+# git diff 910c3b66 -- abx/tests stealth-check/t_abx.py   (tests commit 910c3b66 "tests for #336"; HEAD ec531b80; no merge commits on the branch)
+# --stat:
+ abx/tests/test_open_url.py  |  2 ++
+ abx/tests/test_slow_page.py |  8 ++++++
+ stealth-check/t_abx.py      | 65 +++++++++++++++++++++++++++++++++++++++++++++
+[… 110 lines cut …]
++        srv.shutdown()
++
++
+ def check_cut_emoji():
+     """#163: cutemoji.html cuts a review between the two halves of an emoji (a lone surrogate), in the page text, then
+     in the title. Every command there must still print ok, exit 0 and log one row, and the click land once."""
+@@ -3519,6 +3582,8 @@ def run_checks():
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check
+     check_slow_page()
+     check_leave_loading()
++    # 12k2 a new tab whose site has not sent its page is still loading, not about:blank (#336): own agent and ABX_HOME
++    check_new_tab_loading()
+     # 12l a tab that closes itself continues in its opener (#146): own agent, after the action-log check -------------
+     check_self_close()
+ 

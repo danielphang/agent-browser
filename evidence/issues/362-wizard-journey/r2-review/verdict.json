@@ -1,0 +1,99 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 362 (body, no comments); gh pr view 405 (ready, head ef5fe44d, body 37 lines, 14 commits)",
+    "git diff origin/main...HEAD outside evidence/: DECISIONS.md, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/wizard.html, stealth-check/www/wizard-done.html; abx/ diff (empty)",
+    "stealth-check/t_abx.py ALL_CHECKS (258 entries, 254-257 are the wizard lines), ref(), doc_request(), requests_in(), check_wizard (1937-1999); stealth-check/server.py",
+    "evidence/issues/362-wizard-journey: REPORT.md, r1-review/verdict.json, rvf1-verifier/verdict.json, rvf1-verifier/integration.txt (lines 1, 194-197, 229, 235-236, 1346), rvf1-verifier/submit-paths.txt, rvf1-verifier/submit-switched-fresh.txt, r1-coder/it/transcript.txt (wiztaken press Tab and snapshot, lines 17600-17680)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at ef5fe44d: 1011 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges d3addc73..HEAD -- abx/tests stealth-check/t_abx.py is 0 lines; no merge commits; the tests commit adds 75 lines to t_abx.py and removes none; abx/ has no diff against origin/main; origin/main 319c655c is the merge base; nothing outside evidence/ changed after the fix commit d9e870c3",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof read from the last verifier's run at f298cadb (HEAD ef5fe44d adds only evidence, tests-untouched.txt): checks 254-257 PASS (lines 194-197); B5, A11 and B3 read the wizard loads (lines 229, 235, 236); 255 PASS, 0 FAIL, 11 not exercised, exit 0 (line 1346)",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer round; HEAD ef5fe44d changes only evidence/ since d9e870c3, and rvf1-verifier ran it at f298cadb (../rvf1-verifier/integration.txt); screen locked (com.apple.loginwindow) at review time"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "stealth-check/t_abx.py:1992-1993",
+      "claim": "Check 257 accepts the inline error only as a StaticText on the line right after an Email line that reads exactly `(required, invalid)`. The issue's Done-when also accepts the error as the field's description, and wizard.html:9 links it with aria-describedby. An abx change that lists that description on the Email line, or adds or reorders a state flag, fails 257 while the Done-when still holds.",
+      "evidence": "t_abx.py:1992 regex `^- textbox \"Email\" = \"taken@example\\.test\" \\(required, invalid\\) \\[e\\d+\\]\\n- StaticText \"This email is already registered\"`; issue #362 Done-when: `as the field's description or as a text line near it`",
+      "reproduced": false,
+      "fix": "Assert `invalid` among the Email line's flags and `This email is already registered` on the Email line or within the next few lines."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/server.py:10-13; stealth-check/www/wizard.html:5",
+      "claim": "The fixture's request log misses a second Submit with the same values in the same Chrome. The server sends no Cache-Control for wizard-done.html, and Chrome showed `Application sent` with no new request in the log. The current checks submit once per throwaway profile, so they are unaffected; a later check that submits the same values twice, or checks for no request after an earlier submit, would read a false result.",
+      "evidence": "../rvf1-verifier/submit-paths.txt lines 186-193: page text `Application sent`, `RESULT switched new /wizard* requests after Submit: []`; the same journey alone in a fresh Chrome logs the GET (../rvf1-verifier/submit-switched-fresh.txt). Cause (HTTP cache) inferred by that verifier, not confirmed.",
+      "reproduced": true,
+      "fix": "In server.py end_headers, also send `Cache-Control: no-store` for paths starting with /wizard-done.html."
+    },
+    {
+      "id": "R2-3",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "stealth-check/t_abx.py:1946-1947",
+      "claim": "`sent()` greps the raw JSON text with a regex that depends on json.dumps spacing, while doc_request (t_abx.py:252) and requests_in (t_abx.py:1263) already parse the same log with json.loads. A reader has to check the server's serializer to trust it.",
+      "evidence": "t_abx.py:1947 `re.findall(r'\"path\": \"(/wizard-done\\.html[^\"]*)\"', HDRLOG.read_text())`; t_abx.py:1265 `map(json.loads, HDRLOG.read_text().splitlines())`",
+      "reproduced": false,
+      "fix": "`[r[\"path\"] for r in map(json.loads, HDRLOG.read_text().splitlines()) if r[\"path\"].startswith(\"/wizard-done.html\")]`"
+    },
+    {
+      "id": "R2-4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:105",
+      "claim": "Carried from r1-review R3, still open: `The message is listed as text on the line under the field` states one local page's layout as a rule for every site; the issue allows the field's description or a text line near it.",
+      "evidence": "SKILL.md:105 unchanged since r1-review; ../r1-review/verdict.json R3",
+      "reproduced": false,
+      "fix": "e.g. `Look for the message as text near the field; the field line may also be marked (invalid).`"
+    },
+    {
+      "id": "R2-5",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "stealth-check/t_abx.py:1971, 1975",
+      "claim": "Carried from r1-review R2, still open: check 255 compares only no country with United States, so a page that shows State after any country passes it.",
+      "evidence": "t_abx.py:1971 builds `state` from (s1, s2) only; ../r1-review/verdict.json R2",
+      "reproduced": false,
+      "fix": "Select Canada first and assert State is absent, then United States."
+    },
+    {
+      "id": "R2-6",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/362-wizard-journey/REPORT.md:170",
+      "claim": "REPORT.md's checks-by-round tables end at rvf1-coder; the rvf1-verifier round, whose integration run is the latest at the code head, is missing.",
+      "evidence": "REPORT.md headings at lines 90, 109, 127, 139, 156, 170; no rvf1-verifier section; ../rvf1-verifier/verdict.json exists",
+      "reproduced": true,
+      "fix": "Rerun scripts/report.py on the evidence folder before merge."
+    }
+  ],
+  "summary": "The diff meets the issue's Done-when at ef5fe44d. The r1-review should-fix is fixed: State and Tell us where are disabled while hidden, and the Next filter is gone. The last verifier's integration run passes checks 254-257 and the probe-wide checks (255 PASS, 0 FAIL, 11 lock-forced not exercised). Tests are untouched since d3addc73, there is no abx code and no CDP method change, and SKILL.md and DECISIONS.md cover the pattern and the two decisions. Unit 1011 passed. Nothing blocking or should-fix. Nits: check 257 pins one snapshot layout; a repeat identical Submit goes unlogged (cache); sent() regexes raw JSON; two r1 nits still open; REPORT.md lacks the rvf1-verifier table."
+}

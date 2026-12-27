@@ -5,6 +5,7 @@
 // (4) framework globals (5) UA brands (6) trusted input events, hidden/unfocused input.
 // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
 // honeypot hits, programmatic focus, field values, mouse-move origin.
+// issue #72: key events log `loc` (KeyboardEvent.location: 1 = left modifier, C13).
 // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
 (() => {
 const tag = new URLSearchParams(location.search).get('tag') || 'none';
@@ -56,13 +57,21 @@ addEventListener('click', ev => {
   kick(); }, true);
 ['keydown', 'keyup'].forEach(t => addEventListener(t, ev => {
   if (X.keys.length < 800) X.keys.push({ty: t === 'keydown' ? 'd' : 'u', key: ev.key, code: ev.code, kc: ev.keyCode,
-    sh: ev.shiftKey, meta: ev.metaKey, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
+    sh: ev.shiftKey, meta: ev.metaKey, loc: ev.location, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
   if (t === 'keydown' && ev.target.id === 'hp-input') X.hp.inputKeys++;
   kick(); }, true));
 // text-input events (issue #10): inputType, data, trust; composition events would mean an IME path
 ['beforeinput', 'input', 'compositionstart', 'compositionend'].forEach(t => addEventListener(t, ev => {
   if (X.inputEv.length < 800) X.inputEv.push({ty: t, it: ev.inputType || null, data: ev.data, tr: ev.isTrusted,
     wall: Date.now(), el: desc(ev.target)});
+  kick(); }, true));
+// #347: pointer events while a button is down (a drag): each pointerdown, pointermove with a button held, pointerup and
+// pointercancel, with its trust, buttons, point and time.
+X.held = [];
+['pointerdown', 'pointermove', 'pointerup', 'pointercancel'].forEach(t => addEventListener(t, ev => {
+  if ((t !== 'pointermove' || ev.buttons) && X.held.length < 400)
+    X.held.push({ty: t.slice(7), b: ev.buttons, tr: ev.isTrusted, x: ev.clientX, y: ev.clientY,
+      t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now()});
   kick(); }, true));
 addEventListener('wheel', ev => { X.wheels++; X.lastWheel = now(); kick(); }, {capture: true, passive: true});
 document.addEventListener('scroll', ev => {

@@ -1,58 +1,10 @@
+[excerpt: 20 of 70 lines; full file: issues/360-press-chords/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .efd2759bc761 (see slim.py); sha256 efd2759bc761f03c10cebf0b6fc4dd1d33cc767f7a1f714b6c5dc27d7ded8366]
 $ git log --merges --oneline 33361a38..HEAD
 $ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
 commit 19a1958258715183fb28864c43065a9f60f69bfb
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Sat Dec 19 14:01:43 2026 -0800
-
-    test(human): press refuses a modifier on a character no key types (#360)
-    
-    A chord such as Meta+漢 sends a keydown with a modifier, code "" and
-    keyCode 0, which no keyboard produces (r1 verifier finding RV1-2).
-    The new cases fail at this commit: the parser accepts all four chords.
-    A lone 漢, 😀 or no-break space still sends what `type` sends.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
-index af935d72..3c232706 100644
---- a/abx/tests/test_human.py
-+++ b/abx/tests/test_human.py
-@@ -502,6 +502,19 @@ def test_cli_refuses_unknown_keys(bad, capsys):
-     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
- 
- 
-+@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
-+def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
-+    from abx import cli
-+    with pytest.raises(SystemExit) as e:
-+        cli.parser().parse_args(["press", spec])
-+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
-+
-+
-+@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
-+def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
-+    assert human.press_key_events(ch) == human.char_key_events(ch)
-+
-+
- def test_clear_sequence_select_all_without_text():
-     ev = human.clear_key_events()
-     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4
-
-commit c460f8c410149de4d22940df92787a75c201a561
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sat Dec 19 12:50:46 2026 -0800
-
-    test(human): the letter-case pair for Meta+Shift uses K, a key no browser shortcut takes (#360)
-    
-    The tests commit paired Meta+Shift+t with Meta+Shift+T, which is one of the eight chords press refuses, so both
-    sides raise. Meta+Shift+k and Meta+Shift+K assert the same rule (after Meta a letter names its key, Shift makes it
-    a capital). test_press_refuses_browser_shortcuts_as_a_usage_error still covers Meta+Shift+t and Meta+Shift+T.
-    Awaiting the r1 verifier's ruling in DECISIONS.md.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
+[… 50 lines cut …]
 diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
 index 76a95660..af935d72 100644
 --- a/abx/tests/test_human.py

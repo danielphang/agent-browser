@@ -1,0 +1,10 @@
+--- stealth-check/www/slider.html	2026-12-20 13:49:54
++++ stealth-check/www/slider.html	2026-12-20 13:59:07
+@@ -62,7 +62,6 @@
+     const lo = which === 'max' ? dist.min : 0, hi = which === 'min' ? dist.max : 1000;
+     const to = {Home: lo, End: hi}[ev.key] ?? dist[which] + MOVES[ev.key];
+     if (Number.isNaN(to)) return;
+-    ev.preventDefault();
+     const value = Math.min(hi, Math.max(lo, to));
+     if (value === dist[which]) return;
+     changed(which, dist[which], value);

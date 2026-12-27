@@ -1,0 +1,14 @@
+$ cd abx && uv run pytest -q tests/test_wait_gone_url.py -k action_log   (before the fix: every wait row carries null text, gone and url)
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Left contains 2 more items:
+E         {'gone': None, 'text': None}
+E         Use -v to get more diff
+
+tests/test_wait_gone_url.py:112: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_wait_gone_url.py::test_the_action_log_row_of_a_wait_names_only_the_option_given[argv0-args0]
+FAILED tests/test_wait_gone_url.py::test_the_action_log_row_of_a_wait_names_only_the_option_given[argv1-args1]
+FAILED tests/test_wait_gone_url.py::test_the_action_log_row_of_a_wait_names_only_the_option_given[argv2-args2]
+3 failed, 13 deselected in 0.05s
+[exit 1]

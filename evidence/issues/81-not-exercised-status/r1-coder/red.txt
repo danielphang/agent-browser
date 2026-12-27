@@ -1,136 +1,25 @@
+[excerpt: 29 of 148 lines; full file: issues/81-not-exercised-status/r1-coder/red.txt in the raw evidence folder, or that name plus .881904b3a767 (see slim.py); sha256 881904b3a767f4f10fe77d91bd98e12012090a7eca1a88163b0efc5067693265]
 Using CPython 3.13.13
 Creating virtual environment at: .venv
    Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-81/abx
       Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-81/abx
 Installed 7 packages in 5ms
-FFFF....FFF                                                              [100%]
-=================================== FAILURES ===================================
-_ test_locked_focus_check_is_not_exercised[True-focus: no focus steal during commands (lsappinfo)] _
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-name = 'focus: no focus steal during commands (lsappinfo)', measured = True
-capsys = <_pytest.capture.CaptureFixture object at 0x10b164980>
-
-    @pytest.mark.parametrize("name", [FOCUS, FRONTMOST])
-    @pytest.mark.parametrize("measured", [True, False])
-    def test_locked_focus_check_is_not_exercised(t, name, measured, capsys):
-        t.PRE_FRONT["bundle"] = LOCKED
-        assert t.check(name, measured, "d") is False  # never a pass
->       assert statuses(t) == ["NOT-EXERCISED"]
-E       AssertionError: assert ['FAIL'] == ['NOT-EXERCISED']
-E         
-E         At index 0 diff: 'FAIL' != 'NOT-EXERCISED'
-E         Use -v to get more diff
-
-tests/test_it_status.py:36: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 21 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); d
-_ test_locked_focus_check_is_not_exercised[True-launch: frontmost app restored after launch] _
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-name = 'launch: frontmost app restored after launch', measured = True
-capsys = <_pytest.capture.CaptureFixture object at 0x10b1ac2d0>
-
-    @pytest.mark.parametrize("name", [FOCUS, FRONTMOST])
-    @pytest.mark.parametrize("measured", [True, False])
-    def test_locked_focus_check_is_not_exercised(t, name, measured, capsys):
-        t.PRE_FRONT["bundle"] = LOCKED
-        assert t.check(name, measured, "d") is False  # never a pass
->       assert statuses(t) == ["NOT-EXERCISED"]
-E       AssertionError: assert ['FAIL'] == ['NOT-EXERCISED']
-E         
-E         At index 0 diff: 'FAIL' != 'NOT-EXERCISED'
-E         Use -v to get more diff
-
-tests/test_it_status.py:36: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 19 lines cut …]
 FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); d
-_ test_locked_focus_check_is_not_exercised[False-focus: no focus steal during commands (lsappinfo)] _
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-name = 'focus: no focus steal during commands (lsappinfo)', measured = False
-capsys = <_pytest.capture.CaptureFixture object at 0x10b1ad590>
-
-    @pytest.mark.parametrize("name", [FOCUS, FRONTMOST])
-    @pytest.mark.parametrize("measured", [True, False])
-    def test_locked_focus_check_is_not_exercised(t, name, measured, capsys):
-        t.PRE_FRONT["bundle"] = LOCKED
-        assert t.check(name, measured, "d") is False  # never a pass
->       assert statuses(t) == ["NOT-EXERCISED"]
-E       AssertionError: assert ['FAIL'] == ['NOT-EXERCISED']
-E         
-E         At index 0 diff: 'FAIL' != 'NOT-EXERCISED'
-E         Use -v to get more diff
-
-tests/test_it_status.py:36: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 19 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); d
-_ test_locked_focus_check_is_not_exercised[False-launch: frontmost app restored after launch] _
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-name = 'launch: frontmost app restored after launch', measured = False
-capsys = <_pytest.capture.CaptureFixture object at 0x10b16de00>
-
-    @pytest.mark.parametrize("name", [FOCUS, FRONTMOST])
-    @pytest.mark.parametrize("measured", [True, False])
-    def test_locked_focus_check_is_not_exercised(t, name, measured, capsys):
-        t.PRE_FRONT["bundle"] = LOCKED
-        assert t.check(name, measured, "d") is False  # never a pass
->       assert statuses(t) == ["NOT-EXERCISED"]
-E       AssertionError: assert ['FAIL'] == ['NOT-EXERCISED']
-E         
-E         At index 0 diff: 'FAIL' != 'NOT-EXERCISED'
-E         Use -v to get more diff
-
-tests/test_it_status.py:36: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 19 lines cut …]
 FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); d
-_______________ test_not_exercised_alone_exits_0_and_is_counted ________________
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-
-    def test_not_exercised_alone_exits_0_and_is_counted(t):
-        t.PRE_FRONT["bundle"] = LOCKED
-        t.check(OTHER, True)
-        for name in (FOCUS, FRONTMOST, "focus: frontmost app restored after new-tab click"):
-            t.check(name, True)
-        t.check("B6 info", True, gating=False)
->       rc = t.exit_code(t.RESULTS)
-             ^^^^^^^^^^^
-E       AttributeError: module 't_abx_under_test' has no attribute 'exit_code'
-
-tests/test_it_status.py:66: AttributeError
------------------------------ Captured stdout call -----------------------------
-PASS click: >=10 mousemoves before the click — 
+[… 17 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); 
 FAIL launch: frontmost app restored after launch — NOT EXERCISED: screen locked (frontmost=loginwindow); 
 FAIL focus: frontmost app restored after new-tab click — NOT EXERCISED: screen locked (frontmost=loginwindow); 
-INFO B6 info — 
-_____________ test_real_fail_still_exits_1_alongside_not_exercised _____________
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-
-    def test_real_fail_still_exits_1_alongside_not_exercised(t):
-        t.PRE_FRONT["bundle"] = LOCKED
-        t.check(FOCUS, True)
-        t.check(OTHER, False)
->       rc = t.exit_code(t.RESULTS)
-             ^^^^^^^^^^^
-E       AttributeError: module 't_abx_under_test' has no attribute 'exit_code'
-
-tests/test_it_status.py:75: AttributeError
------------------------------ Captured stdout call -----------------------------
+[… 15 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — NOT EXERCISED: screen locked (frontmost=loginwindow); 
 FAIL click: >=10 mousemoves before the click — 
-_______________ test_unlocked_summary_reports_zero_not_exercised _______________
-
-t = <module 't_abx_under_test' from '/Users/dphang/dev/agent-browser-wt/issue-81/stealth-check/t_abx.py'>
-
-    def test_unlocked_summary_reports_zero_not_exercised(t):
-        t.PRE_FRONT["bundle"] = "com.apple.Terminal"
-        t.check(FOCUS, True)
->       rc = t.exit_code(t.RESULTS)
-             ^^^^^^^^^^^
+[… 9 lines cut …]
 E       AttributeError: module 't_abx_under_test' has no attribute 'exit_code'
 
 tests/test_it_status.py:83: AttributeError

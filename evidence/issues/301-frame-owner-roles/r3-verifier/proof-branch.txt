@@ -1,0 +1,22 @@
+[excerpt: 20 of 190 lines; full file: issues/301-frame-owner-roles/r3-verifier/proof-branch.txt in the raw evidence folder, or that name plus .77867bbf7de9 (see slim.py); sha256 77867bbf7de9cc264d6a312347e46628d237edad5ef8ad22295ddfab0a4ebf99]
+# r3 verifier: the issue's Done-when on the branch ef76a62d (abx/abx byte-identical to 08f47c56); headless Chrome 159.0.8154.112 on 9343, server.py on 8792 (stealth-check/www/roleframes.html and its ?only=object / ?only=embed pages); scripts/proof.sh -> scripts/drive.sh; no integration run in parallel
+# loadavg: { 3.31 3.75 4.16 }
+########## roleframes.html
+$ abx open http://127.0.0.1:8792/roleframes.html
+ok
+[… 170 lines cut …]
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text embed frame button --timeout 4
+ok
+url=http://127.0.0.1:8792/roleframes.html?only=embed title=Role frames
+exit=0
+$ abx click f1e79
+ok
+url=http://127.0.0.1:8792/roleframes.html?only=embed title=Role frames
+exit=0
+# after clicks: text
+embed clicked trusted=true
+exit=0

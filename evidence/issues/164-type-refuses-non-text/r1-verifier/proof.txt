@@ -1,61 +1,20 @@
+[excerpt: 28 of 73 lines; full file: issues/164-type-refuses-non-text/r1-verifier/proof.txt in the raw evidence folder, or that name plus .6c83b1ddaedd (see slim.py); sha256 6c83b1ddaeddc4327713197ff7d6f10b2181e19b8be941c7b81ad5dd181c53bc]
 # #164 Done-when, extracted verbatim from the raw files in this folder (grep). Branch HEAD b8b8557; every main run here used main b4c1679 (the branch's base; origin/main moved to 8f0411c, a docs-only change, during this round: merge-check.txt)
 
 ## 1. integration (t_abx.py index.html fixtures: button, disabled, readonly, body/probe key+click log) — branch run 2, then main
 $ grep "#164" integration2.txt | cut -c1-260
 PASS type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164) — ref=e13 exit=1 line1='error: cannot type into e13 (button)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
-PASS type: into a disabled field refused, no click, no key reaches the page (#164) — ref=e6 exit=1 line1='error: cannot type into e6 (disabled input)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
-PASS type: into a read-only field refused, no click, no key, value unchanged (#164) — ref=e7 exit=1 line1='error: cannot type into e7 (read-only input)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
-PASS snapshot: a read-only field is marked (readonly) (#164) — line='- textbox "Readonly field" = "fixed" (readonly) [e7]'  [Issue #164]
+[… 3 lines cut …]
 PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e64 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 46, 'movesEv': 46, 'buttons': 1, 'button': 0, 'x': 347,
 PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e65 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 35, 'movesEv': 35, 'buttons': 1, 'button': 0, 
-$ grep "^FAIL.*#164" integration-main.txt | cut -c1-200
+[… 1 lines cut …]
 FAIL type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164) — ref=e13 exit=0 line1='ok' clicks=[{'el': 'btn', 'moves': 38, 'movesEv': 38, 'buttons': 1,
 FAIL type: into a disabled field refused, no click, no key reaches the page (#164) — ref=e7 exit=0 line1='ok' clicks=[] keys=[{'ty': 'd', 'key': 'h', 'code': 'KeyH', 'kc': 72, 'sh': False, 'meta': Fal
 FAIL type: into a read-only field refused, no click, no key, value unchanged (#164) — ref=e8 exit=0 line1='ok' clicks=[{'el': 'rofield', 'moves': 64, 'movesEv': 64, 'buttons': 1, 'button': 0, 'x': 207
 FAIL snapshot: a read-only field is marked (readonly) (#164) — line='- textbox "Readonly field" = "fixed" [e8]'  [Issue #164]
 FAIL type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e64 exit=0 line1='ok' clicks=[{'el': 'spanbtn', 'moves': 32, 'movesEv': 32, 'buttons': 1,
 FAIL type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e65 exit=0 line1='ok' clicks=[{'el': 'divbtn', 'moves': 34, 'movesEv': 34, 'butto
-
-## 2. hunt page v164hunt.html (button, disabled, readonly + body keydown/click logger, normal field, 16 more paths) — branch vs main, same script hunt164.py
-### branch: $ grep -E '^=====|^error|^ok$|page LOG' hunt-branch.txt
-===== CASE: native button	error: cannot type into e21 (button)	page LOG:
-===== CASE: disabled input	error: cannot type into e94 (disabled input)	page LOG:
-===== CASE: readonly input --clear	error: cannot type into e187 (read-only input)	page LOG:
-===== CASE: normal input	ok	page LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h) key(normal:e) key(normal:r) key(normal:e)
-===== CASE: readonly textarea	error: cannot type into e375 (read-only textarea)	page LOG:
-===== CASE: input in disabled fieldset	error: cannot type into e467 (disabled input)	page LOG:
-===== CASE: checkbox	error: cannot type into e584 (checkbox)	page LOG:
-===== CASE: native select	error: cannot type into e652 (select)	page LOG:
-===== CASE: link	error: cannot type into e770 (link)	page LOG:
-===== CASE: number input	ok	page LOG: click(num) key(num:4) key(num:2)
-===== CASE: role=button search icon focuses a field	ok	page LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)
-===== CASE: role=button replaces itself with a focused input	ok	page LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)
-===== CASE: role=button navigates	error: stale ref, run snapshot	page LOG line not found (page left?)
-===== CASE: field whose click moves focus to a button	error: nothing typed (focus is on button)	page LOG: click(modalfield)
-===== CASE: field that refuses focus (mousedown preventDefault)	error: nothing typed (focus is on body)	page LOG: click(nofocus)
-===== CASE: field in open shadow root	ok	page LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)
-===== CASE: field in closed shadow root	ok	page LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)
-===== CASE: contenteditable role=textbox	ok	page LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)
-===== CASE: custom role=textbox tabindex=0 (keydown handler)	ok	page LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)
-===== CASE: button role=combobox opening a listbox with type-ahead	error: cannot type into e1838 (button)	page LOG:
-### main: $ grep -E '^=====|^error|^ok$|page LOG' hunt-main.txt
-===== CASE: native button	ok	page LOG: click(submitbtn) key(submitbtn:h) key(submitbtn:i) key(submitbtn: ) click(submitbtn)
-===== CASE: disabled input	ok	page LOG: key(none:h) key(none:i) key(none: )
-===== CASE: readonly input --clear	ok	page LOG: click(ro) key(ro:Meta) key(ro:a) key(ro:Backspace) key(ro:h) key(ro:i) key(ro: )
-===== CASE: normal input	ok	page LOG: click(normal) key(normal:Shift) key(normal:H) key(normal:i) key(normal: ) key(normal:t) key(normal:h) key(normal:e) key(normal:r) key(normal:e)
-===== CASE: readonly textarea	ok	page LOG: click(rota) key(rota:h) key(rota:i) key(rota: )
-===== CASE: input in disabled fieldset	ok	page LOG: key(none:h) key(none:i) key(none: )
-===== CASE: checkbox	ok	page LOG: click(cb) key(cb:h) key(cb:i) key(cb: ) click(cb)
-===== CASE: native select	ok	page LOG: click(sel) key(sel:Shift) key(sel:L)
-===== CASE: link	ok	page LOG: click(lnk) key(lnk:h) key(lnk:i) key(lnk: )
-===== CASE: number input	ok	page LOG: click(num) key(num:4) key(num:2)
-===== CASE: role=button search icon focuses a field	ok	page LOG: click(searchicon) key(q:c) key(q:a) key(q:t) key(q:s)
-===== CASE: role=button replaces itself with a focused input	ok	page LOG: click(swapbtn) key(swapq:d) key(swapq:o) key(swapq:g) key(swapq:s)
-===== CASE: role=button navigates	ok	page LOG line not found (page left?)
-===== CASE: field whose click moves focus to a button	ok	page LOG: click(modalfield) key(mclose:h) key(mclose:i) key(mclose: ) click(mclose)
-===== CASE: field that refuses focus (mousedown preventDefault)	ok	page LOG: click(nofocus) key(none:h) key(none:i) key(none: )
-===== CASE: field in open shadow root	ok	page LOG: click(openin) key(openin:a) key(openin:b) key(openin:c)
-===== CASE: field in closed shadow root	ok	page LOG: click(closedhost) key(closedhost:a) key(closedhost:b) key(closedhost:c)
+[… 41 lines cut …]
 ===== CASE: contenteditable role=textbox	ok	page LOG: click(ce) key(ce:a) key(ce:b) key(ce:c)
 ===== CASE: custom role=textbox tabindex=0 (keydown handler)	ok	page LOG: click(customtb) key(customtb:a) key(customtb:b) key(customtb:c)
 ===== CASE: button role=combobox opening a listbox with type-ahead	ok	page LOG: click(combo) key(none:b)

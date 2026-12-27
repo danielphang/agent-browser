@@ -1,0 +1,6 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -nE "send\(|_world\(|\"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+\"" (CDP method names added or removed)
+[grep exit 1 : 1 = no CDP method line in the diff]
+$ git diff origin/main...HEAD -- abx/tests/test_allowlist.py
+[empty = allowlist unchanged]
+$ grep -E "^(FAIL|SUMMARY)" integration.txt (B-tell and probe checks all inside)
+SUMMARY: 287 PASS, 0 FAIL, 23 not exercised, 1457 INFO; exit 0

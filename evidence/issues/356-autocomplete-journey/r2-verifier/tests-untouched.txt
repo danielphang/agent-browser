@@ -1,0 +1,14 @@
+$ git log --merges --oneline 279d5de5..HEAD
+[merge commits listed above: 0]
+$ git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py
+[0 lines]
+$ git show --numstat 279d5de5 -- abx/tests stealth-check/t_abx.py  (added removed path)
+108	0	stealth-check/t_abx.py
+$ git diff --stat 3bde1079^ 3bde1079 (fix wave code commit)
+ skills/browser/SKILL.md | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+$ git diff --stat e8d045e5^ HEAD -- . ':!evidence' (whole fix wave outside evidence)
+ skills/browser/SKILL.md | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+$ git diff --stat origin/main...HEAD -- abx
+[end]

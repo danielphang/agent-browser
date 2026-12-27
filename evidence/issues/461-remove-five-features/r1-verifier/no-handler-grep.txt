@@ -1,0 +1,11 @@
+$ rg -n "cmd_forward|cmd_tabs|step_history|history_entry|has_value|SORTS|HEADERS|\.sorts\(|def sorts|aria-sort|\"--url\"|\"--value\"|\"forward\"|\"tabs\"|location\(0\)|location\(wait" abx/abx/   # branch
+exit=1
+
+$ the same pattern on main (git grep origin/main -- abx/abx/)
+      29
+
+$ rg -n -i "forward|tabs|--url|--value|sorted|aria-sort" abx/tests/CONTRACT.md (branch)
+exit=1
+
+$ remaining mentions in the shipped docs (SKILL.md, README.md, DESIGN-abx.md)
+exit=1

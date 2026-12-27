@@ -1,0 +1,22 @@
+[excerpt: 20 of 99 lines; full file: issues/149-wait-popup-flake/r2-review/tests-diff.txt in the raw evidence folder, or that name plus .69c8b316674a (see slim.py); sha256 69c8b316674a2f5041bb3f56df452c988e61a80d927e98c8bd1c27bd3ef123cf]
+$ git log -p --first-parent --no-merges 336af9ae..HEAD -- abx/tests stealth-check/t_abx.py   (HEAD c9293a98; merge-base = origin/main 53cfd545; no merge commits)
+commit 0a1df922802a4c13479460cdfdcc5062c6f613d4
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Fri Dec 25 18:35:58 2026 -0800
+
+[… 79 lines cut …]
+ # #290: Chrome reads the profile's Preferences at launch, so the throwaway Chrome saves downloads here, never ~/Downloads
++# #149: it also allows popups on BASE, so the #34 page's window.open after the click's 5 s user activation still opens.
+ for d in (PROFILE / "Default", DOWNLOADS):
+     d.mkdir(parents=True, exist_ok=True)
+ (PROFILE / "Default" / "Preferences").write_text(json.dumps(
+-    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False}}))
++    {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
++     "profile": {"content_settings": {"exceptions": {"popups": {f"{BASE},*": {"setting": 1}}}}}}))
+ LOG.touch()
+ HDRLOG.touch()
+ 
+exit 0
+
+$ git diff origin/main...HEAD --stat -- abx
+exit 0 (empty: no abx file changed)

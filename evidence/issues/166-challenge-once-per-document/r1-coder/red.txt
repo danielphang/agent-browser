@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/166-challenge-once-per-document/r1-coder/red.txt in the raw evidence folder, or that name plus .f94603e66403 (see slim.py); sha256 f94603e66403507c76bdd7c38352d8f598a4427a1d245ab1a9a1cfc056b87621]
 $ cd abx && uv run pytest -q   (tests commit 3c1f1bc, code = origin/main 8495ad2)
 ..........................F.FF.......................................... [ 13%]
 ........................................................................ [ 27%]
 ........................................................................ [ 41%]
 ........................................................................ [ 54%]
-........................................................................ [ 68%]
-........................................................................ [ 82%]
-........................................................................ [ 96%]
-....................                                                     [100%]
-=================================== FAILURES ===================================
-_______ test_looking_again_at_the_same_challenge_does_not_count_it_again _______
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-972/test_looking_again_at_the_same0')
-tab = <test_challenge_count.FakeChrome object at 0x10b33b0e0>
-
-    def test_looking_again_at_the_same_challenge_does_not_count_it_again(tmp_path, tab):
-        results = [command(tmp_path, "open", tab.href), command(tmp_path, "snapshot"), command(tmp_path, "snapshot")]
-        assert all(map(handed_off, results))
->       assert multiplier(tmp_path) == 2.0
-E       AssertionError: assert 4.0 == 2.0
-E        +  where 4.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-972/test_looking_again_at_the_same0'))
-
-tests/test_challenge_count.py:81: AssertionError
-_ test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1] __
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-972/test_a_challenge_where_pacing_0')
-tab = <test_challenge_count.FakeChrome object at 0x10b373610>
-href = 'http://127.0.0.1:8771/challenge.html', env = {}
-
-    @pytest.mark.parametrize("href, env", [("http://127.0.0.1:8771/challenge.html", {}),
-                                           ("https://shop.test/", {"ABX_PACE": "0"})], ids=["127.0.0.1", "ABX_PACE=0"])
-    def test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone(tmp_path, tab, href, env):
-        tab.href = href
-        assert handed_off(command(tmp_path, "open", href, **env))
-        assert handed_off(command(tmp_path, "snapshot", **env))
->       assert multiplier(tmp_path) == 1.0
-E       AssertionError: assert 4.0 == 1.0
-E        +  where 4.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-972/test_a_challenge_where_pacing_0'))
-
-tests/test_challenge_count.py:98: AssertionError
-_ test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0] _
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-972/test_a_challenge_where_pacing_1')
-tab = <test_challenge_count.FakeChrome object at 0x10b2dba80>
-href = 'https://shop.test/', env = {'ABX_PACE': '0'}
-
-    @pytest.mark.parametrize("href, env", [("http://127.0.0.1:8771/challenge.html", {}),
-                                           ("https://shop.test/", {"ABX_PACE": "0"})], ids=["127.0.0.1", "ABX_PACE=0"])
+[… 43 lines cut …]
     def test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone(tmp_path, tab, href, env):
         tab.href = href
         assert handed_off(command(tmp_path, "open", href, **env))

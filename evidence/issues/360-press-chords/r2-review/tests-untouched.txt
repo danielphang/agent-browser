@@ -1,58 +1,10 @@
+[excerpt: 20 of 70 lines; full file: issues/360-press-chords/r2-review/tests-untouched.txt in the raw evidence folder, or that name plus .8f9785300ae0 (see slim.py); sha256 8f9785300ae0ea0bc3c0a31a7ff9fcedf1c1a8ac8bb281850e0f593f7e4a23b0]
 $ git log --merges --oneline 33361a38..HEAD
 $ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
 commit 94f747b6 test(human): press refuses a chord that repeats a modifier (#360)
 
 diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
-index 3c232706..1e8a395f 100644
---- a/abx/tests/test_human.py
-+++ b/abx/tests/test_human.py
-@@ -502,6 +502,15 @@ def test_cli_refuses_unknown_keys(bad, capsys):
-     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
- 
- 
-+@pytest.mark.parametrize("spec", ["Meta+Meta+T", "Meta+Meta+,", "Shift+Meta+Shift+T", "Shift+Shift+k",
-+                                  "Meta+Meta+ArrowUp"])
-+def test_cli_refuses_a_repeated_modifier(spec, capsys):
-+    from abx import cli
-+    with pytest.raises(SystemExit) as e:
-+        cli.parser().parse_args(["press", spec])
-+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
-+
-+
- @pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
- def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
-     from abx import cli
-commit 19a19582 test(human): press refuses a modifier on a character no key types (#360)
-
-diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
-index af935d72..3c232706 100644
---- a/abx/tests/test_human.py
-+++ b/abx/tests/test_human.py
-@@ -502,6 +502,19 @@ def test_cli_refuses_unknown_keys(bad, capsys):
-     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
- 
- 
-+@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
-+def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
-+    from abx import cli
-+    with pytest.raises(SystemExit) as e:
-+        cli.parser().parse_args(["press", spec])
-+    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
-+
-+
-+@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
-+def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
-+    assert human.press_key_events(ch) == human.char_key_events(ch)
-+
-+
- def test_clear_sequence_select_all_without_text():
-     ev = human.clear_key_events()
-     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4
-commit c460f8c4 test(human): the letter-case pair for Meta+Shift uses K, a key no browser shortcut takes (#360)
-
-diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
-index 76a95660..af935d72 100644
---- a/abx/tests/test_human.py
+[… 50 lines cut …]
 +++ b/abx/tests/test_human.py
 @@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
      assert _sent(spec) == sent

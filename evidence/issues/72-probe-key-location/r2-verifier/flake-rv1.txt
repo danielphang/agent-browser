@@ -1,0 +1,29 @@
+# #164 RV1 FAIL in mutation-run.txt, repeated 3 times with the same command (lane A2: CDP 9350, web 8871; tree 589b447a + mutation.diff)
+== mutation-run.txt
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+   loadavg before: { 2.80 3.85 4.31 }
+SUMMARY: 214 PASS, 2 FAIL, 6 not exercised, 677 INFO; exit 1
+== mutation-repeat1.txt
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+   loadavg before: { 5.02 4.79 4.42 }
+SUMMARY: 215 PASS, 1 FAIL, 6 not exercised, 677 INFO; exit 1
+== mutation-repeat2.txt
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+   loadavg before: { 3.02 3.71 3.93 }
+SUMMARY: 215 PASS, 1 FAIL, 6 not exercised, 677 INFO; exit 1
+== mutation-repeat3.txt
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+   loadavg before: { 3.49 4.37 4.32 }
+SUMMARY: 214 PASS, 2 FAIL, 6 not exercised, 677 INFO; exit 1
+
+Result: 0 of 3 repeats fail #164 RV1 -> flake (not a finding). Signature matches #209: the key window's 300 ms lead pad catches the previous check's last keyup ('u','e','latefield2'); the combobox itself got one click, its own keys and Banana.
+
+# #34 (V5-1) in the same runs
+== mutation-run.txt
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (4.4s) new tab=False; next snaps
+== mutation-repeat1.txt
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5.1s) new tab=False; next snaps
+== mutation-repeat2.txt
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5.0s) new tab=False; next snaps
+== mutation-repeat3.txt
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5.3s) new tab=False; next snaps

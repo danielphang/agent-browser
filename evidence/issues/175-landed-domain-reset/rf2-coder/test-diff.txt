@@ -1,69 +1,10 @@
+[excerpt: 20 of 81 lines; full file: issues/175-landed-domain-reset/rf2-coder/test-diff.txt in the raw evidence folder, or that name plus .9dc85f71702c (see slim.py); sha256 9dc85f71702ce0db5482ac8c96eea1440d2a3d1e099fd81f59159a88208d4e6f]
 $ git log --merges --oneline 093d37a..HEAD   # merge commits on the branch since the tests commit
 (end)
 
 $ git diff --stat d818c39 HEAD -- abx/tests stealth-check/t_abx.py   # this wave
  abx/tests/CONTRACT.md    |  2 +-
- abx/tests/test_pace.py   | 11 +++++++++++
- abx/tests/test_status.py | 16 ++++++++++------
- 3 files changed, 22 insertions(+), 7 deletions(-)
-
-$ git diff --numstat d818c39 HEAD -- abx/tests stealth-check/t_abx.py   # added / removed lines per file
-1	1	abx/tests/CONTRACT.md
-11	0	abx/tests/test_pace.py
-10	6	abx/tests/test_status.py
-
-$ git diff d818c39 HEAD -- abx/tests stealth-check/t_abx.py
-diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
-index 482d269..eb989be 100644
---- a/abx/tests/CONTRACT.md
-+++ b/abx/tests/CONTRACT.md
-@@ -34,7 +34,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
- | `window_s` | `(key: str) -> int` | `"10s"`/`"1m"`/`"24h"` → seconds (units s, m, h; positive integer); else `ValueError` mentioning `pacing.json caps` |
- | `Pacer.next_allowed` | `(domain: str) -> float` | epoch seconds, 0.0 if never set |
- | `Pacer.challenge` | `() -> float` | multiplier ×2 (cap 4), records the time; returns new multiplier |
--| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act") -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for each domain that answered, `landed_domain or domain`, and `domain` too when `kind == "open"` (it answered with the page or a redirect) (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
-+| `Pacer.response` | `(domain: str, status: int, landed_domain: str \| None = None, kind: str = "act", start_status: int = 0) -> float` | issue #13: HTTP status of a new document after an act of `kind` (`"open"` or `"act"`, as in `after`) paced on `domain` that started on a page with HTTP status `start_status` (0: none) and landed on `landed_domain` (they differ after a redirect, a cross-site click or `back`). 429/503: for each of the two, n = consecutive count for that domain (persisted), wait = `min(120·2^(n−1), 1800) × U(1.0, 1.2)`, `next_allowed = max(next_allowed, clock() + wait)`; returns the longest wait. Other status: resets n for `landed_domain or domain`, and for `domain` too when `kind == "open"` or `start_status` is not 0, 429 or 503, so only a `back` or click from `domain`'s own error page keeps its n (issue #175), returns 0. A `pace_skipped` domain gets nothing recorded; 0 when both are |
- | `Pacer.multiplier` | `() -> float` | current multiplier; 1.0 once 24 h have passed since the last challenge |
- 
- ## abx/page.py
-diff --git a/abx/tests/test_pace.py b/abx/tests/test_pace.py
-index 9fc0156..64c7682 100644
---- a/abx/tests/test_pace.py
-+++ b/abx/tests/test_pace.py
-@@ -270,6 +270,17 @@ def test_a_normal_status_after_an_open_ends_the_opened_domains_streak(tmp_path):
-     assert 120 <= p.response("twitter.com", 429, "x.com", kind="open") <= 144
- 
- 
-+def test_a_normal_status_after_a_click_from_a_normal_page_ends_its_streak(tmp_path):
-+    """#175 V2 (r2-verifier/growth.txt): each click on list.com's results page (HTTP 200) opens a result in a new tab,
-+    and `abx back` closes that tab without an act, so list.com never lands again. A result's 429 holds list.com too;
-+    the next result's 200 ends list.com's streak as well, so a later 429 waits 120-144 s again, not the doubled time."""
-+    ft = FakeTime()
-+    p = mk(tmp_path, ft)
-+    ft.t += p.response("list.com", 429, "result.com", start_status=200)
-+    assert p.response("list.com", 200, "result.com", start_status=200) == 0
-+    assert 120 <= p.response("list.com", 429, "result.com", start_status=200) <= 144
-+
-+
- def test_backoff_is_per_domain_and_persisted(tmp_path):
-     ft = FakeTime()
-     p = mk(tmp_path, ft)
-diff --git a/abx/tests/test_status.py b/abx/tests/test_status.py
-index 9de609f..4935fad 100644
---- a/abx/tests/test_status.py
-+++ b/abx/tests/test_status.py
-@@ -189,16 +189,20 @@ class ActCDP(FakeCDP):
-         return await super().send(method, params, **kw)
- 
- 
--@pytest.mark.parametrize("kind,domain,left", [("open", "twitter.test", {}), ("act", None, {"twitter.test": 1})],
--                         ids=["open-redirects", "click-lands-elsewhere"])
--def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, left):
-+@pytest.mark.parametrize("kind,domain,start,left", [
-+    ("open", "twitter.test", 200, {}), ("act", None, 200, {}),
-+    ("open", "twitter.test", 429, {}), ("act", None, 429, {"twitter.test": 1}),
-+], ids=["open-redirects", "click-lands-elsewhere", "open-from-its-429-page-redirects", "act-from-its-429-page"])
-+def test_a_200_ends_the_streak_of_each_domain_that_answered(tmp_path, monkeypatch, kind, domain, start, left):
+[… 61 lines cut …]
      """#175 V1 (r1-verifier/redirect-main.txt vs redirect-branch.txt): `open http://twitter.test/` redirects to x.test,
 -    which answers 200; twitter.test answered too, with the redirect, so its streak ends. A click on twitter.test's
 -    page that lands on x.test got no answer from twitter.test, so its streak goes on."""

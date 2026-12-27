@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>Example Outfitters</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} p{margin:8px 0}</style>
+<body>
+<p><a href="index.html">Example Outfitters</a></p>
+<h1 id=name></h1>
+<p id=facts></p>
+<form action=cart.html>
+  <input type=hidden name=product>
+  <p><label>Size <select name=size required><option value="">Choose a size</option></select></label></p>
+  <p><button>Add to cart</button></p>
+</form>
+<script>
+(async () => {
+  const id = +new URLSearchParams(location.search).get('id'), form = document.forms[0];
+  const p = (await (await fetch('products.json', {cache: 'no-store'})).json()).find(x => x.id === id);
+  document.title = `${p.brand} ${p.name} | Example Outfitters`;
+  document.getElementById('name').textContent = `${p.brand} ${p.name}`;
+  document.getElementById('facts').textContent =
+    `$${p.price}.00 · ${p.rating} out of 5 stars (${p.ratings}) · ${p.category} · ${p.features.join(', ') || 'No features'}`;
+  form.product.value = p.id;
+  form.size.append(...p.sizes.map(s => new Option(s)));
+})();
+</script>
+<script src=../probe.js></script>
+</body>

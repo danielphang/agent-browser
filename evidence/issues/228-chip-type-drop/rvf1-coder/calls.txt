@@ -1,0 +1,21 @@
+$ TREE=/Users/dphang/dev/agent-browser-wt/issue-228 (HEAD d4aff52f) uv run --project $TREE/abx pytest count_calls.py -q -s -p no:cacheprovider
+
+tree /Users/dphang/dev/agent-browser-wt/issue-228: page.CHIP_CARET_JS defined=True
+caret in editable text (input, textarea or editor): CHIP_CARET_JS calls=1, all Runtime.callFunctionOn=12, DOM.resolveNode=12, keys=' yo'
+caret in a contenteditable=false part, page inserts the keys: CHIP_CARET_JS calls=2, all Runtime.callFunctionOn=13, DOM.resolveNode=13, keys=' yo'
+.
+1 passed in 0.13s
+exit 0
+
+$ TREE=<git archive origin/main abx> (main af9ed17a) uv run --project $TREE/abx pytest count_calls.py -q -s -p no:cacheprovider
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/228-rvf1/main-tree/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/228-rvf1/main-tree/abx
+Installed 7 packages in 8ms
+
+tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/228-rvf1/main-tree: page.CHIP_CARET_JS defined=False
+caret in editable text (input, textarea or editor): CHIP_CARET_JS calls=0, all Runtime.callFunctionOn=11, DOM.resolveNode=11, keys=' yo'
+.
+1 passed in 0.10s
+exit 0

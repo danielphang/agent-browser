@@ -1,0 +1,14 @@
+$ git diff cbad2941 HEAD --stat -- abx/tests stealth-check/t_abx.py
+(empty above = untouched since tests commit)
+$ git show cbad2941 --numstat -- abx/tests stealth-check
+83	0	abx/tests/test_frames.py
+6	0	abx/tests/test_snapshot.py
+51	0	stealth-check/t_abx.py
+20	0	stealth-check/www/roleframes.html
+$ removed lines in tests commit:
+       0
+$ git log --oneline cbad2941..HEAD
+661aff5d test(frames): r1 coder evidence and report for #301
+f25f2a3c docs(frames): reflow the read_frames docstring (#301)
+553e48b8 fix(frames): find frame owners in the DOM, whatever their AX role (#301)
+$ merges on branch since base:

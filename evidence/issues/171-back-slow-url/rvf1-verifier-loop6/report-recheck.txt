@@ -1,0 +1,43 @@
+RV5-1 re-check at HEAD cb71db55 (REPORT.md as committed in cb71db55). Run before this round's verdict.json exists.
+
+$ python3 dev-skills/devel-workflow/scripts/report.py <issue folder> > /tmp/r; tail -n +$(grep -n "^## Checks" REPORT.md) REPORT.md | diff
+## Checks line: 132
+report.py exit 0
+diff exit 0 (0 = tables identical to report.py output, blank lines ignored)
+exact diff exit 1
+
+--- prose part (lines 1-131) ---
+$ grep -n "still on its way" (finding part 1: the V6-1 line)
+18:  `back: still on its way to <url>; run abx snapshot in a moment before you act (another back now goes one page further back)`,
+56:  back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; run abx snapshot in a moment before you act (another back now goes one page further back)
+$ grep -n "have not run\|has not run\|^\*\*Status" (finding part 2: status line)
+3:**Status: waiting for the verifier round on the loop 6 review fix wave** (`rvf1-coder-loop6/`). Loop 6 ran a coder
+$ grep -n "#236" (finding part 3)
+50:- A back still pending when the 10 s wait runs out now says so (V6-1, the fix the follow-up issue #236 asks for). In
+93:that asks back to say the back is still pending when the 10 s wait runs out (#236). The other loop 4 issue, out of
+126:12. Loop 6 fix wave after the r4 verifier: the still-on-its-way line, which the follow-up issue (#236) suggested,
+$ grep -n "Filed in loop 4" (old line 78 wording)
+0
+$ grep -c "326d8077" (old head)
+0
+$ grep -c rf4-coder/ (finding part 4)
+3
+$ grep -c r4-verifier-loop6/ (finding part 4)
+4
+$ grep -c r5-verifier/ (finding part 4)
+11
+$ grep -n "abx code at"
+12:**What changed** (abx code at `21ecdf14`).
+
+$ git log -1 --format=%h -- abx/abx skills/browser/SKILL.md DESIGN-abx.md   (last code/doc commit; must be 21ecdf14)
+21ecdf14
+
+$ gh issue view 236 --json state,title  /  gh pr view 234 --json body | grep Closes  -> see pr-closes.txt
+
+Note: the prose-part line numbers above (from zsh echo "$P") run 2 past the file after line 35, because zsh echo expanded the two literal \n in lines 35-36. The file's own numbers:
+3:**Status: waiting for the verifier round on the loop 6 review fix wave** (`rvf1-coder-loop6/`). Loop 6 ran a coder
+18:  `back: still on its way to <url>; run abx snapshot in a moment before you act (another back now goes one page further back)`,
+48:- A back still pending when the 10 s wait runs out now says so (V6-1, the fix the follow-up issue #236 asks for). In
+54:  back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; run abx snapshot in a moment before you act (another back now goes one page further back)
+91:that asks back to say the back is still pending when the 10 s wait runs out (#236). The other loop 4 issue, out of
+124:12. Loop 6 fix wave after the r4 verifier: the still-on-its-way line, which the follow-up issue (#236) suggested,

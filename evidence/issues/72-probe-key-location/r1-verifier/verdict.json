@@ -1,0 +1,39 @@
+{
+  "stage": "issue-72-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72",
+    "evidence/issues/72-probe-key-location/INTENT.md",
+    "evidence/issues/72-probe-key-location/r1-coder/verdict.json, red.txt, tests-diff.txt, mutation.diff, screen-state.txt",
+    "git diff origin/main (TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js)",
+    "abx/abx/human.py (_ev, press_key_events, char_key_events)",
+    "abx/abx/page.py (keys, type_text)",
+    "abx/abx/cli.py (cmd_press)"
+  ],
+  "checks": [
+    {"name": "unit suite (191 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after tests commit 8bdc22c (git diff 8bdc22c HEAD -- abx/tests stealth-check/t_abx.py is empty)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run on branch: 50 PASS; the 3 FAILs are lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: C13 check PASSes, Shift/Meta/Control/Alt keydown+keyup all loc 1, 96 key events, bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: the check can fail - with human.py location:1 removed (mutation.diff, scratch copy only) C13 FAILs with all modifiers loc 0", "result": "pass", "evidence": "mutation-run.txt"},
+    {"name": "main-vs-branch regression: origin/main 1ec5375 run 49 PASS/3 lock-forced FAIL vs branch 50 PASS/3 lock-forced FAIL; only difference is the new C13 check; no regressions", "result": "pass", "evidence": "compare.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before each of the 3 runs"}
+  ],
+  "findings": [
+    {
+      "id": "V72-1",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/www/probe.js:51 (X.keys cap 800) and stealth-check/t_abx.py C13 check",
+      "claim": "The C13 check is probe-wide over the logged key events, but probe.js silently stops logging after 800 key events per page; and the 'seen' condition is satisfied by a keydown OR keyup per modifier. Today 96 events are logged and both keydown and keyup of all four modifiers are present, so nothing is missed now; a future harness that types much more on one page could drop the press events out of the log and fail the check for an unrelated reason.",
+      "evidence": "integration.txt line 55 (key events checked=96)",
+      "reproduced": false,
+      "fix": "None needed now; if the harness grows, report the cap in the check detail."
+    }
+  ],
+  "summary": "Independent re-run confirms #72 Done-when: probe logs KeyboardEvent.location as loc; t_abx.py C13 check PASSes on the branch (all four left modifiers, keydown and keyup, loc 1; 96 events; bad=[]), FAILs when abx's location:1 line is removed (own mutation run in a scratch copy), and main-vs-branch shows no regression (only the new check differs). Unit suite 191 passed; tests diff after the tests commit empty, so no DECISIONS.md ruling needed. No abx code change, no CDP method change, no new tell (abx-diff-vs-main.txt). Every key-dispatch path in abx goes through human._ev (key-paths.txt), so the press/type/clear coverage spans all paths. Screen locked: focus checks not exercised."
+}

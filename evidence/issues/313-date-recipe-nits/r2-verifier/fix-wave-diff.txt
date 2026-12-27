@@ -1,74 +1,10 @@
+[excerpt: 20 of 86 lines; full file: issues/313-date-recipe-nits/r2-verifier/fix-wave-diff.txt in the raw evidence folder, or that name plus .9eca22da96bf (see slim.py); sha256 9eca22da96bf85f3704c426707b249c7e019fe3d9e52d48a9aedac7517f773d9]
 # fix wave rf1 (40798545) own diff: files touched
 $ git show --stat --format=%H%n%s 40798545
 407985456e02ae20d5e863cb5192b2e5b705f98e
 docs(skill): name only the covered-date routes #283 measured (#313 rf1)
 
- DECISIONS.md                                       |  36 +++---
- evidence/issues/313-date-recipe-nits/REPORT.md     |  69 ++++++++---
- .../issues/313-date-recipe-nits/rf1-coder/gate.txt |   1 +
- .../313-date-recipe-nits/rf1-coder/repro.txt       | 136 +++++++++++++++++++++
- .../313-date-recipe-nits/rf1-coder/skill-diff.txt  |  19 +++
- .../rf1-coder/tests-untouched.txt                  |   6 +
- .../issues/313-date-recipe-nits/rf1-coder/unit.txt |  14 +++
- .../313-date-recipe-nits/rf1-coder/verdict.json    |  47 +++++++
- skills/browser/SKILL.md                            |   8 +-
- 9 files changed, 303 insertions(+), 33 deletions(-)
-
-# code, tests, allowlist, TELLS touched by the fix wave (empty = none)
-$ git show --name-only --format= 40798545 -- abx stealth-check TELLS.md
-[end]
-
-# CDP methods: allowlist unchanged since the tests commit, no cli.py/page.py change in the fix wave
-$ git diff 8f8d785d HEAD -- abx/tests/test_allowlist.py | wc -l
-       0
-$ git diff origin/main HEAD --stat -- abx/abx
- abx/abx/cli.py | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
-
-# SKILL.md hunk of the fix wave
-commit 407985456e02ae20d5e863cb5192b2e5b705f98e
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Fri Dec 18 09:50:14 2026 -0800
-
-    docs(skill): name only the covered-date routes #283 measured (#313 rf1)
-    
-    The r1 recipe let an agent start from any field that `click` does not
-    refuse, and from the field after the date with Shift+Tab. A click
-    toggles a checkbox or radio, may submit from a button, and opens a
-    native menu on a select (verifier V2). The Shift+Tab route ran in #283
-    and set 2041-01-03 for 02/16/2029 in 3 of 3 runs, because its first
-    press reaches no part (verifier V1;
-    evidence/issues/283-date-field-type/rvf1-coder/recipe.txt).
-    
-    Start from the nearest text field before the date. With none, press Tab
-    right after `abx open`, as measured on edge.html (rvf1-coder/picker2.txt).
-    DECISIONS.md and REPORT.md now match; evidence in
-    evidence/issues/313-date-recipe-nits/rf1-coder/.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md
-index 250306b4..4cfeeb31 100644
---- a/skills/browser/SKILL.md
-+++ b/skills/browser/SKILL.md
-@@ -60,10 +60,10 @@ Common page patterns:
-   starts at its first part, so type every part in the order the field shows them, then check the value with
-   `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
-   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
--  parts by keyboard: click the nearest field before it that `click` does not refuse, then `abx press Tab` until
--  `snapshot --all` shows one of the date's parts `(focused)`. With no such field before it, click the nearest one
--  after it and press `Shift+Tab` instead. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the next part,
--  `Shift+Tab` to the one before), then check the value with `snapshot --all`.
-+  parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
-+  `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
-+  right after `abx open`, before you click anything. Set each part with `abx press ArrowUp`/`ArrowDown` (`Tab` to the
-+  next), then check the value with `snapshot --all`.
-   A field the snapshot marks `(readonly)` takes no typing (`cannot type into … (read-only input)`): click it and
-   pick the date in the calendar.
- - **Menus that open on mouseover** (items missing from the snapshot until you point at the menu):
-
-# SKILL.md Date fields bullet at HEAD
+[… 66 lines cut …]
   screenshot. abx scrolls a target out from under a sticky header or a fixed bottom bar by itself, so a
   `covered by …` error is usually a popup or banner to close, not something to scroll away.
 - **Date fields:** first try typing into the date textbox — `abx type <ref> "MM/DD/YYYY" --clear`, then

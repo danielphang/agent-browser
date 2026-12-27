@@ -1,0 +1,18 @@
+# branch 7773835e: python3 hunt.py <worktree> hunt-branch.jsonl
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-279-verify-_3zybcq3; rows: 19
+issue text: so tired U+1FAE9: exit=0 line1='ok' err='' value='so tired 🫩' equal=True keys=[('s', 'KeyS', 83), ('o', 'KeyO', 79), (' ', 'Space', 32), ('t', 'KeyT', 84), ('i', 'KeyI', 73), ('r', 'KeyR', 82), ('e', 'KeyE', 69), ('d', 'KeyD', 68), (' ', 'Space', 32), ('🫩', '', 0)]
+U+1FAE9 + U+20C1: exit=0 line1='ok' err='' value='so tired 🫩 \u20c1' equal=True keys=[('s', 'KeyS', 83), ('o', 'KeyO', 79), (' ', 'Space', 32), ('t', 'KeyT', 84), ('i', 'KeyI', 73), ('r', 'KeyR', 82), ('e', 'KeyE', 69), ('d', 'KeyD', 68), (' ', 'Space', 32), ('🫩', '', 0), (' ', 'Space', 32), ('\u20c1', '', 0)]
+U+1FADF splatter: exit=0 line1='ok' err='' value='a🫟b' equal=True keys=[('a', 'KeyA', 65), ('🫟', '', 0), ('b', 'KeyB', 66)]
+U+1FAEA distorted face: exit=0 line1='ok' err='' value='a\U0001faeab' equal=True keys=[('a', 'KeyA', 65), ('\U0001faea', '', 0), ('b', 'KeyB', 66)]
+U+1F600 control (always accepted): exit=0 line1='ok' err='' value='a😀b' equal=True keys=[('a', 'KeyA', 65), ('😀', '', 0), ('b', 'KeyB', 66)]
+U+0378 unassigned BMP: exit=0 line1='ok' err='' value='a\u0378b' equal=True keys=[('a', 'KeyA', 65), ('\u0378', '', 0), ('b', 'KeyB', 66)]
+U+FDD0 noncharacter: exit=0 line1='ok' err='' value='a\ufdd0b' equal=True keys=[('a', 'KeyA', 65), ('\ufdd0', '', 0), ('b', 'KeyB', 66)]
+U+FFFE noncharacter: exit=0 line1='ok' err='' value='a\ufffeb' equal=True keys=[('a', 'KeyA', 65), ('\ufffe', '', 0), ('b', 'KeyB', 66)]
+U+FFFF noncharacter: exit=0 line1='ok' err='' value='a\uffffb' equal=True keys=[('a', 'KeyA', 65), ('\uffff', '', 0), ('b', 'KeyB', 66)]
+U+1FFFF noncharacter: exit=0 line1='ok' err='' value='a\U0001ffffb' equal=True keys=[('a', 'KeyA', 65), ('\U0001ffff', '', 0), ('b', 'KeyB', 66)]
+U+10FFFF noncharacter: exit=0 line1='ok' err='' value='a\U0010ffffb' equal=True keys=[('a', 'KeyA', 65), ('\U0010ffff', '', 0), ('b', 'KeyB', 66)]
+U+E0080 unassigned plane 14: exit=0 line1='ok' err='' value='a\U000e0080b' equal=True keys=[('a', 'KeyA', 65), ('\U000e0080', '', 0), ('b', 'KeyB', 66)]
+U+2028 line separator (must refuse): exit=2 line1='' err="t,dismiss}] [--clear] ref text\nabx type: error: argument text: cannot type: '\\u2028' is not a single printable character" value='a\U000e0080b' equal=False keys=[]
+U+200D ZWJ (must refuse): exit=2 line1='' err="t,dismiss}] [--clear] ref text\nabx type: error: argument text: cannot type: '\\u200d' is not a single printable character" value='a\U000e0080b' equal=False keys=[]
+textarea Reply: so tired U+1FAE9 U+20C1: exit=0 line1='ok' err='' value='so tired 🫩 \u20c1' equal=True keys=None
+exit=0

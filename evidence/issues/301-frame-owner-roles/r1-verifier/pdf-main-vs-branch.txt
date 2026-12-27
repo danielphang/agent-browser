@@ -1,0 +1,59 @@
+# PDF tab and a page with a PDF <embed> and <object>: frames recorded, main 995b2111 vs branch 661aff5d; headless Chrome 159 on 9344
+########## main
+$ abx open http://127.0.0.1:8790/doc.pdf
+url=http://127.0.0.1:8790/doc.pdf title=
+$ abx snapshot (iframe lines)
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+exit=0
+# frames the snapshot recorded (agents/main.json):
+  {'frame': '8D2720727FD0DE9813E927F79443B63A', 'owner': 6, 'parent': 0, 'oopif': True, 'doc': 1797834792466.8}
+# iframe targets Chrome reports now:
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+$ abx open http://127.0.0.1:8790/_pdfembed.html
+url=http://127.0.0.1:8790/_pdfembed.html title=PDF embed
+$ abx snapshot (iframe lines)
+exit=1
+# frames the snapshot recorded (agents/main.json):
+# iframe targets Chrome reports now:
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+   http://127.0.0.1:8790/doc.pdf
+########## branch
+$ abx open http://127.0.0.1:8790/doc.pdf
+url=http://127.0.0.1:8790/doc.pdf title=
+$ abx snapshot (iframe lines)
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+exit=0
+# frames the snapshot recorded (agents/main.json):
+  {'frame': 'F7B1F1A295E34997C11FC6CD2A804D9F', 'owner': 6, 'parent': 0, 'oopif': True, 'doc': 1797834799176.3}
+# iframe targets Chrome reports now:
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+   http://127.0.0.1:8790/doc.pdf
+$ abx open http://127.0.0.1:8790/_pdfembed.html
+url=http://127.0.0.1:8790/_pdfembed.html title=PDF embed
+$ abx snapshot (iframe lines)
+- iframe "" -> http://127.0.0.1:8790/doc.pdf
+  - iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+- iframe "" -> http://127.0.0.1:8790/doc.pdf
+  - iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+exit=0
+# frames the snapshot recorded (agents/main.json):
+  {'frame': '1BF7BA0E9A5E2124E7BF84A72A89A1A0', 'owner': 11, 'parent': 0, 'oopif': False, 'doc': None}
+  {'frame': '31996269E8669015B8C545A2D5050D36', 'owner': 16, 'parent': 0, 'oopif': False, 'doc': None}
+  {'frame': '02EF9E7FE2C79CBAD96F1E9D55A30D3D', 'owner': 21, 'parent': 1, 'oopif': True, 'doc': 1797834802494.1}
+  {'frame': 'CC7C69D0057FFDE5716A04221F14C547', 'owner': 25, 'parent': 2, 'oopif': True, 'doc': 1797834802495.2}
+# iframe targets Chrome reports now:
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+   http://127.0.0.1:8790/doc.pdf
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+   http://127.0.0.1:8790/doc.pdf
+   http://127.0.0.1:8790/doc.pdf

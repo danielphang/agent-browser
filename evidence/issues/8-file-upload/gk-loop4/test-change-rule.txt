@@ -1,58 +1,10 @@
+[excerpt: 20 of 70 lines; full file: issues/8-file-upload/gk-loop4/test-change-rule.txt in the raw evidence folder, or that name plus .5564a0ff0494 (see slim.py); sha256 5564a0ff0494c020ade034485e660e3f32f277d88ecf8e9c5a123faccd5adf52]
 $ per first-parent non-merge commit since tests commit 552fead: removed/added lines in abx/tests stealth-check/t_abx.py stealth-check/t_upload.py
 397cd0c removed=0 added=0  evidence: #8 r3-review (burn-down loop 4): gate pass, 0 blocking, 0 should-fix, 5 nits
 24b26ab removed=0 added=0  evidence: #8 rvf2-verifier (review fix wave 2 re-check, burn-down loop 4): R2-1 fixed, gate pass; D-8 rules the merge's test-line change
 ef7fd01 removed=0 added=0  evidence: #8 rvf2-coder (review fix wave 2, burn-down loop 4): R2-1 fixed, gate pass; REPORT.md regenerated
 46e1579 removed=0 added=0  abx upload: refuse a ref in any frame inside a cross-site iframe (#8 R2-1)
-055fef1 removed=0 added=10  test: upload in a frame nested in a cross-site iframe is refused before any click (#8 R2-1, red)
-6bc51c9 removed=0 added=0  evidence: #8 gatekeeper (burn-down loop 3): left open for R2-1 fix wave; REPORT.md regenerated, #152 filed
-8a114e1 removed=0 added=0  evidence: #8 r2-review (burn-down loop 3): pass-with-fixes, 1 should-fix (nested-in-OOPIF guard), 3 nits
-b31b148 removed=0 added=0  evidence: #8 rvf1-verifier (review fix wave 1 re-check): R1-1..R1-3 fixed, gate pass
-3a8e1bf removed=0 added=0  evidence: #8 rvf1-coder (review fix wave 1): R1-1..R1-4 fixed, REPORT.md regenerated
-c1c447e removed=0 added=31  abx upload: answer dialogs during the chooser wait, refuse a label under a foreign file input (#8 R1-1, R1-2)
-6917d87 removed=0 added=0  evidence: #8 r1-review (burn-down loop 3): pass-with-fixes, 3 should-fix, 2 nits
-251e85f removed=0 added=0  evidence: #8 c2-verifier (loop 3 round 4): fix wave holds; D-8 rules the c2 test-line changes
-54c0171 removed=18 added=74  abx upload: fix V3-1/V3-2, keep Page enabled for dialogs, act in the ref's frame (#8 c2)
-9a84c02 removed=0 added=0  evidence: #8 r4 verifier (gate fail: no fix wave landed; V3-1 still reproduces, reclassified blocking); rule r1/r2 test-line changes in D-8
-818faf0 removed=0 added=0  evidence: #8 gatekeeper report (left open: r3 verifier gate fail at loop cap)
-5f9fa88 removed=0 added=0  evidence: #8 r3 verifier (gate fail: transparent file input over a file-input ref takes the file silently)
-832740c removed=0 added=12  abx upload: accept the opacity:0 file input laid over a button (#8 r3)
-0951807 removed=0 added=0  evidence: #8 r2 verifier (gate fail: opacity:0 file input over a button refused)
-9d5954d removed=6 added=21  abx upload: refuse folder (webkitdirectory) inputs instead of a false ok (#8 r2)
-36ff62d removed=0 added=0  evidence: #8 r1 verifier (gate fail: webkitdirectory false success)
-69758b2 removed=0 added=180  abx upload: click, intercept the file chooser, set the files (#8)
-
-$ git show --remerge-diff ebe3997 -- abx/tests stealth-check/t_abx.py stealth-check/t_upload.py
-commit ebe39978eb042b60b60c0287a1d6382ce4363a04
-Merge: 9a84c02 b2feab3
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Sat Dec 5 06:47:10 2026 -0800
-
-    Merge origin/main into issue/8-file-upload (#8)
-    
-    Conflicts resolved as the loop-3 rebase (tag loop3-rebased-8, commit f43bce2) resolved them:
-    each conflicted file equals git merge-tree f43bce2 origin/main, and the two files that still
-    conflicted there (DECISIONS.md, skills/browser/SKILL.md) keep both sides, main's text first.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
-remerge CONFLICT (content): Merge conflict in abx/tests/test_allowlist.py
-index b67d7fe..bb81bd2 100644
---- a/abx/tests/test_allowlist.py
-+++ b/abx/tests/test_allowlist.py
-@@ -10,15 +10,12 @@ ALLOW = {
-     "Page.navigate", "Page.getNavigationHistory", "Page.navigateToHistoryEntry", "Page.captureScreenshot",
-     "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
-     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
--<<<<<<< 9a84c02 (evidence: #8 r4 verifier (gate fail: no fix wave landed; V3-1 still reproduces, reclassified blocking); rule r1/r2 test-line changes in D-8)
--    # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
--    "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
--    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
--=======
-     "Page.close",  # #106: `back` closes an adopted tab with no previous page, beforeunload first (DECISIONS.md)
-     "Page.enable", "Page.handleJavaScriptDialog",  # #11 JS dialogs (DECISIONS.md, TELLS.md B12)
-     "Page.javascriptDialogOpening",  # #11: an event abx listens for (the scan cannot tell events from methods)
+[… 50 lines cut …]
 ->>>>>>> b2feab3 (devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160))
 +    # #8 upload: a trusted click opens the chooser, intercepted (Page.enable delivers the event); DECISIONS.md D-8
 +    "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",

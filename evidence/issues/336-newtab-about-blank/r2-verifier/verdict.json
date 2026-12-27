@@ -1,0 +1,86 @@
+{
+ "stage": "06-verify",
+ "round": 2,
+ "role": "verifier",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+  "gh issue view 336 (body, no comments)",
+  "evidence/issues/336-newtab-about-blank: INTENT.md, r1-verifier/verdict.json, rf1-coder/verdict.json, rf1-coder/repro/main-vs-branch.txt, rf1-coder/repro/vprobe.py",
+  "git show 1cd5ae0e, 37c6978d (the fix wave: abx/abx/cli.py, abx/abx/page.py, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md, abx/tests/test_new_tab_loading.py)",
+  "abx/abx/cli.py (Fail, Run.main error handling, close, switch_to, remember, to_opener, cmd_snapshot, cmd_text, cmd_wait, cmd_back); every reader of state['url']",
+  "abx/tests/test_slow_page.py on the branch and on origin/main; git show ec531b80",
+  "DECISIONS.md #336 entry"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite at 37c6978d (HEAD 89d39370 adds evidence only): 1027 passed, exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration t_abx.py at HEAD, lane A (CDP 9335, web 8771-8780), screen locked, load 3.54 3.94 4.32: 258 PASS, 0 FAIL, 12 not exercised, exit 0",
+   "result": "pass",
+   "evidence": "integration/integration.txt"
+  },
+  {
+   "name": "focus and frontmost checks of the integration run (12 NOT EXERCISED lines, including the focus restore after the #336 click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: integration/screen-state.txt shows com.apple.loginwindow frontmost"
+  },
+  {
+   "name": "issue proof (Done-when 2), integration lines 224-225: click on a target=_blank link whose site holds the page prints `new tab: http://127.0.0.1:8780/held` and `url=? (page still loading; run snapshot)`, no about:blank; snapshot exits 1 with the new `still loading, or the link ... led to no page` error; after the site answers, `wait --text` exits 0 with url=http://127.0.0.1:8780/held",
+   "result": "pass",
+   "evidence": "integration/integration.txt"
+  },
+  {
+   "name": "tests-untouched: since tests commit 910c3b66 the branch adds 103 test lines and removes none, no merge commits; the fix wave adds 28 lines to test_new_tab_loading.py only. One assert line moved out of an existing test_slow_page.py case by r1's insertion (ec531b80) is ruled in DECISIONS.md (r2 verifier ruling, accepted)",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "main-vs-branch regression run on a real Chrome (CDP 9342, local site 8792), main b9638e64 vs branch 37c6978d from git archive, all 15 cases (the r1 verifier's 14 plus held): output differs only in the 7 cases whose new tab has no page yet (blank, arrive, leave, jsopen, opener, dlslow, nocontent); aboutblank, fresh (10 agents), refused, download, openset, openempty, linkblank and held print the same on both",
+   "result": "pass",
+   "evidence": "repro/main-vs-branch.txt"
+  },
+  {
+   "name": "V1 re-check (fix wave): a window.open() tab prints `new tab: ?` and `back` prints `closed tab: ?` (r1: empty URL; main: about:blank); snapshot and text there exit 1 with the new error",
+   "result": "pass",
+   "evidence": "repro/vprobe-branch.txt"
+  },
+  {
+   "name": "V2 re-check (fix wave): a target=_blank link to a 204 prints `new tab: SITE/204`, `url=?`; snapshot and text exit 1 `the page is still loading, or the link that opened this tab led to no page — ...; abx back closes a tab a link opened`; back prints `closed tab: SITE/204` and returns to the opener",
+   "result": "pass",
+   "evidence": "repro/vprobe-branch.txt"
+  },
+  {
+   "name": "held90 (same tab, page sent after 90 s): main `text` exits 0 after 45 s with no text; branch `text` exits 1 after 15 s with the new error and `snapshot` exits 1 with the #235 message; back works on both",
+   "result": "pass",
+   "evidence": "repro/held90-branch.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "R2-1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/cli.py:36 (NO_PAGE), cli.py:626 (cmd_text)",
+   "claim": "In a tab that is not new, while Chrome holds a slow page (#235), `text` now gives the new-tab message (`... or the link that opened this tab led to no page ...; abx back closes a tab a link opened`) and `snapshot` on the same page gives the #235 message (`the site has not answered yet`). Before the fix wave both raised Loading and gave the #235 message. The first clause is true and the second is a conditional, so an agent is not misled into a wrong act; main printed `ok` and no text after 45 s, so the branch is still better.",
+   "evidence": "repro/held90-branch.txt, repro/held90-main.txt",
+   "reproduced": true,
+   "fix": "Keep NO_PAGE for a tab abx adopted as new (state has an opener) and raise Loading otherwise, or accept the wording as is."
+  },
+  {
+   "id": "V3",
+   "severity": "nit",
+   "lens": "docs",
+   "location": "skills/browser/SKILL.md:179-181",
+   "claim": "Carried from r1, not in the fix wave and unchanged: SKILL.md says a link that downloads through a new tab prints the same url=; a slow download now prints `new tab: SITE/fileslow`, `url=?`, still-loading errors, then `closed tab: SITE/fileslow` once Chrome closes the tab.",
+   "evidence": "repro/main-vs-branch.txt hunk @@ -297",
+   "reproduced": true,
+   "fix": "Add half a sentence: a download that starts after the click shows as a new tab still loading, which closes by itself."
+  }
+ ],
+ "summary": "Narrowed round 2 at 37c6978d (HEAD 89d39370 adds evidence only). The fix wave closes V1 and V2: a window.open() tab prints `new tab: ?` and `closed tab: ?` instead of an empty URL, and snapshot and text in a tab with no page say it may still be loading or its link led to no page and that `abx back` closes it. Unit suite 1027 passed; t_abx.py 258 PASS, 0 FAIL, 12 not exercised (screen locked), with the #336 checks passing; the 15-case main-vs-branch probe on a real Chrome differs only in the 7 no-page new-tab cases. No new CDP method, no tell. The fix wave's own diff adds one nit (R2-1: in a same-tab held page, text and snapshot now give different messages); V3 (doc nit) is still open. Tests diff adds lines only; r1's insertion moved one assert out of an older test_slow_page.py case, ruled accepted in DECISIONS.md by this verifier and proposed as a follow-up."
+}

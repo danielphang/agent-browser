@@ -1,0 +1,17 @@
+$ git rev-parse HEAD
+3a214612159a21764f51c6645b33476006a91fd0
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8872 ABX_IT_BASE=$TMPDIR/abx-it-359c uv run --project abx python evidence/issues/359-shop-journey/r1-coder/run_check.py . evidence/issues/359-shop-journey/rf1-coder/repro_spinner.py:repro
+spin0 [no flag]: open exit 0; type e30 150  -> exit 0 stdout='ok\nurl=http://127.0.0.1:8872/shop/index.html?tag=spin0 title=Example Outfitters' stderr=''; snapshot value='1150'
+spin1 [no flag]: open exit 0; type e225 150  -> exit 0 stdout='ok\nurl=http://127.0.0.1:8872/shop/index.html?tag=spin1 title=Example Outfitters' stderr=''; snapshot value='1150'
+spin2 [--clear]: open exit 0; type e421 150 --clear -> exit 0 stdout='ok\nurl=http://127.0.0.1:8872/shop/index.html?tag=spin2 title=Example Outfitters' stderr=''; snapshot value='150'
+spin3 [--clear]: open exit 0; type e617 150 --clear -> exit 0 stdout='ok\nurl=http://127.0.0.1:8872/shop/index.html?tag=spin3 title=Example Outfitters' stderr=''; snapshot value='150'
+probe spin0: clicks=[('facets', 0.388, -0.215)] input events with no inputType=1 change values=['1']
+probe spin1: clicks=[('facets', 0.388, -0.215)] input events with no inputType=1 change values=['1']
+probe spin2: clicks=[('facets', 0.388, -0.215)] input events with no inputType=1 change values=['1']
+probe spin3: clicks=[('facets', 0.388, -0.215)] input events with no inputType=1 change values=['1']
+RESULT [no flag]: exits [0, 0], values ['1150', '1150']
+RESULT [--clear]: exits [0, 0], values ['150', '150']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359c/run-20261220-012930
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-359c/run-20261220-012930/transcript.txt
+exit 0

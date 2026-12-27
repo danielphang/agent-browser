@@ -1,0 +1,52 @@
+hint: if you need to wait for this pull request to be reviewed, merged, or closed before continuing, use this instead of polling:
+    gh event listen --resource https://github.com/danielphang/agent-browser/pull/482 --event com.github.pull_request.review.submitted.v1,com.github.pull_request.state.changed.v1
+  - It prints the first event as a JSON line on stdout and exits; run it again to wait for the next one.
+  - Add `--timeout` to stop waiting after a while, for example `--timeout 30m`; it then exits with status 8.
+  - Events carry no details; read the pull request to see what changed.
+  - It misses changes made before it starts, so read the pull request once it is running.
+  - See `gh event listen --help` for other event types.
+  - Event subscriptions are in preview and may not be enabled for your account.
+headRefOid=d7b763b775f23ead88af07a00b78673ba7775ff2 isDraft=false
+---- body ----
+Closes #456
+
+## Why
+Three gaps in `stealth-check/t_abx.py` cost time in burn-down loop 5. Agents had no way to run one check, so at least 10 copied runner scripts sit under `evidence/`. A run stopped while in the background left its Chrome holding port 9335 for 4.5 hours. The start-up guard checked one of the run's ten web ports, and three runs died partway with `Address already in use`.
+
+## What changed
+- `--only check_a,check_b` runs those check functions alone, in order, prints `INFO <function> — took N.N s` after each, and adds no end-of-run `FAIL` lines for names they don't report. An unknown name or an empty value exits 2 with `SETUP ERROR`.
+- `main` turns SIGTERM into `sys.exit(143)`, so a stopped run goes through the same cleanup as a finished one: it kills its Chrome and stops its probe server. The cleanup ignores SIGTERM from its first line, so a second signal can't cut it short.
+- `WEB_PORTS = range(WEB_PORT, WEB_PORT + 10)` is the one list of web ports. The start-up guard checks all ten at 127.0.0.1 and ::1 before anything starts; the CDP-port assert and every check server's port read it.
+- New `abx/tests/test_it_run.py`; `README.md` and the script's docstring describe the three changes.
+
+## Scope
+`stealth-check/t_abx.py`, its new unit tests, `README.md`, `DECISIONS.md` and evidence. No abx code and no CDP method. The `check()` calls and `ALL_CHECKS` stay as they are for the check-by-name change (#374, PR #480); the two diffs touch different lines.
+
+## Tradeoffs
+- The seconds are printed for `--only` runs only. Timing the full run's inline checks would touch the lines PR #480 rewrites.
+- The fix commit changes 23 lines of `t_abx.py`, the file under the test-change rule, and the empty-`--only` fix changes one more. The verifier ruled both sets accepted in `DECISIONS.md` (rounds r1 and r2).
+- `--only` accepts `check_focus` and `check_back_into_hold`, which take arguments. Naming one ends in a TypeError traceback and exit 1, and the cleanup still runs (nit C456-2).
+- The unit tests call `main` inside pytest, so an autouse fixture puts back the SIGTERM handler that `main` changes.
+
+## Blast Radius
+Every integration run starts through the changed `main`. A run that used to start with a port above `WEB_PORT` taken now exits 2 at once. A SIGTERM that arrives during the cleanup is ignored. `main` records the frontmost app, which `run_checks` did before, so the locked-screen rule covers `--only` runs as well.
+
+## Verification
+Details and quoted lines: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/456-only-sigterm-ports/evidence/issues/456-only-sigterm-ports/REPORT.md).
+- Unit: the new tests fail 8 of 10 on main's harness, and each fix wave's test failed before its fix. The full suite passes at commit fbe6986c, 1221 tests.
+- `--only check_wait_popup`: one PASS line, `INFO check_wait_popup — took 13.2 s`, `SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0`. `--only ''`: `SETUP ERROR`, exit 2 after 0.2 s.
+- SIGTERM to the run's python, to `uv run` or to the whole process group, and TaskStop on a background run: nothing left listening. Main's harness left Chrome and the probe server.
+- Two SIGTERMs, with a stand-in Chrome that ignores SIGTERM: before the fix the stand-in kept its CDP port and no `--out` file was copied. After it, nothing listens and all five files are copied.
+- Each of the ten web ports held at 127.0.0.1 or ::1: `SETUP ERROR … in use: <port>`, exit 2, no Chrome.
+- Full run at commit 1fffd083, screen locked: `SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0`, the same counts as main's last runs. Commit fbe6986c, which adds one line to the cleanup, has no full run yet.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+
+---- check ----
+body lines: 35
+headings in order: ['## Why', '## What changed', '## Scope', '## Tradeoffs', '## Blast Radius', '## Verification']
+lines naming 1219/1220/'need the r1'/'not yet ruled'/'awaiting': none
+mentions 1221: True; mentions empty --only: True; mentions two SIGTERMs: True

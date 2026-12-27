@@ -1,67 +1,10 @@
+[excerpt: 20 of 79 lines; full file: issues/201-lone-orphan-tab/r1-coder/gap-main-old-contract.txt in the raw evidence folder, or that name plus .39d079978593 (see slim.py); sha256 39d079978593eb44196ea17b20cae78618e186213aa61de13b55e093e7159cf2]
 $ git rev-parse HEAD  # origin/main, before the tests commit
 41c5f953a3c137b324108aee6ef1a9cddd1b9443
 $ MUTANT=old-contract PYTHONPATH=../evidence/issues/201-lone-orphan-tab/r1-coder uv run pytest -q -p mutant_lone_orphan --tb=line
 ..........................................................FFF........... [ 18%]
 ...................F..F................................................. [ 46%]
-F.F.FFF.............F................................................... [ 56%]
-...........................FF........................................... [ 65%]
-=================================== FAILURES ===================================
-E   AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
-      
-      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
-      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
-      Use -v to get more diff
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:131: AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
-E   AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
-      
-      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'download: statement.csv (completed)'
-      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
-      Use -v to get more diff
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:131: AssertionError: assert ['ok', 'new t...le=Downloads'] == ['ok', 'downl...le=Downloads']
-E   AssertionError: ['ok', 'new tab: http://127.0.0.1:8771/dl.html', 'url=http://127.0.0.1:8771/dl.html title=Downloads']
-    assert (0 == 0 and ['ok', 'new t...le=Downloads'] == ['ok', 'url=h...le=Downloads']
-      
-      At index 1 diff: 'new tab: http://127.0.0.1:8771/dl.html' != 'url=http://127.0.0.1:8771/dl.html title=Downloads'
-      Left contains one more item: 'url=http://127.0.0.1:8771/dl.html title=Downloads'
-      Use -v to get more diff)
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_download.py:139: AssertionError: ['ok', 'new tab: http://127.0.0.1:8771/dl.html', 'url=http://127.0.0.1:8771/dl.html title=Downloads']
-E   AssertionError: assert (1, 'error: t...e page again') == (0, 'ok')
-      
-      At index 0 diff: 1 != 0
-      Use -v to get more diff
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_hung_page.py:113: AssertionError: assert (1, 'error: t...e page again') == (0, 'ok')
-E   ValueError: 'Page.navigate' is not in list
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_hung_page.py:136: ValueError: 'Page.navigate' is not in list
-E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-    assert 1 == 0
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-    assert 1 == 0
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-    assert 1 == 0
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-    assert 1 == 0
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-E   AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-    assert 1 == 0
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_move.py:121: AssertionError: ['error: stale ref, run snapshot', 'new tab: http://127.0.0.1:8783/topbar.html']
-E   AssertionError: assert False
-     +  where False = <built-in method startswith of str object at 0x10a004d50>('Loved the noodles ')
-     +    where <built-in method startswith of str object at 0x10a004d50> = 'new tab: http://127.0.0.1/review.html'.startswith
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_output.py:54: AssertionError: assert False
-E   AssertionError: ["error: KeyError: 'executionContextId'"]
-    assert None
-     +  where None = <function fullmatch at 0x103941e40>('error: paced: next act on example\\.com allowed in 3(599|600)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
-     +    where <function fullmatch at 0x103941e40> = re.fullmatch
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_paced_refusal.py:72: AssertionError: ["error: KeyError: 'executionContextId'"]
-E   AssertionError: ["error: KeyError: 'executionContextId'"]
-    assert None
-     +  where None = <function fullmatch at 0x103941e40>('error: paced: next act on example\\.com allowed in 1(19|20)s \\(backoff after HTTP 429/503\\); not waiting', "error: KeyError: 'executionContextId'")
-     +    where <function fullmatch at 0x103941e40> = re.fullmatch
-/Users/dphang/dev/agent-browser-wt/issue-201/abx/tests/test_paced_refusal.py:87: AssertionError: ["error: KeyError: 'executionContextId'"]
-=========================== short test summary info ============================
+[… 59 lines cut …]
 FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[click]
 FAILED tests/test_download.py::test_an_act_that_downloads_a_file_says_so_and_exits_0[open]
 FAILED tests/test_download.py::test_a_click_that_downloads_nothing_prints_no_download_line

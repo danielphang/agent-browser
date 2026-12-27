@@ -1,0 +1,49 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder (review fix wave 1 after review r1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md, skills/architect/SKILL.md",
+    "pstack principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 301 (JSON); gh issue view 393 (JSON); gh pr view 430 (body)",
+    "evidence/issues/301-frame-owner-roles/r1-review/verdict.json, mutation-pdf-embed.txt; r1-coder/pdf-main-vs-branch.txt, tests-commit.txt; rf2-coder/verdict.json; REPORT.md",
+    "DECISIONS.md: the #364 PDF spike entry, the #301 entry and its two rulings",
+    "abx/abx/page.py OWNERS_JS and FRAMES_SEEN_JS; abx/abx/cli.py read_frames, listed_frames, cmd_snapshot; stealth-check/t_abx.py header, ALL_CHECKS, abx runner, wait_for, check_role_frames, main, run_checks"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 12de61fa: 1072 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 12de61fa (CDP 9345, web 8780, screen locked, loadavg 3.59 at start): 283 PASS, 0 FAIL, 23 not exercised, exit 0. The new PDF check passes (line 169: one recorded frame, the viewer's chrome-extension:// frame, after the PDF content frame was made)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's proof: the four #301 Done-when checks on roleframes.html (wait --text, snapshot, text, click inside the region, application, none, <object> and <embed> frames) pass at 12de61fa (integration.txt lines 165-168)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: commit 12de61fa adds 24 lines to stealth-check/t_abx.py and removes or changes none; no merge commit on the branch; the earlier changed test lines (946ab2f1, ad5511fa) are ruled in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not rerun: this round adds one t_abx.py check and no abx code (unchanged-code.txt). The code is byte-identical to 08f47c56, where the r2 and r3 verifiers ran the Done-when reproduction on main and the branch (../r3-verifier/proof-main.txt, proof-branch.txt). Main records the same one frame on a PDF tab (../r1-coder/pdf-main-vs-branch.txt), so the new check is expected to pass on main too (inferred, not run)"
+    },
+    {
+      "name": "focus checks in t_abx.py (launch frontmost restore, focus steal, new-tab and tabs-journey focus, abx tabs frontmost) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt is com.apple.loginwindow, and all 23 NOT-EXERCISED lines in integration.txt name the locked screen. This round touches no launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "Fix wave rvf1 closes the reviewer's should-fix RV1 with one added t_abx.py check (commit 12de61fa, 24 added lines) and no abx code change. A prototype showed that with OWNERS_JS's `:not([type=\"application/x-google-chrome-pdf\"])` clause deleted, `snapshot` of doc.pdf prints the same lines and the agent's state records a second frame, the PDF content frame (proto-state-branch.txt, proto-state-mut.txt), so the check reads the state. check_pdf_frames opens doc.pdf, waits until /json/list shows the PDF content frame, runs snapshot, and passes when the state records exactly one frame whose target url starts with chrome-extension://. In a trimmed harness (launch check, then this check) it FAILs with the clause deleted (recorded: the viewer and http://127.0.0.1:8789/doc.pdf) and PASSes on the branch (mutation-pdf-check-mut.txt, pdf-check-trimmed-branch.txt). The full run passes 283, fails 0. DECISIONS.md records why the PDF spike's deferral (#364) does not cover this check: it reads no PDF text and holds the behaviour main has today. REPORT.md gains a proof row and a decision bullet; its check tables are regenerated with report.py. Comment Sicko was not spawned: this session has no Agent tool. The one docstring added states why the check reads the state, which the code cannot show."
+}

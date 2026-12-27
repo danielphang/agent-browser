@@ -1,0 +1,77 @@
+<!doctype html><meta charset=utf-8><title>Filter rentals</title>
+<style>
+body{margin:16px;font-family:-apple-system,sans-serif} label,#distance-label{display:block;margin:16px 4px 4px}
+#price{width:400px}
+.track{position:relative;width:400px;height:6px;margin:20px 16px;background:#ccc;border-radius:3px}
+#fill{position:absolute;top:0;height:6px;background:#36c}
+.thumb{position:absolute;top:-9px;width:24px;height:24px;margin-left:-12px;box-sizing:border-box;border-radius:50%;
+  background:#fff;border:2px solid #36c}
+.thumb:focus{outline:2px solid #f90}
+#log{margin:0;font-size:13px}
+</style>
+<body>
+<h1>Filter rentals</h1>
+<p style="height:160vh">48 rentals match. Narrow them with the filters below.</p>
+<label for=price>Max price</label>
+<input type=range id=price min=0 max=1000 step=10 value=500>
+<span id=distance-label>Distance</span>
+<div class=track role=group aria-labelledby=distance-label>
+  <div id=fill></div>
+  <div class=thumb id=min role=slider tabindex=0 aria-label="Minimum distance" aria-valuemin=0></div>
+  <div class=thumb id=max role=slider tabindex=0 aria-label="Maximum distance" aria-valuemax=1000></div>
+</div>
+<p id=state></p>
+<p>Changes:</p>
+<ol id=log></ol>
+<script>
+const $ = id => document.getElementById(id);
+const price = $('price'), dist = {min: 200, max: 800}, thumbs = {min: $('min'), max: $('max')};
+const MOVES = {ArrowLeft: -10, ArrowDown: -10, ArrowRight: 10, ArrowUp: 10, PageDown: -100, PageUp: 100};
+let cause = 'nothing', shown = price.value, timer;
+
+const state = () => $('state').textContent = `State: price=${price.value} min=${dist.min} max=${dist.max}`;
+
+function changed(what, from, to) {
+  $('log').append(Object.assign(document.createElement('li'), {textContent: `${what} ${from} -> ${to} by ${cause}`}));
+  clearTimeout(timer);
+  timer = setTimeout(state, 300);
+}
+
+function draw() {
+  for (const [which, el] of Object.entries(thumbs)) {
+    el.style.left = `${dist[which] / 10}%`;
+    el.setAttribute('aria-valuenow', dist[which]);
+  }
+  thumbs.min.setAttribute('aria-valuemax', dist.max);
+  thumbs.max.setAttribute('aria-valuemin', dist.min);
+  Object.assign($('fill').style, {left: `${dist.min / 10}%`, width: `${(dist.max - dist.min) / 10}%`});
+}
+
+for (const type of ['keydown', 'mousedown'])
+  document.addEventListener(type, ev => {
+    cause = `${ev.isTrusted ? '' : 'untrusted '}${type}${ev.key ? ` ${ev.key}` : ''}`;
+  }, true);
+
+price.addEventListener('input', () => {
+  changed('price', shown, price.value);
+  shown = price.value;
+});
+
+for (const [which, el] of Object.entries(thumbs))
+  el.addEventListener('keydown', ev => {
+    const lo = which === 'max' ? dist.min : 0, hi = which === 'min' ? dist.max : 1000;
+    const to = {Home: lo, End: hi}[ev.key] ?? dist[which] + MOVES[ev.key];
+    if (Number.isNaN(to)) return;
+    ev.preventDefault();
+    const value = Math.min(hi, Math.max(lo, to));
+    if (value === dist[which]) return;
+    changed(which, dist[which], value);
+    dist[which] = value;
+    draw();
+  });
+
+draw();
+state();
+</script>
+<script src=probe.js></script>
+</body>

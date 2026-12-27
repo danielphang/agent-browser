@@ -1,59 +1,10 @@
+[excerpt: 20 of 71 lines; full file: issues/66-click-statictext/rvf1-coder/fix-diff.txt in the raw evidence folder, or that name plus .588cdf0b227c (see slim.py); sha256 588cdf0b227cd98ab8fc45c307b1a6cfceeb389c36da5b47769cea0980921335]
 diff --git a/abx/abx/cli.py b/abx/abx/cli.py
 index 2a948e6..763591a 100644
 --- a/abx/abx/cli.py
 +++ b/abx/abx/cli.py
 @@ -284,9 +284,9 @@ class Run:
-         if snap.get("targetId") != self.tab.target_id or snap.get("url") != (await self.tab.location())[0]:
-             raise Fail("stale ref, run snapshot")
- 
--    async def click_ref(self, ref):
-+    async def click_ref(self, ref, text=True):
-         try:
--            await self.tab.click_node(ref)
-+            await self.tab.click_node(ref, text)
-         except NotClickable as e:
-             raise Fail("stale ref, run snapshot" if str(e) == "detached" else f"not clickable ({e})")
-         except CDPError as e:
-@@ -351,7 +351,7 @@ class Run:
-         await self.check_ref()
- 
-         async def go():
--            await self.click_ref(self.args.ref)
-+            await self.click_ref(self.args.ref, text=False)  # keys need a focusable element, not its text
-             if self.args.clear:
-                 await self.tab.keys(human.clear_key_events())
-             await self.tab.type_text(self.args.text)
-diff --git a/abx/abx/page.py b/abx/abx/page.py
-index 69b40c1..a6403f6 100644
---- a/abx/abx/page.py
-+++ b/abx/abx/page.py
-@@ -18,10 +18,10 @@ VENDORS = re.compile(r"challenges\.cloudflare\.com|google\.com/recaptcha|recaptc
- FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.getBoundingClientRect();"
-              " return {src: f.src, width: r.width, height: r.height}; })")
- 
--# Run on the element, or on a text node (a StaticText ref): its box is the text's, its style its parent element's.
--# Returns '' when it may be clicked, else why not.
--STYLE_JS = """function () {
--  if (this.nodeType !== 1 && this.nodeType !== 3) return 'not an element';
-+# Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
-+# parent element's. Returns '' when it may be clicked, else why not.
-+STYLE_JS = """function (text) {
-+  if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';
-   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
-   if (!this.isConnected || !el) return 'detached';
-   const g = document.createRange();
-@@ -242,9 +242,10 @@ class Tab:
-         xs, ys = q[0][0::2], q[0][1::2]
-         return min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)
- 
--    async def click_node(self, backend_id):
--        """Guarded click: refuse hidden/covered elements; wheel (never script-scroll) until the point is hittable."""
--        if reason := await self.call(backend_id, STYLE_JS):
-+    async def click_node(self, backend_id, text=True):
-+        """Guarded click: refuse hidden/covered elements, and text nodes unless `text`; wheel (never script-scroll)
-+        until the point is hittable."""
-+        if reason := await self.call(backend_id, STYLE_JS, {"value": text}):
-             raise NotClickable(reason)
+[… 51 lines cut …]
          fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
          last = None
 diff --git a/skills/browser/SKILL.md b/skills/browser/SKILL.md

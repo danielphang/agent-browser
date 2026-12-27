@@ -1,0 +1,67 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 309 (body, no comments); gh pr view 422 and its body (pr-body.txt)",
+    "gh pr diff 422; git diff origin/main...HEAD -- abx DESIGN-abx.md DECISIONS.md skills README.md (reviewed-diff.txt)",
+    "abx/abx/cli.py: doc_of, shows, Run.__init__, act, check_ref, frame_tab, ref_tab, on_ref, cmd_click/hover/type/select/upload, command dispatch (one Run per command, cli.py:262, 941)",
+    "abx/abx/page.py: Tab.read (CDPError and Loading return the default, so an unreadable identity refuses the ref)",
+    "abx/tests/test_stale_ref.py (helpers command, snapshot, ACTS, booking, step2, the 3 new tests and paced)",
+    "skills/browser/SKILL.md:364 (stale ref error text, unchanged), DESIGN-abx.md:180-190",
+    "evidence/issues/309-ref-check-after-wait: REPORT.md, r1-coder/red.txt, mutants.txt, tests-diff.txt, main-vs-branch.txt; r1-verifier/verdict.json, gate.txt, main-vs-branch.txt, repro-page-main.txt, repro-frame-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD aea55c33: 1047 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/309-ref-check-after-wait/REPORT.md:56; PR #422 body line 36 (pr-body.txt)",
+      "claim": "REPORT.md says 'The frame case has unit tests only. No real-Chrome run covers it.' and the PR body lists 'the frame case in a real Chrome' as not covered. The verifier has since run it (frames.html, type into the cross-site frame, frame moved to b.localhost during the wait): the branch refused with 'stale ref, run snapshot' 3 of 3, and main also refused 3 of 3 ('not clickable (not an element)' once, 'stale ref' twice). The report's 'Checks by round' table also stops at r1-coder. A reader of the committed report gets a false Unproven item and misses that, in a real Chrome, main's wrong-node frame press shows only in the fake-Chrome unit test.",
+      "evidence": "r1-verifier/main-vs-branch.txt (== repro-frame-main.txt / repro-frame-branch.txt sections); REPORT.md:56; r1-review/pr-body.txt:36; r1-review/spot-checks.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py so r1-verifier (and this round) appear; replace the Unproven line with what the verifier's frame run showed; drop 'and the frame case in a real Chrome' from the PR's Not covered line."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:242, 346, 527",
+      "claim": "`if self.ref_checked: await self.check_ref()` reads as 'if the ref was already checked, check it', and the flag is set as a side effect inside a tuple assignment that also binds a local (`snap, self.ref_checked = ... or {}, True`). A reader asking 'what sets ref_checked?' has to spot it on the right-hand side of that tuple.",
+      "evidence": "r1-review/spot-checks.txt (grep of ref_checked: lines 242, 346, 527)",
+      "reproduced": true,
+      "fix": "Name it for what act needs, e.g. `acts_on_ref`, and set it on its own line in check_ref."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DESIGN-abx.md:189",
+      "claim": "'An act checks these documents before its pacing wait ... and again after it' reads as every act; open, press, scroll and point clicks check nothing. The bullet is about refs, so the meaning is recoverable, but 'A ref act' is exact.",
+      "evidence": "r1-review/reviewed-diff.txt (DESIGN-abx.md hunk)",
+      "reproduced": true,
+      "fix": "'A ref act checks these documents before its pacing wait ...'"
+    },
+    {
+      "id": "R4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/309-ref-check-after-wait/r1-verifier/repro-{page,frame}-{main,branch}.log",
+      "claim": "Four zero-byte .log files are committed; they hold nothing a reader can use.",
+      "evidence": "r1-review/spot-checks.txt (ls -la: size 0 for all four)",
+      "reproduced": true,
+      "fix": "Delete them in the next evidence commit."
+    }
+  ],
+  "summary": "The change is correct and small: check_ref now also checks the out-of-process frames already attached, sets a flag, and act calls check_ref again right after pacer.before. I traced every ref act. click and hover attach frame refs inside go(), after the wait, where frame_tab checks them; type and select attach before the wait and are now rechecked; upload refuses oopif frames, so its page check covers it. One Run serves one command (cli.py:941), so the flag cannot leak into a later command. An unreadable identity after the wait refuses (Tab.read returns the default on CDPError/Loading), the same rule as #282. No CDP method is added (0 added send/post/attach lines), so no allowlist or tell change. The tests commit adds lines only, and no test line changed after it. The new tests assert what a user observes (the error text, input events sent, the node pressed), fail on main's code for the page cases and the frame case of type (r1-coder/red.txt), and the no-load cases guard against false refusals; the mutant run shows each part of the fix is load-bearing. The issue's Done-when is met by the unit tests, and the real-Chrome page repro shows main printing ok on the wrong row 3 of 3 while the branch refuses 3 of 3. Docs: DESIGN-abx.md and DECISIONS.md updated; SKILL.md's stale-ref line already covers the case. One should-fix: REPORT.md and the PR body still list the frame case in a real Chrome as uncovered after the verifier ran it. Three nits on naming, one doc word and empty evidence files. Main already has: the PR conflicts with main in DECISIONS.md (both append at the end), which the merge of origin/main resolves."
+}

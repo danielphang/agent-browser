@@ -1,0 +1,81 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "gh issue view 348 (no comments)",
+    "evidence/issues/348-wait-gone-url/INTENT.md, r1-coder/verdict.json, r1-coder/main-vs-branch-usage.txt, r1-coder/repeat-34/tally.txt, r1-coder/integration.txt (#348 lines)",
+    "git diff origin/main...HEAD: abx/abx/cli.py, abx/abx/page.py, abx/tests/test_wait_gone_url.py, abx/tests/test_frames.py, stealth-check/t_abx.py, stealth-check/www/spinner.html, skills/browser/SKILL.md, DESIGN-abx.md, README.md",
+    "abx/abx/cli.py (parser, Run.main, listed_frames, cmd_text, log_row), abx/abx/page.py (Tab.read, Tab.location)",
+    "stealth-check/t_abx.py (header, REF/ref, page_line, check_spinner), www/frames.html, frame.html, page2.html, slow.html, server.py",
+    "DECISIONS.md (earlier verifier rulings, for form)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d60f8d3e: 1091 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at d60f8d3e, ports 9346/8785, screen locked (load 3.89): 287 PASS, 0 FAIL, 23 not exercised (lock-forced focus/frontmost), exit 0; checks 287-290 (#348) pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks during the integration and ad hoc runs",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt (com.apple.loginwindow)"
+    },
+    {
+      "name": "tests-untouched: since tests commit 7b87118a, 2615488a and b0a44bbc only add lines; c69d5554 changes 2 lines of check 288, ruled accepted in DECISIONS.md by this verifier; no merge commit",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof, wait --gone (verifier's own script, 3 fresh loads of spinner.html): exit 0, began 5.6 to 6.6 s before the page's logged overlay removal, ended 44 to 51 ms after it",
+      "result": "pass",
+      "evidence": "adhoc-branch/results.json"
+    },
+    {
+      "name": "issue proof, wait --url (3 fresh loads): exit 0 with url=...?tag=vN&sort=price, began 0.93 to 1.03 s before the logged pushState, ended 25 to 122 ms after it. From the click: 2692 to 2721 ms, because the page's 2 s timer fired 2599 to 2667 ms after the click on the locked screen; the INTENT.md proof (at most 0.5 s after the push) holds, see the DECISIONS.md ruling",
+      "result": "pass",
+      "evidence": "adhoc-branch/results.json"
+    },
+    {
+      "name": "issue proof, timeouts and usage: wait --gone 'Flights from SFO' and --url sort=nothing exit 1 with the issue's message form; no option and two options exit 2",
+      "result": "pass",
+      "evidence": "adhoc-branch/results.json"
+    },
+    {
+      "name": "issue proof, no input during either wait: probe [inputs, mousemoves, wheels, keys] unchanged across each wait --gone and wait --url, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "adhoc-branch/results.json"
+    },
+    {
+      "name": "issue proof, unit tests for parsing, timeout messages and frames: 20 passed; SKILL.md, DESIGN-abx.md and README.md describe --gone and --url",
+      "result": "pass",
+      "evidence": "unit-348.txt"
+    },
+    {
+      "name": "main-vs-branch: the same script with origin/main 17418195's abx; main exits 2 on every --gone/--url; wait --text on spinner.html (main 47-138 ms, branch 49-92 ms after removal) and on a cross-site frame pass on both; main does better on nothing",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1-F1",
+      "severity": "should-fix",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py:2475 (check 288 gate)",
+      "claim": "Check 288 records whether wait --url began before the pushState (r[\"url\"][4]) but does not gate on it, while check 287 does gate --gone's start (r[\"gone\"][1] < 0). The wait begins about 1.63 to 1.67 s after the page's click, because click waits 1.5 s for the URL to change; with the page's timer on time the push comes at 2.0 s, a margin of about 0.35 s. A click slowed by that much makes wait --url start after the push and return at once, and check 288 still passes without showing that the wait waited.",
+      "evidence": "adhoc-branch/results.json (wait_url start_ms_after_push -986/-930/-1027, push_ms_after_click 2619/2599/2667); integration.txt check 288 detail",
+      "reproduced": true,
+      "fix": "Add `and r[\"url\"][4]` to check 288's gate (a changed test line, for the next verifier to rule)."
+    }
+  ],
+  "summary": "The branch does what #348 asks on local pages. wait --gone ended 44-51 ms after the overlay's logged removal and wait --url 25-122 ms after the logged pushState, 3 of 3 fresh loads each, with no probe input during either wait. Timeouts exit 1 with the issue's message form; zero or two options exit 2. Unit suite 1091 passed; integration 287 PASS, 0 FAIL (locked screen, 23 not exercised). Run against origin/main, the same script exits 2 on every new option and matches the branch on wait --text, so main does better on nothing. No CDP method was added and the allowlist is unchanged (no-new-cdp.txt). Paths the tests miss, all correct on the branch: --gone on text in a same-site or cross-site frame times out naming it; --gone on absent text returns at once on frames.html, roleframes.html and a PDF tab; --url and --gone after a full same-tab navigation. The coder's blocking C1-F1 (check 288's two changed lines) is ruled accepted in DECISIONS.md: the page's 2 s timer fired up to 667 ms late on the locked screen, and the new gate holds abx to the same 500 ms after the push. One should-fix: check 288 does not gate that the wait began before the push."
+}

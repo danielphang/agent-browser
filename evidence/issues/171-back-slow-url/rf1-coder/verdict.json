@@ -1,0 +1,94 @@
+{
+ "stage": "issue-171-code",
+ "round": 2,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "dev-skills/devel-workflow/scripts/report.py",
+  "gh issue view 171 (no comments)",
+  "gh pr view 234",
+  "evidence/issues/171-back-slow-url/INTENT.md, REPORT.md",
+  "r1-verifier/verdict.json, main-vs-branch.txt, repro_v.py, repro_iframe.py, repro_iframe_after.py, pending_probe_v.py, pending-probe-v-run.txt, repro-iframe-branch.jsonl, repro-iframe-after.jsonl, www-extra/*.html, flakes.txt",
+  "r1-coder/verdict.json",
+  "abx/abx/cli.py (DOC_JS, act, settle, check_status, cmd_back, close_to_opener, Run.main)",
+  "abx/abx/page.py (Tab.read, _world, location, settle, SETTLE_JS)",
+  "abx/abx/cdp.py",
+  "abx/tests/test_back_close.py, test_settle.py, test_status.py, test_allowlist.py, test_hung_page.py, test_dialog.py, test_it_scripts.py",
+  "stealth-check/t_abx.py (harness, check_back_refetched, ALL_CHECKS)",
+  "stealth-check/server.py",
+  "stealth-check/www/back.html, leaveguard.html",
+  "DECISIONS.md (#171 entries)",
+  "DESIGN-abx.md (Settle, abx back)",
+  "skills/browser/SKILL.md (back, JS dialogs)",
+  "gh issue view 209; gh issue list --state all --limit 200"
+ ],
+ "checks": [
+  {
+   "name": "reproduce V1 first, at efd5e81 (abx = main): the verifier's repro_iframe.py prints the url= of the page being left in 6/6 runs at 1500/3000 ms, right in 3/3 at 0 ms",
+   "result": "pass",
+   "evidence": "repro-iframe-before.jsonl"
+  },
+  {
+   "name": "tests first: commit 9c7a99b adds test_back_commit.py (7 tests), one t_abx.py check and www/backframe.html; red before the fix: 4 failed (the late-commit cases print the page left), 3 passed (guards); real CLI: backframe.html case 0/3 (repro-red.jsonl F rows)",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "each condition of the fix is pinned: a test fails when the drop check, the entry key, the timeOrigin or the wait is removed",
+   "result": "pass",
+   "evidence": "mutants.txt"
+  },
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at ebc7fe2: 603 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "V1 fixed, the verifier's own reproduction at ebc7fe2: right url= in 9/9 runs (0, 1500, 3000 ms), back 3.2 / 4.7 / 6.2 s, previous page fetched twice",
+   "result": "pass",
+   "evidence": "repro-iframe-after.jsonl"
+  },
+  {
+   "name": "issue's Done-when, real CLI: back.html?nostore (2 s, no-store), click Next page, back prints url=S, server saw S twice: 3/3 at ebc7fe2 (main-vs-branch.txt row A) and the t_abx #171 check PASS (3.2 s)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, real CLI, 3 runs per case: V1 0/3 on main, 3/3 on the branch; the issue's route, \"Leave site?\" dismissed, same-URL entry, #hash and back/forward cache print the same url= as main in the same time within noise (bfcache 1.48 -> 1.19 s); the verifier's A/B/C scenarios (main-frame beforeunload 0/1.5/3 s, slow body) match main's r1 run 15/15",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "tests-untouched diff: 0 removed or changed lines under abx/tests and in stealth-check/t_abx.py since the r1 tests commit f97a3a2; this wave adds lines only",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "integration t_abx.py at ebc7fe2 (lane A, screen locked), two runs: run 1 131 PASS, 1 FAIL, 5 not exercised; run 2 132 PASS, 0 FAIL, 5 not exercised. Run 1's only FAIL is the open #209 flake (#164 V1: its key list starts with the previous command's keyup); it passes in run 2. Both #171 checks PASS in both runs (V1: back 4.7 s, server GETs=2)",
+   "result": "pass",
+   "evidence": "flakes.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt (com.apple.loginwindow); integration.txt NOT-EXERCISED lines 4, 141, 146-148"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/cdp.py CDP.send timeout (15 s) reached by a held read during a back",
+   "claim": "Found by r1, still true, out of scope: a previous page slower than 15 s makes back exit 3 with 'page not responding (JS dialog open, or page hung)', because the read Chrome holds until the commit reaches CDP.send's 15 s timeout. Proposed as a new issue.",
+   "evidence": "../r1-coder/repro-main.jsonl (17 s row)",
+   "reproduced": true,
+   "fix": "During a back (and other navigations), treat a read that times out while a navigation is pending as not settled yet, bounded by settle's own max, instead of exit 3."
+  }
+ ],
+ "summary": "V1 (blocking) is fixed and V2 (should-fix) is rewritten. V1 reproduced at efd5e81: back printed the page it left in 6/6 runs when a cross-site iframe's beforeunload held the navigation's start. cmd_back now reads [performance.timeOrigin, navigation.currentEntry.key] before the back. For at most 10 s it waits while the page still answers with that value and Page.getNavigationHistory still points at the previous entry, then settles as before. No new CDP method. The signals were measured first (entry-probe.jsonl, entry-probe-opaque.jsonl). The history points at the page being left again when Chrome drops the back (\"Leave site?\" dismissed). The entry key changes on a same-document back to a same-URL entry. timeOrigin covers opaque origins, where the key is null. The verifier's reproduction is now 9/9 right. The new t_abx check went from 0/3 on main to 3/3 and passes in the integration run. Main and branch match on every other case. DECISIONS.md #171 is rewritten: the hold starts at navigation start, after beforeunload (V2). DESIGN-abx.md is updated. Unit 603 passed. Focus checks were not exercised (screen locked)."
+}

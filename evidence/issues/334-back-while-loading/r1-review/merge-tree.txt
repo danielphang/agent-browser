@@ -1,0 +1,28 @@
+$ git merge-tree --write-tree --name-only HEAD origin/main
+160262f69f2f690953ce536bd117b207be626d1e
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit=1
+
+$ git diff HEAD...origin/main -- stealth-check/t_abx.py | grep "ALL_CHECKS\[26[0-9]\]"
+74:+    check(ALL_CHECKS[261], all(r["exits"] == [0] * 19 and r["counts"] == want
+81:+    check(ALL_CHECKS[262], held == [] and [s.code, size.code, add.code] == [0, 0, 0]
+92:+    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+102:+    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+
+$ grep -n "ALL_CHECKS\[261\]" stealth-check/t_abx.py (branch)
+1455:        check(ALL_CHECKS[261], [s.code for s in steps] == [0, 0, 1]
+
+$ sed -n 105,111p stealth-check/t_abx.py
+
+def fail_unreported():
+    reported = {name for _, name, *_ in RESULTS}
+    for name in ALL_CHECKS:
+        if name not in reported:
+            record("FAIL", name, "not reported: nothing in the run checked it", "#270")
+

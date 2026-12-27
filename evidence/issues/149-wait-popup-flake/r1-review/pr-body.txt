@@ -1,0 +1,37 @@
+head b9200621a8231397ce19e39073c2b9bc8a3f699c
+Closes #149
+
+## Why
+The `t_abx.py` check "tab the page opened during `wait --text` is adopted by the next command" (#34) failed now and then because Chrome blocked the page's tab. With the screen locked, the page is hidden after `click` returns, and its 4 s popup timer fired on one-second ticks, 4561 to 4853 ms after the click. The click's user activation ended between 4853 and 5485 ms, so a later firing got the tab blocked.
+
+## What changed
+- `t_abx.py` writes a popup exception for the probe origin into the throwaway profile's `Default/Preferences`, next to the download folder it already sets (#290).
+- `www/waitpopup.html` opens its tab at 6 s (was 4 s) and shows the text at 8 s (was 6 s). The activation has ended by 6 s, so the tab opens only through the exception, and losing the exception fails the check in every run.
+- The check's detail line starts with `page's tab opened=<bool>`.
+
+## Scope
+Test harness and one probe page. No abx code, no CDP method, no allowlist change.
+
+## Tradeoffs
+The check takes about 2 s longer: `wait` took 6.6 to 7.5 s on the branch and 4.8 to 5.4 s on main. The throwaway profile no longer blocks popups on the probe origin; every other probe page opens its tabs from a click.
+
+## Blast Radius
+Only `t_abx.py` runs. The other 307 checks passed in the full run.
+
+## Verification
+Full evidence: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/149-wait-popup-flake/evidence/issues/149-wait-popup-flake/REPORT.md). Screen locked in every run.
+- Red on the tests commit: 3 of 3 runs failed with `page's tab opened=False`.
+- Green: 10 of 10 runs passed.
+- Alternating with origin/main (53cfd545): main passed 7 of 8 (its failure logged no `?popup=1` request), the branch 8 of 8.
+- Full `t_abx.py`: 308 PASS, 0 FAIL, 23 not exercised (lock-forced). Unit suite: 1209 passed.
+- Not exercised: focus and frontmost checks (locked screen).
+
+Open for the verifier: the changed `t_abx.py` lines (the Preferences line and the check's docstring) need a ruling in `DECISIONS.md`.
+
+## Decisions made without you
+- The throwaway test Chrome allows popups on the probe origin, and the page opens its tab after the click's activation ends (`DECISIONS.md`, #149 heading).
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+

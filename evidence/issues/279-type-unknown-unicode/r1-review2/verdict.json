@@ -1,0 +1,70 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer (burn-down loop 6, after r4-verifier)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 --comments",
+    "gh pr view 302 (title, body, head f233ad82)",
+    "git diff origin/main...HEAD -- abx stealth-check DESIGN-abx.md DECISIONS.md (origin/main c47404ed)",
+    "abx/abx/human.py key_for_char and char_key_events; abx/abx/cli.py:148",
+    "abx/tests/test_human.py #279 tests; abx/tests/test_it_check_sites.py; abx/tests/test_it_check_ids.py",
+    "stealth-check/t_abx.py: check(), fail_unreported(), ALL_CHECKS, the #10 and #279 checks",
+    "skills/browser/SKILL.md type and press text",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md",
+    "evidence/issues/279-type-unknown-unicode/r4-verifier/verdict.json, main-vs-branch.txt, repro-branch.txt",
+    "/Users/dphang/dev/agent-browser-evidence/issues/279-type-unknown-unicode/r4-verifier/integration-branch.txt (full raw, line 21)",
+    "gh pr view 480 (state OPEN)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD f233ad82 (origin/main c47404ed merged), macOS: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: the branch's removed or changed test lines since tests commit 0ab79a67 (5c27cbca's parametrize line, fc72c226's check() call) and the merge 6fc603a9's ALL_CHECKS resolution each have a ruling in DECISIONS.md (lines 5550 and 5596); test_it_check_sites.py adds lines only", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, read not rerun: r4-verifier's full raw integration log reports the #279 check PASS under its own name with value 'so tired \\U0001fae9 \\u20c1', keydowns ('\\U0001fae9','',0) and ('\\u20c1','',0), all trusted insertText; repro-branch.txt shows `abx type e4` exit 0 and the field holding the text; main-vs-branch.txt shows no check better on main", "result": "pass", "evidence": "../r4-verifier/repro-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/279-type-unknown-unicode/REPORT.md:78, REPORT.md:89-91; PR #302 body lines 34-36",
+      "claim": "REPORT.md and the PR body still say the two loop-6 test changes wait for the verifier's ruling and that main-vs-branch after the merge is left to the verifier. r4-verifier ruled both (DECISIONS.md:5596) and ran main-vs-branch (302 vs 303 PASS, nothing better on main). REPORT.md has no r4-verifier checks table, so its table does not show the post-merge regression run. A reader of the PR is told the merge gate is still open.",
+      "evidence": "stale-docs.txt (grep of REPORT.md at HEAD and the PR body), ../r4-verifier/verdict.json",
+      "reproduced": true,
+      "fix": "Rerun report.py for the tables; replace REPORT.md:78 with the r4-verifier main-vs-branch result and REPORT.md:89-91 with 'ruled accepted in DECISIONS.md (r4 verifier)'; update the PR body's Test changes and Not exercised bullets the same way."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "DECISIONS.md:5541",
+      "claim": "The #279 decision says Chrome inserts U+1FAE9 and U+20C1 '(t_abx check 186)'. After the merge, ALL_CHECKS[186] is main's challenge-title check (#280) and the #279 check is index 305, passed by name. A reader following the pointer lands on the wrong check.",
+      "evidence": "stale-docs.txt: 'ALL_CHECKS[186] = challenge: a paced [::1] page titled ...', 'index of #279 name = [305]', 'DECISIONS.md:5541 ... (t_abx check 186)'",
+      "reproduced": true,
+      "fix": "Name the check instead of its index: '(the t_abx check \"type: emoji and symbols newer than Python's Unicode tables ... (#279)\")'."
+    },
+    {
+      "id": "RV2-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_check_sites.py:1-11",
+      "claim": "The new file repeats test_it_check_ids.py's harness path and index walk (every tree the old test fails, this one fails too; V4-N1), and its docstring opens with the internal finding id 'GK5-1', which a reader can only resolve from the evidence folder. Two files now answer 'which test guards check call sites'.",
+      "evidence": "abx/tests/test_it_check_ids.py:8-14 vs abx/tests/test_it_check_sites.py:8-20; ../r4-verifier/new-test-red-on-naive-merge.txt",
+      "reproduced": true,
+      "fix": "When #480 merges, fold this test into test_it_check_ids.py (or drop it if #480's version counts names passed as text), and describe the case in the docstring without the finding id."
+    },
+    {
+      "id": "RV2-4",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "DECISIONS.md:5584-5586",
+      "claim": "The loop-6 decision spends two sentences on what the loop brief wrongly said about #374/#480. The decision stands on 'main still reads checks by index and #480 is open'; the brief's mistake is run history, not part of the decision.",
+      "evidence": "DECISIONS.md:5584 'The loop-6 brief says the change that looks checks up by name (#374) has merged. On main at c47404ed it has not'",
+      "reproduced": true,
+      "fix": "Keep 'The by-name PR (#480) is open and main's calls still read by index' and drop the sentence about the brief."
+    }
+  ],
+  "summary": "The product change is the one human.py predicate: refuse Cc, Cf, Cs, Co, Zl, Zp instead of asking str.isprintable(), so Cn (code points newer than this Python's tables) takes the existing no-key path. It is the old rule minus Cn, readable, with no new CDP method or event shape; DESIGN-abx.md says what is refused, and SKILL.md's 'single emoji' promise now holds. Unit tests assert the key dict and event pair callers see, the noncharacter cases keep a revert red on every Python, and the integration check asserts page-observed value, keydowns and trusted insertText. Every removed or changed test line, including the merge's ALL_CHECKS resolution, has a ruling in DECISIONS.md. Unit suite at HEAD: 1200 passed. The Done-when holds in r4-verifier's raw files (integration line 21, repro-branch.txt) and main-vs-branch shows nothing better on main. No blocking finding. Two should-fix items are stale text: REPORT.md and the PR body still say the rulings and main-vs-branch are pending, and DECISIONS.md:5541 points at check 186, now #280's check. Two nits: the new check-site test duplicates test_it_check_ids.py until #480 lands, and a DECISIONS entry narrates the loop brief. Problem main already has: the drawer check reports its name twice per run (#481)."
+}

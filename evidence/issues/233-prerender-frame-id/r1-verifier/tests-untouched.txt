@@ -1,67 +1,10 @@
+[excerpt: 20 of 79 lines; full file: issues/233-prerender-frame-id/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .30fcdd28a895 (see slim.py); sha256 30fcdd28a8952fa2fb1b439f2f0ced9294d737d9c00ac58781b120f96b3b7ca6]
 $ git log --merges --oneline b87c3c7d..HEAD
 [none above = no merges]
 
 $ git show --numstat --format="%h %s" b87c3c7d
 b87c3c7d test: tests for #233 (a prerendered page Chrome shows in the agent tab)
-
-3	0	abx/tests/test_allowlist.py
-145	0	abx/tests/test_prerender.py
-38	0	stealth-check/t_abx.py
-10	0	stealth-check/www/prerender-detail.html
-5	0	stealth-check/www/prerender-list.html
-5	0	stealth-check/www/prerender.html
-
-$ git log -p --first-parent --no-merges b87c3c7d..HEAD -- abx/tests stealth-check/t_abx.py
-commit c77505d615128676252384c91e1eb8b701efec87
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Wed Dec 9 12:11:30 2026 -0800
-
-    test(t_abx): check 216 is not exercised when the locked screen stops the prerender (#233)
-    
-    With the screen locked the headful window is hidden: Chrome starts no
-    prerender, and the check's precondition cannot hold (main's code behaves the
-    same). check() takes locked_out, which reports NOT-EXERCISED only with the
-    screen locked, as for focus checks. Pass conditions unchanged. Changed test
-    lines: the r1 verifier rules on them (DECISIONS.md).
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
-index df827abc..4bf09658 100644
---- a/stealth-check/t_abx.py
-+++ b/stealth-check/t_abx.py
-@@ -76,9 +76,11 @@ ENV = dict(os.environ, ABX_PORT=str(CDP_PORT), ABX_PROFILE=str(PROFILE), ABX_HOM
- RESULTS = []  # (status, name, detail, design)
- 
- 
--def check(name, ok, detail="", design="", gating=True):
-+def check(name, ok, detail="", design="", gating=True, locked_out=False):
-     # Focus checks pass vacuously while the screen is locked (Chrome can't come forward): not exercised, never a pass.
--    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (name.startswith("focus:") or "frontmost" in name):
-+    # `locked_out`: the lock kept the check's precondition from holding (#233: a hidden window prerenders nothing).
-+    if gating and PRE_FRONT.get("bundle") == "com.apple.loginwindow" and (
-+            locked_out or name.startswith("focus:") or "frontmost" in name):
-         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
-     else:
-         status = ("PASS" if ok else "FAIL") if gating else "INFO"
-@@ -1110,8 +1112,9 @@ def check_download():
- def check_prerender():
-     """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
-     main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
--    page goes to the results 4 s after the click, between commands. Own agent and ABX_HOME, after the action-log check;
--    its window is closed afterwards."""
-+    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
-+    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
-+    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
-     home = RUN / "home-pre"
-     env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
-     detail = BASE + "/prerender-detail.html"
-@@ -1126,6 +1129,7 @@ def check_prerender():
-     t2 = abx("text", env=env)
-     tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
-     head = s2.out.splitlines()[1:2]
-+    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
+[… 59 lines cut …]
      check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
            and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
            and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out

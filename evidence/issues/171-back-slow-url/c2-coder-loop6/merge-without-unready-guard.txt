@@ -1,0 +1,26 @@
+capsys = <_pytest.capture.CaptureFixture object at 0x10b9edfd0>, crashed = True
+age = 60000.0, streak = {'shop.test': 1}
+
+    @pytest.mark.parametrize("crashed", [False, True], ids=["loading", "crashed"])
+    @pytest.mark.parametrize("age, streak", [(60_000.0, {"shop.test": 1}), (0.0, {})], ids=["restored", "sent"])
+    def test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent(
+            hung_page, monkeypatch, capsys, crashed, age, streak):
+        """shop.test answered 429 once (streak 1). A page the back/forward cache restores sent nothing, so the streak stays
+        and the next 429 there waits twice as long. A page the site sends again is its 200, which ends the streak."""
+        (hung_page / "pacing.json").write_text(json.dumps({"backoff": {"shop.test": 1}}))
+        monkeypatch.setitem(globals(), "PAGE", BackToAPacedSite(crashed, age))
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the tab crashed ("Aw, Snap!") — run abx open <url> to load the page again']
+E       assert (1, 'error: t...e page again') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_hung_page.py:214: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_goes_back_in_a_crashed_tab - Assert...
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[sent-crashed]
+FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed]
+3 failed, 33 passed in 7.74s
+exit=0

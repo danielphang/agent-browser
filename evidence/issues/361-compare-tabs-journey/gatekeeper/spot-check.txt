@@ -1,0 +1,26 @@
+$ sed -n 236,239p rvf1-verifier/integration.txt | cut -c1-200   # last verifier: checks 278-281
+PASS tabs journey: on tabsjourney.html, for each of the three `View deal` links (target=_blank) `click` prints `new tab:` with that deal's tabsdetail.html URL (for the deal that redirects, the URL it 
+PASS tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` with the next chain page, and four `back`s from chain.html?n=5 each print `closed tab:` and then 
+NOT-EXERCISED focus: in the tabs journey (#361), the app frontmost before each command is frontmost again 0.7 to 1.0 s after it returns, and it is never the test Chrome — screen locked (frontmost=logi
+PASS tabs journey: tabsjourney.html (both loads), tabsdetail.html (six loads; the redirect's first page loads no probe) and chain.html (five loads) each post probe rows, so the probe-wide checks cover
+$ grep -n SUMMARY rvf1-verifier/integration.txt
+1710:SUMMARY: 278 PASS, 0 FAIL, 23 not exercised, 1405 INFO; exit 0
+$ cat rvf1-verifier/head.txt
+d1120ab243461f345818bdb8f1b89a50366beff9
+$ grep bundleID rvf1-verifier/screen-state.txt
+    bundleID="com.apple.loginwindow"
+$ tail -6 rvf1-verifier/narrowing.txt
+                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
+output the run saw (?id=3&r=1 in both lines): deal_ok -> True
+stale ?id=3 in new tab:: deal_ok -> False
+stale ?id=3 in closed tab:: deal_ok -> False
+stale ?id=3 in both lines: deal_ok -> False
+exit=0
+$ tail -2 r2-review/unit.txt   # last reviewer
+1047 passed in 183.30s (0:03:03)
+exit 0
+$ grep -n "Ruling: the #361" r2-review/tests-untouched.txt
+61:$ grep -n "Ruling: the #361" DECISIONS.md
+62:4796:## Ruling: the #361 review fix's changed lines in stealth-check/t_abx.py (2026-12-20, #361, burn-down loop 5, rvf1 verifier)
+$ git -C ../../.. diff --stat fa36e670 HEAD -- . ":!evidence"   # code the r2 reviewer read equals HEAD
+(exit 0)

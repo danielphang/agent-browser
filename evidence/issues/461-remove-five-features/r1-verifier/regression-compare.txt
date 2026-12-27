@@ -1,0 +1,22 @@
+[excerpt: 20 of 240 lines; full file: issues/461-remove-five-features/r1-verifier/regression-compare.txt in the raw evidence folder, or that name plus .740dd3e285fc (see slim.py); sha256 740dd3e285fc3dc5de402c7bec7cd7547616d8ab2d90f1a6331e3b84db3c79eb]
+$ python3 vcompare.py regression-main.jsonl regression-branch.jsonl
+DIFF  usage       abx --help  exit main=0 branch=0  secs main=0.1 branch=0.07
+   stdout, normalized, main (-) against the branch (+):
+      @@ -1,3 +1,3 @@
+       usage: abx [-h] [--profile NAME]
+[… 220 lines cut …]
+      @@ -1,2 +0,0 @@
+      -ok
+      -url=http://127.0.0.1:8790/waitstate.html title=Flight booking
+   stderr, normalized, main (-) against the branch (+):
+      @@ -0,0 +1,4 @@
+      +usage: abx wait [-h] (--text TEXT | --gone TEXT |
+      +                --state {enabled,disabled,expanded,collapsed,checked,unchecked})
+      +                [--ref REF] [--timeout TIMEOUT]
+      +abx wait: error: one of the arguments --text --gone --state is required
+
+actions: main 62 rows (4 of removed commands: [('forward', ['dialog']), ('tabs', []), ('wait', ['timeout', 'url']), ('wait', ['ref', 'timeout', 'value'])]), branch 58 rows
+action rows: 58 of 58 the same once times and refs are masked; main's rows left unpaired: 0
+
+SUMMARY: 70 commands; same 52, differ 18; branch slower than main by at most 0.93 s (wait-state: abx wait --ref e147 --state expanded | wait --ref e161 --state expanded)
+exit=0

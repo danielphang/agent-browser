@@ -1,0 +1,22 @@
+[excerpt: 20 of 215 lines; full file: issues/171-back-slow-url/rf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .07b5f5ded525 (see slim.py); sha256 07b5f5ded5256a264e651fb9f0ed7206280ec5e01766d2a45ce0f0b27dcb6931]
+$ git diff f97a3a2 HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   # removed or changed test lines since the r1 tests commit (HEAD ebc7fe2)
+0
+$ git diff f97a3a2 HEAD --stat -- abx/tests stealth-check/t_abx.py stealth-check/www stealth-check/server.py
+ abx/tests/test_back_commit.py    | 136 +++++++++++++++++++++++++++++++++++++++
+ stealth-check/server.py          |   3 +-
+[… 195 lines cut …]
++          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
++
++
+ def check_focus(launch_end):
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+     # Steal = the test Chrome becomes frontmost during a command although it was not frontmost when the command started.
+@@ -1518,6 +1534,7 @@ def run_checks():
+     check_mac_keys()
+     check_type_appends()
+     check_back_refetched()
++    check_back_slow_frame()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 
+[exit 0]

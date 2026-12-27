@@ -1,0 +1,43 @@
+headRefOid=869425e346d24e47e807d8c754353c34c79c4832 isDraft=false
+----
+Closes #309
+
+## Why
+A ref act checked the page's document before the act's pacing wait, which can sleep for seconds. For `type`, `select`
+and `upload`, the ref's out-of-process frames were also checked only before the wait. When the same URL loaded in a
+new renderer process during the wait, the old ref named another node, and abx pressed it and printed `ok`. In a real
+Chrome, main clicked `Cancel 8:10 AM` for the snapshot's `Cancel 9:20 AM` in 3 of 3 runs.
+
+## What changed
+- `check_ref` checks the page and each out-of-process frame the command has attached so far, and sets `Run.ref_checked`.
+- `act` calls `check_ref` again right after `pacer.before` when that flag is set (`abx/abx/cli.py`, +12 -5).
+- `DESIGN-abx.md` gains one sentence, and `DECISIONS.md` gains an entry for this issue.
+
+## Scope
+The five ref acts: `click`, `hover`, `type`, `select` and `upload`. No CDP method is added; the error text is the same,
+so `skills/browser/SKILL.md` needs no change. The pointer's move after the second check stays uncovered.
+
+## Tradeoffs
+Decisions made without you (`DECISIONS.md`):
+1. Both checks stay. The check before the wait refuses before any wait, and before `type`, `select` and `upload` read the node.
+2. The check after the wait reads the page's identity once more. The issue suggested reusing the read `act` makes next;
+   that was considered and not done, so one function holds the whole rule.
+3. `check_ref` sets the flag itself, so every command that checks a ref gets the second check.
+
+## Blast Radius
+Each ref act runs one more isolated-world identity read for the page, and one for each out-of-process frame attached
+before the wait. A page that cannot answer that read after the wait refuses the ref, as the check before the wait
+already did. Acts on a point, `open`, `back`, `press` and `scroll` are unchanged. The branch conflicts with main in
+`DECISIONS.md` only: both sides append an entry at the end.
+
+## Verification
+Evidence and tables: [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/309-ref-check-after-wait/evidence/issues/309-ref-check-after-wait/REPORT.md)
+- Real Chrome, a load during a 7.9 s pacing wait: main printed `ok` and clicked the wrong row in 3 of 3 runs. The branch refused with `stale ref, run snapshot` in 3 of 3. A control run with no load clicked the right row on both.
+- Unit: 10 new cases in `abx/tests/test_stale_ref.py` (the tests commit adds lines only), 4 of which fail on main's code. Full suite at the fix commit: 1047 passed.
+- Integration on lane A: 267 PASS, 0 FAIL, 12 not exercised (screen locked). No test line changed after the tests commit.
+- Not covered: `select` and `upload` on a frame ref (no unit test; they reach the same check as `type`). In a real Chrome, a frame ref of `type` whose cross-site frame moved during the wait was refused in 3 of 3 runs on the branch and in 3 of 3 on main, so main's press of another node through a frame ref shows only in the fake-Chrome unit test.
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
