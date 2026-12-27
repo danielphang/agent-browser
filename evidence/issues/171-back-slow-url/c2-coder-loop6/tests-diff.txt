@@ -1,0 +1,24 @@
+[excerpt: 21 of 141 lines; full file: issues/171-back-slow-url/c2-coder-loop6/tests-diff.txt in the raw evidence folder, or that name plus .cff543b70319 (see slim.py); sha256 cff543b70319083a01119712376239b9c37135f4b90e9b5eb893d6b61b311787]
+$ git log -p --first-parent --no-merges e42367df..HEAD -- abx/tests stealth-check/t_abx.py   # this round: the branch's own commits since the loop-5 head
+commit 87c3fe7a75f48745086a99c396093ea7c06f105c
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 15:08:41 2026 -0800
+
+[… 57 lines cut …]
+    Unit suite on the resolution: 1215 passed (c2-coder-loop6/pytest-merge.txt). slim.py moved the
+[… 63 lines cut …]
+-    check_back_slow_frame()
+-=======
+     check_settings()
+     check_shortcuts()
+     check_calendar()
+@@ -4494,7 +4491,8 @@ def run_checks():
+     check_table_sort()
+     check_grid_rows()
+     check_wait_state()
+->>>>>>> 6d416c4f (test(stealth-check): assert KeyboardEvent.location on modifier keys (C13, #72) (#91))
++    check_back_refetched()
++    check_back_slow_frame()
+     # 11d popup during wait (#34): last page check, since later pages would load in the popup's own window -------------
+     check_wait_popup()
+ 

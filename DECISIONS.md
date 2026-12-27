@@ -5888,3 +5888,50 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `dialog-at-51d0b06.txt`).
 - **Tests.** `test_back_commit.py` gains three tests, added lines only, so no ruling is needed (`tests-diff.txt`).
 - **Undo.** Revert the two fix commits; the three new tests then fail.
+
+## #171 loop 6 coder: merge with main; `back` stops waiting once Chrome's current entry has another URL (2026-12-26, burn-down loop 6, c2-coder-loop6)
+- **Merge.** `origin/main` (`6d416c4f`) was merged into the branch (`e0365fc1`). Four files conflicted, and each
+  resolution keeps both sides.
+  - `cmd_back` keeps main's `previous_entry` read after the pacing wait and its "no previous page in this tab"
+    refusal (#461), and main's `ready_tab` call for a tab abx could not read (#334). The #171 wait is rebuilt on
+    `previous_entry`. The history check compares Chrome's current entry with the entry the back goes to. The
+    back-to-another-URL check compares that entry's URL with the `location.href` that `ENTRY_JS` read before the
+    back; the loop 5 code compared the URLs of two history entries. The fake Chrome in `test_back_commit.py` lists
+    each entry under the URL the page shows there (`rf1-coder/entry-probe.jsonl`, case `samepush`).
+  - A back from a tab abx could not read before the back (still loading or crashed) skips the wait. Without that,
+    the `ENTRY_JS` read raises `Crashed`, and three of main's crashed-tab tests in `test_hung_page.py` fail
+    (`evidence/issues/171-back-slow-url/c2-coder-loop6/merge-without-unready-guard.txt`).
+  - In `stealth-check/t_abx.py` main's checks keep their places. The two #171 names go at the end of `ALL_CHECKS`,
+    and their `check()` calls pass the name instead of an index (#374), so a later merge moves no index (RV4-4).
+  - `DESIGN-abx.md` joins main's #334 text and the #171 text in one entry. This file keeps main's entries, then the
+    #171 entries.
+  - The unit suite passed 1215 on the resolution (`c2-coder-loop6/pytest-merge.txt`).
+- **What changed (RV4-1).** `pending()` compares the URL of Chrome's current entry with the URL the back goes to. The
+  merge compared the entry's id. The `ENTRY_JS` comment is reworded (RV4-2).
+- **Why.** The loop 5 reviewer found that a single-page app whose `popstate` handler puts the URL it left back with
+  `history.replaceState` made `back` wait out its 10 s bound, where main answers in about 1 s with the same url=
+  (RV4-1, `review2/verdict.json`). The back commits in the same document, so the page answers `ENTRY_JS` as before,
+  and Chrome's current entry is the one the back went to, now listed under the URL left. The reviewer suggested
+  also requiring that entry to keep its pre-back URL. The URL comparison alone also ends the wait when Chrome drops
+  the back: the current entry is then the page being left, and the wait runs only when its URL differs from the URL
+  the back goes to. So the id comparison goes.
+- **Evidence.** Real Chrome, local page, the reviewer's harness `review2/repro_spa_guard.py`, three runs per tree
+  (`c2-coder-loop6/spa-guard-main.txt` at main `6d416c4f`, `c2-coder-loop6/spa-guard-branch.txt` at `326d8077`):
+  - main: `RESULT replace run 1: exit 0, back 1.17s`, `run 2: exit 0, back 1.12s`, `run 3: exit 0, back 1.15s`.
+  - branch: `RESULT replace run 1: exit 0, back 1.14s`, `run 2: exit 0, back 1.14s`, `run 3: exit 0, back 1.15s`.
+  - Every run on both trees prints `url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2 title=SPA guard`. The
+    `pushguard` control takes 1.15-1.16 s on main and 1.15-1.17 s on the branch.
+  - The new unit test failed at `e0365fc1` (`secs` 10.06, `c2-coder-loop6/red.txt`) and passes at `326d8077`. Each
+    condition of the wait, removed alone, fails at least one test, and the merge's id comparison fails the new test
+    (`c2-coder-loop6/mutants.txt`).
+  - The main-vs-branch runs of the loop 4 and loop 5 harnesses give the same results as the loop 5 verifier's
+    (`c2-coder-loop6/regress/main-vs-branch.txt`, `c2-coder-loop6/regress-c2/main-vs-branch.txt`). The V1 rows F, D
+    and R print the page gone back to in 0/8 runs on main and 8/8 on the branch. In every other run the branch prints
+    the same url= line and exits as main, at most 0.12 s slower, except the 10 s bound (row M): both print
+    `url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next` with exits `[0, 0, 0]` and nothing
+    on stderr; main takes 1.11 s and the branch 10.28 s.
+- **Test lines changed (ruling pending: the next verifier rules them).** The merge `e0365fc1` changes two lines of
+  `stealth-check/t_abx.py`: `check(ALL_CHECKS[235], …` and `check(ALL_CHECKS[236], …` become `check("<name>", …`,
+  with each name as `ALL_CHECKS` lists it. The conditions and details of both checks are unchanged. Commit `87c3fe7a`
+  adds one test to `test_back_commit.py`, added lines only (`c2-coder-loop6/tests-diff.txt`).
+- **Undo.** Revert the fix commit `326d8077`; the single-page-app test then fails.
