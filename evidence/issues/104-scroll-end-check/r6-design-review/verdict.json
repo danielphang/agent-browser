@@ -1,0 +1,118 @@
+{
+  "stage": "issue-104-design-review",
+  "round": 6,
+  "role": "design-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 104 --comments (body, the loop-3 and loop-4 gatekeeper comments)",
+    "evidence/issues/104-scroll-end-check/design.md (loop 6, commit 4220e7e)",
+    "evidence/issues/104-scroll-end-check/design-review.md (loop 4, commit c43866d), INTENT.md, POSTMORTEM.md, gates.txt",
+    "verdict.json findings of r1-coder, r1-verifier, rf1-coder, r2-verifier, rf2-coder, r3-verifier, r4-designer, r4-design-review, r6-designer",
+    "r6-designer/main-scroll.txt, merge-tree.txt, screen-state.txt; raw folder r6-designer/spike/spike.py, command.txt, spike-output.txt (every MAIN and DESIGN line), pages/hijack-panel.html, hijack-stage-passive.html, hijack-stage.html, frame-same.html",
+    "origin/main 53f51f9: abx/abx/page.py (_value, Tab.send, _world, eval, _object, call, viewport, wheel, scroll, hit_at, off_pane, SCROLL_BOX_JS, OFF_PANE_JS), abx/abx/cli.py cmd_scroll, abx/abx/human.py scroll_steps, abx/tests/test_allowlist.py, abx/tests/test_move.py (FakeCDP, Chrome, Hoverable, the #288 scroll cases), abx/tests/test_frames.py (FakeChrome), abx/tests/test_dialog.py (parser case), stealth-check/t_abx.py (every `abx(\"scroll\", ...)` call), TELLS.md (B13, C7, C21), stealth-check/www/ticker.html",
+    "branch 4220e7e: abx/tests/test_scroll.py, stealth-check/www/probe.js (iframe insertions)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite",
+      "result": "not-exercised",
+      "evidence": "design review: no code for this design yet"
+    },
+    {
+      "name": "integration run (t_abx.py, lane A)",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet. The review's spike ran a separate headless Chrome on port 9343 (spike/command.txt), not t_abx.py; screen-state.txt shows the screen locked, which a headless spike does not need"
+    },
+    {
+      "name": "tests untouched since the tests commit",
+      "result": "not-exercised",
+      "evidence": "design review: no tests commit for this design yet"
+    },
+    {
+      "name": "issue Done-when proof (longlist.html)",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet; spike row 1 (spike/spike-output.txt) runs the design's rule on the Done-when page, which is not the proof"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "design review: no code yet; the spike compares the design's sketch with main's Tab.wheel on 4 new pages (spike/spike-output.txt), as finding evidence"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R6-D1",
+      "severity": "blocking",
+      "lens": "feasibility",
+      "location": "design.md 2.1 part 3 (scroll box rule: the root always counts) and 2.6 END_JS `box`",
+      "claim": "The root counts as a scroll box even when overflow:hidden locks it, so `scroll up` reads a locked root at scrollTop 0 with room as a box that reached its end. On a smooth-scroll page (html and body overflow:hidden, a passive wheel listener moves the in-flow content with a transform, a pinned section held in place under the pointer), the design's sketch stops after two screenfuls and prints `scrolled: 0px (at top)` with the content at y=4659, while main's wheels bring it to y=0. Severity (a) and (b) once coded.",
+      "evidence": "spike/spike-output.txt row B: `MAIN   [ 13.3s] before: y=6000 ... | after: y=0`; `DESIGN [  1.3s] 'scrolled: 0px (at top)' | ... after: y=4659`; the DESIGN reads list boxes=[['body', 0, 0], ['html', 0, 11487]] and end=True. Page: spike/pages/pinned-up.html",
+      "reproduced": true,
+      "fix": "Count a box only when a wheel can scroll it: the root unless the viewport's overflow-y (html's, or body's when html's is visible) is hidden or clip; body only when html's overflow is not visible and body's overflow-y is auto, scroll or overlay; any other element as now. Spike FIXED: row B wheels the whole amount, `scrolled: 0px`, y=0, as main; rows 1, 5, 10, 14, 23a, 23b, 29 and 31a print the same line as DESIGN (spike-output.txt). The same rule fixes R6-S2."
+    },
+    {
+      "id": "R6-D2",
+      "severity": "blocking",
+      "lens": "feasibility",
+      "location": "design.md 2.1 (part 1 as 'the measured fallback that the POSTMORTEM rule asks for when page script moves content on a wheel'; part 2's node check) and section 3",
+      "claim": "Part 1 measures only cancelled wheels. Page script that moves content on a wheel it does not cancel is caught only when the moved content is under the pointer (part 2) or when no box with room is on the path (part 3). Row 30's page with its listener made passive: the document is at its bottom, the pointer rests on a band of a fixed panel, and the listener moves the panel's messages. The sketch stops after 1.2 s with `scrolled: 0px (at bottom)` and the messages at 1342/11487; main's wheels bring them to 11487/11487. Severity (a) and (b) once coded. The note lists no such residual.",
+      "evidence": "spike/spike-output.txt row A: `MAIN   [ 14.9s] ... after: panel=11487/11487`; `DESIGN [  1.2s] 'scrolled: 0px (at bottom)' | ... after: panel=1342/11487`; the reads show cancelled=false, same=true, shifted=false, end=True. Page: spike/pages/passive-panel.html",
+      "reproduced": true,
+      "fix": "Add a measured veto for page script that changes the page while abx wheels, and measure its cost. Spike WATCH2 (an isolated-world MutationObserver on the document that counts `style` and `class` attribute changes; any in a screenful makes it not quiet): row A wheels until the panel is at 11487/11487, then stops with `(at bottom)` in 10.2 s; longlist 4.7 s, closed slot 9.4 s, panes 10.6 s, churn page 2.2 s, all with `(at bottom)`. The broader WATCH veto (any element insertion or attribute change) never stops on longlist, the closed slot or panes, because probe.js inserts iframes, so it fails the Done-when. List what the veto cannot see (canvas drawing, shadow trees it does not observe, SVG `transform` attributes, scroll offsets of elements off the path) and have the orchestrator record a ruling on those residuals in DECISIONS.md before code."
+    },
+    {
+      "id": "R6-S1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "design.md 2.6 `Tab.scroll` (`first = r is None`) and section 4 (FakeChrome answers SCROLL_JS with the next scripted read)",
+      "claim": "Once one read is null (a frame under the pointer, a failed read), every later read is a baseline: SCROLL_JS returns null for a first read, `_scroll_read` then returns None, and `first` stays true. The command never stops early and prints `?`. A same-site frame (an ad slot) that passes under the pointer is enough. The section 4 fake answers a first read with a scripted read, so the planned unit case 'a screenful whose wheel reached nothing, between two end reads' passes while the real code never recovers. No worse than main (same end, same time), but the issue's speedup is lost on pages with frames.",
+      "evidence": "spike/spike-output.txt row C: DESIGN reads 'hit in another frame ... -> null', then every later read, the tail included, '(baseline) ... -> None', `px sent=20000`, `DESIGN [ 15.4s] 'scrolled: ? (could not measure the scroll under the pointer)'`; FIXED (a successful baseline is followed by a normal read) `[  4.0s] 'scrolled: ? (at bottom)'`, px sent=5796; MAIN 14.7 s, y=4262/4262 on all three. Page: spike/pages/frame-pass.html",
+      "reproduced": true,
+      "fix": "After a baseline read that succeeded, take normal reads again (spike Fixed.scroll_px). Make the unit fake return null when SCROLL_JS's first argument is true, so the unit case tests the real contract, and add an integration row where a frame passes under the pointer."
+    },
+    {
+      "id": "R6-S2",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "design.md 2.1 part 3 (`<body>` counts when its overflow-y is not visible) and 2.6 END_JS `box`",
+      "claim": "`body{overflow-x:hidden}` makes body's computed overflow-y `auto`. With html's overflow visible, body's overflow goes to the viewport and body never scrolls, yet the rule counts body as a box with room at scrollTop 0. With the `html,body{height:100%}` reset, the command never stops early. No worse than main, but it is R4-D2's page class plus one common declaration.",
+      "evidence": "spike/spike-output.txt row D: DESIGN boxes=[['body', 0, 11487], ['html', 0, 11487]], `DESIGN [ 14.1s] 'scrolled: 11487px'` (no end); `FIXED  [  8.8s] 'scrolled: 11487px (at bottom)'`; MAIN 13.6 s; title 'body=12200/713 oy=auto'. Page: spike/pages/body-100-ox.html",
+      "reproduced": true,
+      "fix": "The box rule in R6-D1's fix."
+    },
+    {
+      "id": "R6-S3",
+      "severity": "should-fix",
+      "lens": "fit",
+      "location": "design.md 2.7 step 1 (merge) and section 4 (tests)",
+      "claim": "Main's whole-command scroll tests in abx/tests/test_move.py (#288: five tests calling wheel_input at lines 198, 208, 218, 224 and 247, one of them run three ways) run `scroll` against fakes that do not answer the reads the design adds to every scroll. After the merge they fail until the fakes learn DOM.getNodeForLocation, DOM.resolveNode, DOM.describeNode and the new functions. Section 4 names only test_scroll.py and says every other case stays as written. Branches added to a fake are added lines; changing Hoverable's catch-all Runtime.callFunctionOn answer is a changed line that needs a ruling.",
+      "evidence": "fake-check.txt: `Chrome    Tab.hit_at (every read): raises KeyError: 'backendNodeId'`; `Hoverable Tab.call(7, SCROLL_JS) (every read): returns None`; `Hoverable DOM.describeNode(...)['node'] (the walk): raises KeyError: 'node'`",
+      "reproduced": true,
+      "fix": "Name test_move.py's Chrome and Hoverable fakes in section 4, say what each new branch answers, and mark any changed line for the verifier's ruling."
+    },
+    {
+      "id": "R6-N1",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md 2.1 part 3 (`atEnd`: down `scrollTop + clientHeight >= scrollHeight - 1`, up `scrollTop < 1`)",
+      "claim": "A `flex-direction: column-reverse` pane (a chat pane) opens at its newest row with scrollTop 0 and room 11487. `scroll down` there never reads an end and wheels the whole amount, as main does. `scroll up` there reads the pane as at its top while it is at its bottom; only part 2 keeps that from an end read.",
+      "evidence": "spike/spike-output.txt row W-F: boxes=[['div#p', 0, 11487], ...], end=False, `DESIGN [ 13.7s] 'scrolled: 0px'`; MAIN 13.3 s, nothing moves. Page: spike/pages/reverse-pane.html",
+      "reproduced": true,
+      "fix": "Judge the end against the box's scroll range (for a reverse column, the bottom is scrollTop 0 and the top is -(scrollHeight - clientHeight)), or record the speed loss as known."
+    },
+    {
+      "id": "R6-N2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "design.md 2.2 (SCROLL_JS adds each new ancestor to the set) and 2.4 (last bullet)",
+      "claim": "Section 2.4 says a walk that finds a scroll box with room that was not in the set makes the distance unknown. SCROLL_JS adds every page-visible ancestor to the set before END_JS runs, so END_JS flags only boxes that CDP alone sees. A visible scroller that scrolled before its first read (it came under the pointer mid-screenful) adds only its later movement: the distance is too low, not `?`.",
+      "reproduced": false,
+      "fix": "Say so in 2.4, or flag a page-visible box with room that is new to the set as well."
+    }
+  ],
+  "summary": "Not accepted. The matrix covers every earlier failure (r1 to r3, rf1, rf2, the loop-4 review's four findings and five nits), the design ends where main ends on every one of its rows (r6-designer spike lines checked), and it fits the module boundaries (Tab owns hit_at, call, _world and wheel; the Tab.scroll() rename has one def and one caller). Four pages outside the matrix break it, run with the design's sketch copied verbatim in a headless spike: a locked root read as at its top gives a false `(at top)` (R6-D1, blocking), page script moving content on a wheel it does not cancel gives a false `(at bottom)` (R6-D2, blocking), one null read turns every later read into a baseline (R6-S1), and body{overflow-x:hidden} blocks the stop (R6-S2). Main's test_move.py scroll fakes are missing from the test plan (R6-S3). The spike shows a fix for each: a wheel-scrollable box rule (FIXED), a style/class change veto (WATCH2) and baseline recovery, with no change on the controls."
+}

@@ -1,0 +1,15 @@
+$ MAIN_SRC=<scratch>/main-src uv run --project abx python evidence/issues/104-scroll-end-check/r6-design-review/fake-check.py
+Chrome    Tab.hit_at (every read): raises KeyError: 'backendNodeId'
+Chrome    Tab.call(7, SCROLL_JS) (every read): raises KeyError: 'object'
+Chrome    DOM.describeNode(...)['node'] (the walk): raises KeyError: 'node'
+Hoverable Tab.hit_at (every read): returns (7, 'T')
+Hoverable Tab.call(7, SCROLL_JS) (every read): returns None
+Hoverable DOM.describeNode(...)['node'] (the walk): raises KeyError: 'node'
+exit 0
+
+$ git grep -n 'wheel_input(tmp_path' origin/main -- abx/tests/test_move.py
+origin/main:abx/tests/test_move.py:198:        moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", px)
+origin/main:abx/tests/test_move.py:208:    moves, wheels = wheel_input(tmp_path, tab, "scroll", "up", "600")
+origin/main:abx/tests/test_move.py:218:    moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", "600")
+origin/main:abx/tests/test_move.py:224:    moves, wheels = wheel_input(tmp_path, tab, "scroll", "down", "600")
+origin/main:abx/tests/test_move.py:247:    moves, wheels = wheel_input(tmp_path, hoverable, "scroll", "down", "600")
