@@ -1,0 +1,63 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "opus",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 412 --comments (body and comment)",
+    "gh pr view 491 (body)",
+    "git diff origin/main...HEAD (abx/abx/page.py, abx/tests/test_number_click.py, stealth-check/t_abx.py, stealth-check/www/numberfield.html, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, DECISIONS.md)",
+    "abx/abx/page.py _parts, _overlap, Tab.box, Tab.aim, Tab.click_node; abx/abx/cli.py cmd_type and click_node callers",
+    "abx/tests/test_range_click.py fake (RANGE_JS answer)",
+    "evidence/issues/412-number-spin-click/INTENT.md, REPORT.md, MANIFEST.tsv",
+    "r2-verifier/verdict.json, integration.txt (excerpt and full raw file), repro-main.txt, repro-branch.txt, screen-state.txt, loadavg.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at d85359c7: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched at d85359c7: test_allowlist.py unchanged against origin/main 1c372381; no merge commits after the tests commit 34d1b37c; removed test lines after it are only d0dea68e's refit of check_number_field and numberfield.html, and the one removed line against main is check_shop's --clear, both ruled accepted in DECISIONS.md (r1 verifier ruling); 974c95a2 adds lines only", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV412-1",
+      "severity": "should-fix",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:975-1002 (text_areas, 28 lines), copy of stealth-check/t_abx.py:946-972 (thumb_boxes)",
+      "claim": "text_areas is thumb_boxes with the shadow-tree id changed from \"thumb\" to \"editing-view-port\" and two local names renamed; the diff of the two bodies differs only in the docstring, the generator's name and that id string. 28 added lines that a reader must compare by eye to see they do the same thing, and a later fix to one (e.g. the StopIteration when the tab is missing) will not reach the other.",
+      "evidence": "tests-diff.txt, section 'diff of text_areas against thumb_boxes': '<         if host and attrs.get(\"id\") == \"thumb\":' vs '>         if host and attrs.get(\"id\") == \"editing-view-port\":', the other hunks are names only",
+      "reproduced": true,
+      "fix": "One helper, e.g. shadow_boxes(url_part, part_id), called as shadow_boxes(\"rangethumb.html\", \"thumb\") at t_abx.py:2099 and shadow_boxes(\"numberfield.html\", \"editing-view-port\") at t_abx.py:2141; delete text_areas. This changes the existing thumb_boxes line, so that round's verifier rules on it in DECISIONS.md."
+    },
+    {
+      "id": "RV412-2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/412-number-spin-click/REPORT.md:3 and :122; PR #491 body, Verification",
+      "claim": "REPORT.md still lists 'The full t_abx.py run at the fix wave's commit d1f142c4: the next verifier runs it' under Not exercised and has no r2 verifier section, and the PR body's Verification cites only the full t_abx.py run at 1a04ae0c, which predates the refusal code in d1f142c4. The r2 verifier ran it at b7321c81 (310 PASS, 0 FAIL, 20 not exercised, both #412 checks and the shop journey PASS). A reader of either sees the shipped code as not integration-tested when it was.",
+      "evidence": "REPORT.md:122 '- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.'; r2-verifier/integration.txt line 1 '# r2 verifier: full t_abx.py at b7321c8155fa…' and 'SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0'",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md's tables with scripts/report.py so r2-verifier and r1-review appear, drop the stale not-exercised line, and cite r2-verifier/integration.txt at b7321c81 in the PR's Verification."
+    },
+    {
+      "id": "RV412-N1",
+      "severity": "nit",
+      "lens": "minimize reader load",
+      "location": "abx/abx/page.py:302-304, 1061-1069",
+      "claim": "Tab.aim asks the page two questions (RANGE_JS, then INPUT_JS) on every node that is not a range, so every click on a link or button now pays one more Runtime.callFunctionOn (the cost DECISIONS.md names), and the refusal's scope is spelled as part != \"thumb\". One JS returning the part id ('thumb', 'editing-view-port' or '') would delete INPUT_JS, the elif, and make the guard read part == \"editing-view-port\". Left as a nit: the unit fakes answer by the JS text (test_number_click.py:38 'INPUT_JS: True', test_range_click.py:51), so the change rewrites test lines and needs a ruling, which costs more than the round trip.",
+      "evidence": "page.py:1061 'if await self.call(backend_id, RANGE_JS):', :1063 'elif await self.call(backend_id, INPUT_JS):', :1069 'if press and part != \"thumb\" and aimed != backend_id …'",
+      "reproduced": true
+    },
+    {
+      "id": "RV412-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #491 body, What changed, second bullet",
+      "claim": "'Chrome 159 draws a number field's arrows (left end when right-to-left) and a search field's clear button beside it.' describes Chrome, not a change; it belongs under Why.",
+      "evidence": "gh pr view 491 body",
+      "reproduced": true
+    }
+  ],
+  "summary": "The fix is correct and small: Tab.aim points click, type and hover at an <input>'s editing-view-port when Chrome draws one, so a press never lands on a number field's spin arrows, a search field's clear button or a datalist indicator, and refuses a press when that area has no width. No CDP method is added (test_allowlist.py unchanged), docs (DESIGN-abx.md, TELLS.md C3, SKILL.md, DECISIONS.md) match the code, and the test changes after the tests commit are ruled. The evidence proves the Done-when: on real Chrome the forced right-tenth press leaves 1150 on main and 150 on the branch, 3 of 3 (r2-verifier/repro-main.txt, repro-branch.txt), and the full t_abx.py at b7321c81 passes both #412 checks and the shop journey without --clear (raw integration.txt, 310 PASS, 0 FAIL, 20 not exercised for the locked screen). Unit suite 1394 passed at the head. No blocking finding. Two should-fix: text_areas duplicates thumb_boxes in t_abx.py, and REPORT.md and the PR body are stale about the integration run at the fix wave."
+}
