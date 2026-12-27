@@ -1,0 +1,73 @@
+{
+  "stage": "issue-104-design",
+  "round": 6,
+  "role": "designer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 104 --comments (body, the loop-3 and loop-4 gatekeeper comments)",
+    "evidence/issues/104-scroll-end-check/INTENT.md, POSTMORTEM.md, gates.txt",
+    "evidence/issues/104-scroll-end-check/design.md (loop 4, commit 5f8e863) and design-review.md",
+    "evidence/issues/104-scroll-end-check/r4-design-review/verdict.json, gate.txt, spike/spike.py, spike/pages/*.html",
+    "evidence/issues/104-scroll-end-check/r4-designer/verdict.json, spike/spike.py, spike/summary.txt, spike/pages/*.html",
+    "evidence/issues/104-scroll-end-check/r3-verifier/repro/main.txt, run_repro.py, pages/v-r3-docend-div-closed-half.html, pages/v-lightbox.html",
+    "evidence/issues/104-scroll-end-check/rf2-coder/repro/cost/pages/v-rf2-short.html",
+    "git diff origin/main...HEAD -- abx/abx/page.py abx/abx/cli.py; abx/tests/test_scroll.py; git diff origin/main...HEAD -- stealth-check/t_abx.py",
+    "origin/main 53f51f9: abx/abx/page.py (Tab.call, _object, _world, viewport, wheel, scroll, hit_at, off_pane, click_node, _wheel_toward, _wheel_point), abx/abx/cli.py (Run.act, cmd_scroll, scroll parser), abx/abx/human.py (initial_pointer, scroll_steps), abx/abx/cdp.py, abx/tests/test_allowlist.py, stealth-check/t_abx.py (check, ALL_CHECKS, #288 scroll checks, wheel-steps check), TELLS.md (B3, B13, C7, C11, C21), skills/browser/SKILL.md (scroll lines), stealth-check/www/panes.html, map.html, ticker.html, numberfield.html, gridfull.html",
+    "stealth-check/www/longlist.html, shadowscroll.html, shadowscroll2.html (branch)",
+    "gh issue list --state all --search 'number field scroll' (open #327)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite",
+      "result": "not-exercised",
+      "evidence": "design stage: no code for this design yet"
+    },
+    {
+      "name": "integration run (t_abx.py, lane A)",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet. The designer's spike ran a separate headless Chrome on port 9341 (spike/command.txt), not t_abx.py; screen-state.txt shows the screen locked, which a headless spike does not need"
+    },
+    {
+      "name": "tests untouched since the tests commit",
+      "result": "not-exercised",
+      "evidence": "design stage: no tests commit for this design yet; design.md section 4 lists the test lines that will need a verifier ruling"
+    },
+    {
+      "name": "issue Done-when proof (longlist.html)",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet; the spike's row 1 (spike/spike-output.txt) is the rule on the Done-when page, not the proof"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "design stage: no code yet; the spike compares the design's prototype with main's Tab.wheel on 44 page and pointer rows (spike/spike-output.txt), as design evidence"
+    }
+  ],
+  "findings": [
+    {
+      "id": "D6-O1",
+      "severity": "nit",
+      "lens": "feasibility",
+      "location": "design.md sections 2.9 and 7 (O2)",
+      "claim": "The passive isolated-world wheel listener is new. On a page with no wheel listener of its own, Chrome then dispatches wheel events to the renderer's main thread without blocking the scroll. Reasoned unobservable by page script (it has no listener); not measured with the probe. If a probe-wide check fails on the integration run, the listener is the first suspect.",
+      "evidence": "spike/spike-output.txt row 30 shows the listener working ('cancelled': true); no probe run yet",
+      "reproduced": false,
+      "fix": "The integration run's probe-wide checks (C7/C11, B3) on the new pages decide it; TELLS.md gets the entry either way."
+    },
+    {
+      "id": "D6-O4",
+      "severity": "nit",
+      "lens": "fit",
+      "location": "design.md section 3 row 33, section 7 O4",
+      "claim": "A focused number field under the pointer at the document's end: Chrome steps the field and does not cancel the wheel, so the design stops after two screenfuls with '(at bottom)' (13 stray steps) where main sends all 203. Both change the field; the open issue #327 covers it on main.",
+      "evidence": "spike/spike-output.txt row 33: MAIN value=100 -> -103; DESIGN 'scrolled: 0px (at bottom)', value=100 -> 87",
+      "reproduced": true,
+      "fix": "None in this issue; #327."
+    }
+  ],
+  "summary": "Loop-6 design note for #104 (design.md), replacing the loop-4 note its review did not accept. The end proof is three measurements: the wheel reached this document and the page cancelled none of it (a passive isolated-world listener), nothing read moved, and every scroll box on the hit's flat-tree path is at its end with at least one that reached it, the path built with DOM.describeNode, which names slots inside closed shadow roots (R4-D1). Body counts only when overflow-y is not visible (R4-D2); a replaced or moved hit, a cancelled wheel or a newly found hidden box makes the distance unknown (R4-D3); latching can only delay the stop (R4-D4). Main's step sequence is kept by chunking one scroll_steps run into screenfuls (one ruled unit assertion). No new CDP method. Spike on main's abx (53f51f9), headless Chrome 159, 44 page and pointer rows: on every row the design ends where main ends; it stops early with a true end on 30 rows, and prints no end where main's further wheels move content. Not accepted until a fresh design reviewer reads it."
+}

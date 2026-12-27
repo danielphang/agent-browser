@@ -1,0 +1,52 @@
+# main's scroll code at origin/main 53f51f9d: what the design merges into
+$ git show origin/main:abx/abx/cli.py | sed -n 912,922p
+    async def cmd_scroll(self):
+        """Wheel where `hover` left the pointer on this document if a wheel there scrolls a pane that holds no focused
+        number field, so a list in its own pane scrolls (#288); else from mid-page, never where a click left it (a
+        sidebar item, a focused number field that steps on a wheel)."""
+        async def go():
+            if (self.tab.new_doc or list(self.tab.mouse or ()) != self.state.get("hovered")
+                    or await self.tab.off_pane(*self.tab.mouse)):
+                await self.tab.move_to(*human.initial_pointer(*(await self.tab.viewport())[:2], self.tab.rng))
+            await self.tab.wheel(self.args.px if self.args.direction == "down" else -self.args.px)
+            await asyncio.sleep(0.3)
+        await self.act("act", go)
+
+$ git show origin/main:abx/abx/page.py | sed -n '930,939p;986,988p;1186,1200p'
+    async def wheel(self, total_px, sideways=False, moved=None):
+        """`moved` (async, no args): asked after each step; when false, the rest is not sent (#287). Each step waits its
+        gap before it goes out, so it never follows at once a read or ack the page held until its long task ended."""
+        for d, ms in human.scroll_steps(total_px, self.rng):
+            await asyncio.sleep(ms / 1000)
+            await self.mouse_event(type="mouseWheel", x=self.mouse[0], y=self.mouse[1], deltaX=d if sideways else 0,
+                                   deltaY=0 if sideways else d)
+            if moved and not await moved():
+                return
+
+    async def scroll(self):
+        return (await self.viewport())[2:] if self.parent is None else await self.eval("[scrollX, scrollY]")
+
+    async def hit_at(self, x, y):
+        """(backend id, frame id) of the node the browser hit-tests at page viewport point (x, y) in this frame's
+        local root, in-process frames inside it included."""
+        root = self.root()
+        (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
+        r = await self.send("DOM.getNodeForLocation", {"x": int(x - ox + sx), "y": int(y - oy + sy),
+                                                       "includeUserAgentShadowDOM": True,
+                                                       "ignorePointerEventsNone": False})
+        return r["backendNodeId"], r.get("frameId", self.frame_id)
+
+    async def off_pane(self, x, y):
+        """'' when a wheel at page viewport point (x, y) scrolls a pane of this frame's that holds no focused number
+        field, else why not (OFF_PANE_JS); 'frame' for a point in another frame, which is not judged (#288)."""
+        node, frame = await self.hit_at(x, y)
+        return "frame" if frame != self.frame_id else await self.call(node, OFF_PANE_JS)
+
+$ git grep -n '\.scroll()' origin/main -- abx stealth-check
+origin/main:abx/abx/page.py:1190:        (ox, oy), (sx, sy) = await root.origin(), await root.scroll()
+
+$ git log --oneline a29aa5b9..origin/main -- abx/abx/page.py abx/abx/cli.py abx/abx/human.py | grep -i -E 'scroll|wheel'
+a154b241 fix(scroll): wheel over the hovered pane, so a list in its own pane scrolls (#288) (#325)
+9ca14741 fix(click): wheel only from a point that moves the target's container (#287) (#322)
+bd5117fe fix(click): wheel a strip sideways to reach an item scrolled out of it (#182) (#260)
+7f3c0e41 fix(abx): click wheels a target out from under a sticky header or fixed footer (#174) (#243)
