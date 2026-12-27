@@ -1,0 +1,22 @@
+[excerpt: 20 of 379 lines; full file: issues/116-text-subtree/r1-coder/red.txt in the raw evidence folder, or that name plus .3c7dff2782c4 (see slim.py); sha256 3c7dff2782c487e2d6dcbbeb50555d42bb2c83fba7a5d7ba7aa5179d08ccaa5c]
+$ cd abx && uv run pytest -q tests/test_stale_ref.py tests/test_it_check_ids.py tests/test_it_coverage.py  (HEAD 53f51f9d, tests only, no implementation)
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-116/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-116/abx
+[… 359 lines cut …]
+----------------------------- Captured stderr call -----------------------------
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: e6
+=========================== short test summary info ============================
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_prints_that_node_s_text_alone[Top button]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_prints_that_node_s_text_alone[Help]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_is_cut_at_max - SystemExit: 2
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_from_a_document_since_replaced_is_refused[page]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_from_a_document_since_replaced_is_refused[frame]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_is_refused_when_a_load_commits_just_before_the_read[page]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_is_refused_when_a_load_commits_just_before_the_read[frame]
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_whose_node_the_page_removed_is_a_stale_ref
+8 failed, 23 passed in 0.65s
+exit=1

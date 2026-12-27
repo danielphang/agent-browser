@@ -78,6 +78,7 @@ class FakeChrome:
         self.page = self.frame = None
         self.pressed, self.inputs, self.swap = [], 0, {}
         self.unreadable = False  # the page's identity cannot be read (its isolated-world eval fails)
+        self.load_before_read = None  # #116: runs once just before the next text read (a load that commits then)
 
     def doc(self, session_id):
         return self.frame if session_id == "S-F" else self.page
@@ -125,6 +126,11 @@ class FakeChrome:
             return {"object": {"objectId": f"{session_id}|{params['backendNodeId']}"}}
         if method == "Runtime.callFunctionOn":
             fn = params["functionDeclaration"]
+            if "innerText" in fn:  # #116: the text reader; a control's text is its name, read where it lands now
+                if then := self.load_before_read:
+                    self.load_before_read = None
+                    then()
+                return {"result": {"value": self.doc(session_id).name(int(params["objectId"].split("|")[1]))}}
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX}}
             if fn == page.CHIP_CARET_JS:
@@ -361,3 +367,74 @@ def test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn(mo
     err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", name)))
     assert err is None, err
     assert fake.pressed == [name]
+
+
+# ---- text <ref> (#116): the text of the one node a ref names, in the document the snapshot read -------------------
+def text_of(monkeypatch, tmp_path, fake, state, argv):
+    """`abx text <ref> ...`: (its error or None, its output)."""
+    err, out, _ = command(monkeypatch, tmp_path, fake, state, ["text", *argv])
+    return err and str(err), out
+
+
+def replaceable(fake, where):
+    """The list (`where` = "page") or the booking widget's frame: (the name of the control the test reads, a load after
+    which that control's backend id names another control in a new document)."""
+    if where == "page":
+        fake.page = Document(LIST, rows(ROWS), Process())
+        return "Cancel 9:20 AM", lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process()))
+    booking(fake)
+    return "Help", lambda: setattr(fake, "frame", step2())
+
+
+@pytest.mark.parametrize("name", ["Top button", "Help"])
+def test_text_of_a_ref_prints_that_node_s_text_alone(monkeypatch, tmp_path, name):
+    """A page ref and a frame ref each print their own node's text, read in their own frame's document: the other
+    document numbers its nodes from 1 too, and has another node under the same number."""
+    fake = FakeChrome()
+    booking(fake)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    ref = ref_to(out, "button", name)
+    other = fake.page if ref.startswith("f") else fake.frame
+    assert other.name(int(ref.split("e")[-1])) not in ("(no control)", name)
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref]) == (None, name)
+
+
+def test_text_of_a_ref_is_cut_at_max(monkeypatch, tmp_path):
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref_to(out, "button", "Cancel 9:20 AM"), "--max", "6"]) == (
+        None, "Cancel\n… truncated (8 more chars; use --max)")
+
+
+@pytest.mark.parametrize("where", ["page", "frame"])
+def test_text_of_a_ref_from_a_document_since_replaced_is_refused(monkeypatch, tmp_path, where):
+    """The list's own URL loads again in a new process, where the old ref of "Cancel 9:20 AM" names "Cancel 8:10 AM";
+    the widget's frame goes to step 2, where the old ref of "Help" names "Cancel booking". No text is printed."""
+    fake = FakeChrome()
+    name, load = replaceable(fake, where)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    load()
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref_to(out, "button", name)]) == (
+        "stale ref, run snapshot", "")
+
+
+@pytest.mark.parametrize("where", ["page", "frame"])
+def test_text_of_a_ref_is_refused_when_a_load_commits_just_before_the_read(monkeypatch, tmp_path, where):
+    """The load comes once the command has begun, just before the node's text is read: the read lands in the new
+    document, where the ref's number names another node, and that node's text is not printed."""
+    fake = FakeChrome()
+    name, fake.load_before_read = replaceable(fake, where)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref_to(out, "button", name)]) == (
+        "stale ref, run snapshot", "")
+
+
+def test_text_of_a_ref_whose_node_the_page_removed_is_a_stale_ref(monkeypatch, tmp_path):
+    """Same document, the row gone (a list that drops a cancelled tee time in place)."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    fake.page.controls = [c for c in fake.page.controls if c[1] != "Cancel 9:20 AM"]
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref_to(out, "button", "Cancel 9:20 AM")]) == (
+        "stale ref, run snapshot", "")

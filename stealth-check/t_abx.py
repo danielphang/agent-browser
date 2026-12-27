@@ -856,6 +856,12 @@ ALL_CHECKS = [
     "\"boots\" each exits 0 with ok, and the next snapshot shows 2, 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
     "type: in those runs each `type` is one trusted mousedown whose point lies inside the field's text area, the DIV "
     "with id editing-view-port in its user-agent shadow tree, read before the type (#412)",
+    "text <ref>: on region.html `text` of the Results region's ref (from `snapshot --all`) prints its own line and the "
+    "line its web component renders in an open shadow root, and neither its hidden line nor any text outside it; "
+    "`text` of that shadow line's StaticText ref prints that line alone (#116)",
+    "text <ref>: once Hide results hides the region, `text` of its ref exits 0 and prints no text; after a reload of "
+    "region.html it exits 1 with `error: stale ref, run snapshot`; on frames.html `text` of the cross-site frame's "
+    "button ref prints `cross frame button` alone (#116)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3343,6 +3349,32 @@ def check_shadow_text():
           f"exit={tx.code} out={tx.out[:300]!r}", "#167 text inside open shadow roots")
 
 
+def check_text_ref():
+    """#116: region.html's Results region holds a line, a hidden line and a web component's open shadow root, between
+    lines of the page's own; frames.html's cross-site frame is out of process."""
+    url = BASE + "/region.html?tag=textref"
+    o, s = abx("open", url), abx("snapshot", "--all")
+    region, slot = ref(s.out, "region", "Results"), ref(s.out, "StaticText", "7:05 AM Front nine")
+    t = [abx("text", r_ or "e0") for r_ in (region, slot)]
+    check(ALL_CHECKS[313], o.code == 0 and s.code == 0 and [x.code for x in t] == [0, 0]
+          and t[0].out.splitlines() == ["ok", "2 tee times found", "7:05 AM Front nine"]
+          and t[1].out.splitlines() == ["ok", "7:05 AM Front nine"],
+          f"open exit={o.code} snapshot exit={s.code} refs={[region, slot]} outs={[(x.code, x.out[:200]) for x in t]}",
+          "#116 text <ref>")
+    c = abx("click", ref(s.out, "button", "Hide results") or "e0")
+    hidden = abx("text", region or "e0")
+    reload = abx("open", url)
+    stale = abx("text", region or "e0")
+    abx("open", BASE + "/frames.html?tag=textref")
+    cross = wait_for(lambda: fref(abx("snapshot").out, "button", "cross frame button"))
+    f = abx("text", cross or "f0e0")
+    check(ALL_CHECKS[314], c.code == 0 and hidden.code == 0 and hidden.out.split() == ["ok"] and reload.code == 0
+          and stale.code == 1 and stale.out.startswith("error: stale ref, run snapshot")
+          and f.code == 0 and f.out.splitlines() == ["ok", "cross frame button"],
+          f"click exit={c.code} hidden={(hidden.code, hidden.out[:200])} reload exit={reload.code} "
+          f"stale={(stale.code, stale.out[:120])} frame ref={cross} text={(f.code, f.out[:200])}", "#116 text <ref>")
+
+
 def check_wait_spaces():
     """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
     `snapshot` prints as one space."""
@@ -4557,6 +4589,7 @@ def run_checks():
     check_role_frames()
     check_pdf_frames()
     check_shadow_text()
+    check_text_ref()
     check_wait_spaces()
     check_mac_keys()
     check_type_appends()
