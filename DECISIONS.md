@@ -6154,3 +6154,22 @@ merge `55aec6a6` changed test lines in its conflict resolution (`git show --reme
   10t (one line). Only the order of the run changes.
 - All eight checks and the fix wave's new check 317 pass in this round's integration run at `4b5d8b6c`
   (`r4-verifier2/integration.txt`, lines 145-153).
+
+## The hidden guard skips what a mask or filter hides (2026-12-26, #180, burn-down loop 6, rf4 coder)
+- **What.** `TARGET_JS` takes no label or descendant that has a `mask-image` or `filter` other than `none`, or sits
+  inside an element that has one. `shown` reads both beside `clip` and `clip-path`.
+- **Why.** A mask that lets nothing through, or `filter:opacity(0)`, hides a node and leaves its box. On the span of a
+  `display:contents` link, abx pressed the hidden span and followed the link, where main refuses the link as `hidden`
+  with no event on the page (r4-verifier2 R4V-1;
+  `evidence/issues/180-hidden-guard-visible-controls/r4-verifier2/main-vs-branch.txt`, rows M1 and F1). The same held
+  for a link in a `filter:opacity(0)` box and for sr-only toggles whose label has `filter:opacity(0)` or sits in a
+  masked box: abx followed the link or ticked the box (`rf4-coder/repro-branch-before.txt`, M1, M2, F1, G1, L1, L2).
+  After the fix abx refuses all six as `hidden` with no event on the page, as main does (`rf4-coder/repro-main.txt`,
+  `repro-branch-after.txt`). Proof: `t_abx.py` check 318, red before the fix (`rf4-coder/red-check318-before.txt`).
+- **Decisions made without you.** The fix takes the verifier's proposal and the clip rule's shape: any mask image or
+  filter on the node or around it counts as hiding it. abx does not work out how much a mask or filter leaves.
+- **Cost (D9).** A filter or mask that hides nothing also counts. A zero-area link in a card with
+  `filter:drop-shadow(0 2px 4px #0006)` was clicked on its text before the fix. It is now refused as `hidden`, as on
+  main (`rf4-coder/repro-branch-before.txt`, `repro-branch-after.txt` and `repro-main.txt`, "Card link D1"). A
+  fade-out mask on a list counts the same way (read from the code, not run).
+- **Undo.** Drop `s.maskImage !== 'none' || s.filter !== 'none'` from `shown` in `TARGET_JS`.

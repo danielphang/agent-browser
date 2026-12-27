@@ -126,11 +126,11 @@ STYLE_JS = """function (text, fileOk) {
 # element whose own box has no area (an inline or display:contents link around a floated or positioned child, a block
 # link around a float) gives its first descendant at least 4x4, element or text (blank text is skipped: a press on a
 # space would land on whatever holds the link). A disabled control gives null, so the guard judges the control itself
-# (#277): a press on its label would tick nothing. A label or descendant counts only when no clip or clip-path sits on
-# it or around it, and the ancestors leave at least 4x4 of it: overflow hidden|clip cuts it to that ancestor's box, and
-# a scroller (overflow auto|scroll) can wheel any of it into its own box. A link that clips its content away
-# (height:0;overflow:hidden, clip-path:inset(50%)) is a honeypot, so it gives null and is refused as hidden (#180 RV1,
-# RV2-1).
+# (#277): a press on its label would tick nothing. A label or descendant counts only when no clip, clip-path, mask or
+# filter sits on it or around it, and the ancestors leave at least 4x4 of it: overflow hidden|clip cuts it to that
+# ancestor's box, and a scroller (overflow auto|scroll) can wheel any of it into its own box. A link that hides its
+# content (height:0;overflow:hidden, clip-path:inset(50%), filter:opacity(0)) is a honeypot, so it gives null and is
+# refused as hidden (#180 RV1, RV2-1, R4V-1).
 TARGET_JS = """function () {
   const hidden = %s, g = document.createRange();
   const through = (lo, hi, ov, a, b) => /auto|scroll/.test(ov) ? (hi - lo >= 4 ? [a, b] : [lo, hi])
@@ -141,7 +141,7 @@ TARGET_JS = """function () {
     for (let e = n.nodeType === 1 ? n : n.parentElement || n.getRootNode().host; e;
          e = e.parentElement || e.getRootNode().host) {
       const s = getComputedStyle(e), c = e.getBoundingClientRect();
-      if (s.clip !== 'auto' || s.clipPath !== 'none') return false;
+      if (s.clip !== 'auto' || s.clipPath !== 'none' || s.maskImage !== 'none' || s.filter !== 'none') return false;
       [l, r] = through(l, r, s.overflowX, c.left, c.right);
       [t, b] = through(t, b, s.overflowY, c.top, c.bottom);
     }
