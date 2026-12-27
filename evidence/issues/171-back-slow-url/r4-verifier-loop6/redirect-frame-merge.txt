@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/171-back-slow-url/r4-verifier-loop6/redirect-frame-merge.txt in the raw evidence folder, or that name plus .2d6dfa55c8d5 (see slim.py); sha256 2d6dfa55c8d5d082b935ed0405a55de47c8138805e3ce30a95f34fccec5f4fba]
+# tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/merge-e0365fc1/abx (merge); Chrome CDP 9342, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v4-171-merge-73xec7sg
+$ abx open http://127.0.0.1:8795/s?t=merge1&frame
+[exit 0] [3.75s]
+--- stdout
+ok
+[… 102 lines cut …]
+ok
+url=http://127.0.0.1:8795/s2?t=merge3&frame title=Start two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.17s]
+--- stdout
+ok
+http://127.0.0.1:8795/s2?t=merge3&frame · Start two
+- heading "Start two" [e65]
+- StaticText "after the redirect" [e68]
+--- stderr
+
+RESULT redirect-frame run 3: exit 0, back 4.68s, 'url=http://127.0.0.1:8795/s2?t=merge3&frame title=Start two', tab after 3 s: 'http://127.0.0.1:8795/s2?t=merge3&frame · Start two'
+HITS [(1798333258.0, '/s?t=merge1&frame'), (1798333258.01, '/favicon.ico'), (1798333260.13, '/l?t=merge1&frame'), (1798333260.14, '/f'), (1798333263.4, '/s?t=merge1&frame'), (1798333263.41, '/s2?t=merge1&frame'), (1798333269.78, '/s?t=merge2&frame'), (1798333271.49, '/l?t=merge2&frame'), (1798333271.5, '/f'), (1798333274.75, '/s?t=merge2&frame'), (1798333274.75, '/s2?t=merge2&frame'), (1798333281.1, '/s?t=merge3&frame'), (1798333282.84, '/l?t=merge3&frame'), (1798333282.85, '/f'), (1798333286.11, '/s?t=merge3&frame'), (1798333286.11, '/s2?t=merge3&frame')]

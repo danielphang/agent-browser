@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/171-back-slow-url/r4-verifier-loop6/redirect-frame-branch.txt in the raw evidence folder, or that name plus .99fe8c374923 (see slim.py); sha256 99fe8c374923c7036a54076d5100eddf250e35e5dc397b019cfcf2f02e26c994]
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9342, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v4-171-branch-a5451lzh
+$ abx open http://127.0.0.1:8795/s?t=branch1&frame
+[exit 0] [3.71s]
+--- stdout
+ok
+[… 102 lines cut …]
+ok
+url=http://127.0.0.1:8795/s2?t=branch3&frame title=Start two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.18s]
+--- stdout
+ok
+http://127.0.0.1:8795/s2?t=branch3&frame · Start two
+- heading "Start two" [e65]
+- StaticText "after the redirect" [e68]
+--- stderr
+
+RESULT redirect-frame run 3: exit 0, back 4.68s, 'url=http://127.0.0.1:8795/s2?t=branch3&frame title=Start two', tab after 3 s: 'http://127.0.0.1:8795/s2?t=branch3&frame · Start two'
+HITS [(1798333295.4, '/s?t=branch1&frame'), (1798333295.41, '/favicon.ico'), (1798333297.81, '/l?t=branch1&frame'), (1798333297.82, '/f'), (1798333301.07, '/s?t=branch1&frame'), (1798333301.07, '/s2?t=branch1&frame'), (1798333307.43, '/s?t=branch2&frame'), (1798333309.12, '/l?t=branch2&frame'), (1798333309.13, '/f'), (1798333312.38, '/s?t=branch2&frame'), (1798333312.38, '/s2?t=branch2&frame'), (1798333318.7, '/s?t=branch3&frame'), (1798333320.42, '/l?t=branch3&frame'), (1798333320.43, '/f'), (1798333323.68, '/s?t=branch3&frame'), (1798333323.68, '/s2?t=branch3&frame')]

@@ -5935,3 +5935,30 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   with each name as `ALL_CHECKS` lists it. The conditions and details of both checks are unchanged. Commit `87c3fe7a`
   adds one test to `test_back_commit.py`, added lines only (`c2-coder-loop6/tests-diff.txt`).
 - **Undo.** Revert the fix commit `326d8077`; the single-page-app test then fails.
+
+## Ruling: the #171 loop 6 merge changes two test lines (2026-12-26, burn-down loop 6, r4 verifier)
+- **What.** Since the last ruled head (`66ae3e8`), the branch's own commits add 17 lines to
+  `abx/tests/test_back_commit.py` (`87c3fe7a`) and remove or change none. The merge of `origin/main` `6d416c4f`
+  (`e0365fc1`) changes two lines of `stealth-check/t_abx.py` in its conflict resolution: `check(ALL_CHECKS[235], …` in
+  `check_back_refetched` and `check(ALL_CHECKS[236], …` in `check_back_slow_frame` now pass the check's name
+  (`evidence/issues/171-back-slow-url/r4-verifier-loop6/tests-diff.txt`, the `--remerge-diff` part).
+- **Ruling: accepted.** No check loses a condition: the remerge diff changes only the first line of each call, and the
+  condition and detail lines after it are unchanged. Each name is exactly an `ALL_CHECKS` entry, at indices 307 and 308
+  of 309 (`r4-verifier-loop6/all-checks-names.txt`), and `fail_unreported` would record a FAIL for a name no call used.
+  Both checks pass by name in this verifier's integration run (`r4-verifier-loop6/integration.txt`). Passing the name
+  means a later merge that appends to `ALL_CHECKS` moves no index (RV4-4, #374).
+- **Undo.** Revert the #171 squash commit.
+
+## #171 row M, the 10 s bound: the Severity side case, quoted for the gatekeeper (2026-12-26, burn-down loop 6, r4 verifier)
+- **What.** In the main-vs-branch run, one row has main ahead: a back held 12 s by a cross-site iframe's
+  `beforeunload` (row M, past `back`'s 10 s wait). Both runs, `evidence/issues/171-back-slow-url/r4-verifier-loop6/regress/main.jsonl`
+  and `.../regress/branch.jsonl`, row M:
+  - main: `"exits": [0, 0, 0]`, `"back_url_line": "url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next"`,
+    `"tab_after_back": "http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 · BU frame next"`, `"back_secs": 1.13`, `"back_stderr": ""`.
+  - branch: `"exits": [0, 0, 0]`, the same `back_url_line` and `tab_after_back`, `"back_secs": 10.25`, `"back_stderr": ""`.
+- **Side-case conditions.** Same exit codes and `url=`; the page has no fields and `back` presses nothing on either
+  tree; the branch's `url=` names the page the tab is on when it prints (`tab_after_back`), so it is not a false line;
+  the branch adds no `Input.*` call over main (its only added CDP call in `cli.py` is `Page.getNavigationHistory`);
+  the branch is 9.12 s slower, under 10 s. So this is `should-fix`, not `blocking`. #236 tracks the change (say the
+  back is still pending when the wait runs out), filed in loop 4.
+- **Undo.** Delete this entry; the classification then falls to the gatekeeper.
