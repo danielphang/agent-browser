@@ -51,6 +51,15 @@ ok
 url=https://www.iana.org/help/example-domains title=Example Domains
 ```
 
+## Common page patterns
+
+- **Date fields:** first try typing into the date textbox, `abx type <ref> "MM/DD/YYYY" --clear`, then
+  `abx press Enter`, before you open a calendar widget. On a native date or time field, `type` on the field's ref
+  starts at its first part: type every part in the order the field shows them, with a `/`, `:`, `,` or space between
+  parts (`"02/16/2029 10:30 AM"`). Check the value with `snapshot --all`.
+- **Long or lazy-loaded lists:** `text` returns only what is rendered so far. `abx scroll down 20000`, run `text`
+  again, and repeat until the number of results stops changing.
+
 ## Output and exit codes
 
 Line 1 of stdout is `ok` or `error: <reason>`. Every act command (`open click hover drag type select press scroll upload back`) ends with `url=<url> title=<title>`. Other lines you will see:
@@ -105,9 +114,7 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx select <eN> "<option>"`: choose an option of a native `<select>` (a `combobox` line with `option` lines).
 - `abx press <key>`: `Enter`, `Tab`, `Escape`, an arrow, `PageDown`, one printable character, or a chord
   (`Shift+Tab`, `Meta+k`).
-- `abx scroll <down|up> [px]`: wheel-scroll the page (default 600 px). `text` returns only what the page has
-  rendered so far: on a list that loads more as you scroll, `abx scroll down 20000`, run `text` again, and repeat
-  until the number of results stops changing.
+- `abx scroll <down|up> [px]`: wheel-scroll the page (default 600 px).
 - `abx back`: go to the previous page in this tab. In a tab a link opened, with no page before it, `back` closes
   the tab and returns to the tab that opened it.
 - `abx upload <eN> <file>...`: choose files for a file input, or for the button the page uses to open one.
@@ -116,10 +123,11 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 
 Read the file for the case in front of you; the paths are relative to this skill's directory.
 
-- A date, time or month field, or a calendar that opens when you click a date: `references/dates.md`.
+- A date field that refuses typing or is covered by its own button, or a calendar that opens when you click a date:
+  `references/dates.md`.
 - A box that suggests matches as you type, a dropdown the page builds itself, a slider, a form in steps, or settings
   with a Save button: `references/forms.md`.
-- `not clickable (covered by …)`, a menu that opens on mouseover, a list that loads more as you scroll, or a grid
+- `not clickable (covered by …)`, a menu that opens on mouseover, a list in its own pane or an iframe, or a grid
   line with `(rows 1-30 of 500)`: `references/pages.md`.
 - An output line or error this file doesn't explain, a JS dialog, "Leave site?", or a tab that closed or crashed:
   `references/output.md`.
