@@ -1,7 +1,7 @@
 # #412 `type` into a number field presses its text area, so the spin arrows never step the value first
 
-Written by the round 1 coder at the branch head. The checks come from `r1-coder/verdict.json`; the verifier and
-reviewer rounds follow.
+Sections follow the rounds in order. The tables under Checks come from each round's `verdict.json`, printed by
+`report.py`.
 
 ## What changed
 
@@ -104,7 +104,61 @@ The fix wave answers the r1 verifier's should-fix (V412-1). Evidence is in `rf1-
   (`rf1-coder/repro-after-main.txt`).
 - **Ranges.** A range whose thumb is 0 by 0 px keeps 30 after `click` on main and on the branch, 3 of 3 each
   (`rf1-coder/range-zero-thumb.txt`). A refusal for every aimed part with no size would have refused that click.
-- **Not run.** The full `t_abx.py` run is the next verifier's.
+- **Not run.** The full `t_abx.py` run was left to the r2 verifier, which ran it at `b7321c81` (below).
+
+## Verifier, round 2
+
+The r2 verifier rechecked the fix wave at `b7321c81`; the fix itself is `d1f142c4`. Evidence is in `r2-verifier/`.
+
+- **Unit and integration.** 1394 unit tests pass (`r2-verifier/unit.txt`). The full `t_abx.py` run gives `SUMMARY:
+  310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0` (`r2-verifier/integration.txt`); the 20 are the locked
+  screen's. Both #412 checks pass (lines 201 and 202 of the full file), as does the shop journey without `--clear`
+  (line 216).
+- **The 10 px field (V412-1).** On real Chrome 159 the branch refuses `type <Tiny number> 7` in 15 of 15 loads and
+  `click` in 3 of 3, with `error: not clickable (no room for text beside its buttons)` and no mousedown, focus or
+  input event on the page. `hover` prints `ok` in 3 of 3. The 18 px field, whose text area is 3 px wide, takes
+  `type 7` in 3 of 3 (`r2-verifier/repro-branch.txt`).
+- **Main against the branch.** On the 10 px field main printed `ok` over 17 or 07 in 15 of 15 loads, each after an
+  arrow stepped the value before any key. With the press forced to (0.9, 0.3), the shop's Maximum price read 1150 on
+  main and 150 on the branch, 3 of 3 each (`r2-verifier/repro-main.txt`, `repro-branch.txt`).
+- **Tests.** The fix wave adds 55 test lines and changes none (`r2-verifier/tests-untouched.txt`). They fail 6 of 137
+  on the r1 code (`r2-verifier/red-r1-code.txt`).
+- **Nit R2V-N1.** The refusal also covers a search field 14 px wide that holds a value: the branch refuses `type
+  <Narrow search> x` in 3 of 3 loads and keeps `boots`.
+
+## Review, round 1
+
+The r1 reviewer read the whole diff at `d85359c7` and reported no blocking finding (`r1-review/verdict.json`). The
+unit suite passes, 1394 tests (`r1-review/unit.txt`), and `DECISIONS.md` rules on every test line changed after the
+tests commit (`r1-review/tests-diff.txt`).
+
+- **Should-fix RV412-1.** `text_areas` in `t_abx.py` repeated `thumb_boxes` with only the shadow-tree id changed.
+- **Should-fix RV412-2.** This report and the PR body still listed the full `t_abx.py` run at the fix wave as not
+  exercised after the r2 verifier ran it.
+- **Nits.** `Tab.aim` asks the page two questions on every node that is not a range (RV412-N1). One sentence under
+  What changed in the PR body describes Chrome (RV412-N2).
+
+## Coder fix wave rvf1
+
+The fix wave answers the r1 review's two should-fix findings. Evidence is in `rvf1-coder/`.
+
+- **One helper.** `shadow_boxes(url_part, part_id)` replaces `thumb_boxes` and `text_areas` in `t_abx.py` (commit
+  `48d5fac2`). `check_range_thumb` passes `"thumb"`, and `check_number_field` passes `"editing-view-port"`.
+  `abx/tests/test_it_proxy.py` called `thumb_boxes` by name, so its test now calls `t.shadow_boxes("probe.html",
+  "thumb")` with the same assertions. The old line fails on the new `t_abx.py` with `AttributeError: module
+  't_abx_under_test' has no attribute 'thumb_boxes'` (`rvf1-coder/test-it-proxy.txt`).
+- **Same boxes on real Chrome.** The two old helpers, from `1093bc28`, and `shadow_boxes` return equal boxes on two
+  loads each of `rangethumb.html` and `numberfield.html`: `SUMMARY: 8 of 8 pairs equal` (`rvf1-coder/equiv.txt`).
+  The two checks that call the helper pass alone: `SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 2 INFO; exit 0`
+  (`rvf1-coder/only-checks.txt`). The unit suite passes, 1394 tests (`rvf1-coder/unit.txt`).
+- **Changed test lines.** The helper's definition, `text_areas` (from the tests commit), the two calls and lines 90
+  and 91 of `test_it_proxy.py` change (`rvf1-coder/tests-diff.txt`). `DECISIONS.md` lists them for the next
+  verifier's ruling.
+- **This report.** The stale not-exercised line about the fix wave's full `t_abx.py` run is gone, the three sections
+  above are new, and `report.py` regenerated the tables. The PR body's Verification cites
+  `r2-verifier/integration.txt`, and its sentence about Chrome moved from What changed to Why
+  (`rvf1-coder/report-check.txt`).
+- **Not run.** The full `t_abx.py` run and the ruling on the changed test lines are the next verifier's.
 
 ## Decisions made without you
 
@@ -114,12 +168,14 @@ The fix wave answers the r1 verifier's should-fix (V412-1). Evidence is in `rf1-
 - The fix aims at the text area of every `<input>` that has one, so a search field's clear button is covered too.
 - A press on a field whose text area has no width is refused. Pressing the field's border and padding beside the
   arrows was considered and not built (`DECISIONS.md`, "A press on a field whose text area has no width is refused").
+- `abx/tests/test_it_proxy.py` calls the merged helper by its new name, `shadow_boxes`. Keeping `thumb_boxes` as a
+  second name for it was considered and not done (`DECISIONS.md`, "The #412 checks read a range's thumb and a
+  field's text area with one helper").
 
 ## Not exercised
 
 - Focus and frontmost checks: the screen was locked during every run (`r1-coder/screen-state.txt`,
   `com.apple.loginwindow`); `t_abx.py` reports 20 NOT-EXERCISED lines, each `screen locked`.
-- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.
 
 ## Nits
 
@@ -127,6 +183,11 @@ The fix wave answers the r1 verifier's should-fix (V412-1). Evidence is in `rf1-
 - Two lines of `test_number_click.py` run to 123 characters.
 - abx refuses to click or type into a field whose text area has no width (RF412-N1). Main typed into it after
   stepping it with an arrow, leaving 17 or 07 (`rf1-coder/repro-after-main.txt`).
+- The refusal also covers a search field 14 px wide that holds a value (R2V-N1). Main printed `ok` there in 3 of 3
+  loads: it appended in 2 and left `x` after a press on the clear button in 1 (`r2-verifier/repro-main.txt`).
+- `Tab.aim` runs `RANGE_JS` and then `INPUT_JS` on every node that is not a range. One script that returns the part
+  id would remove `INPUT_JS` (RV412-N1).
+- The two checks' `inside()` helpers differ only in the key they read, `"thumb"` or `"area"` (RVF1-N1).
 
 ## Checks
 
@@ -186,3 +247,54 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed
 
 Nits:
 - **RF412-N1** The fix refuses the press: abx can no longer click or type into a field whose text area has no width. On main the same type printed ok over 17 or 07 in every load (repro-after-main.txt). The field's border and padding (4 px on the left, 3 px above and below) would take a press that steps nothing; DECISIONS.md records why that path was not built and how to undo. — describe-tiny.txt
+
+### r2-verifier — verifier round 2
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["integration: focus and frontmost checks in that run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at b7321c81: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `r2-verifier/unit.txt` |
+| integration: full stealth-check/t_abx.py at b7321c81, CDP 9335, web 8771 (310 PASS, 0 FAIL, 20 not exercised, exit 0); both #412 numberfield.html checks and the shop journey without --clear pass | pass | `r2-verifier/integration.txt` |
+| integration: focus and frontmost checks in that run | not-exercised | screen locked: screen-state.txt shows frontmost com.apple.loginwindow (loadavg.txt 5.92 6.77 7.28); all 20 not-exercised lines say screen locked |
+| tests-untouched for the fix wave 6469c55e..HEAD: test_number_click.py 55 lines added, 0 removed or changed; t_abx.py untouched; no merge commits since the tests commit 34d1b37c; test_allowlist.py unchanged against origin/main. No ruling needed | pass | `r2-verifier/tests-untouched.txt` |
+| V412-1 fixed on real Chrome 159 (v412.html, 10 px number field): branch `type <Tiny number> 7` exits 1 with 'error: not clickable (no room for text beside its buttons)' in 15 of 15 loads, `click` in 3 of 3, with no mousedown, focus or input event on the page; `hover` ok 3 of 3; the 18 px field (3 px text area) takes `type 7` as 7 in 3 of 3 | pass | `r2-verifier/repro-branch.txt` |
+| fix wave's added tests fail before the fix: HEAD's test_number_click.py on the r1 code (6469c55e) fails 6 (5 click refusal seeds and the type refusal, DID NOT RAISE), 131 pass | pass | `r2-verifier/red-r1-code.txt` |
+| issue's proof: `type <Maximum price> 150` on shop/index.html with the point forced to (0.9, 0.3) of the aimed box: main 1150 with ok in 3 of 3 (repro-main.txt), branch 150 in 3 of 3; abx's own point 150 in 6 of 6 on both | pass | `r2-verifier/repro-branch.txt` |
+| main-vs-branch regression run, same driver and pages, fresh throwaway Chromes (main 9340, branch 9341): Tiny number type (main ok over 17 or 07 in 15 of 15, the arrow stepped the value before any key; branch refuses 15 of 15), click (main ok and stepped to 1, 3 of 3; branch refuses), hover (ok on both), Tiny2 18 px (main 17 in 2 of 3; branch 7 in 3 of 3), shop forced and unforced, and four new narrow fields on v412r2.html (narrow search with a value, 6 px no-spin number, 10 px number holding 5, 6 px text field). The branch is never worse except as nit R2V-N1 records | pass | `r2-verifier/repro-main.txt` |
+
+Nits:
+- **R2V-N1** The refusal also covers a search field 14 px wide that holds a value: the branch refuses `type <Narrow search> x` in 3 of 3 loads, value kept 'boots', no event. Main printed ok in 3 of 3: twice its press landed left of the clear button and it appended ('bootsx'), once it pressed the clear button and left 'x' with ok (an empty-before-type input event, class (b) on main). Not class (a): main's run of this reproduction includes a silent wrong result, and the branch's refusal is honest and is the recorded decision (DECISIONS.md, 'A press on a field whose text area has no width is refused'; RF412-N1). The DESIGN and SKILL.md text ('a field too narrow to show any text beside the buttons') covers it. Pressing the padding beside the buttons would recover main's good loads. — repro-main.txt and repro-branch.txt, r2edge blocks: main 'type e4791 x -> exit 0 line1='ok' ... value='x' | LOG down nsrch fx=0.323 ... input nsrch type=none val=""'; branch 'type e4794 x -> exit 1 line1='error: not clickable (no room for text beside its buttons)' ... value='boots' | LOG'
+
+### r1-review — code-reviewer round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 2, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at d85359c7: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `r1-review/unit.txt` |
+| tests-untouched at d85359c7: test_allowlist.py unchanged against origin/main 1c372381; no merge commits after the tests commit 34d1b37c; removed test lines after it are only d0dea68e's refit of check_number_field and numberfield.html, and the one removed line against main is check_shop's --clear, both ruled accepted in DECISIONS.md (r1 verifier ruling); 974c95a2 adds lines only | pass | `r1-review/tests-diff.txt` |
+
+Findings:
+- **RV412-1** (should-fix) text_areas is thumb_boxes with the shadow-tree id changed from "thumb" to "editing-view-port" and two local names renamed; the diff of the two bodies differs only in the docstring, the generator's name and that id string. 28 added lines that a reader must compare by eye to see they do the same thing, and a later fix to one (e.g. the StopIteration when the tab is missing) will not reach the other. — tests-diff.txt, section 'diff of text_areas against thumb_boxes': '<         if host and attrs.get("id") == "thumb":' vs '>         if host and attrs.get("id") == "editing-view-port":', the other hunks are names only
+- **RV412-2** (should-fix) REPORT.md still lists 'The full t_abx.py run at the fix wave's commit d1f142c4: the next verifier runs it' under Not exercised and has no r2 verifier section, and the PR body's Verification cites only the full t_abx.py run at 1a04ae0c, which predates the refusal code in d1f142c4. The r2 verifier ran it at b7321c81 (310 PASS, 0 FAIL, 20 not exercised, both #412 checks and the shop journey PASS). A reader of either sees the shipped code as not integration-tested when it was. — REPORT.md:122 '- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.'; r2-verifier/integration.txt line 1 '# r2 verifier: full t_abx.py at b7321c8155fa…' and 'SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0'
+
+Nits:
+- **RV412-N1** Tab.aim asks the page two questions (RANGE_JS, then INPUT_JS) on every node that is not a range, so every click on a link or button now pays one more Runtime.callFunctionOn (the cost DECISIONS.md names), and the refusal's scope is spelled as part != "thumb". One JS returning the part id ('thumb', 'editing-view-port' or '') would delete INPUT_JS, the elif, and make the guard read part == "editing-view-port". Left as a nit: the unit fakes answer by the JS text (test_number_click.py:38 'INPUT_JS: True', test_range_click.py:51), so the change rewrites test lines and needs a ruling, which costs more than the round trip. — page.py:1061 'if await self.call(backend_id, RANGE_JS):', :1063 'elif await self.call(backend_id, INPUT_JS):', :1069 'if press and part != "thumb" and aimed != backend_id …'
+- **RV412-N2** 'Chrome 159 draws a number field's arrows (left end when right-to-left) and a search field's clear button beside it.' describes Chrome, not a change; it belongs under Why. — gh pr view 491 body
+
+### rvf1-coder — coder round 3
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed_checks": [], "not_exercised": ["ruling on this round's changed test lines", "integration: full stealth-check/t_abx.py at this round's commit"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite on this round's code (run on the working tree that became 48d5fac2): cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `rvf1-coder/unit.txt` |
+| tests diff for this round, 1093bc28..48d5fac2: 37 removed or changed lines, in t_abx.py (thumb_boxes becomes shadow_boxes, text_areas removed, the calls in check_range_thumb and check_number_field) and test_it_proxy.py lines 90 and 91 (the test's name and its call); test_allowlist.py unchanged against origin/main; no merge commits since the tests commit 34d1b37c; DECISIONS.md lists every changed line for the next verifier's ruling | pass | `rvf1-coder/tests-diff.txt` |
+| ruling on this round's changed test lines | not-exercised | a coder never rules; DECISIONS.md, 'The #412 checks read a range's thumb and a field's text area with one helper', lists the lines for the next verifier |
+| main-vs-branch regression run for RV412-1: HEAD 1093bc28's thumb_boxes and text_areas against this round's shadow_boxes on one throwaway Chrome (CDP 9341, server.py on 8790), two loads each of rangethumb.html and numberfield.html, both part ids on both pages: 8 of 8 pairs equal, exit 0 | pass | `rvf1-coder/equiv.txt` |
+| integration, the two checks that call shadow_boxes: t_abx.py --only check_range_thumb,check_number_field on this round's code, CDP 9335, web 8771 (5 PASS, 0 FAIL, 0 not exercised, exit 0) | pass | `rvf1-coder/only-checks.txt` |
+| integration: full stealth-check/t_abx.py at this round's commit | not-exercised | the kickoff leaves the full t_abx.py run to the verifier after this round; screen locked at this round's start (screen-state.txt, com.apple.loginwindow; loadavg.txt) |
+
+Nits:
+- **RVF1-N1** The two checks' inside() helpers differ only in the key they read, r["thumb"] against r["area"]. Merging them changes more existing test lines, so this round leaves them. — t_abx.py: '(x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["thumb"] or [0, 0, 0, 0]' in check_range_thumb; the same line with r["area"] in check_number_field

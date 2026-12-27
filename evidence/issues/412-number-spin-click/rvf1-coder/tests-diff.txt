@@ -1,0 +1,22 @@
+[excerpt: 20 of 131 lines; full file: issues/412-number-spin-click/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .a4b7550d9217 (see slim.py); sha256 a4b7550d9217edd02739ada3ea64eb07e9a5a4397c086f3d46237bf4fcb495b7]
+# rvf1 coder: this round's test-file changes, 1093bc28..48d5fac2
+$ git log --merges --oneline 34d1b37c..HEAD
+(empty above = no merge commits)
+$ git diff origin/main...HEAD --stat -- abx/tests/test_allowlist.py
+(empty above = allowlist unchanged)
+[… 111 lines cut …]
+         for rid, name, start in ranges:
+             c = abx("click", ref(s.out, "slider", name) or "e0")
+             a = abx("snapshot")
+@@ -2138,7 +2110,7 @@ def check_number_field():
+     for i in range(3):
+         o = abx("open", f"{BASE}/numberfield.html?tag=number{i}")
+         s = abx("snapshot")
+-        areas = text_areas("numberfield.html")
++        areas = shadow_boxes("numberfield.html", "editing-view-port")
+         for fid, role, name, text, want in fields:
+             t = abx("type", ref(s.out, role, name) or "e0", text)
+             a = abx("snapshot")
+
+$ ... | removed or changed lines (^-[^-])
+37
