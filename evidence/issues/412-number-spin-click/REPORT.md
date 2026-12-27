@@ -50,6 +50,36 @@ that box, so the press could land on the up arrow. The empty field then stepped 
   (`r1-coder/tests-untouched.txt`). The tests commit itself changes one existing line, the `--clear` in `check_shop`.
   `DECISIONS.md` (#412 entry) lists both for the r1 verifier's ruling.
 
+## Verifier, round 1
+
+The r1 verifier reran every check at `1a04ae0c` and tried to break the fix on local pages. Its own scripts and pages
+are in `r1-verifier/` (`drive.py`, `force.py`, `v412*.html`).
+
+- **Unit and integration.** 1382 unit tests pass (`r1-verifier/unit.txt`). The full integration run gives
+  `SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0` (`r1-verifier/integration.txt`); the 20 are the
+  locked screen's.
+- **The issue's case, main against the branch.** With the press forced to (0.9, 0.3) of the box abx aims at:
+  `main shop/index.html [Maximum price] force=0.9,0.3 load=0: type e30 150 -> exit 0 line1='ok' … value='1150'`,
+  3 of 3, and `branch … value='150'`, 3 of 3 (`r1-verifier/main-vs-branch.txt`).
+- **The x sweep.** Main left 1150 at 0.75 and 0.8 of the input's width. The branch left 150 at every fraction from
+  0.0 to 0.8 of the text area, the whole range `click_point` draws from. At 0.99 of the text area, past that range,
+  it pressed the up arrow once (`r1-verifier/sweep.txt`).
+- **Red on main.** The refitted #412 checks fail on main's abx code: Price read `12` in load 2, and 5 of 12 presses
+  lay outside the text area (`r1-verifier/red-number-check-main.txt`). `test_number_click.py` gives
+  `41 failed, 84 passed` on main's `page.py` (`r1-verifier/unit-red-main.txt`).
+- **Paths the tests miss.** On 16 more cases the branch never did worse than main (`r1-verifier/extra-paths.txt`).
+  Main printed `ok` over a wrong value on a CSS right-to-left field, a 30 px font field, a padded field and number
+  fields in a same-origin and a cross-origin iframe (`1150` each), and over an empty datalist field after typing
+  `ap`. The branch typed each one right.
+- **Tells.** No CDP method is added and `test_allowlist.py` is unchanged. Every probe-wide check passes, among them
+  "no untrusted input", "every mousedown preceded by >=10 moves" and "no scroll without wheel (C7/C11)".
+- **Test changes.** The `--clear` dropped from `check_shop` and the refit in `d0dea68e` are ruled accepted in
+  `DECISIONS.md`.
+- **Should-fix V412-1.** A number field 10 px wide has a text area of no width, and the branch still presses an
+  arrow: `type 7` printed `ok` and left 17 in 6 of 12 loads, with the same x in every load. Main left 17 in 5 of 12.
+- **Nit V412-N1.** When a container clips away a number field's text area and shows only its arrows, the branch
+  exits 1 with `covered by label`. The error is right; the reason names the label instead of the clipping.
+
 ## Decisions made without you
 
 - The integration check reaches the arrows through abx's own random point on 2em fields, and checks that each press
@@ -87,3 +117,24 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
 Nits:
 - **C412-N1** The test's search layout is the 4em Find field as the tests commit laid it out (describe-fields.txt); the page's Find field is 7em since d0dea68e. The geometry is still a real Chrome 159 layout of a search field. — describe-fields.txt (input 2595, box 53.3 px wide); text-widths.txt (find 93.3281px)
 - **C412-N2** Two lines of the tests commit run to 123 characters; the file's neighbours mostly stop at 120. — awk 'length > 120' over the file
+
+### r1-verifier — verifier round 1
+
+gate: `{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["integration: focus and frontmost checks in that run"], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 1a04ae0c: cd abx && uv run pytest -q -n 12 (1382 passed, exit 0) | pass | `r1-verifier/unit.txt` |
+| integration: full stealth-check/t_abx.py at 1a04ae0c, CDP 9335, web 8771 (310 PASS, 0 FAIL, 20 not exercised, exit 0); both #412 checks, the shop journey without --clear, and every probe-wide check pass | pass | `r1-verifier/integration.txt` |
+| integration: focus and frontmost checks in that run | not-exercised | screen locked: screen-state.txt shows frontmost com.apple.loginwindow; the run's 20 not-exercised lines each say screen locked |
+| tests-untouched diff after the tests commit 34d1b37c: abx/tests unchanged, test_allowlist.py unchanged against main, no merge commits; d0dea68e's changed lines in check_number_field and numberfield.html and the tests commit's --clear line in check_shop ruled accepted in DECISIONS.md | pass | `r1-verifier/tests-untouched.txt` |
+| issue's proof: type <Maximum price> 150 on shop/index.html with the click point forced to (0.9, 0.3) of the aimed box: main 1150 in 3 of 3 loads with ok, branch 150 in 3 of 3; with abx's own point 150 in 6 of 6 on both | pass | `r1-verifier/main-vs-branch.txt` |
+| issue's proof: the #412 t_abx.py checks fail on main's abx code (Price read 12 in load 2; 5 of 12 presses outside the text area) and pass on the branch | pass | `r1-verifier/red-number-check-main.txt` |
+| issue's proof: test_number_click.py fails on main's page.py (41 of 125) and passes on the branch | pass | `r1-verifier/unit-red-main.txt` |
+| main-vs-branch regression run: forced x sweep 0.0-0.99 on the shop field (main 1150 at 0.75 and 0.8, branch 150 at every fraction abx can draw), and 16 extra cases (no-spin, CSS rtl, clipped, large font, padded, same-origin and cross-origin iframe number fields, datalist, password, email, search, hover, click, arrows-only, 10 px and 18 px fields): the branch never does worse than main | pass | `r1-verifier/extra-paths.txt` |
+
+Findings:
+- **V412-1** (should-fix) A number field narrower than its spin arrows (width:10px, so editing-view-port has no width) still gets its press on an arrow: `type <Tiny number> 7` printed ok and left 17 in 6 of 12 loads on the branch, and the x of the press was the same in every load. Main left 17 in 5 of 12 loads on the same reproduction, so the branch does no worse (not class a). The field shows no digit at all, so no real page is likely to have it; it is the issue's defect on a layout the fix does not reach. Classed should-fix, not blocking: main has it at the same rate, and DECISIONS precedent files defects main already has outside the PR. — extra-paths.txt (tiny and tiny12 blocks: branch 'force=None load=0: type e6213 7 -> exit 0 line1='ok' ... value='17' | LOG down tiny fx=0.179 ... input tiny type=none val="1"'; counts main 5x17/7x7, branch 6x17/6x7)
+
+Nits:
+- **V412-N1** On a number field whose container clips away its text area and shows only the arrows, the branch exits 1 with `error: not clickable (covered by label)` (main printed ok and left 17 or 07). The error is right, but its reason names the label when the text area is clipped by its container. — extra-paths.txt (spinonly block)

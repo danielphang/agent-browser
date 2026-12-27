@@ -6181,3 +6181,25 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `DOM.describeNode` per click on an `<input>`.
 - **Undo.** Revert the fix commit; its tests commit then fails `test_number_click.py` and the two
   "type: … (#412)" checks.
+
+## Ruling: the #412 tests commit drops `--clear` from `check_shop`, and d0dea68e refits the #412 check (2026-12-27, #412, burn-down loop 6, r1 verifier)
+- **What.** The tests commit `34d1b37c` changes one existing line: `check_shop` types the Maximum price as
+  `type <ref> 150`, without `--clear`. After it, `d0dea68e` changes `check_number_field`: the 2em Quantity and Price
+  fields get `2` where they got `150`, the first check's name says so, and `www/numberfield.html` widens `#find` from
+  4em to 7em. Nothing under `abx/tests` changes after the tests commit, and the branch has no merge commit
+  (`evidence/issues/412-number-spin-click/r1-verifier/tests-untouched.txt`).
+- **Ruling on `--clear`: accepted.** PR #410 added `--clear` so this defect could not fail the shop journey; the
+  "#359" entry's undo and the issue's comment ask to drop it. Without it, the check types into the empty field the
+  way the issue's reproduction does, so it asserts more than before. It passes at the branch head:
+  "PASS shop: … `type` 150 into Maximum price and `click` Go … read 60, 30, 20, 20, 16, 12, 12 and 12 results …
+  2 of 2 fresh loads (#359)" (`r1-verifier/integration.txt`).
+- **Ruling on d0dea68e: accepted.** Both assertions of the check are unchanged: every `type` prints `ok` and leaves
+  the typed text, and every press lies inside the field's `editing-view-port` box. A 2em field still puts main's
+  random point over the arrows more often than not, and a press on the up arrow still shows as a wrong value (`12`
+  where `1150` showed before). On main's abx code the refitted check still fails both lines: load 2's Price read
+  `12`, and 5 of 12 presses lay outside the text area (`r1-verifier/red-number-check-main.txt`). "150" is wider
+  than a 2em field's 11.7 px text area, so Chrome scrolled the field's text and the probe-wide check "no scroll
+  without wheel (C7/C11)" failed on the page (`r1-coder/integration-first.txt`, `r1-coder/text-widths.txt`). That
+  failure came from the page, not from abx.
+- **Undo.** Restore `150` in the two 2em fields and 4em on `#find` (the C7/C11 check then fails on numberfield.html),
+  or put `--clear` back in `check_shop`.
