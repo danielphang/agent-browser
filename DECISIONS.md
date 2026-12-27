@@ -6267,3 +6267,24 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `ed677ad6` gives "SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0", including the three #346
   range checks and the two #412 numberfield.html checks (`rvf1-verifier/integration.txt`, lines 198 to 202).
 - **Undo.** Revert `48d5fac2`.
+
+## `text <ref>` prints the visible text of one element (2026-12-27, #116, burn-down loop 6, r1 coder)
+- **What.** `abx text <ref>` calls `SUBTREE_TEXT_JS` on the ref's node with `Tab.call`, in the abx isolated world of
+  the ref's frame, and prints what it returns, capped by `--max`. `TEXT_JS` is the same function called on the
+  document, so `text`, `text <ref>` and `wait --text` share one reader.
+- **A hidden element prints no text.** Chrome's `innerText` on an element that is not rendered returns its
+  `textContent`, hidden lines included. The reader gives the ref's node the rule it gives a node in a shadow root, so
+  a hidden element gives no text (exit 0) and a StaticText ref (a text node, which has no `innerText`) gives its own
+  text. With `this.innerText` as the node's text, `check_text_ref` printed `Sold-out tee time` for the hidden region
+  and nothing for the StaticText ref (`evidence/issues/116-text-subtree/r1-coder/mutant-innertext.txt`).
+- **Frames inside the element are not read.** The issue asked for the element's subtree `innerText`; reading a frame
+  inside it would need the frames' owners matched to the element. `skills/browser/SKILL.md` says an iframe inside the
+  element is not read.
+- **The ref is checked once, after the read.** A load that commits before the read lands it in a new document, where
+  the backend id may name another node (#282). `check_ref` after the read refuses that and prints no text. `text` is
+  no act and has no pacing wait, so the #309 check before the wait does not apply.
+- **Not a tell.** No new CDP method: `Tab.call` sends `Page.createIsolatedWorld`, `DOM.resolveNode` and
+  `Runtime.callFunctionOn`, as `click` and `type` do. A frame ref attaches only to a frame the last snapshot listed,
+  as a click on it does (TELLS B13). No AX tree is read (TELLS B14).
+- **Undo.** Revert the fix commit; its tests commit then fails 8 cases in `abx/tests/test_stale_ref.py` and the two
+  "text <ref>: … (#116)" checks in `stealth-check/t_abx.py`.

@@ -1,0 +1,64 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "gh issue view 116",
+    "evidence/issues/107-snapshot-find/INTENT.md",
+    "abx/abx/cli.py",
+    "abx/abx/page.py",
+    "abx/tests/test_stale_ref.py",
+    "abx/tests/test_wait_text.py",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/test_it_coverage.py",
+    "stealth-check/t_abx.py",
+    "stealth-check/www/shadow.html",
+    "stealth-check/www/frames.html",
+    "stealth-check/www/frame.html",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    "TELLS.md",
+    "DECISIONS.md",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md"
+  ],
+  "checks": [
+    {
+      "name": "new unit tests red before the implementation, at the tests commit f2113117: 8 failed, each SystemExit 2 'unrecognized arguments' (text took no ref)",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "unit suite at 6e8517a2 (implementation and docs): cd abx && uv run pytest -q -n 12 (1402 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue's proof, unit: the 8 text_of cases in abx/tests/test_stale_ref.py pass (page and frame ref print their own node's text, --max cut, replaced document, load just before the read, removed node)",
+      "result": "pass",
+      "evidence": "proof-unit.txt"
+    },
+    {
+      "name": "integration: full stealth-check/t_abx.py at 6e8517a2, CDP 9335, web 8771 (312 PASS, 0 FAIL, 20 not exercised, exit 0), both 'text <ref>: ... (#116)' checks PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration: focus and frontmost checks in that run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows frontmost com.apple.loginwindow; integration.txt has 20 NOT-EXERCISED lines, each 'screen locked'"
+    },
+    {
+      "name": "the #116 checks fail when the node's own text is read as this.innerText (hidden region printed 'Sold-out tee time', StaticText ref printed nothing)",
+      "result": "pass",
+      "evidence": "mutant-innertext.txt"
+    },
+    {
+      "name": "tests diff after the tests commit f2113117: git diff f2113117 -- abx/tests stealth-check/t_abx.py is empty; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "abx text <ref> prints the visible text of one element (page or frame ref), open shadow roots included, capped by --max; a hidden element prints no text; the ref is checked after the read, so a load before or during it, or a removed node, gives 'stale ref, run snapshot' with no text. TEXT_JS becomes SUBTREE_TEXT_JS called on the document, so plain text and wait --text are unchanged (integration 312 PASS, 0 FAIL). No new CDP method. Decisions recorded in DECISIONS.md (#116 entry): hidden element prints nothing with exit 0, iframes inside the element are not read, one ref check after the read. Skipped in this session: the no-comments subagent (no agent-spawning tool here; comments reviewed inline) and /deslop (cursor-team-kit not installed)."
+}
