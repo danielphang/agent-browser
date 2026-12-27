@@ -13,6 +13,9 @@
     it is refused with nothing pressed. */
  /* .zero (#180 RV1): a height:0;overflow:hidden box clips away what it holds. A link with that box and a sr-only
     toggle whose label sits in one are refused as hidden, with no wheel and nothing pressed. */
+ /* .cut (#180 RV2-1, RVV1-1): a clip-path:inset(50%) or clip:rect(0,0,0,0) hides what it holds. Links whose only box
+    has one, or sits in a box with one, and sr-only toggles whose label has one, or sits in such a box, are refused as
+    hidden, with no wheel and nothing pressed. */
  body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
  #out{height:30px;margin:0;overflow:hidden;font-size:11px}
  section{margin:0 0 12px}
@@ -34,6 +37,7 @@
  .float{float:left;width:240px;padding:8px;border:1px solid #888}
  .hp{height:30px}
  .zero{display:block;height:0;overflow:hidden}
+ .cut{clip-path:inset(50%)}
 </style>
 <body>
 <pre id=out>running</pre>
@@ -85,6 +89,16 @@
  <div class=zero><label id=cliplbl><input type=checkbox id=clipbox class=sr-only><span class=track></span> Clipped
    alerts</label></div>
  <p>Shown where the clipped link and toggle would be</p>
+</section>
+<section style="position:relative">
+ <p><a id=lnkcutself href="#cutself" style="display:contents"><span class="pill cut">Free fitting</span></a></p>
+ <p><a id=lnkrect href="#rect" style="display:contents"><span class=pill
+   style="position:absolute;left:0;top:0;clip:rect(0,0,0,0)">Free range balls</span></a></p>
+ <div class=cut><a id=lnkcutbox href="#cutbox" style="display:contents"><span class=pill>Free club rental</span></a></div>
+ <input type=checkbox id=cutlblbox class=sr-only><label id=cutlbl for=cutlblbox class="pill cut">Text alerts</label>
+ <div class=cut><label id=cutboxlbl><input type=checkbox id=cutbox class=sr-only><span class=track></span> Push
+   alerts</label></div>
+ <p>Shown where the cut links and toggles would be</p>
 </section>
 <script>
  // probe fields() reports input values: expose each checkbox's and radio's checked state

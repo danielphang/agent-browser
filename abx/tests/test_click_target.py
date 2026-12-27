@@ -122,3 +122,17 @@ def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
     assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
     (x, y), = presses(cdp)
     assert 12 <= x <= 56 and 144 <= y <= 168
+
+
+def test_drag_presses_the_named_node_and_releases_at_the_drop():
+    """`drag` (#347) goes through click_node with `then`: the button goes down on the node the page names, as a click's
+    press would, and comes up at the drop point, not where it went down."""
+    cdp = FakeCDP(11)
+    tab = Tab(cdp, "T", "S")
+
+    async def drop(x, y):
+        return 700, 500
+    asyncio.run(tab.click_node(5, then=lambda x, y: tab.drag(x, y, drop)))
+    ups = [(p["x"], p["y"]) for m, p in cdp.sent if m == "Input.dispatchMouseEvent" and p["type"] == "mouseReleased"]
+    assert len(presses(cdp)) == 1 and inside(presses(cdp)[0], 11)
+    assert ups == [(700, 500)]
