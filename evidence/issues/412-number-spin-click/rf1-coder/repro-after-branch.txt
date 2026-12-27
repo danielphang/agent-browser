@@ -1,0 +1,42 @@
+# rf1 coder: V412-1 on the fixed branch, commit d1f142c4bf2a3b73ddff9388e31577aa5a6d15d0; same setup as repro-before.txt (server 8781, branch Chrome CDP 9341); drive.py and force.py in this folder, pages v412.html + v412log.js
+$ python3 drive.py branch 9341 tiny12
+branch v412.html [Tiny number] force=None load=0: type e1841 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: type e1967 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: type e2093 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=3: type e2219 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=4: type e2345 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=5: type e2471 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=6: type e2597 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=7: type e2723 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=8: type e2849 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=9: type e2974 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=10: type e3099 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=11: type e3225 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+[exit 0]
+$ python3 drive.py branch 9341 tiny
+branch v412.html [Tiny number] force=None load=0: type e3351 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: type e3477 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: type e3603 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny2 number] force=None load=0: type e3730 7 -> exit 0 line1='ok' 1.7s | after: value='7' | LOG down tiny2 fx=0.205 fy=0.506 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+branch v412.html [Tiny2 number] force=None load=1: type e3858 7 -> exit 0 line1='ok' 1.3s | after: value='7' | LOG down tiny2 fx=0.166 fy=0.320 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+branch v412.html [Tiny2 number] force=None load=2: type e3986 7 -> exit 0 line1='ok' 1.1s | after: value='7' | LOG down tiny2 fx=0.166 fy=0.692 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+[exit 0]
+$ python3 drive.py branch 9341 tinyacts
+branch v412.html [Tiny number] force=None load=0: click e4112 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: click e4238 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: click e4364 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=0: hover e4490 -> exit 0 line1='ok' 2.1s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: hover e4616 -> exit 0 line1='ok' 1.8s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: hover e4741 -> exit 0 line1='ok' 1.6s | after: value=None | LOG || LOG
+[exit 0]
+$ python3 drive.py branch 9341 shop
+branch shop/index.html [Maximum price] force=0.9,0.3 load=0: type e4886 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=1: type e5082 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=2: type e5279 150 -> exit 0 line1='ok' 2.2s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=0: type e5476 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=1: type e5673 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=2: type e5870 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=3: type e6067 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=4: type e6264 150 -> exit 0 line1='ok' 2.8s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=5: type e6461 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+[exit 0]

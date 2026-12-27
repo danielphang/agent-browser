@@ -80,22 +80,53 @@ are in `r1-verifier/` (`drive.py`, `force.py`, `v412*.html`).
 - **Nit V412-N1.** When a container clips away a number field's text area and shows only its arrows, the branch
   exits 1 with `covered by label`. The error is right; the reason names the label instead of the clipping.
 
+## Coder fix wave rf1
+
+The fix wave answers the r1 verifier's should-fix (V412-1). Evidence is in `rf1-coder/`.
+
+- **The defect.** A number field 10 px wide on `v412.html` keeps a text area 0 px wide, and its arrows start at the
+  same x (`rf1-coder/describe-tiny.txt`): `DIV 1748 ['id', 'editing-view-port']  [116.8, 320.6, 0.0, 15.5]` and
+  `DIV 1749 ['pseudo', '-webkit-inner-spin-button', 'id', 'spin']  [116.8, 320.6, 15.0, 15.5]`. At the r1 head every
+  press stepped the field before any key, and `type 7` printed `ok` over 17 in 6 of 12 loads and 07 in 6
+  (`rf1-coder/repro-before.txt`).
+- **The fix.** `Tab.aim` takes `press` from `click_node`. For a press on an `<input>` whose text area has no width it
+  raises `NotClickable("no room for text beside its buttons")` before any input. A hover still moves over the field,
+  and a range's thumb is aimed at as before. The tests commit `974c95a2` adds four tests, with added lines only; the
+  two refusal tests fail on the r1 code (`rf1-coder/red.txt`: `6 failed, 6 passed`). The unit suite passes, 1394
+  tests (`rf1-coder/unit.txt`).
+- **Real Chrome, branch.** `branch v412.html [Tiny number] force=None load=0: type e1841 7 -> exit 1 line1='error:
+  not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG`: 15 of 15 for `type`
+  and 3 of 3 for `click`, with no event in the page's log. `hover` prints `ok` in 3 of 3. The 18 px field, whose
+  text area is 3 px wide, takes `type 7` in 3 of 3, and the shop's Maximum price leaves 150 in 9 of 9
+  (`rf1-coder/repro-after-branch.txt`).
+- **Real Chrome, main.** `type 7` on the same field printed `ok` in 12 of 12, each after `input tiny type=none`
+  before any key, and left 17 in 7 loads and 07 in 5. `click` stepped it to 1 or 0 in 3 of 3
+  (`rf1-coder/repro-after-main.txt`).
+- **Ranges.** A range whose thumb is 0 by 0 px keeps 30 after `click` on main and on the branch, 3 of 3 each
+  (`rf1-coder/range-zero-thumb.txt`). A refusal for every aimed part with no size would have refused that click.
+- **Not run.** The full `t_abx.py` run is the next verifier's.
+
 ## Decisions made without you
 
 - The integration check reaches the arrows through abx's own random point on 2em fields, and checks that each press
   lies inside the text area. The issue asked for a check with a forced click point; forcing it replaces
   `human.click_point` inside abx, which a refactor could turn into a no-op. The forced run is kept as evidence.
 - The fix aims at the text area of every `<input>` that has one, so a search field's clear button is covered too.
+- A press on a field whose text area has no width is refused. Pressing the field's border and padding beside the
+  arrows was considered and not built (`DECISIONS.md`, "A press on a field whose text area has no width is refused").
 
 ## Not exercised
 
 - Focus and frontmost checks: the screen was locked during every run (`r1-coder/screen-state.txt`,
   `com.apple.loginwindow`); `t_abx.py` reports 20 NOT-EXERCISED lines, each `screen locked`.
+- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.
 
 ## Nits
 
 - The unit test's search layout is the 4em Find field of the tests commit; the page's field is 7em since `d0dea68e`.
 - Two lines of `test_number_click.py` run to 123 characters.
+- abx refuses to click or type into a field whose text area has no width (RF412-N1). Main typed into it after
+  stepping it with an arrow, leaving 17 or 07 (`rf1-coder/repro-after-main.txt`).
 
 ## Checks
 
@@ -138,3 +169,20 @@ Findings:
 
 Nits:
 - **V412-N1** On a number field whose container clips away its text area and shows only the arrows, the branch exits 1 with `error: not clickable (covered by label)` (main printed ok and left 17 or 07). The error is right, but its reason names the label when the text area is clipped by its container. — extra-paths.txt (spinonly block)
+
+### rf1-coder — coder round 2
+
+gate: `{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder", "failed_checks": [], "not_exercised": ["integration: full stealth-check/t_abx.py at the fix"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at the fix commit d1f142c4 with this round's doc edits: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `rf1-coder/unit.txt` |
+| this round's added tests fail on the r1 code and pass on the fix: the click and type refusal tests fail (6 of 12, 'DID NOT RAISE'), the hover and 3 px text area tests pass on both; test_number_click.py 137 passed after the fix (unit.txt) | pass | `rf1-coder/red.txt` |
+| tests-untouched diff for this round, 6469c55e..HEAD: abx/tests/test_number_click.py 55 lines added, 0 removed or changed, stealth-check/t_abx.py untouched, no merge commits | pass | `rf1-coder/tests-untouched.txt` |
+| issue's proof, branch side, at d1f142c4: type <Maximum price> 150 on shop/index.html leaves 150 with ok, 3 of 3 with the point forced to (0.9, 0.3) and 6 of 6 with abx's own point | pass | `rf1-coder/repro-after-branch.txt` |
+| main-vs-branch regression run on the 10 px field (V412-1), branch file repro-after-branch.txt: main's type 7 pressed an arrow before any key in 12 of 12 and printed ok over 17 (7) or 07 (5), main's click stepped it to 1 or 0 in 3 of 3; the branch's type exits 1 in 15 of 15 and its click in 3 of 3 with 'error: not clickable (no room for text beside its buttons)' and no event on the page; hover prints ok in 3 of 3 on both; the 18 px field (3 px text area) takes type 7 in 3 of 3 | pass | `rf1-coder/repro-after-main.txt` |
+| main-vs-branch regression run on ranges whose thumb has no size: the same results on both, a 0x0 thumb keeps 30 in 3 of 3 and an unsized appearance:none thumb goes to 0 in 3 of 3 (a defect main already has) | pass | `rf1-coder/range-zero-thumb.txt` |
+| integration: full stealth-check/t_abx.py at the fix | not-exercised | the kickoff leaves the full t_abx.py run to the verifier after this round; screen locked at this round's start (screen-state.txt, com.apple.loginwindow) |
+
+Nits:
+- **RF412-N1** The fix refuses the press: abx can no longer click or type into a field whose text area has no width. On main the same type printed ok over 17 or 07 in every load (repro-after-main.txt). The field's border and padding (4 px on the left, 3 px above and below) would take a press that steps nothing; DECISIONS.md records why that path was not built and how to undo. — describe-tiny.txt

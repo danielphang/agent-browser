@@ -1,0 +1,48 @@
+# rf1 coder: ranges whose thumb has no size, main's abx (origin/main 1c372381, CDP 9340) and the fixed branch (d1f142c4, CDP 9341); server 8781; pages r1.html (thumb width:0;height:0) and r0.html (thumb -webkit-appearance:none, no size) in this folder; ranges.sh in this folder
+$ ./ranges.sh main 9340 r1.html
+ok
+- slider "Zero sized thumb" = "30" [e2269]
+- slider "Native zero thumb" = "30" [e2272]
+main $ abx click e2269 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e2269]
+main $ abx click e2269 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e2269]
+main $ abx click e2269 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e2269]
+main $ abx click e2272 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e2272]
+main $ abx click e2272 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e2272]
+main $ abx click e2272 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e2272]
+LOG down r1 fx=0.295 fy=0.500 val="30" trusted=true | focus r1 | down r1 fx=0.295 fy=0.500 val="30" trusted=true | down r1 fx=0.295 fy=0.500 val="30" trusted=true | down r2 fx=0.320 fy=0.625 val="30" trusted=true | focus r2 | down r2 fx=0.325 fy=0.563 val="30" trusted=true | down r2 fx=0.320 fy=0.375 val="30" trusted=true
+[exit 0]
+$ ./ranges.sh branch 9341 r1.html
+ok
+- slider "Zero sized thumb" = "30" [e6634]
+- slider "Native zero thumb" = "30" [e6637]
+branch $ abx click e6634 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e6634]
+branch $ abx click e6634 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e6634]
+branch $ abx click e6634 -> ok [exit 0] | after: - slider "Zero sized thumb" = "30" (focused) [e6634]
+branch $ abx click e6637 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e6637]
+branch $ abx click e6637 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e6637]
+branch $ abx click e6637 -> ok [exit 0] | after: - slider "Native zero thumb" = "30" (focused) [e6637]
+LOG down r1 fx=0.295 fy=0.500 val="30" trusted=true | focus r1 | down r1 fx=0.295 fy=0.500 val="30" trusted=true | down r1 fx=0.295 fy=0.500 val="30" trusted=true | down r2 fx=0.320 fy=0.750 val="30" trusted=true | focus r2 | down r2 fx=0.325 fy=0.625 val="30" trusted=true | down r2 fx=0.335 fy=0.625 val="30" trusted=true
+[exit 0]
+$ ./ranges.sh main 9340 r0.html
+ok
+- slider "Zero thumb" = "30" [e2296]
+main $ abx click e2296 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e2296]
+main $ abx click e2296 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e2296]
+main $ abx click e2296 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e2296]
+LOG down r0 fx=0.595 fy=0.500 val="30" trusted=true | input r0 type=none val="0" | focus r0 | down r0 fx=0.570 fy=0.500 val="0" trusted=true | down r0 fx=0.625 fy=0.500 val="0" trusted=true
+[exit 0]
+$ ./ranges.sh branch 9341 r0.html
+ok
+- slider "Zero thumb" = "30" [e6661]
+branch $ abx click e6661 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e6661]
+branch $ abx click e6661 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e6661]
+branch $ abx click e6661 -> ok [exit 0] | after: - slider "Zero thumb" = "0" (focused) [e6661]
+LOG down r0 fx=0.690 fy=0.500 val="30" trusted=true | input r0 type=none val="0" | focus r0 | down r0 fx=0.425 fy=0.500 val="0" trusted=true | down r0 fx=0.305 fy=0.500 val="0" trusted=true
+[exit 0]
+$ uv run --project abx python describe.py 9341 r0.html <Zero thumb>
+chrome Chrome/159.0.8154.113
+ INPUT 6661 ['type', 'range', 'id', 'r0', 'min', '0', 'max', '100', 'value', '30']  [97.1, 18, 200.0, 20]
+   #document-fragment 6669 None user-agent no box
+     DIV 6670 []  [97.1, 18, 200.0, 20]
+       DIV 6663 ['pseudo', '-webkit-slider-runnable-track', 'id', 'track']  [97.1, 28, 200.0, 0]
+         DIV 6664 ['id', 'thumb']  [97.1, 28, 200.0, 0]

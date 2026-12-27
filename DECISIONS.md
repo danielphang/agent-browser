@@ -6203,3 +6203,32 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   failure came from the page, not from abx.
 - **Undo.** Restore `150` in the two 2em fields and 4em on `#find` (the C7/C11 check then fails on numberfield.html),
   or put `--clear` back in `check_shop`.
+
+## A press on a field whose text area has no width is refused (2026-12-27, #412, burn-down loop 6, rf1 coder)
+- **What.** `Tab.aim` takes `press` from `click_node`. For a press on an `<input>` other than a range, when the text
+  area it found (`editing-view-port`) has no width, it raises `NotClickable("no room for text beside its buttons")`
+  before any input. `click` and `type` then exit 1 with `error: not clickable (no room for text beside its
+  buttons)`. A `hover` still moves over the field, and a range's thumb is aimed at as before.
+- **Why.** The r1 verifier found that a number field 10 px wide still had its press land on an arrow (V412-1). Its
+  text area is 0 px wide at the left edge of the content box, and its arrows start at the same x, 15 px wide
+  (`evidence/issues/412-number-spin-click/rf1-coder/describe-tiny.txt`: `DIV 1748 ['id', 'editing-view-port']
+  [116.8, 320.6, 0.0, 15.5]`, `DIV 1749 [... 'id', 'spin']  [116.8, 320.6, 15.0, 15.5]`). The r1 code pressed that
+  x in every load. Each press stepped the value before any key, and `type 7` left 17 with `ok` in 6 of 12 loads and
+  07 in the other 6 (`rf1-coder/repro-before.txt`).
+- **Why refuse.** Outside the arrows, the field's box holds only its border and padding: 4 px on the left, 3 px above
+  and below. A press there needs the arrows' box as a cut, a second path through `click_node` for a layout the
+  verifier judged no real page likely has. The refusal is one condition and sends no input. Two other fixes were
+  considered and not built: pressing the padding beside the arrows, and reading the value after the press (the field
+  would already hold the stepped value).
+- **Why text areas only.** A range's thumb can have no size too. With `width:0;height:0` on the thumb, `click` presses
+  the thumb's point and the value stays 30, on main and on the branch, 3 of 3 each (`rf1-coder/range-zero-thumb.txt`).
+  A rule for every aimed part with no width or height would refuse that click.
+- **Main against the branch.** Main presses an arrow in every load as well. On 12 fresh loads, `type <Tiny number> 7`
+  printed `ok` each time after an `input` event with no `inputType` and before any key, and the field read `17` in 7
+  loads and `07` in 5 (the snapshot shows `7` for `07`). `click` printed `ok` and stepped the field to 1 or 0 in 3 of
+  3 (`rf1-coder/repro-after-main.txt`). On the branch, `type` and `click` exit 1 in 15 of 15 and 3 of 3, with no event
+  on the page; `hover` prints `ok` in 3 of 3 as on main; a text area 3 px wide still takes `type 7`, 3 of 3; and the
+  issue's shop case leaves 150 in 9 of 9 (`rf1-coder/repro-after-branch.txt`).
+- **Cost.** One more `DOM.getContentQuads` per press on an `<input>` with a text area.
+- **Undo.** Revert the fix commit `d1f142c4`; the tests commit before it, `974c95a2`, then fails the two refusal
+  tests in `test_number_click.py`.
