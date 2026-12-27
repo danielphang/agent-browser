@@ -1,0 +1,70 @@
+{
+  "stage": "06-code (fix wave, burn-down loop 6 carry-over)",
+  "round": 1,
+  "role": "coder (burn-down loop 6, fresh coder on the carried blocking clip defect G5-1: r2-review2 RV2-1, RV2-2; rvf1-verifier2 RVV1-1; plus the merge of origin/main)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue 180 (comments); gh pr 255 (title, body, draft state)",
+    "../REPORT.md; ../r2-review2/verdict.json, own-clip.html, repro.py; ../rvf1-verifier2/verdict.json, variants/variants2.html, variants/variants3.html; ../r3-gatekeeper2/verdict.json; ../rvf1-coder2/verdict.json, red-checks-before.txt",
+    "abx/abx/page.py: STYLE_JS, TARGET_JS, CLIPS_JS, _shown, Tab.node, call, _object, cuts, drag, mouse_event, move_to, click_node (branch, merge base ee5afb3d and origin/main aa8e74bc); abx/abx/cli.py click_ref, cmd_click, cmd_drag",
+    "abx/tests/test_click_target.py; stealth-check/t_abx.py ALL_CHECKS, ref, check_hidden_guard, run order; stealth-check/www/checks.html",
+    "DECISIONS.md #180 entries; DESIGN-abx.md click guard paragraph; TELLS.md D9 row; skills/browser/SKILL.md click section"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at d378da64 (merge with origin/main aa8e74bc, the tests commit 6ec90af9 and the clip fix): 1228 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at d378da64 on 9335/8771 (ABX_IT_BASE abx-it-180), clean abx/ and stealth-check/: 315 PASS, 0 FAIL, 20 not exercised (all lock-forced), exit 0. New check 317 PASS (integration.txt:152): the three links whose only box has clip-path:inset(50%) or clip:rect(0,0,0,0) or sits in a clip-path box, and the two sr-only toggles whose label has clip-path or sits in a clip-path box, each exit 1 `not clickable (hidden)`, no mousedown, no change, page wheels 3 -> 3",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue Done-when at d378da64: the #180 checks, renumbered 309-316 by the merge, PASS (integration.txt:144-151); `honeypot: opacity-0 link refused` and `off-screen input refused` PASS (integration.txt:22-23); main's #181 check `clipped: a button wholly past the end of a strip ...` PASS (integration.txt:136)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same repro.py, clip.html and ports (9342/8792) for main aa8e74bc, the branch before the fix (f7bbc75a, abx/ as in the merge 55aec6a6) and after it (committed as d378da64): O1, O2, O3, V2, V3, V8 and W1 went from 4-7 wheels then `covered by section` or `covered by p` to `hidden` with no page event, as on main; V9 (decorative clip-path card) is refused `hidden` on main and after the fix; T is clicked through its label on the branch only; K is followed on both. Main does better on none of the ten. The five new checks.html fixtures go from `covered by` before the fix to `hidden` after it",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py adds 68 lines and removes or changes none (this wave: 6ec90af9 adds the drag unit test and check 317 only). The merge 55aec6a6 changes test lines in its conflict resolution (the #180 checks renumbered 233-240 -> 309-316, their ALL_CHECKS entries moved after main's, the run step comment 10s -> 10t); those lines are listed in the --remerge-diff section for the verifier to rule, and the coder does not rule them",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (20 lock-forced NOT-EXERCISED lines)",
+      "result": "not-exercised",
+      "evidence": "Screen locked: screen-state.txt and screen-state-repro.txt show com.apple.loginwindow frontmost before the integration run and the repros; integration.txt prints NOT-EXERCISED ... screen locked (lines 4, 270, 273, 329, 347-362)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C3-1",
+      "severity": "nit",
+      "lens": "correctness (known cost of the clip fix, recorded in DECISIONS.md)",
+      "location": "abx/abx/page.py TARGET_JS `shown` (any clip or clip-path on the node or an ancestor gives false)",
+      "claim": "A clip-path that hides nothing (rounded corners: inset(0 round 8px)) also counts as hiding. A zero-area link in such a card was clicked on its text before the fix and is now refused as `hidden`, as on main. A static element's `clip` (which applies only to absolute boxes) counts too (read from the code, not run). Both errors refuse, so main does no better.",
+      "evidence": "main-vs-branch.txt 'Card link V9' (repro-main.txt and repro-branch-after.txt: exit=1 `not clickable (hidden)`; repro-branch-before.txt: exit=0 ok)",
+      "reproduced": true,
+      "fix": "None needed; recorded in DECISIONS.md 'The hidden guard skips what a clip or clip-path hides'."
+    },
+    {
+      "id": "C3-2",
+      "severity": "nit",
+      "lens": "test coverage (merge with main)",
+      "location": "abx/abx/page.py click_node (the redirect passes `then` and `room`); abx/abx/cli.py cmd_drag",
+      "claim": "The drag path through a redirected ref is proven by the unit test only: no t_abx.py check drags a ref TARGET_JS redirects. The unit test fails on a mutant that drops `then` and `room` (the press and release land at one point, as a click).",
+      "evidence": "mutant-drag.txt ('assert ups == [(700, 500)]', '1 failed, 8 passed')",
+      "reproduced": true,
+      "fix": "None in this wave; an integration fixture would be a drag of a sr-only toggle or an empty-box link."
+    }
+  ],
+  "summary": "Done. Merged origin/main aa8e74bc (merge 55aec6a6): five conflicts resolved keeping both sides. page.py keeps Tab.node beside main's frame_owners/_holder/rows and keeps main's #181 clip cut and #347 drag params in click_node; the #180 redirect now passes `then` and `room` on, so a drag on a redirected ref presses the named node (unit test test_drag_presses_the_named_node_and_releases_at_the_drop, red on a mutant: mutant-drag.txt). t_abx.py keeps main's checks 233-308 and moves the #180 checks to 309-316 (changed test lines for the verifier to rule). Fixed the blocking clip defect (G5-1: RV2-1, RV2-2, RVV1-1) with r2-review2's proposal: TARGET_JS's `shown` starts at the node and gives false for any clip or clip-path on it or an ancestor; `through` loses its clip argument (d378da64, 13 lines added, 10 removed). Tests first (6ec90af9): five checks.html fixtures and t_abx.py check 317, red before the fix (red-checks-before.txt: all five `covered by p` or `covered by section`). After the fix: unit 1228 passed; integration 315 PASS, 0 FAIL, exit 0, check 317 PASS with wheels 3 -> 3; main vs branch on ten shapes: main does better on none. DECISIONS.md gains 'The hidden guard skips what a clip or clip-path hides' (with the merge decisions), and RV2-5's 'sibling box' wording is corrected; DESIGN-abx.md and TELLS D9 describe the clip rule. Not done: nits RV2-3 and RV2-4 (left for the reviewer; RV2-4's fix would change a test line). Comment Sicko (no-comments) was not spawned: this session has no Agent tool. Evidence folder is c3-coder/ because c2-coder/ holds loop 5's coder evidence. Focus checks not-exercised: screen locked."
+}

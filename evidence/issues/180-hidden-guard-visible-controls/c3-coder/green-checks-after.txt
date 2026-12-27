@@ -1,0 +1,22 @@
+[excerpt: 20 of 503 lines; full file: issues/180-hidden-guard-visible-controls/c3-coder/green-checks-after.txt in the raw evidence folder, or that name plus .b879070b9e50 (see slim.py); sha256 b879070b9e5010b9b1ebea770fd6a5e1d985dab9980b50a1935bd577682f0125]
+$ python3 repro.py <branch abx after the fix> checks <worktree stealth-check/www>  (2026-12-26 19:02:53)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c3coder180-rnx7ovy0
+$ abx open http://127.0.0.1:8792/checks.html
+[exit 0]
+ok
+[… 483 lines cut …]
+- link "Free fitting" [e574] -> http://127.0.0.1:8792/checks.html#cutself
+- link "Free range balls" [e575] -> http://127.0.0.1:8792/checks.html#rect
+- link "Free club rental" [e576] -> http://127.0.0.1:8792/checks.html#cutbox
+- checkbox "Text alerts" [e555]
+- StaticText "Text alerts" [e556]
+- checkbox "Push alerts" [e557]
+- StaticText "Push alerts" [e558]
+- StaticText "Shown where the cut links and toggles would be" [e560]
+
+RESULT 'Free fitting': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free range balls': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free club rental': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Text alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Push alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+[repro exit 0]
