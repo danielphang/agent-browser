@@ -51,12 +51,13 @@ const A = (prompt, opts = {}) => {
 // Lanes A and A2 both run the integration test, each on its own ports and scratch folder (trial, INDEX.md L6-P1).
 const BROWSER = lane => lane === 'A' || lane === 'A2'
 const INTEGRATION = {
-  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799 (t_abx.py uses its web port and the nine above it); never 9350-9359, 8871-8899. Only lane A runs stealth-check/t_profiles.py (it starts Chromes on 9336 and 9337).',
-  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899 (t_abx.py uses its web port and the nine above it); never 9335-9349, 8771-8799. Never run stealth-check/t_profiles.py (it uses 9336 and 9337).',
+  A: ' Integration: `uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9335, 9340-9349; web ports 8771-8799 (t_abx.py uses its web port and the nine above it); never 9350-9359, 8871-8899.',
+  A2: ' Integration: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871 ABX_IT_BASE=$TMPDIR/abx-it-a2 uv run --project abx python stealth-check/t_abx.py` from the worktree root. One integration run at a time within your lane. Integration and every ad hoc abx/Chrome you start: CDP ports 9350-9359; web ports 8871-8899 (t_abx.py uses its web port and the nine above it); never 9335-9349, 8771-8799.',
   B: ' Do NOT run stealth-check/t_abx.py (lane A owns its ports); unit tests only.',
 }
+let PREP_NOTE = ''
 const CTX = (n, lane) => `You are one agent in /devel-workflow burn-down loop ${LOOP} for ${REPO} (GitHub danielphang/agent-browser, private).
-${AUTH}
+${AUTH}${PREP_NOTE}
 FIRST read ${SKILL}/SKILL.md fully (Proceed-by-default, Project rules, Gates: Severity, test-change rule, Merge rule; Issue mode; Burn-down) and ${SKILL}/references/roles.md for your role. Read the issue: \`gh issue view ${n} --comments\`.
 Project: abx = Python CLI (abx/abx/*.py) driving a real Chrome via raw CDP without automation tells; skills/browser/SKILL.md = shipped skill; stealth-check/ = integration test (t_abx.py, throwaway Chrome + probe server on your lane's ports); DESIGN-abx.md, TELLS.md, DECISIONS.md.
 Hard rules:
@@ -101,7 +102,7 @@ Last verifier gate: ${v ? v.gate : 'none'}; last reviewer gate: ${rv ? rv.gate :
 1. Run ${GATE} on every verdict.json under the issue's evidence folder → gates.txt. Open at least one raw file each of the last verifier and reviewer verdicts cite and confirm it says what the verdict claims (spot_check).
 2. Rule any unruled test change per the test-change rule (unruled at this point = blocking).
 3. Write REPORT.md in the evidence folder: prose (what changed, proof, unproven/not-exercised, deferred items with the follow-up issue number, decisions made without the user) above the tables from \`${REPORT} <evidence folder>\`. Nits go under "Nits" in REPORT.md and into no issue. Use a shell redirect if the file tool refuses. Commit, push, and set the PR body to a summary of at most 40 lines (Why / What changed / Scope / Tradeoffs / Blast Radius / Verification) that links REPORT.md (\`gh pr edit <n> --body-file …\`, keep "Closes #${n}").
-4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin\` then \`git merge origin/main\` in the worktree, each a standalone command (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, \`${SLIM} <evidence folder>\`, commit, plain \`git push\` (never force); \`${SLIM} --check\` on every evidence/issues folder the PR changes must then exit 0 (it also fails on anything not committed), then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. If at the cap with a should-fix open, or a not-exercised item other than the focus checks a locked screen forces: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each such finding's id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
+4. Apply the SKILL.md merge rule exactly. If it holds: \`git fetch origin\` then \`git merge origin/main\` in the worktree, each a standalone command (resolve conflicts keeping both intents; if non-trivial → left-open), full unit suite → rebased-tests.txt, \`${SLIM} <evidence folder>\`, commit, plain \`git push\` (never force); \`${SLIM} --check\` on every evidence/issues folder the PR changes must then exit 0 (it also fails on anything not committed), then (standalone) \`gh pr ready <n>\` if draft and \`gh pr merge <n> --squash --delete-branch\`. A should-fix that only REPORT.md or the PR body needs: fix it in step 3; it is then not open. If at the cap with a should-fix open, or a not-exercised item other than the focus checks a locked screen forces: FIRST file ONE follow-up issue ("Follow-up to #${n}: …", each such finding's id, claim, evidence path, suggested fix), cite it in REPORT.md under Deferred and in DECISIONS.md, then merge → outcome merged-with-followup. If gh pr merge is refused → outcome merge-refused, leave PR ready, comment on the issue. If a blocking finding or failed check remains → draft PR (\`gh pr ready <n> --undo\`), POSTMORTEM.md if at the cap, comment on the issue → left-open/abandoned.
    After a merge: \`git -C ${REPO} worktree remove ${WT}/issue-${n}\`, delete the local branch, and \`git -C ${REPO} pull --ff-only\` only if ${REPO} is on main with a clean tree.
 5. File the proposed issues below after dedup (\`gh issue list --state all --limit 200\`), dropping any made stale by later rounds; return URLs in filed_issues and the full text of any you could not file in unfiled_issues.
 6. Report focus_exercised (were the 3 focus integration checks actually exercised on the final code?) and touches_focus_or_launch (does the diff touch chrome.py launch/focus code or cli.py command flow around restore_front?).
@@ -120,7 +121,7 @@ async function verifyReview(ctx, n, lane, phaseName, where, startRound, maxRound
 ROLE: verifier, round ${r}, issue #${n}. ${where}
 Do not trust the coder's report. Re-run the unit tests${BROWSER(lane) ? ' and the integration test if browser behaviour changed' : ''} yourself and save them. Produce the PROOF the issue's Done-when holds, end to end on local pages, raw output saved, and a main-vs-branch run of the same reproduction for regressions.
 ${narrow ? 'NARROWED ROUND: check only (a) the findings the last fix wave addressed (read the previous verifier/review verdicts in the evidence folder), (b) the regression run, (c) the fix wave\'s own diff. New should-fix discoveries go in new_issues; nits stay in verdict.json. Neither fails this round.' : 'Round 1: also hunt for paths the tests miss, new automation tells, and claims the raw files do not support.'}
-Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too. 0 of 3 failing is a flake, not a finding: comment on the check\'s open flake issue with the lane and load average, or return a proposed issue `t_abx.py flake: <check>` in new_issues when it has none. Otherwise it is a finding.' : ''}
+Rule any removed/changed test line in DECISIONS.md (you, not the coder). Classify findings with the SKILL.md Severity definition.${BROWSER(lane) ? ' Save `sysctl -n vm.loadavg` beside screen-state.txt for each integration run. Repeat a FAIL that the diff does not explain 3 times, each with your lane integration command plus `--only check_<name>` for the check that failed; a check with an open flake issue gets the repeats too. 0 of 3 failing is a flake, not a finding: comment on the check\'s open flake issue with the lane and load average, or return a proposed issue `t_abx.py flake: <check>` in new_issues when it has none. Otherwise it is a finding.' : ''}
 Write evidence/issues/${n}-*/r${r}-verifier/verdict.json, run ${GATE}, return its gate. Commit + push evidence only.`,
       { label: `#${n} verify r${r}`, phase: phaseName, schema: VERDICT_SCHEMA })
     if (!v) break
@@ -165,7 +166,7 @@ ${JSON.stringify(todo, null, 1)}`,
       if (re) { v = re; newIssues.push(...(re.new_issues || [])) }
     }
   }
-  return { v, rv, capped: Boolean(capped) }
+  return { v, rv, capped: Boolean(capped || (rv && !hasBlocking(rv) && actionable(rv).length)) }
 }
 
 async function runIssue(item, lane, phaseName) {
@@ -188,7 +189,7 @@ ROLE: design reviewer (fresh), issue #${n}. Read ${d?.note_path || `evidence/iss
     if (!dr || !dr.accepted) {
       await A(`${ctx}
 
-ROLE: gatekeeper, issue #${n}. The tier-high design was rejected: ${dr ? dr.reason : 'no review'}. Comment on issue #${n} with the reason and the design/design-review paths (standalone gh), add the label \`blocked\` via \`gh issue edit ${n} --add-label blocked\` (if refused, record it), leave PR ${item.pr} as draft. Return outcome=blocked.`,
+ROLE: gatekeeper, issue #${n}. The tier-high design was rejected: ${dr ? dr.reason : 'no review'}. Comment on issue #${n} with the reason and the design/design-review paths (standalone gh), add the label \`blocked\` via \`gh issue edit ${n} --add-label blocked\` (if refused, record it), leave PR ${item.pr} as draft. If an earlier gatekeeper comment on the issue says a design note was rejected before, also add the label \`needs-user\` and quote in your comment the question the reviewer wants the user to rule on. Return outcome=blocked.`,
         { label: `#${n} gatekeeper`, phase: phaseName, schema: GK_SCHEMA })
       log(`#${n}: design rejected → blocked`)
       return { n, outcome: 'blocked', reason: dr?.reason }
@@ -238,7 +239,7 @@ ROLE: coder, round 1, issue #${n}.
 2. Tests first: failing tests committed alone ("tests for #${n}"), red run saved to r1-coder/red.txt. Docs-only: skip tests; proof = the diff plus the check the issue names.
 3. Implement. Save the unit run (and integration if browser behaviour changed, lanes A and A2 only) and \`git diff <tests-commit> -- abx/tests stealth-check/t_abx.py\` to r1-coder/. Update SKILL.md/README.md/TELLS.md/DECISIONS.md where behaviour or a decision changed.
 4. r1-coder/verdict.json, commit, push, open the PR (standalone): \`gh pr create --title "<title> (#${n})" --body "Closes #${n} …"\`.
-If it cannot be done here (needs the user, an external site, or a different design) → status=blocked with the reason, no PR.`,
+If it cannot be done here (needs the user, an external site, or a different design) → status=blocked with the reason, no PR, and (standalone gh) a comment on issue #${n} with the reason and the label \`needs-user\` (\`blocked\` when it needs a different design).`,
     { label: `#${n} coder r1`, phase: phaseName, schema: CODER_SCHEMA })
   if (!coder || coder.status !== 'done') {
     log(`#${n}: coder ${coder ? coder.status : 'died'}`)
@@ -290,6 +291,8 @@ const runLanes = (la, la2, lb) => parallel([
 ])
 // Prep: one at a time, merged before any lane starts (they count against the cap)
 const prep = await lane(args.prep || [], 'A', 'Prep')
+const prepOpen = prep.filter(p => !(p.outcome || '').startsWith('merged')).map(p => `#${p.n} (${p.outcome})`)
+if (prepOpen.length) PREP_NOTE = `\nPrep items NOT merged this loop: ${prepOpen.join(', ')}. A hint that says one of them merged is wrong; check \`gh pr view\` and work from main as it is.`
 let a = [], a2 = [], b = []
 if (args.laneA || args.laneA2 || args.laneB) {
   const [ra, ra2, rb] = await runLanes(args.laneA || [], args.laneA2 || [], args.laneB || [])
