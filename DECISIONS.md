@@ -5980,3 +5980,22 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   the line in 10.25 s, and in its transcript `abx wait --text "Same-page link"` then prints the `url=` of the page gone
   back to. Red run `rf4-coder/red.txt`; unit suite `rf4-coder/pytest.txt`.
 - **Undo.** Revert `21ecdf14` and `9ee6c57c`; the follow-up issue (#236) then stays open as filed.
+
+## #171 row M at 3c30275e, after the fix wave: compared lines quoted for the gatekeeper (2026-12-26, burn-down loop 6, r5 verifier)
+- **What.** Row M of the main-vs-branch run (a back held 12 s by a cross-site iframe's `beforeunload`, past `back`'s
+  10 s wait), main `6d416c4f` against the branch at `3c30275e`.
+  `evidence/issues/171-back-slow-url/r5-verifier/regress/main.jsonl` and `.../regress/branch.jsonl`, last line of each:
+  - main: `"exits": [0, 0, 0]`, `"back_url_line": "url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next"`,
+    `"tab_after_back": "http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 · BU frame next"`, `"back_secs": 1.11`, `"back_stderr": ""`.
+  - branch: the same `exits`, `back_url_line`, `tab_after_back` and `back_stderr`, `"back_secs": 10.26`, and one more
+    stdout line: `back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; run abx snapshot in a moment before you act (another back now goes one page further back)`.
+- **The added line is true.** The back lands on the page it names: `r5-verifier/lands/branch.transcript.txt`, after
+  `abx back`, `abx wait --text Same-page link` prints `url=http://127.0.0.1:8786/back.html?nostore&r3=M1 title=Back test`.
+  A second `abx back` at once goes one page further back, to P: `r5-verifier/twice/branch.jsonl`
+  `"tab_15s_later": "http://127.0.0.1:8786/back.html?r3=P1 · Back test"`; main ends on P too (`twice/main.jsonl`), but its
+  second back prints the page it left again (`"back2_stdout": "ok\nurl=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next\n"`).
+- **Side-case conditions.** Same exit codes and `url=`; the page has no fields and `back` presses nothing; no false
+  line in the branch's stdout or stderr; the fix wave adds no CDP call (`git show 21ecdf14 -- abx/abx/cli.py` adds one
+  `self.lines.append`); the branch is 9.15 s slower, under 10 s. Only speed favours main here. If the gatekeeper reads
+  that as main doing better, the side case holds as quoted.
+- **Undo.** Delete this entry; the classification then falls to the gatekeeper.
