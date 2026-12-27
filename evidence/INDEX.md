@@ -181,7 +181,7 @@ pstack folder: `/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.5
 | #149 | #479 | merged (5aee27ca) | rvf1-verifier integration.txt sha256 matches MANIFEST.tsv; 308 PASS, 0 FAIL | #496 |
 | #374 | #480 | left open, ready (should-fix R2-1) | r2-review unlisted-call.txt: an unlisted check() call passes; main raises IndexError | fix R2-1 (a check() name missing from ALL_CHECKS passes both name tests) |
 | #456 | #482 | merged (8cd9cdc3) | rvf1-verifier integration.txt: 308 PASS, 0 FAIL; all 23 not exercised are screen locked | #496 |
-| #461 | #486 | merged (6ce90c93) | r1-verifier integration.txt line 39: the strip FAIL; strip-repeat-1/2/3.txt pass 0 FAIL (flake) | #487; #496 |
+| #461 | #486 | merged (6ce90c93) | r1-verifier integration.txt line 39: the strip FAIL; 0 FAIL in each of strip-repeat-1/2/3.txt (flake) | #487; #496 |
 | #460 | #488 | merged (c47404ed) | r2-verifier compare.txt: case 10 same on both; case 10b's false warning only on main | #489; #496 (touches focus) |
 | #279 | #302 | merged (0594742b) | rvf1-verifier2 and r2-review2 unit.txt: 1200 passed, exit 0 | #496 |
 | #72 | #91 | merged (6d416c4f) | r4-verifier name-counts.txt: C13 at [306] PASS, all four modifiers at location 1 | #496 |
