@@ -1,0 +1,7 @@
+$ ABX_IT_CDP_PORT=9342 ABX_IT_WEB_PORT=8788 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c116rf1/it-red uv run --project abx python stealth-check/t_abx.py --only check_text_ref_removed  (before the fix: 4750ceab plus the uncommitted check, region.html button and unit test)
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+FAIL text <ref>: once Remove results takes the Results region out of region.html, which keeps it in a variable, `text` of the region's ref and of its shadow line's StaticText ref each exit 1 with `error: stale ref, run snapshot` and print none of its text (#116) — open exit=0 snapshot exit=0 click exit=0 refs=['e12', 'e16'] outs=[(0, 'ok\n\n'), (0, 'ok\n\n')]  [#116 text <ref>]
+INFO check_text_ref_removed — took 6.6 s
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c116rf1/it-red/run-20261227-082938
+SUMMARY: 0 PASS, 1 FAIL, 0 not exercised, 1 INFO; exit 1
+exit=1

@@ -862,6 +862,9 @@ ALL_CHECKS = [
     "text <ref>: once Hide results hides the region, `text` of its ref exits 0 and prints no text; after a reload of "
     "region.html it exits 1 with `error: stale ref, run snapshot`; on frames.html `text` of the cross-site frame's "
     "button ref prints `cross frame button` alone (#116)",
+    "text <ref>: once Remove results takes the Results region out of region.html, which keeps it in a variable, `text` "
+    "of the region's ref and of its shadow line's StaticText ref each exit 1 with `error: stale ref, run snapshot` "
+    "and print none of its text (#116)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3375,6 +3378,20 @@ def check_text_ref():
           f"stale={(stale.code, stale.out[:120])} frame ref={cross} text={(f.code, f.out[:200])}", "#116 text <ref>")
 
 
+def check_text_ref_removed():
+    """#116: Chrome resolves a removed node's backend id until it collects the node, and region.html keeps the removed
+    region in a variable."""
+    o, s = abx("open", BASE + "/region.html?tag=textrefgone"), abx("snapshot", "--all")
+    region, slot = ref(s.out, "region", "Results"), ref(s.out, "StaticText", "7:05 AM Front nine")
+    c = abx("click", ref(s.out, "button", "Remove results") or "e0")
+    t = [abx("text", r_ or "e0") for r_ in (region, slot)]
+    check(ALL_CHECKS[315], o.code == 0 and s.code == 0 and c.code == 0 and [x.code for x in t] == [1, 1]
+          and all(x.out.startswith("error: stale ref, run snapshot") and "tee time" not in x.out
+                  and "Front nine" not in x.out for x in t),
+          f"open exit={o.code} snapshot exit={s.code} click exit={c.code} refs={[region, slot]} "
+          f"outs={[(x.code, x.out[:200]) for x in t]}", "#116 text <ref>")
+
+
 def check_wait_spaces():
     """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
     `snapshot` prints as one space."""
@@ -4590,6 +4607,7 @@ def run_checks():
     check_pdf_frames()
     check_shadow_text()
     check_text_ref()
+    check_text_ref_removed()
     check_wait_spaces()
     check_mac_keys()
     check_type_appends()

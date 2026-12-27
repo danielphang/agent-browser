@@ -1,0 +1,22 @@
+[excerpt: 20 of 64 lines; full file: issues/116-text-subtree/rf1-coder/red-unit.txt in the raw evidence folder, or that name plus .55e418707bd5 (see slim.py); sha256 55e418707bd57e89f40f0bfa1a25a40831d20ef0bee702f3b6aff3985e98abd2]
+$ uv run pytest -q tests/test_stale_ref.py -k 'text_of' (before the fix, branch head 4750ceab plus the added test)
+........F                                                                [100%]
+=================================== FAILURES ===================================
+_ test_text_of_a_ref_whose_node_the_page_removed_but_still_holds_is_a_stale_ref _
+
+[… 44 lines cut …]
+        else:
+            parts = [await self.tab.read(TEXT_JS, "")]
+            for line, tab in await self.listed_frames():
+                if inner := await tab.read(TEXT_JS, "", 0):
+                    parts += [line, inner]
+            text = "\n".join(filter(None, parts))
+>       self.lines.append(text[:self.args.max])
+                          ^^^^^^^^^^^^^^^^^^^^
+E       TypeError: 'NoneType' object is not subscriptable
+
+abx/cli.py:644: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_stale_ref.py::test_text_of_a_ref_whose_node_the_page_removed_but_still_holds_is_a_stale_ref
+1 failed, 8 passed, 21 deselected in 0.09s
+exit=1

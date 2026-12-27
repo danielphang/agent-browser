@@ -79,6 +79,7 @@ class FakeChrome:
         self.pressed, self.inputs, self.swap = [], 0, {}
         self.unreadable = False  # the page's identity cannot be read (its isolated-world eval fails)
         self.load_before_read = None  # #116: runs once just before the next text read (a load that commits then)
+        self.detached = set()  # #116: nodes the page removed but still holds; they resolve until Chrome collects them
 
     def doc(self, session_id):
         return self.frame if session_id == "S-F" else self.page
@@ -130,6 +131,8 @@ class FakeChrome:
                 if then := self.load_before_read:
                     self.load_before_read = None
                     then()
+                if int(params["objectId"].split("|")[1]) in self.detached:
+                    return {"result": {"value": None}}
                 return {"result": {"value": self.doc(session_id).name(int(params["objectId"].split("|")[1]))}}
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX}}
@@ -438,3 +441,14 @@ def test_text_of_a_ref_whose_node_the_page_removed_is_a_stale_ref(monkeypatch, t
     fake.page.controls = [c for c in fake.page.controls if c[1] != "Cancel 9:20 AM"]
     assert text_of(monkeypatch, tmp_path, fake, state, [ref_to(out, "button", "Cancel 9:20 AM")]) == (
         "stale ref, run snapshot", "")
+
+
+def test_text_of_a_ref_whose_node_the_page_removed_but_still_holds_is_a_stale_ref(monkeypatch, tmp_path):
+    """Chrome resolves a removed node's backend id until it collects the node, so a page that keeps the removed row in
+    a variable leaves its ref resolvable; the read finds the node out of its document and prints no text."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    ref = ref_to(out, "button", "Cancel 9:20 AM")
+    fake.detached.add(int(ref[1:]))
+    assert text_of(monkeypatch, tmp_path, fake, state, [ref]) == ("stale ref, run snapshot", "")
