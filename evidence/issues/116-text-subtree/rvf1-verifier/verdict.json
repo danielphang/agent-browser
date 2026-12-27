@@ -1,0 +1,59 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py",
+    "evidence/issues/116-text-subtree/REPORT.md",
+    "evidence/issues/116-text-subtree/MANIFEST.tsv",
+    "evidence/issues/116-text-subtree/r1-review/verdict.json (via REPORT.md table)",
+    "evidence/issues/116-text-subtree/r2-verifier/integration.txt (excerpt and raw full file)",
+    "evidence/issues/116-text-subtree/r2-verifier/removed-summary.txt (raw full file)",
+    "evidence/issues/116-text-subtree/rvf1-coder/r1-check.sh",
+    "evidence/issues/116-text-subtree/rvf1-coder/r1-after.txt",
+    "git show 70c4ab30 (the fix wave rvf1 commit)",
+    "live PR #493 body (gh pr view)"
+  ],
+  "checks": [
+    {
+      "name": "R1 fixed in REPORT.md at 70c4ab30: the 'Not exercised' section has no line naming the full integration run on the rf1 fix (0 lines, 0 anywhere above ## Checks); it lists only the 20 locked-screen focus checks of each full run. The Checks tables equal report.py's output for every round before this one, and they now run through r2-verifier, r1-review and rvf1-coder",
+      "result": "pass",
+      "evidence": "r1-recheck.txt"
+    },
+    {
+      "name": "REPORT.md's new quotes of the r2 run match the raw file: its sha256 6755a16f... equals MANIFEST.tsv's row; line 1974 is 'SUMMARY: 313 PASS, 0 FAIL, 20 not exercised, 1637 INFO; exit 0'; lines 173-175 are the three '(#116)' text <ref> checks, all PASS; the quoted refs=['e380', 'e384'] outs=[(1, 'error: stale ref, run snapshot' occurs on line 175; 0 FAIL lines; all 20 NOT-EXERCISED lines say screen locked; removed-summary.txt says the 30 reads after a removal in 3 fresh loads all exit 1 stale ref",
+      "result": "pass",
+      "evidence": "r1-recheck.txt"
+    },
+    {
+      "name": "R1 fixed in the live PR #493 body (head 70c4ab30, not draft): its Verification cites the c185fdcd full run with 'SUMMARY: 313 PASS, 0 FAIL, 20 not exercised' and links REPORT.md; headings Why / What changed / Scope / Tradeoffs / Blast Radius / Verification in order; 40 lines, at the limit; identical to rvf1-coder/pr-body-after.md",
+      "result": "pass",
+      "evidence": "pr-body-check.txt"
+    },
+    {
+      "name": "unit suite at 70c4ab30: cd abx && uv run pytest -q -n 12 (1403 passed in 57.34s, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit f2113117: no merge commits; git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py has one commit (36d76ddd) adding 32 lines and removing or changing 0; no commit since c185fdcd touches tests",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration covers the code at HEAD: the fix wave changed only files under evidence/; no file outside evidence/ differs between c185fdcd and 70c4ab30, working tree included, and the abx, skills and stealth-check tree hashes are identical at both, so the r2 verifier's full t_abx.py run at c185fdcd (313 PASS, 0 FAIL, exit 0) ran this code. Per this round's brief no new integration run is needed for an evidence-only wave",
+      "result": "pass",
+      "evidence": "r1-recheck.txt"
+    },
+    {
+      "name": "integration: focus and frontmost checks",
+      "result": "not-exercised",
+      "evidence": "screen locked in the r2 verifier's run that covers this code: all 20 NOT-EXERCISED lines in r2-verifier/integration.txt say screen locked (r1-recheck.txt section 3); this round started no Chrome"
+    }
+  ],
+  "findings": [],
+  "summary": "Review finding R1 is fixed. REPORT.md no longer lists the full integration run on the removed-node fix as not exercised, quotes that run's lines correctly against the raw file (sha256 matches MANIFEST.tsv), and its Checks tables match report.py through rvf1-coder. The live PR body cites the c185fdcd run (313 PASS, 0 FAIL) and is 40 lines. The fix wave touched only evidence/: the abx, skills and stealth-check trees at HEAD equal c185fdcd's, so the r2 full integration run covers this code. Unit suite at HEAD: 1403 passed. Tests untouched: 32 added lines, 0 removed or changed. origin/main is not ahead of the branch. No new findings."
+}

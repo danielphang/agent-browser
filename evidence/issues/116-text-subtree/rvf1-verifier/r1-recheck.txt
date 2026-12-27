@@ -1,0 +1,42 @@
+$ ./r1-recheck.sh /Users/dphang/dev/agent-browser-wt/issue-116 /Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/report.py
+HEAD 70c4ab30da986acdf6be302f892a47c579ab1c13
+
+--- 1. REPORT.md 'Not exercised' section (want: no line naming the rf1/removed-node full run)
+## Not exercised
+
+- The 20 focus and frontmost checks of each full integration run (r1 coder, r1 verifier, r2 verifier): the screen
+  was locked (`screen-state.txt` in each of those round folders, `com.apple.loginwindow`). In each run's
+  `integration.txt`, all 20 NOT-EXERCISED lines say `screen locked`.
+
+## Nits
+lines naming 'full integration run on the rf1 fix' in that section: 0
+lines naming it anywhere in REPORT.md prose (above ## Checks): 0
+
+--- 2. Checks tables vs report.py at HEAD, rounds before this one (want identical)
+identical
+round headings in REPORT.md: r1-coder r1-verifier rf1-coder r2-verifier r1-review rvf1-coder 
+
+--- 3. raw r2 integration file: sha256 vs MANIFEST.tsv, and the lines REPORT.md quotes
+sha256 raw:      6755a16fcb7bd67d8a73b37114b85dd4fe3f040083921bf682dd198c2e6764f9
+MANIFEST.tsv:    6755a16fcb7bd67d8a73b37114b85dd4fe3f040083921bf682dd198c2e6764f9
+line count:     1975
+line 1:    $ ABX_IT_CDP_PORT=9335 ABX_IT_WEB_PORT=8771 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/it uv run --project abx python stealth-check/t_abx.py   # at c185fdcdb121bb8c4257db019794898453dbd0ee
+line 173: PASS text <ref>: on region.html `text` of the Results region's ref (from `snapshot --all`) prints its own line and the line its web component renders in an open shadow root, and neither its hidden line nor any text outside it; `text` of that shadow line's StaticText ref prints that line alone (#116) — open exit=0 snapshot exit=0 refs=['e307', 'e311'] outs=[(0, 'ok\n2 tee times found\n7:05 AM Front
+line 174: PASS text <ref>: once Hide results hides the region, `text` of its ref exits 0 and prints no text; after a reload of region.html it exits 1 with `error: stale ref, run snapshot`; on frames.html `text` of the cross-site frame's button ref prints `cross frame button` alone (#116) — click exit=0 hidden=(0, 'ok\n\n') reload exit=0 stale=(1, 'error: stale ref, run snapshot\nscreenshot: /private/tmp/cla
+line 175: PASS text <ref>: once Remove results takes the Results region out of region.html, which keeps it in a variable, `text` of the region's ref and of its shadow line's StaticText ref each exit 1 with `error: stale ref, run snapshot` and print none of its text (#116) — open exit=0 snapshot exit=0 click exit=0 refs=['e380', 'e384'] outs=[(1, 'error: stale ref, run snapshot\nscreenshot: /private/tmp/clau
+line 1974: SUMMARY: 313 PASS, 0 FAIL, 20 not exercised, 1637 INFO; exit 0
+FAIL lines: 0
+NOT-EXERCISED lines: 20; of them saying 'screen locked': 20
+
+--- 4. REPORT.md's quote of the removed-node check is in the raw line
+1
+
+--- 5. removed-summary.txt: reads after removal (REPORT.md says 30, all exit 1 stale ref, in 3 fresh loads)
+# V1 re-check at c185fdcd (removed.py, summarise.py). Branch, 3 fresh loads: 42 `text <ref>` reads; the 30 after a removal (vt116.html kept + dropped region and a button in each, before and after a 5 s pause; region.html Results region and its shadow StaticText, kept in a variable) all exit 1 'error: stale ref, run snapshot' with no text; the 12 before removal print the region's rows; click of the removed button exits 1 stale ref (control); plain text and wait --text after the removal exit 0. Main 53f51f9d: every `text <ref>` exits 2 'unrecognized arguments'; clicks, plain text and wait match the branch.
+
+--- 6. files outside evidence/ that differ between c185fdcd (the r2 full run) and HEAD, working tree included (want none)
+tree abx: c185fdcd 1c948c587e7941a4bb5fb7aad9063c7d0a7db20a HEAD 1c948c587e7941a4bb5fb7aad9063c7d0a7db20a
+tree skills: c185fdcd f97b81963aafa73239b10afc72a8a521a4211cd4 HEAD f97b81963aafa73239b10afc72a8a521a4211cd4
+tree stealth-check: c185fdcd a14dd801a5a4d2b9ec9059d2169f14a0aec5c921 HEAD a14dd801a5a4d2b9ec9059d2169f14a0aec5c921
+end
+exit=0
