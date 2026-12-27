@@ -943,20 +943,22 @@ def cdp_main_world_eval(url_part, expr):
         return json.loads(c.recv())
 
 
-def thumb_boxes(url_part):
-    """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
-    CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
+def shadow_boxes(url_part, part_id):
+    """#346, #412 (test code, not abx): {input id: [x, y, w, h]} of the DIV with id `part_id` in each input's user-agent
+    shadow tree on the page, read over the harness's own CDP connection. Chrome draws a range's thumb as the DIV with id
+    "thumb", and a text field's text area as the DIV with id "editing-view-port", with a number field's spin arrows and
+    a search field's clear button beside it."""
     from websockets.sync.client import connect
     tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
     ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
 
-    def thumbs(node, host=None):
+    def parts(node, host=None):
         attrs = dict(zip(node.get("attributes", [])[::2], node.get("attributes", [])[1::2]))
         host = attrs.get("id") if node.get("nodeName") == "INPUT" else host
-        if host and attrs.get("id") == "thumb":
+        if host and attrs.get("id") == part_id:
             yield host, node["backendNodeId"]
         for child in node.get("shadowRoots", []) + node.get("children", []):
-            yield from thumbs(child, host)
+            yield from parts(child, host)
 
     with connect(ws, max_size=None, proxy=None) as c:
         def send(i, method, params):
@@ -966,38 +968,8 @@ def thumb_boxes(url_part):
             return m["result"]
 
         out = {}
-        for i, (host, thumb) in enumerate(thumbs(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
-            q = send(i, "DOM.getContentQuads", {"backendNodeId": thumb})["quads"][0]
-            out[host] = [q[0], q[1], q[2] - q[0], q[5] - q[1]]
-        return out
-
-
-def text_areas(url_part):
-    """#412 (test code, not abx): {input id: [x, y, w, h]} of each input's text area on the page, the DIV with id
-    "editing-view-port" in its user-agent shadow tree, read over the harness's own CDP connection. Chrome draws a
-    number field's spin arrows and a search field's clear button beside it."""
-    from websockets.sync.client import connect
-    tabs = json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())
-    ws = next(t["webSocketDebuggerUrl"] for t in tabs if t.get("type") == "page" and url_part in t.get("url", ""))
-
-    def areas(node, host=None):
-        attrs = dict(zip(node.get("attributes", [])[::2], node.get("attributes", [])[1::2]))
-        host = attrs.get("id") if node.get("nodeName") == "INPUT" else host
-        if host and attrs.get("id") == "editing-view-port":
-            yield host, node["backendNodeId"]
-        for child in node.get("shadowRoots", []) + node.get("children", []):
-            yield from areas(child, host)
-
-    with connect(ws, max_size=None, proxy=None) as c:
-        def send(i, method, params):
-            c.send(json.dumps({"id": i, "method": method, "params": params}))
-            while (m := json.loads(c.recv())).get("id") != i:
-                pass
-            return m["result"]
-
-        out = {}
-        for i, (host, area) in enumerate(areas(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
-            q = send(i, "DOM.getContentQuads", {"backendNodeId": area})["quads"][0]
+        for i, (host, part) in enumerate(parts(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+            q = send(i, "DOM.getContentQuads", {"backendNodeId": part})["quads"][0]
             out[host] = [q[0], q[1], q[2] - q[0], q[5] - q[1]]
         return out
 
@@ -2096,7 +2068,7 @@ def check_range_thumb():
     for i in range(5):
         o = abx("open", f"{BASE}/rangethumb.html?tag=range{i}")
         s = abx("snapshot")
-        thumbs = thumb_boxes("rangethumb.html")
+        thumbs = shadow_boxes("rangethumb.html", "thumb")
         for rid, name, start in ranges:
             c = abx("click", ref(s.out, "slider", name) or "e0")
             a = abx("snapshot")
@@ -2138,7 +2110,7 @@ def check_number_field():
     for i in range(3):
         o = abx("open", f"{BASE}/numberfield.html?tag=number{i}")
         s = abx("snapshot")
-        areas = text_areas("numberfield.html")
+        areas = shadow_boxes("numberfield.html", "editing-view-port")
         for fid, role, name, text, want in fields:
             t = abx("type", ref(s.out, role, name) or "e0", text)
             a = abx("snapshot")

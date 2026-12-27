@@ -6232,3 +6232,22 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Cost.** One more `DOM.getContentQuads` per press on an `<input>` with a text area.
 - **Undo.** Revert the fix commit `d1f142c4`; the tests commit before it, `974c95a2`, then fails the two refusal
   tests in `test_number_click.py`.
+
+## The #412 checks read a range's thumb and a field's text area with one helper (2026-12-27, #412, burn-down loop 6, rvf1 coder)
+- **What.** `stealth-check/t_abx.py` replaces `thumb_boxes(url_part)` and `text_areas(url_part)` with
+  `shadow_boxes(url_part, part_id)`. `check_range_thumb` calls it with `"thumb"`, and `check_number_field` with
+  `"editing-view-port"`. In `abx/tests/test_it_proxy.py`, `test_thumb_boxes_reaches_the_test_chrome` becomes
+  `test_shadow_boxes_reaches_the_test_chrome` and calls `t.shadow_boxes("probe.html", "thumb")`. Its assertions stay.
+- **Why.** The r1 review found that `text_areas` repeats `thumb_boxes` with only the shadow-tree id, the docstring
+  and local names changed (RV412-1, `evidence/issues/412-number-spin-click/r1-review/tests-diff.txt`). The unit test
+  calls the helper by name: with its old line, both cases fail on the new `t_abx.py` with `AttributeError: module
+  't_abx_under_test' has no attribute 'thumb_boxes'` (`rvf1-coder/test-it-proxy.txt`). Keeping `thumb_boxes` as a
+  second name for the new helper was considered and not done.
+- **Same boxes.** On one throwaway Chrome, the two old helpers and `shadow_boxes` return equal boxes for both ids, on
+  two loads each of `rangethumb.html` and `numberfield.html`: `SUMMARY: 8 of 8 pairs equal` (`rvf1-coder/equiv.txt`).
+  `t_abx.py --only check_range_thumb,check_number_field` gives `SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 2 INFO;
+  exit 0` (`rvf1-coder/only-checks.txt`).
+- **Changed test lines.** In `t_abx.py`: the helper's definition, `text_areas` (added by the tests commit
+  `34d1b37c`, now removed), and the calls in `check_range_thumb` and `check_number_field`. In `test_it_proxy.py`:
+  lines 90 and 91. The next verifier rules on them.
+- **Undo.** Revert this round's `test(it)` commit.
