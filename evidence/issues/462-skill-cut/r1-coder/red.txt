@@ -1,0 +1,19 @@
+$ cd abx && uv run pytest -q tests/test_skill_size.py
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_____________________ test_skill_md_has_at_most_2200_words _____________________
+
+    def test_skill_md_has_at_most_2200_words():
+>       assert len(SKILL.read_text().split()) <= 2200
+E       assert 8455 <= 2200
+E        +  where 8455 = len(['---', 'name:', 'browser', 'description:', 'Browse', 'the', ...])
+E        +    where ['---', 'name:', 'browser', 'description:', 'Browse', 'the', ...] = <built-in method split of str object at 0x78f4a40000>()
+E        +      where <built-in method split of str object at 0x78f4a40000> = "---\nname: browser\ndescription: Browse the web in the user's real, visible Chrome (the agent window, with the user's...rome (wrong\nlogins): stop and tell the user. Never point abx at the user's everyday Chrome profile; abx refuses it.\n".split
+E        +        where "---\nname: browser\ndescription: Browse the web in the user's real, visible Chrome (the agent window, with the user's...rome (wrong\nlogins): stop and tell the user. Never point abx at the user's everyday Chrome profile; abx refuses it.\n" = read_text()
+E        +          where read_text = PosixPath('/Users/dphang/dev/agent-browser-wt/issue-462/skills/browser/SKILL.md').read_text
+
+tests/test_skill_size.py:11: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_skill_size.py::test_skill_md_has_at_most_2200_words - asser...
+1 failed, 1 passed in 0.01s
+exit=1

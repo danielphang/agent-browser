@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>Kitchen Goods - All products</title>
+<!-- #462 task "feed": a list that loads 12 more products each time its end scrolls into view (60 in all). Each load
+     posts {task:"feed", event:"batch", shown} to the probe log. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:560px} li{height:120px;border-bottom:1px solid #ddd;
+padding:8px 0;list-style:none} #more{height:40px;color:#555}</style>
+<body>
+<h1>Kitchen Goods</h1>
+<p>All products</p>
+<ul id=list></ul>
+<p id=more>Loading more…</p>
+<script>
+const WOODS = ['Oak', 'Maple', 'Cherry', 'Ash', 'Birch', 'Beech', 'Elm', 'Pine', 'Teak', 'Cedar', 'Alder', 'Hickory'];
+const THINGS = ['spoon', 'spatula', 'cutting board', 'rolling pin', 'bowl', 'salad tongs', 'utensil crock', 'trivet',
+  'salt cellar', 'coaster set'];
+const ITEMS = Array.from({length: 60}, (_, i) => ({name: `${WOODS[i % 12]} ${THINGS[(i * 7) % 10]}`,
+  price: (12 + (i * 37) % 70) + [0.25, 0.5, 0.75, 0.99][i % 4]}));
+ITEMS[52] = {name: 'Walnut serving board', price: 57.40};
+let shown = 0, busy = false;
+function more() {
+  if (busy || shown >= ITEMS.length) return;
+  busy = true;
+  setTimeout(() => {
+    for (const it of ITEMS.slice(shown, shown + 12)) {
+      const li = document.createElement('li');
+      li.innerHTML = `<strong></strong><br><span></span>`;
+      li.querySelector('strong').textContent = it.name;
+      li.querySelector('span').textContent = `$${it.price.toFixed(2)}`;
+      document.getElementById('list').append(li);
+    }
+    shown = Math.min(shown + 12, ITEMS.length);
+    fetch('/log', {method: 'POST', body: JSON.stringify({task: 'feed', event: 'batch', shown})});
+    if (shown >= ITEMS.length) document.getElementById('more').textContent = 'You have reached the end of the list.';
+    busy = false;
+    if (document.getElementById('more').getBoundingClientRect().top < innerHeight) more();
+  }, 700);
+}
+new IntersectionObserver(es => es.some(e => e.isIntersecting) && more()).observe(document.getElementById('more'));
+</script>
+</body>

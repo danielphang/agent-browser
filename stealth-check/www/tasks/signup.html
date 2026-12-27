@@ -1,0 +1,71 @@
+<!doctype html><meta charset=utf-8><title>Join Trailhead Club</title>
+<!-- #462 task "signup": a form in three steps. Choosing United States adds a State field; step 3 reviews the
+     answers; Submit posts {task:"signup", event:"submit", name, email, country, state, plan} to the probe log. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:600px} p{margin:10px 4px}
+fieldset{margin:10px 4px} .err{color:#b00020}</style>
+<body>
+<h1>Join Trailhead Club</h1>
+<form id=f novalidate>
+<section>
+  <h2>Step 1 of 3: Your details</h2>
+  <p><label>Full name <input name=fullname required></label></p>
+  <p><label>Email <input name=email type=email required></label></p>
+</section>
+<section hidden>
+  <h2>Step 2 of 3: Membership</h2>
+  <p><label>Country <select name=country><option value="">Choose a country</option><option>Canada</option>
+    <option>Mexico</option><option>United States</option></select></label></p>
+  <p id=state-row hidden><label>State <select name=state><option value="">Choose a state</option>
+    <option>California</option><option>Oregon</option><option>Washington</option></select></label></p>
+  <fieldset><legend>Plan</legend>
+    <label><input type=radio name=plan value=Basic> Basic</label>
+    <label><input type=radio name=plan value=Plus> Plus</label>
+    <label><input type=radio name=plan value=Team> Team</label></fieldset>
+</section>
+<section hidden>
+  <h2>Step 3 of 3: Review</h2>
+  <ul id=review></ul>
+  <button type=button id=submit>Submit</button>
+</section>
+<p role=alert id=err class=err></p>
+<p><button type=button id=back hidden>Back</button> <button type=button id=next>Next</button></p>
+</form>
+<script>
+const f = document.forms[0], steps = f.querySelectorAll('section'), $ = id => document.getElementById(id);
+let step = 0;
+f.country.addEventListener('change', () => { $('state-row').hidden = f.country.value !== 'United States'; });
+f.addEventListener('submit', ev => ev.preventDefault());
+function problem() {
+  if (step === 0 && !f.fullname.value.trim()) return 'Enter your full name.';
+  if (step === 0 && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.value)) return 'Enter a valid email address.';
+  if (step === 1 && !f.country.value) return 'Choose a country.';
+  if (step === 1 && f.country.value === 'United States' && !f.state.value) return 'Choose a state.';
+  if (step === 1 && !f.plan.value) return 'Choose a plan.';
+  return '';
+}
+function show(n) {
+  step = n;
+  steps.forEach((s, i) => s.hidden = i !== n);
+  $('next').hidden = n === 2;
+  $('back').hidden = n === 0;
+  if (n === 2) {
+    const rows = [['Name', f.fullname.value], ['Email', f.email.value], ['Country', f.country.value]];
+    if (f.country.value === 'United States') rows.push(['State', f.state.value]);
+    rows.push(['Plan', f.plan.value]);
+    $('review').replaceChildren(...rows.map(([k, v]) => Object.assign(document.createElement('li'), {textContent: `${k}: ${v}`})));
+  }
+}
+$('next').addEventListener('click', () => {
+  const p = problem();
+  $('err').textContent = p;
+  if (!p) show(step + 1);
+});
+$('back').addEventListener('click', () => { $('err').textContent = ''; show(step - 1); });
+$('submit').addEventListener('click', () => {
+  const state = f.country.value === 'United States' ? f.state.value : '';
+  fetch('/log', {method: 'POST', body: JSON.stringify({task: 'signup', event: 'submit', name: f.fullname.value,
+    email: f.email.value, country: f.country.value, state, plan: f.plan.value})});
+  document.body.innerHTML = '<h1>Welcome to Trailhead Club</h1><p>Your membership request was received.</p>';
+});
+</script>
+</body>
