@@ -42,10 +42,12 @@ number,headRefName,isDraft,title`. Build the order from `/devel-workflow` Burn-d
 1. **carry** — open PRs from the last loop, cheapest first, on their existing branch (≤2 more rounds)
    - **verify** — open PRs whose coder finished but no verifier ran: verifier → reviewer → gatekeeper, no coder
 2. **high** — issues whose last attempt failed on design (`POSTMORTEM.md`, or rounds failing on different cases):
-   reviewed negative-case design note before any code, else labelled `blocked`
+   reviewed negative-case design note before any code, else labelled `blocked`; a second rejected note also gets
+   `needs-user`
 3. **new** — bugs, then cheap unproven checks, then small enhancements, then large ones
 
-Split into lanes: **lane A** takes anything touching browser behaviour; **lane B** takes unit-only and docs issues.
+Split into lanes: **lane A** takes anything touching browser behaviour or `stealth-check/t_abx.py`, judged from the
+issue body; **lane B** takes unit-only and docs issues.
 Lanes A and A2 may each run one `stealth-check/t_abx.py` at a time, on their own ports and scratch folder
 (`ABX_IT_CDP_PORT`, `ABX_IT_WEB_PORT`, `ABX_IT_BASE`); lane B never runs it. Split lane-A items between lanes A and
 A2 so items touching the same files stay in one lane; every item touching abx/abx/page.py or abx/abx/cli.py goes to

@@ -77,7 +77,8 @@ issue, continue. The final report lists these commands as one block.
   without `-n`: the serial result decides, and a test that fails only in parallel becomes an issue. Integration:
   `uv run --project abx python stealth-check/t_abx.py` (throwaway Chrome on 9335 + local probe page on 8771).
   Lane A2 runs it on its own ports and scratch folder: `ABX_IT_CDP_PORT=9350 ABX_IT_WEB_PORT=8871
-  ABX_IT_BASE=$TMPDIR/abx-it-a2`. Lane B never runs it.
+  ABX_IT_BASE=$TMPDIR/abx-it-a2`. One check alone: add `--only check_<name>` to the lane's command. Lane B never
+  runs it.
 - All iteration happens against the local probe (`stealth-check/`). A real website is used only in an acceptance
   run, at most 2 per task, never to "check something" mid-build. New external sites need the user's OK.
 - Never touch the user's everyday Chrome or its profiles. The agent Chrome (`~/.agent-chrome`, port 9222) is for
@@ -155,7 +156,8 @@ resolution). Test lines main changed are not this PR's changes; a removed or cha
 resolution is ruled like any other.
 
 **Integration flakes.** Save `sysctl -n vm.loadavg` beside `screen-state.txt` for each integration run. Repeat a FAIL
-that the diff does not explain 3 times with the same command; a check with an open flake issue gets the repeats too.
+that the diff does not explain 3 times, each with the integration command plus `--only check_<name>` for the check
+that failed; a check with an open flake issue gets the repeats too.
 0 of 3 failing is a flake, not a finding: comment on the check's open flake issue with the lane and load average, or
 return a proposed issue `t_abx.py flake: <check>` when it has none. Otherwise it is a finding.
 
@@ -165,7 +167,7 @@ and last reviewer verdicts; (2) a reviewer has read the final diff — if the ve
 intents; non-trivial conflict → left open),
 run locally on macOS, saved as `rebased-tests.txt` (this local run is the only test gate; GitHub Actions runs only when started by hand);
 (4) `REPORT.md` exists and its table proves the Done-when; (5) after `git merge origin/main`, `slim.py --check` on
-every `evidence/issues/` folder the PR changes exits 0. Before a loop cap, `should-fix` goes to a fix wave. At the cap, open `should-fix`, `nit` and `not-exercised`
+every `evidence/issues/` folder the PR changes exits 0. Before a loop cap, `should-fix` goes to a fix wave. A PR gets at most two reviewer rounds; a `should-fix` the second one leaves is at the cap. At the cap, open `should-fix`, `nit` and `not-exercised`
 items do not stop the merge. Nits go under "Nits" in `REPORT.md` and into no issue. When a `should-fix` item is open,
 or a `not-exercised` item other than the focus checks a locked screen forces, first file ONE follow-up issue
 (`Follow-up to #N: …`; each such finding's id, claim, evidence path, suggested fix), cite its number under "Deferred"
@@ -220,7 +222,7 @@ runs) → 9 outcome → 10 retro. Role briefs: `references/roles.md` (read its `
    fresh-coder round on the open findings, the narrowed re-verify, one reviewer round, then the merge rule — at most
    2 more rounds, not a fresh 3; (2) issues whose last attempt failed on design (a `POSTMORTEM.md` or three rounds
    failing on different cases) only as tier *high* with a reviewed negative-case design note before code, otherwise
-   label them `blocked`; (3) the backlog: bugs, then unproven items that are cheap to prove, then small enhancements,
+   label them `blocked`; an issue whose design note is rejected a second time also gets `needs-user`, with the reviewer's open question quoted in the issue comment; (3) the backlog: bugs, then unproven items that are cheap to prove, then small enhancements,
    then large ones. Post the planned order to the user (step 0).
 2. Run Issue mode for each, one PR per issue, until `--max` issue attempts (default 20, carry-overs included;
    `merge-refused` and `blocked` outcomes don't count) or the backlog is empty. Work issues one at a time on `main`
