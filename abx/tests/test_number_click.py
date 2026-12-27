@@ -127,3 +127,58 @@ def test_type_into_a_field_presses_it_off_its_buttons_then_types_every_key(monke
     asyncio.run(run.cmd_type())
     assert pressed(cdp) == [("mousePressed", "field"), ("mouseReleased", "field")]
     assert "".join(p.get("text", "") for m, p in cdp.sent if m == "Input.dispatchKeyEvent") == "150"
+
+
+# V412-1: v412.html's number fields 10 px and 18 px wide, as Chrome 159 lays them out (evidence/issues/
+# 412-number-spin-click/rf1-coder/describe-tiny.txt). The arrows leave the first a text area with no width and cover
+# the rest of its text line, so any press there steps the value; the second keeps a text area 3 px wide.
+NARROWER = ((112.8, 317.6, 18.0, 21.5), (116.8, 320.6, 0.0, 15.5), ("spin", (116.8, 320.6, 15.0, 15.5)))
+NARROW = ((121.7, 351.1, 26.0, 21.5), (125.7, 354.1, 3.0, 15.5), ("spin", (128.7, 354.1, 15.0, 15.5)))
+
+
+def inputs(cdp):
+    return [(m, p) for m, p in cdp.sent if m.startswith("Input.")]
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input(seed):
+    cdp = FieldCDP(NARROWER)
+    tab = Tab(cdp, "T", "S")
+    tab.rng = random.Random(seed)
+    with pytest.raises(page.NotClickable):
+        asyncio.run(tab.click_node(INPUT))
+    assert inputs(cdp) == []
+
+
+def test_type_into_a_field_narrower_than_its_arrows_fails_and_sends_no_input(monkeypatch, tmp_path):
+    async def act(self, kind, fn, domain=None):
+        await fn()
+
+    cdp = FieldCDP(NARROWER)
+    monkeypatch.setattr(cli.Run, "act", act)
+    run = cli.Run(cli.parser().parse_args(["type", "e7", "7"]), {"ABX_HOME": str(tmp_path)})
+    run.tab = PageTab(cdp, "T", "S", mouse=(500.0, 600.0))
+    run.tab.rng = random.Random(0)
+    run.state = {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+    with pytest.raises(cli.Fail):
+        asyncio.run(run.cmd_type())
+    assert inputs(cdp) == []
+
+
+def test_hover_on_a_field_narrower_than_its_arrows_moves_over_it_and_presses_nothing():
+    cdp = FieldCDP(NARROWER)
+    tab = Tab(cdp, "T", "S")
+    tab.rng = random.Random(0)
+    asyncio.run(tab.hover_node(INPUT))
+    (x, y, w, h), last = NARROWER[0], inputs(cdp)[-1][1]
+    assert {p["type"] for _, p in inputs(cdp)} == {"mouseMoved"}
+    assert x <= last["x"] < x + w and y <= last["y"] < y + h
+
+
+@pytest.mark.parametrize("seed", range(5))
+def test_click_on_a_field_with_a_text_area_3_px_wide_presses_that_area(seed):
+    cdp = FieldCDP(NARROW)
+    tab = Tab(cdp, "T", "S")
+    tab.rng = random.Random(seed)
+    asyncio.run(tab.click_node(INPUT))
+    assert pressed(cdp) == [("mousePressed", "field"), ("mouseReleased", "field")]

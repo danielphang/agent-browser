@@ -1,0 +1,22 @@
+[excerpt: 20 of 103 lines; full file: issues/412-number-spin-click/rf1-coder/red.txt in the raw evidence folder, or that name plus .0fe9bd5b3097 (see slim.py); sha256 0fe9bd5b3097decca43d9c7fb9873562056b7e442f21b84fdd7f4ef93cb5f08c]
+# rf1 coder: the V412-1 tests appended to abx/tests/test_number_click.py, run on the branch's abx code before the fix (HEAD 6469c55e2d8cc224ff74a2ee255fbcdcb9bc1604, working tree: the tests only)
+$ cd abx && uv run pytest -q tests/test_number_click.py -k "narrower or 3_px"
+FFFFFF......                                                             [100%]
+=================================== FAILURES ===================================
+_ test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[0] _
+[… 83 lines cut …]
+        run.state = {"snapshot": {"targetId": "T", "url": URL, "doc": 1.0}}
+>       with pytest.raises(cli.Fail):
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_number_click.py:163: Failed
+=========================== short test summary info ============================
+FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[0]
+FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[1]
+FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[2]
+FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[3]
+FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[4]
+FAILED tests/test_number_click.py::test_type_into_a_field_narrower_than_its_arrows_fails_and_sends_no_input
+6 failed, 6 passed, 125 deselected in 0.23s
+[exit 1]
