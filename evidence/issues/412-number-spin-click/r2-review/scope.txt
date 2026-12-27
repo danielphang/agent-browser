@@ -1,0 +1,22 @@
+$ git rev-parse HEAD origin/main; git rev-list --count HEAD..origin/main
+83dd9a9fe6d3689107d77558f303ee02dd840fa1
+1c372381c082ed76e8cbed3f0209331e642b73c5
+0
+$ git diff --name-only b7321c81 HEAD | grep -v ^evidence/   (files outside evidence changed since the r2 verifier ran the main-vs-branch proof)
+DECISIONS.md
+abx/tests/test_it_proxy.py
+stealth-check/t_abx.py
+$ git diff --stat b7321c81 HEAD -- abx/abx skills DESIGN-abx.md TELLS.md stealth-check/www   (empty: shipped code unchanged since the proof)
+$ grep "force=0.9" r2-verifier/repro-{main,branch}.txt | grep "Maximum price"
+main shop/index.html [Maximum price] force=0.9,0.3 load=0: type e3055 150 -> exit 0 line1='ok' 2.3s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=1: type e3250 150 -> exit 0 line1='ok' 2.7s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=2: type e3446 150 -> exit 0 line1='ok' 2.5s | after: value='1150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=0: type e3049 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=1: type e3245 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=2: type e3442 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+$ grep -n "#412\|PASS shop: on shop" <raw>/rvf1-verifier/integration.txt (full run at ed677ad6; ed677ad6..HEAD changes only evidence and DECISIONS.md)
+DECISIONS.md
+201:PASS type: on numberfield.html `type` 2 into two empty number fields 2em wide (Quantity; Price, in a right-to-left paragraph), 150 into an empty one 64 px w
+202:PASS type: in those runs each `type` is one trusted mousedown whose point lies inside the field's text area, the DIV with id editing-view-port in its user-a
+216:PASS shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 in the facet pane, `type` 150 into Ma
+1956:SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0
