@@ -1,0 +1,22 @@
+[excerpt: 20 of 70 lines; full file: issues/180-hidden-guard-visible-controls/r4-verifier2/tests-diff.txt in the raw evidence folder, or that name plus .bab190cf06dc (see slim.py); sha256 bab190cf06dcb5b6e1bc7fa481cc59c8ebb59db713940d976d7c2365b0c190cc]
+# test-change rule at 4b5d8b6c: tests commit 54bf6e3 (r4-verifier2, burn-down loop 6)
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^+[^+]" / "^-[^-]"
+added: 68
+removed or changed: 0
+
+[… 50 lines cut …]
+-    check(ALL_CHECKS[237], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
++    check(ALL_CHECKS[313], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
+-    check(ALL_CHECKS[238], ticked(r, "email", "emaillbl"), f"email={r}", "abx click guard D9; #180 C1")
++    check(ALL_CHECKS[314], ticked(r, "email", "emaillbl"), f"email={r}", "abx click guard D9; #180 C1")
+-    check(ALL_CHECKS[239], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
++    check(ALL_CHECKS[315], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+-    check(ALL_CHECKS[240], w0 is not None and w1 == w0 and got["clipbox"]["value"] == "unchecked"
++    check(ALL_CHECKS[316], w0 is not None and w1 == w0 and got["clipbox"]["value"] == "unchecked"
+-<<<<<<< fe5ffcdb (evidence for #180: r3-gatekeeper2 (loop 5 gate: blocking clip defect left open, PR back to draft; REPORT.md rewritten))
+-    # 10s see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
+-    check_hidden_guard()
+-=======
+->>>>>>> aa8e74bc (fix(abx): back reports the page it went back to when a frame delays the back (#171) (#234))
++    # 10t see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
++    check_hidden_guard()

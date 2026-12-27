@@ -6138,3 +6138,19 @@ five test lines in its conflict resolution and moved the five #180 check names a
   (`c3-coder/mutant-drag.txt`). Main's checks 233-308 keep their numbers. The #180 checks move from 233-240 to 309-316,
   and their run step from 10s to 10t, after main's 10s (#181). These are changed test lines for the verifier to rule.
 - **Undo.** Revert this commit: `through` takes `clip` again, and `shown` starts at the node's parent.
+
+## #180 test-change ruling: test lines changed in the second merge with main (2026-12-26, burn-down loop 6, r4 verifier)
+
+Ruled by the r4 verifier of loop 6 (not the coder). The branch's own commits since the tests commit `54bf6e3` add test
+lines only: 68 added, 0 removed or changed (`git log -p --first-parent --no-merges 54bf6e3..HEAD` at `4b5d8b6c`). The
+merge `55aec6a6` changed test lines in its conflict resolution (`git show --remerge-diff 55aec6a6`). Both diffs are in
+`evidence/issues/180-hidden-guard-visible-controls/r4-verifier2/tests-diff.txt`. **Accepted**, all of it:
+- `stealth-check/t_abx.py`, `check_hidden_guard`: it reports `ALL_CHECKS[309]` to `[316]` instead of `[233]` to
+  `[240]` (seven lines). Main's checks took positions 233-308, so the eight #180 check names moved to the end of the
+  list. `r4-verifier2/check_renumber.py` compares `ALL_CHECKS` at `fe5ffcdb` (before the merge), `origin/main`
+  (`aa8e74bc`) and HEAD: main's 309 names are HEAD's first 309, unchanged, and each #180 name at 233+k before the merge
+  is the same text at 309+k (`r4-verifier2/renumber.txt`). The conditions checked are unchanged.
+- The `check_hidden_guard()` call moved after main's `check_clipped()` (#181), and its comment label changed from 10s to
+  10t (one line). Only the order of the run changes.
+- All eight checks and the fix wave's new check 317 pass in this round's integration run at `4b5d8b6c`
+  (`r4-verifier2/integration.txt`, lines 145-153).

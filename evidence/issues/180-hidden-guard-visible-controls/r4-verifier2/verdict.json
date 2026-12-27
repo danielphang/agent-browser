@@ -1,0 +1,56 @@
+{
+  "stage": "06-verify (narrowed re-verify after fix wave c3, burn-down loop 6)",
+  "round": 4,
+  "role": "verifier (burn-down loop 6; folder r4-verifier2 because r4-verifier/ holds loop 5's r4 verifier evidence)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (verifier), references/verdict.schema.json",
+    "gh issue 180 (body, comments)",
+    "../r3-gatekeeper2/verdict.json, ../r2-review2/verdict.json, ../c3-coder/verdict.json, main-vs-branch.txt, repro.py, clip.html, tests-diff.txt (full, raw folder)",
+    "git show d378da64 (clip fix), 6ec90af9 (tests), git show --remerge-diff 55aec6a6 (merge with origin/main aa8e74bc)",
+    "abx/abx/page.py STYLE_JS and TARGET_JS at 4b5d8b6c; DECISIONS.md 6078-6140"
+  ],
+  "checks": [
+    {"name": "unit suite at 4b5d8b6c (cd abx && uv run pytest -q -n 12): 1228 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 4b5d8b6c, lane ports CDP 9335 / web 8771, ABX_IT_BASE $TMPDIR/abx-it-180-r4v2: SUMMARY 315 PASS, 0 FAIL, 20 not exercised (all 20 `screen locked`), exit 0; load average 6.31 6.20 6.43 before the run", "result": "pass", "evidence": "integration.txt"},
+    {"name": "fix-wave findings G5-1 (r2-review2 RV2-1, RV2-2; rvf1-verifier2 RVV1-1): check 317 PASS with `wheels 2 -> 2` (integration.txt:153); in the repro, O1, O2, O3, V2, V3, V8, W1 and a display:contents link in a shadow root whose host has clip-path:inset(50%) (S1) all exit 1 `not clickable (hidden)` with page title `start` (no mousedown, click or wheel), same as main", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "issue Done-when at 4b5d8b6c: checks 309-316 PASS (integration.txt:145-152: the three checkbox shapes and the clipped radio ticked by their own ref, the four empty-box links followed, the opacity:0 checkbox over nothing refused); `honeypot: opacity-0 link refused` and `honeypot: off-screen input refused` PASS (integration.txt:23-24). Repro on checks.html: Twilight rate, Select row 3, Dark mode, 2 players end `(checked, focused)`; the four links end at #img, #abs, #contents, #block; Keep me posted is refused `hidden`", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main-vs-branch regression run on the issue's shapes and the carried findings' shapes (same repro.py, pages and ports 9343/8793; main = git archive of origin/main aa8e74bc abx/): on the 14 checks.html targets and on O1-W1, V9, T, K, S1, S6, X1 and P1 on r4v2.html, main does better on none. The branch is better on 10 (the #180 fix) and the same on the rest. The two probe rows where main does better (M1, F1) are finding R4V-1, not this check", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "tests-untouched: the branch's own commits since tests commit 54bf6e3 add 68 test lines and remove or change none; the merge 55aec6a6's conflict resolution renumbers check_hidden_guard's ALL_CHECKS[233]-[240] to [309]-[316] (7 lines) and moves the run step 10s -> 10t (1 line). check_renumber.py: main's 309 names are HEAD's first 309 unchanged, and each #180 name keeps its text at its new index. Ruled Accepted by this verifier in DECISIONS.md ('#180 test-change ruling: test lines changed in the second merge with main')", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (20 lock-forced NOT-EXERCISED lines)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt and screen-state-repro.txt show bundleID com.apple.loginwindow; integration.txt prints the 20 NOT-EXERCISED lines with `screen locked`."}
+  ],
+  "findings": [
+    {
+      "id": "R4V-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity (a): main does better on the same reproduction; D9 honeypot)",
+      "location": "abx/abx/page.py TARGET_JS `shown` (reads overflow, clip and clip-path only) and STYLE_JS (reads own visibility and the opacity property only)",
+      "claim": "Content that a mask or a filter hides still counts as shown. A display:contents link whose only span has mask-image:linear-gradient(transparent,transparent) (M1) or filter:opacity(0) (F1) draws nothing (maskfilter.png: blank between the bars, beside the visible control P1). The branch redirects the ref to that span, presses it and follows the link: exit 0, page logs `down:span click:span hash:#m1` / `#f1`. Main refuses both `not clickable (hidden)` with no event (title `start`). The same `shown` gap covers a sr-only toggle whose label is masked or filtered (not run). Not introduced by fix wave c3: before d378da64, neither `shown` nor STYLE_JS read mask or filter either (read from the code, not run on f7bbc75a). Found by this round's probes of the rewritten `shown`.",
+      "evidence": "repro-branch.txt and repro-main.txt ('Free round M1', 'Free round F1'); main-vs-branch.txt rows marked MAIN-BETTER; maskfilter.png and visible.txt (branch abx on maskfilter.html: text and snapshot still list both links); page r4v2.html, maskfilter.html; script repro.py",
+      "reproduced": true,
+      "fix": "Same conservative rule as the clip fix: in `shown`, return false when n or an ancestor has a mask-image (or -webkit-mask-image) other than none or a filter other than none, refused as `hidden` as main does. Cost to record in DECISIONS.md: a decorative filter (drop-shadow, blur) on or around the picked node is refused, as on main. Add M1 and F1 to checks.html and to check 317's refused set. A wider fix (STYLE_JS counting filter opacity and masks for every click) is out of this PR's scope: see the proposed issue."
+    },
+    {
+      "id": "R4V-2",
+      "severity": "nit",
+      "lens": "correctness (C3-1's unrun half, now run)",
+      "location": "abx/abx/page.py TARGET_JS `shown` (`s.clip !== 'auto'`)",
+      "claim": "A `clip` on a position:static label, where it has no effect, still counts as hiding it: a sr-only toggle whose visible label has clip:rect(0,0,0,0) (S6) is refused `hidden`. Main refuses it too, so main does no better.",
+      "evidence": "main-vs-branch.txt row 'Static clip S6' (both exit 1 `not clickable (hidden)`, title `start`)",
+      "reproduced": true,
+      "fix": "None needed; could check `s.position` is absolute or fixed before reading `clip`."
+    },
+    {
+      "id": "R4V-3",
+      "severity": "nit",
+      "lens": "test coverage",
+      "location": "stealth-check/t_abx.py check_hidden_guard; abx/tests/test_click_target.py",
+      "claim": "No check covers a ref whose redirect target sits in a shadow root under a clip-path host; this round's S1 probe shows it is refused `hidden` with no event on both sides.",
+      "evidence": "main-vs-branch.txt row 'Free round S1'",
+      "reproduced": true,
+      "fix": "Optional: add S1 to checks.html and check 317."
+    }
+  ],
+  "summary": "FAIL on one blocking finding, R4V-1. The fix wave closes what it set out to close: G5-1's clip and clip-path shapes are refused `hidden` with no page event, as on main (check 317 PASS with wheels 2 -> 2; O1-W1 and a shadow-root variant S1 same as main). Unit 1228 passed; integration 315 PASS, 0 FAIL, 20 lock-forced not-exercised; the issue's Done-when holds (checks 309-316, honeypot opacity-0 and off-screen checks PASS; the repro ticks the four boxes and follows the four links). The merge 55aec6a6 renumbers the #180 checks 233-240 to 309-316 with identical text; ruled Accepted in DECISIONS.md this round. The regression probes of the rewritten `shown` found one more hiding shape the branch misses: a mask-image or filter:opacity(0) on the only span of a display:contents link. The branch presses that invisible span and follows the link, where main refuses `hidden` with no event (Severity (a)). This predates the fix wave by code reading. The fix is the same one-line rule as the clip fix (mask or filter on the node or an ancestor means not shown). Nits: R4V-2 (static clip counts, as on main), R4V-3 (no shadow-root fixture). Screen locked; focus checks not-exercised."
+}
