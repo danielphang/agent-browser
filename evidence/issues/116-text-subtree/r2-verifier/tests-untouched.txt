@@ -1,0 +1,22 @@
+[excerpt: 20 of 105 lines; full file: issues/116-text-subtree/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .287dd5ba71ea (see slim.py); sha256 287dd5ba71ea6687c970cc185846b5ea3c37bc3545eef2c1d330a688204eb54c]
+$ git log --merges --oneline f2113117..HEAD
+(merge commits: 0)
+$ git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py
+commit 36d76ddd987503a22b0dd16ee56cd8eade5d2f1f
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+[… 85 lines cut …]
+ def check_wait_spaces():
+     """#273: spaces.html keeps words apart with a no-break space, a <br> and the tab between two table cells, which
+     `snapshot` prints as one space."""
+@@ -4590,6 +4607,7 @@ def run_checks():
+     check_pdf_frames()
+     check_shadow_text()
+     check_text_ref()
++    check_text_ref_removed()
+     check_wait_spaces()
+     check_mac_keys()
+     check_type_appends()
+$ count of removed/changed test lines (lines starting '-' but not '---')
+0
+$ count of added test lines
+32

@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Region</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px}</style>
+<body>
+<h1>Course news</h1>
+<p>Greens aeration on Monday.</p>
+<button id=hide>Hide results</button>
+<button id=remove>Remove results</button>
+<section id=results aria-label="Results">
+  <p>2 tee times found</p>
+  <p hidden>Sold-out tee time</p>
+  <tee-slot></tee-slot>
+</section>
+<p>Pro shop closes at 6 PM.</p>
+<script>
+// #116: `text <ref>` of the Results region prints its own line and the line its web component renders in an open
+// shadow root, and no other text of the page; once Hide results hides the region, no text.
+customElements.define("tee-slot", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "open"}).innerHTML = "<p>7:05 AM Front nine</p>"; }
+});
+document.getElementById("hide").addEventListener("click", () => { document.getElementById("results").hidden = true; });
+// Remove results takes the region out of the page and keeps it in a variable, so Chrome does not collect it.
+document.getElementById("remove").addEventListener("click", () => {
+  window.removed = document.getElementById("results");
+  window.removed.remove();
+});
+</script>
+<script src=probe.js></script>
+</body>

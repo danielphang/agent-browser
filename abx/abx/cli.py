@@ -16,9 +16,9 @@ from urllib.parse import urlsplit
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
 from .page import (BAD_INPUT_JS, CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS,
-                   GRIDS, HTML5_DRAG_JS, NO_TEXT_JS, PARTS_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES,
-                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, in_state,
-                   modal_ids, node_line, pick_option, type_ahead_target)
+                   GRIDS, HTML5_DRAG_JS, NO_TEXT_JS, PARTS_JS, SELECT_JS, SELECTED_JS, SUBTREE_TEXT_JS, TEXT_JS,
+                   VENDORS, WAIT_STATES, Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot,
+                   iframe_line, in_state, modal_ids, node_line, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -132,7 +132,9 @@ def parser():
     s.add_argument("--max", type=int, default=12000)
     s.add_argument("--find", metavar="TEXT",
                    help="only elements whose role, name or value has TEXT, plus their ancestors")
-    sub.add_parser("text", help="visible text of the page").add_argument("--max", type=int, default=20000)
+    s = sub.add_parser("text", help="visible text of the page, or of one element: a ref (e12; f2e5 in an iframe)")
+    s.add_argument("ref", nargs="?", type=ref_arg)
+    s.add_argument("--max", type=int, default=20000)
     sub.add_parser("screenshot", help="PNG of the viewport").add_argument("path", nargs="?")
     sub.add_parser("open", help="navigate to a URL", parents=[act]).add_argument("url", type=url_arg)
     sub.add_parser("click", help="click a ref (e12; f2e5 inside an iframe) or a point (300,200)", parents=[act]).add_argument(
@@ -624,15 +626,24 @@ class Run:
         await self.check_challenge([tab for _, tab in tabs])
 
     async def cmd_text(self):
-        """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text)."""
+        """The page's text, then each listed frame's under its `- iframe` line (none for a frame with no text). With a
+        ref, that node's text alone (#116), read in its own frame's document. The ref is checked after the read: a load
+        before or during it makes the ref stale, so the text of a node in another document is never printed. A node the
+        page removed reads as null and is a stale ref too."""
         self.url, _ = await self.tab.location()
         if not self.url:
             raise Fail(NO_PAGE, shot=False)
-        parts = [await self.tab.read(TEXT_JS, "")]
-        for line, tab in await self.listed_frames():
-            if inner := await tab.read(TEXT_JS, "", 0):
-                parts += [line, inner]
-        text = "\n".join(filter(None, parts))
+        if (ref := self.args.ref) is not None:
+            text = await self.on_ref((await self.ref_tab(ref)).call(ref.node, SUBTREE_TEXT_JS))
+            await self.check_ref()
+            if text is None:
+                raise Fail("stale ref, run snapshot")
+        else:
+            parts = [await self.tab.read(TEXT_JS, "")]
+            for line, tab in await self.listed_frames():
+                if inner := await tab.read(TEXT_JS, "", 0):
+                    parts += [line, inner]
+            text = "\n".join(filter(None, parts))
         self.lines.append(text[:self.args.max])
         if len(text) > self.args.max:
             self.lines.append(f"… truncated ({len(text) - self.args.max} more chars; use --max)")

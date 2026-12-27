@@ -1,0 +1,32 @@
+<!doctype html><meta charset=utf-8><title>VT116</title>
+<style>
+body{font-family:-apple-system,sans-serif;margin:16px}
+.gen::before{content:"Generated before "}
+#cv{content-visibility:auto;contain-intrinsic-size:auto 200px}
+#vh{visibility:hidden}
+</style>
+<body>
+<h1>Verifier page</h1>
+<section id=kept aria-label="Kept list"><p>Kept row one</p><button id=k2>Kept row two</button></section>
+<section id=dropped aria-label="Dropped list"><p>Dropped row one</p><button id=d2>Dropped row two</button></section>
+<button id=rmk>Remove kept</button>
+<button id=rmd>Remove dropped</button>
+<button id=swap>Swap text</button>
+<ol aria-label="Steps"><li>First step</li><li>Second step</li></ol>
+<p class=gen id=gen>after text</p>
+<section aria-label="Card"><x-card><span>slotted light</span></x-card></section>
+<section aria-label="Form"><label>Name <input value="typed value"></label><select aria-label=Size><option>Small</option><option selected>Large</option></select></section>
+<section aria-label="Invisible"><p id=vh>visibility hidden line</p><p>visible sibling line</p></section>
+<details aria-label="More"><summary>More info</summary><p>details body line</p></details>
+<div style="height:3000px"></div>
+<section id=cv aria-label="Far region"><p>far away line</p></section>
+<script>
+customElements.define("x-card", class extends HTMLElement {
+  connectedCallback() { this.attachShadow({mode: "open"}).innerHTML = "<p>card head</p><slot></slot>"; }
+});
+window.keep = null;
+document.getElementById("rmk").onclick = () => { window.keep = document.getElementById("kept"); window.keep.remove(); };
+document.getElementById("rmd").onclick = () => { document.getElementById("dropped").remove(); };
+document.getElementById("swap").onclick = () => { document.querySelector("h1").textContent = "Swapped heading"; };
+</script>
+</body>

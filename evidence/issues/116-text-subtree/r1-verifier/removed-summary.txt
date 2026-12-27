@@ -1,0 +1,48 @@
+# removed-node reproduction, one row per command after the snapshot (from removed-br-x3.txt, removed-main.txt)
+# per region: text <region> before removal | click Remove | text <region>, text <button> | 5 s pause | text <region>, text <button> | click <button> (control)
+## removed-br-x3.txt run 1
+  text e1546 -> exit 0 'ok' text=['Kept row one', 'Kept row two']
+  click e1556 -> exit 0 'ok'
+  text e1546 -> exit 0 'ok' text=[]
+  text e1549 -> exit 0 'ok' text=[]
+  text e1546 -> exit 0 'ok' text=[]
+  text e1549 -> exit 0 'ok' text=[]
+  click e1549 -> exit 1 'error: stale ref, run snapshot'
+  text e1551 -> exit 0 'ok' text=['Dropped row one', 'Dropped row two']
+  click e1558 -> exit 0 'ok'
+  text e1551 -> exit 0 'ok' text=[]
+  text e1554 -> exit 0 'ok' text=[]
+  text e1551 -> exit 0 'ok' text=[]
+  text e1554 -> exit 0 'ok' text=[]
+  click e1554 -> exit 1 'error: stale ref, run snapshot'
+## removed-br-x3.txt run 2
+  text e1613 -> exit 0 'ok' text=['Kept row one', 'Kept row two']
+  click e1623 -> exit 0 'ok'
+  text e1613 -> exit 0 'ok' text=[]
+  text e1616 -> exit 0 'ok' text=[]
+  text e1613 -> exit 0 'ok' text=[]
+  text e1616 -> exit 0 'ok' text=[]
+  click e1616 -> exit 1 'error: stale ref, run snapshot'
+  text e1618 -> exit 0 'ok' text=['Dropped row one', 'Dropped row two']
+  click e1625 -> exit 0 'ok'
+  text e1618 -> exit 0 'ok' text=[]
+  text e1621 -> exit 0 'ok' text=[]
+  text e1618 -> exit 0 'ok' text=[]
+  text e1621 -> exit 0 'ok' text=[]
+  click e1621 -> exit 1 'error: stale ref, run snapshot'
+## removed-br-x3.txt run 3
+  text e1680 -> exit 0 'ok' text=['Kept row one', 'Kept row two']
+  click e1690 -> exit 0 'ok'
+  text e1680 -> exit 0 'ok' text=[]
+  text e1683 -> exit 0 'ok' text=[]
+  text e1680 -> exit 0 'ok' text=[]
+  text e1683 -> exit 0 'ok' text=[]
+  click e1683 -> exit 1 'error: stale ref, run snapshot'
+  text e1685 -> exit 0 'ok' text=['Dropped row one', 'Dropped row two']
+  click e1692 -> exit 0 'ok'
+  text e1685 -> exit 0 'ok' text=[]
+  text e1688 -> exit 0 'ok' text=[]
+  text e1685 -> exit 1 'error: stale ref, run snapshot'
+  text e1688 -> exit 1 'error: stale ref, run snapshot'
+  click e1688 -> exit 1 'error: stale ref, run snapshot'
+## removed-main.txt (main 53f51f9d, same steps): all 10 `text <ref>` commands -> exit 2 'unrecognized arguments' usage error; clicks: click e1354 -> exit 0 'ok'; click e1347 -> exit 1 'error: stale ref, run snapshot'; click e1356 -> exit 0 'ok'; click e1352 -> exit 1 'error: stale ref, run snapshot'

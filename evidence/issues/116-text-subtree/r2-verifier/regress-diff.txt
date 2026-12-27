@@ -1,0 +1,16 @@
+$ diff <(main, "[main]" tag and screenshot paths masked) <(branch, same masking)
+diff exit=0 (0 = identical)
+lines: main 580, branch 580
+commands: main 31, branch 31
+exit codes: main  30 exit=0 1 exit=1 , branch  30 exit=0 1 exit=1 
+the one exit=1 on each side:
+exit=0
+$ [main] abx wait --text Sold-out tee time --timeout 2
+error: timeout: text 'Sold-out tee time' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/home-main/runs/2026-12-27/084437-wait.png
+exit=1
+exit=0
+$ [br] abx wait --text Sold-out tee time --timeout 2
+error: timeout: text 'Sold-out tee time' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/home-br/runs/2026-12-27/084421-wait.png
+exit=1

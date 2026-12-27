@@ -1,0 +1,22 @@
+[excerpt: 20 of 453 lines; full file: issues/116-text-subtree/r2-verifier/removed-br-x3.txt in the raw evidence folder, or that name plus .0a2edae248f0 (see slim.py); sha256 0a2edae248f01d72beb29adbb7869b253f73efbe907f670aa43bee95f0db7c12]
+##### run 1 [br]
+$ [br] abx open http://127.0.0.1:8785/vt116.html?run=1
+ok
+url=http://127.0.0.1:8785/vt116.html?run=1 title=VT116
+exit=0
+[… 433 lines cut …]
+exit=1
+$ [br] abx text
+ok
+Course news
+
+Greens aeration on Monday.
+
+Hide results Remove results
+
+Pro shop closes at 6 PM.
+exit=0
+$ [br] abx wait --text Greens aeration on Monday. --timeout 3
+ok
+url=http://127.0.0.1:8785/region.html?run=3 title=Region
+exit=0

@@ -1,0 +1,37 @@
+$ git log --merges --oneline f2113117..HEAD
+(no merge commits above means none)
+$ git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(---|\+\+\+) '  (removed or changed lines start with '-')
++        self.detached = set()  # #116: nodes the page removed but still holds; they resolve until Chrome collects them
++                if int(params["objectId"].split("|")[1]) in self.detached:
++                    return {"result": {"value": None}}
++
++
++def test_text_of_a_ref_whose_node_the_page_removed_but_still_holds_is_a_stale_ref(monkeypatch, tmp_path):
++    """Chrome resolves a removed node's backend id until it collects the node, so a page that keeps the removed row in
++    a variable leaves its ref resolvable; the read finds the node out of its document and prints no text."""
++    fake = FakeChrome()
++    fake.page = Document(LIST, rows(ROWS), Process())
++    out, state = snapshot(monkeypatch, tmp_path, fake)
++    ref = ref_to(out, "button", "Cancel 9:20 AM")
++    fake.detached.add(int(ref[1:]))
++    assert text_of(monkeypatch, tmp_path, fake, state, [ref]) == ("stale ref, run snapshot", "")
++    "text <ref>: once Remove results takes the Results region out of region.html, which keeps it in a variable, `text` "
++    "of the region's ref and of its shadow line's StaticText ref each exit 1 with `error: stale ref, run snapshot` "
++    "and print none of its text (#116)",
++def check_text_ref_removed():
++    """#116: Chrome resolves a removed node's backend id until it collects the node, and region.html keeps the removed
++    region in a variable."""
++    o, s = abx("open", BASE + "/region.html?tag=textrefgone"), abx("snapshot", "--all")
++    region, slot = ref(s.out, "region", "Results"), ref(s.out, "StaticText", "7:05 AM Front nine")
++    c = abx("click", ref(s.out, "button", "Remove results") or "e0")
++    t = [abx("text", r_ or "e0") for r_ in (region, slot)]
++    check(ALL_CHECKS[315], o.code == 0 and s.code == 0 and c.code == 0 and [x.code for x in t] == [1, 1]
++          and all(x.out.startswith("error: stale ref, run snapshot") and "tee time" not in x.out
++                  and "Front nine" not in x.out for x in t),
++          f"open exit={o.code} snapshot exit={s.code} click exit={c.code} refs={[region, slot]} "
++          f"outs={[(x.code, x.out[:200]) for x in t]}", "#116 text <ref>")
++
++
++    check_text_ref_removed()
+removed lines: 0
+added lines: 32

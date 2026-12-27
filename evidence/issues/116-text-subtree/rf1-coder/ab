@@ -1,0 +1,5 @@
+#!/bin/zsh
+S=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/c116rf1
+echo "$ abx $*"
+ABX_PORT=9341 ABX_PROFILE=$S/profile ABX_HOME=$S/home ABX_PACE=0 ABX_AGENT=c116 uv run -q --project /Users/dphang/dev/agent-browser-wt/issue-116/abx abx "$@" 2>&1
+echo "exit=$?"

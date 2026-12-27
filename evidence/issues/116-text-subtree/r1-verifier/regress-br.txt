@@ -1,0 +1,22 @@
+[excerpt: 20 of 580 lines; full file: issues/116-text-subtree/r1-verifier/regress-br.txt in the raw evidence folder, or that name plus .c208860ea630 (see slim.py); sha256 c208860ea630f9213109e6a1c907dee718f073ebe3d00a60737f5f9986dac442]
+$ [br] abx open http://127.0.0.1:8785/vt116.html?tag=vreg
+ok
+url=http://127.0.0.1:8785/vt116.html?tag=vreg title=VT116
+exit=0
+$ [br] abx text
+[… 560 lines cut …]
+ok
+url=http://127.0.0.1:8785/region.html?tag=vreg title=Region
+exit=0
+$ [br] abx wait --text 7:05 AM Front nine --timeout 3
+ok
+url=http://127.0.0.1:8785/region.html?tag=vreg title=Region
+exit=0
+$ [br] abx wait --text Sold-out tee time --timeout 2
+error: timeout: text 'Sold-out tee time' not on the page after 2 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116/home-br/runs/2026-12-27/074111-wait.png
+exit=1
+$ [br] abx wait --gone Sold-out tee time --timeout 2
+ok
+url=http://127.0.0.1:8785/region.html?tag=vreg title=Region
+exit=0

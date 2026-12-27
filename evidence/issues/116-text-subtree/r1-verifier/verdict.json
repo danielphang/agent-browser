@@ -1,0 +1,81 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 116 (JSON: title, body, comments)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/116-text-subtree/INTENT.md",
+    "evidence/issues/116-text-subtree/REPORT.md",
+    "evidence/issues/116-text-subtree/r1-coder/verdict.json",
+    "evidence/issues/116-text-subtree/r1-coder/mutant-innertext.txt",
+    "evidence/issues/116-text-subtree/r1-coder/proof-unit.txt",
+    "/Users/dphang/dev/agent-browser-evidence/issues/116-text-subtree/r1-coder/integration.txt (lines 173-174, 1968)",
+    "git diff origin/main...HEAD (abx/abx/cli.py, abx/abx/page.py, abx/tests/test_stale_ref.py, stealth-check/t_abx.py, stealth-check/www/region.html, skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md, README.md)",
+    "abx/abx/cli.py (check_ref, frame_tab, ref_tab, on_ref, cmd_text, log_row)",
+    "abx/abx/page.py (SUBTREE_TEXT_JS, STYLE_JS, Tab._world/_object/call, ax_node)",
+    "abx/abx/cdp.py",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/server.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 4805fb2b: cd abx && uv run pytest -q -n 12 (1402 passed, exit 0)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit f2113117: no merge commits, git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit removes or changes no line of main's tests (0 '-' lines vs 53f51f9d), so nothing needs a DECISIONS.md ruling",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration: full stealth-check/t_abx.py at 4805fb2b, CDP 9335, web 8771 (SUMMARY: 312 PASS, 0 FAIL, 20 not exercised, 1632 INFO; exit 0), both 'text <ref>: ... (#116)' checks PASS (lines 173-174); every NOT EXERCISED line says screen locked",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration: focus and frontmost checks in that run",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows frontmost com.apple.loginwindow (loadavg.txt beside it)"
+    },
+    {
+      "name": "issue's proof end to end on local pages, own run (throwaway Chrome on 9340, server on 8785): region.html Results ref prints '2 tee times found' and '7:05 AM Front nine' only; its shadow StaticText ref prints that line alone; --max 10 cuts it with the truncation line; hidden region prints no text, exit 0; after a reload the ref gives 'error: stale ref, run snapshot', exit 1; frames.html same-origin (f1) and cross-site (f2) button refs print their own text",
+      "result": "pass",
+      "evidence": "proof-br.txt"
+    },
+    {
+      "name": "main-vs-branch regression, same reproduction: main 53f51f9d answers every `text <ref>` of proof.py with exit 2 'unrecognized arguments' (proof-main.txt, 7 of 7) and prints the same plain `text` of region.html; plain `text`, `text --max 50` on 9 local pages and three `wait --text/--gone` on region.html give identical output on main and branch apart from one screenshot path (regress-diff.txt; regress-br.txt, regress-main.txt)",
+      "result": "pass",
+      "evidence": "regress-diff.txt"
+    },
+    {
+      "name": "no new CDP method or tell: `text <ref>` on a page ref, same-origin, cross-site and third frame refs and a StaticText frame ref sends only Target.getTargets, Target.attachToTarget, Page.createIsolatedWorld, Runtime.evaluate, DOM.resolveNode, Runtime.callFunctionOn, all on the allowlist, no Accessibility read; plain `text` sends the same method sequence on main and branch",
+      "result": "pass",
+      "evidence": "cdp-allowlist-check.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:636 (cmd_text ref path) and abx/abx/page.py:37 (SUBTREE_TEXT_JS); abx/tests/test_stale_ref.py test_text_of_a_ref_whose_node_the_page_removed_is_a_stale_ref",
+      "claim": "`text <ref>` of an element the page removed prints `ok` and no text with exit 0, the same output as a hidden element, instead of `error: stale ref, run snapshot`. Real Chrome still resolves a removed node's backend id (DOM.resolveNode) until the node is garbage collected; SUBTREE_TEXT_JS then finds no box and returns ''. click and `wait --ref` check isConnected (STYLE_JS, Tab.ax_node, #349) and give the stale-ref error on the same refs. Severity (b) and (c): abx reports success for a read of an element that is gone, and the Done-when ('a node the page removed is a stale ref', INTENT.md; SKILL.md, DESIGN-abx.md and DECISIONS.md say the same) does not hold in a real browser. The unit test passes because its fake makes DOM.resolveNode fail for a removed node, which Chrome does only after GC. Number: 22 of 24 reads after removal (3 fresh loads x 2 regions x 2 refs x before/after a 5 s pause) printed ok with no text; the 2 stale-ref answers were run 3's dropped region after the pause, a node the page kept no reference to (collected). The region the page keeps in a variable gave ok and no text in 12 of 12 reads.",
+      "evidence": "removed-summary.txt (from removed-br-x3.txt, removed.py, vt116.html; first sighting removed-br.txt)",
+      "reproduced": true,
+      "fix": "Make the read refuse a node that has left its document: SUBTREE_TEXT_JS returns null when this !== document && !this.isConnected (or cmd_text runs the isConnected call ax_node uses), and cmd_text raises Fail('stale ref, run snapshot') on null. Make the fake keep a removed node resolvable and report isConnected false, as Chrome does, and add an integration check: remove an element, then `text` its ref exits 1 with the stale-ref error."
+    },
+    {
+      "id": "N1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:37 (SUBTREE_TEXT_JS)",
+      "claim": "`text` of a ref snapshot lists but that has no box of its own prints ok and no text: an `option` of a closed select (e64 'Large') and a ListMarker (e55 '1.'). Plain `text` shows the options' text.",
+      "evidence": "edges-br.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "Unit suite 1402 passed; tests untouched since f2113117; integration run recorded in integration.txt; the Done-when items on region.html and frames.html hold in my own run, plain text and wait --text are unchanged against main, and `text <ref>` sends no method off the allowlist. One blocking defect: a ref to an element the page removed prints ok with no text (22 of 24 reads) instead of the stale-ref error the docs and INTENT promise, because a removed node still resolves in Chrome until GC; click and wait --ref check isConnected, text does not. No test line was removed or changed, so DECISIONS.md needs no ruling this round."
+}

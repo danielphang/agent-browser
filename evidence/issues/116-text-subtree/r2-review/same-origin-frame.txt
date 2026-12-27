@@ -1,0 +1,42 @@
+# at e30d2b13604083616f2bbf8d6fb3d758fc8a7e19; CDP 9341, web 8787, throwaway profile
+$ abx open http://127.0.0.1:8787/frames.html?tag=r2rev
+ok
+url=http://127.0.0.1:8787/frames.html?tag=r2rev title=Frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8787/frames.html?tag=r2rev · Frames
+- heading "Frames" [e9]
+- button "Top button" [e11]
+- iframe "Same-origin frame" -> http://127.0.0.1:8787/frame.html?name=same
+  - button "same frame button" [f1e13]
+  - textbox "same frame field" [f1e7]
+  - StaticText "not clicked" [f1e17]
+  - StaticText "nothing typed" [f1e19]
+- iframe "Cross-site frame" -> http://localhost:8787/frame.html?name=cross
+  - button "cross frame button" [f2e3]
+  - textbox "cross frame field" [f2e1]
+  - StaticText "not clicked" [f2e7]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://127.0.0.1:8787/frame.html?name=pres
+  - button "pres frame button" [f3e22]
+  - textbox "pres frame field" [f3e6]
+  - StaticText "not clicked" [f3e26]
+  - StaticText "nothing typed" [f3e28]
+exit=0
+$ abx text f1e13
+ok
+same frame button
+exit=0
+$ abx text f3e22
+ok
+pres frame button
+exit=0
+$ abx text e11
+ok
+Top button
+exit=0
+$ abx text e13
+ok
+same frame button
+exit=0
