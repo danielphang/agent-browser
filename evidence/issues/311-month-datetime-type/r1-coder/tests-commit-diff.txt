@@ -1,0 +1,22 @@
+[excerpt: 20 of 280 lines; full file: issues/311-month-datetime-type/r1-coder/tests-commit-diff.txt in the raw evidence folder, or that name plus .524c2f9956c5 (see slim.py); sha256 524c2f9956c500b3c62b855e9f7d84948d15078a927343c850684934a4c5835d]
+$ git diff 319c655c 5959cddf -- abx/tests stealth-check/t_abx.py stealth-check/www   (the tests commit against origin/main)
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index e46e3eaf..88cc6aab 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+[… 260 lines cut …]
+     check_date_field()
++    check_month_datetime_field()
+     check_type_settle()
+     check_range_thumb()
+     check_settings()
+diff --git a/stealth-check/www/dates.html b/stealth-check/www/dates.html
+index 946f6b10..f7980783 100644
+--- a/stealth-check/www/dates.html
++++ b/stealth-check/www/dates.html
+@@ -6,4 +6,5 @@
+ <h1>Dates page</h1>
+ <p><input type=date aria-label="Tee date" value="2027-01-02"> <input type=date aria-label="Return date"></p>
+ <p><input type=time aria-label="Tee time" value="07:05"> <input type=month aria-label="Season" value="2027-01"></p>
++<p><input type=datetime-local aria-label="Tee when" value="2027-01-02T07:05"></p>
+ </body>

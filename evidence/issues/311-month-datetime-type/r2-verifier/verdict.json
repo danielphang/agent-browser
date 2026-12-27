@@ -1,0 +1,74 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier (narrowed: the rf1 fix wave's findings V311-1 and V311-2, its diff, and a main-vs-branch regression run)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 311 (body; no comments)",
+    "git diff 9ab39307 54a0fb8b (the fix wave: DECISIONS.md, abx/abx/cli.py type_parts, abx/abx/page.py BAD_INPUT_JS, abx/tests/test_type.py, skills/browser/SKILL.md); abx/abx/cli.py cmd_type; abx/abx/page.py PARTS_JS",
+    "evidence/issues/311-month-datetime-type/INTENT.md, r1-verifier/verdict.json, rf1-coder/verdict.json, rf1-coder/probe/vprobe.py, compare.py, keygaps.py, main-vs-branch.txt, tests-untouched.txt",
+    "evidence/issues/283-date-field-type/r1-coder/probe-describe.txt (part attributes)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 80e6c3ef: 1039 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 80e6c3ef (CDP 9343, web 8781, load 4.90 at start), screen locked: 253 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records 11 checks as not exercised"
+    },
+    {
+      "name": "issue's proof in t_abx.py: Season \"03/2028\" sets 2028-03 and Tee when \"02/16/2029 10:30 AM\" sets 2029-02-16T10:30, each ok, 3 of 3 fresh loads; \"021620291030AM\" exits 1 with `error: the Minutes part of … shows \"00\" after \"0AM\"` and no ok",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 5959cddf: abx/tests/test_type.py +76 lines, 0 removed or changed; no merge commit; nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "V311-1 re-check, own probe (throwaway Chrome CDP 9345, local pages), 3 fresh loads each: week \"W05 2028\", \"Week 05, 2028\", \"W5 2028\" set 2028-W05 with ok; time \"10:30 a.m.\" sets 10:30 and \"1:15 P.M.\" 13:15 with ok; the same texts on fields with no value (Eweek, Etime) also 3/3",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "V311-2 re-check: \"02/31/2029\" into a filled and an empty date field, \"02/28\" into an empty date field, and \"02/16/2029 10:30\" into an empty datetime-local field each exit 1 with `has no value after …`, 3/3; real dates (\"02/28/2029\", \"02/16/2029 10:30 AM\" on the empty field) print ok with the value, 3/3",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, 44 cases x 3 fresh loads (main = origin/main 72bf2f98, whose abx/abx equals the merge base): the branch is right 3/3 on 43; main is right more often on one, Vtime \"10:30 AM EST\" (main ok, branch exit 1, value 10:30 on both), ruled not a regression in the file (SKILL.md: exit 1 when the text has more parts than the field); see V311-r2-1",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "tell hunt on the fix wave's key path: 3444 key events on the branch, 0 untrusted; key dwell median 95.9 ms vs main 95.7 ms, flight median 187.8 ms vs 191.3 ms; ArrowRight dwell median 86.3 ms (min 52.8) and the flights around it (median 168.9 ms and 94.2 ms, min 59.0) lie within the other keys' range; no new CDP method (allowlist test in the green unit suite)",
+      "result": "pass",
+      "evidence": "probe/keygaps.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V311-r2-1",
+      "severity": "nit",
+      "lens": "correctness (error text)",
+      "location": "abx/abx/cli.py type_parts read-back",
+      "claim": "`type <time ref> \"10:30 AM EST\" --clear` sets 10:30 and exits 1 with `the AM/PM part of … shows \"AM\" after \"AMEST\" was typed into it`; main prints ok and drops EST. The exit 1 follows SKILL.md (a text with more parts than the field fails), but the message blames AM/PM where `has no part after AM/PM for \"EST\"` would name the cause. By the r1 code the same exit 1 predates the fix wave (inferred, not run).",
+      "evidence": "probe/main-vs-branch.txt (row Vtime '10:30 AM EST' and the ruling under the table); probe/branch.txt, probe/main.txt",
+      "reproduced": true,
+      "fix": "Optional: once a named part already shows a name and a letter that starts no name follows a separator, report `has no part after <part> for \"…\"` as for a digit."
+    }
+  ],
+  "summary": "Narrowed round 2. Re-ran the unit suite (1039 passed) and t_abx.py (253 PASS, 0 FAIL, 11 not exercised for the locked screen); the issue's proof checks pass. V311-1 is fixed: the three texts main set and the branch failed at r1 now set 2028-W05 and 10:30 with ok, 3 of 3, also on fields with no value, which exercises the fix wave's new rule for empty parts. V311-2 is fixed: a date past its month's end and a field with an empty part exit 1 with `has no value after …`, and real dates still print ok. Main vs branch over 44 cases x 3 loads: main is never right more often except \"10:30 AM EST\", which the branch refuses per its documented more-parts rule (nit V311-r2-1, value 10:30 on both). Key events all trusted, timings within a few ms of main. Tests commit has only added lines; nothing to rule."
+}

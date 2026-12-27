@@ -1,0 +1,12 @@
+$ git diff --stat 54a0fb8b HEAD -- . ":!evidence"   (code change since the rf1 fix commit)
+ DECISIONS.md | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+[exit 0]
+$ git diff --stat deb7a843 HEAD -- . ":!evidence"   (this review fix wave outside evidence/)
+[exit 0] (empty: evidence-only wave)
+$ git log -p --first-parent --no-merges 5959cddf..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(---|\+\+\+)" | cut -c1 | sort | uniq -c
+  76 +
+$ git log --merges --oneline 5959cddf..HEAD
+[exit 0] (no output: no merge commit)
+$ git diff --stat 80e6c3ef HEAD -- . ":!evidence"   (the r2 verifier ran t_abx.py at 80e6c3ef)
+[exit 0] (empty: nothing outside evidence/ changed since)

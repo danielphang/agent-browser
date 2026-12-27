@@ -1,0 +1,12 @@
+$ git log -p --first-parent --no-merges 5959cddf..HEAD -- abx/tests stealth-check/t_abx.py  (added/removed line counts)
+  76 +
+$ git log --merges origin/main..HEAD
+(no merge commits)
+$ git show --stat 5959cddf -- abx/tests stealth-check/t_abx.py
+5959cddf347450d044db25e6042ac669a790b262
+
+ abx/tests/test_type.py | 171 +++++++++++++++++++++++++++++++++++++++++++++++--
+ stealth-check/t_abx.py |  34 ++++++++++
+ 2 files changed, 201 insertions(+), 4 deletions(-)
+$ grep -n "Ruling: the #311 tests commit" DECISIONS.md
+4334:## Ruling: the #311 tests commit changes the time case of a #283 test (2026-12-19, #311, burn-down loop 5, r1 verifier)

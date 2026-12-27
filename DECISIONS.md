@@ -6015,3 +6015,126 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   in rows F and D, where the branch's back takes 4.7-6.2 s and prints the page gone back to. The last verifier and
   reviewer rounds (`rvf1-verifier-loop6/`, `review4/`) list no open `should-fix`, so no follow-up issue is filed.
 - **Undo.** Revert the #171 squash commit.
+
+## `type` moves to the next part of a date or time field at a separator, then reads each part back (2026-12-19, #311, burn-down loop 5, r1 coder)
+- **What.** On a date or time `<input>`, `type` reads which part has focus before each letter or digit of the text
+  (`PARTS_JS`, run on the input's first part in the abx world). Where the text has a separator (a character that is
+  neither a letter nor a digit) and the part that took the last letter or digit still has focus, `type` presses
+  ArrowRight. After the last key it reads each part's `aria-valuenow` and `aria-valuetext`, and it exits 1 when a part
+  does not show what was typed into it: the number its digits make, or a name its letters begin. A text with more
+  parts than the field exits 1 before the extra parts are typed. A field where no part has focus (the page hides
+  them all) exits 1 before any key.
+- **Why.** Chrome leaves a part by itself only once the part is full. A month field's Month is a named part and never
+  moves on; a datetime-local Year moves on after six digits. On main, `"03/2028"` left the year at 2027 and
+  `"02/16/2029 10:30 AM"` set `202910-02-16T03:00`, each with `ok`
+  (`evidence/issues/311-month-datetime-type/r1-coder/probe/steps1.txt`). In the same runs ArrowRight and Tab each
+  moved from Month to Year and from Year to Hours. ArrowRight on the last part leaves focus there
+  (`r1-coder/probe/steps2.txt`), so the keys of a text with too many parts never reach another field.
+- **The issue's fallback.** The issue also suggests refusing month and datetime-local fields and naming the part refs.
+  The field's ref is the one an agent finds by label, and with the moves the text that works on a date field works
+  on these too.
+- **Not a tell.** No new CDP method. `PARTS_JS` is a `Runtime.callFunctionOn` in the abx isolated world: one per
+  letter or digit, one after each ArrowRight and one after the last key; no script runs in the page's world. The page gets the text's keys as
+  before, plus one ArrowRight (sent as `press` sends it) at a separator where Chrome did not move on.
+- **Test change for the verifier to rule.** The tests commit (5959cddf) changes the time case of
+  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed` from typing "01/15/2028" to typing "01:15 PM".
+  Typed into a time field, the date's "2028" goes to the AM/PM part, which cannot show it, so `type` now exits 1
+  there.
+- **Limits.** `type` into one part's own `spinbutton` ref keeps the old path, with no moves and no read-back. The
+  read-back compares each part with what it took and knows nothing of the locale's order: `"16/02/2029"` fails only
+  because Month cannot hold 16.
+- **Undo.** Revert the #311 squash commit.
+
+## Ruling: the #311 tests commit changes the time case of a #283 test (2026-12-19, #311, burn-down loop 5, r1 verifier)
+- **What.** Tests commit 5959cddf changes four lines of `abx/tests/test_type.py`
+  `test_date_or_time_field_is_pressed_in_its_first_part_then_typed`: the parametrize gains a `text` per case, and the
+  time case types `"01:15 PM"` where both cases typed `"01/15/2028"`. The date case still types `"01/15/2028"`. No
+  test line is removed or changed after 5959cddf, and the branch has no merge commit
+  (`evidence/issues/311-month-datetime-type/r1-verifier/tests-untouched.txt`).
+- **Ruling: accepted.** The test asserts where `type` presses (the first part) and that every key of the text reaches
+  the page after that press; both assertions are unchanged. The old time text named a date. In real Chrome at main,
+  `type <time ref> "01/15/2028" --clear` sets 13:15 and prints `ok` (AM/PM took "2028"); at the branch it exits 1
+  with `the AM/PM part of … shows "PM" after "2028" was typed into it`, which is the read-back the issue asks for,
+  and a time text sets the field (`r1-verifier/probe/main.txt`, `branch.txt`: Vtime `01/15/2028` and `1:15 PM`, 3 of 3
+  each). A time text keeps the test about a time field.
+- **Undo.** Revert the four lines in 5959cddf (the time case then fails on the read-back's exit 1).
+
+## `type` into a date or time field: letters a number part drops, the dots of "a.m.", and a field left with no value (2026-12-19, #311, burn-down loop 5, rf1 coder)
+- **What.** The r1 verifier found three texts that main sets with `ok` and the branch failed (finding V311-1):
+  `"W05 2028"` and `"Week 05, 2028"` into a week field, and `"10:30 a.m."` into a time field. Chrome drops a letter
+  typed into a number part, so `type` now moves on at a separator only from a part that kept the last character: a
+  digit, or a letter while the part shows a name. A letter after a separator stays in a part that shows a name (the
+  m of "a.m."). The read-back compares a number part with the digits after any letters it dropped ("W05" with 5).
+  Letters typed into a number part still fail the read-back unless digits follow them in that part, so
+  `"021620291030AM"` and a "PM" that lands in a Seconds part exit 1, as at r1. `type` reads each part after each letter or digit, where r1 read it
+  before.
+- **No value.** The verifier also found that a text whose parts each show what was typed can leave the input with
+  no value, with `ok`: `"02/31/2029"` into a date field, and `"02/16/2029 10:30"` into an empty datetime-local field
+  (finding V311-2). After the parts check, `type` reads the input's `validity.badInput` (`BAD_INPUT_JS`, run on the
+  input in the abx world) and exits 1 when it is true. Chrome answers true for both texts and false for a real date
+  (`evidence/issues/311-month-datetime-type/rf1-coder/probe/badinput-branch.txt`). A text with no letter or digit
+  skips this read: Backspace empties only the focused part, so `type <ref> "" --clear` leaves badInput true, and main
+  prints `ok` there.
+- **Not a tell.** No new CDP method. `BAD_INPUT_JS` is one more `Runtime.callFunctionOn` in the abx world after the
+  last key. The page gets the text's keys and, at a separator where Chrome did not move on, one ArrowRight, as at r1.
+  In the probe every key event was trusted, and the medians of key dwell and flight are within 7 ms of main's
+  (`rf1-coder/probe/keygaps.txt`).
+- **Undo.** Revert the rf1 fix commit; its tests commit then fails 7 cases.
+
+## #311 merges main's #312 refusal; three test lines changed in the conflict resolution (2026-12-26, #311, burn-down loop 6, c2 coder)
+- **What.** The merge of `origin/main` (`aa8e74bc`) into the #311 branch is `dd4dee20`. Main refuses a date or time
+  field whose page hides every part before any input (#312, `cannot type into <ref> (date or time field shows no
+  part)`), and checks a mention chip's caret around the keys (#228). The merge keeps both: `Tab.date_parts` gives the
+  parts, `Tab.first_part(node, parts)` returns None for such a field as on main, and `type` asks `CHIP_CARET_JS`
+  before and after `type_parts` or `type_text`. A date input is not contenteditable, so the chip check answers None
+  there and changes nothing.
+- **Test change for the verifier to rule.** `git show --remerge-diff dd4dee20 -- abx/tests stealth-check/t_abx.py`
+  shows three changed test lines:
+  - `abx/tests/test_type.py` `test_field_whose_parts_all_hidden_fails_before_any_key` expects
+    `cannot type into e7 (date or time field shows no part)` where it expected `no part of e7 has focus (typed "")`.
+    Main's refusal runs before `type_parts`, so the branch's error no longer comes on that field. The test's other
+    assertion, that no character of the text reaches the page, is unchanged. The new test
+    `test_field_whose_press_leaves_no_part_focused_fails_before_any_key` (added lines, `2ab5436e`) keeps the
+    branch's error under test, on a field whose press leaves no part focused.
+  - `stealth-check/t_abx.py` `check_month_datetime_field` passes its two check names as text where it read them as
+    `ALL_CHECKS[254]` and `[255]`. Main's #362 wizard checks took those two indices; the #311 names now come last in
+    `ALL_CHECKS`, and a name passed as text survives any merge that adds names (`test_it_check_sites.py`). Each
+    check's condition is unchanged; the first one's two lines join into one
+    (`evidence/issues/311-month-datetime-type/c2-coder/tests-untouched.txt`).
+- **Undo.** Revert the merge's resolution of these lines; the unit suite then fails the hidden-parts test, and
+  `test_it_check_ids.py` fails on two call sites for `ALL_CHECKS[254]` and `[255]`.
+
+## `type` reads a 24-hour hour back from a 12-hour time field's Hours and AM/PM parts (2026-12-26, #311, burn-down loop 6, c2 coder)
+- **What.** The second code review found that `type <time ref> "13:15" --clear` and `"00:30" --clear` set 13:15 and
+  00:30 and exit 1, where main prints `ok` (R311-r2-1, blocking). Chrome 158 takes "13" in a 12-hour Hours part as 1
+  and sets AM/PM to PM, and "0" or "00" as 12 with AM/PM left as it was
+  (`evidence/issues/311-month-datetime-type/c2-coder/probe/repro-branch.txt`, `repro-pm-branch.txt`). The read-back
+  now takes an Hours part as either the number it shows or the 24-hour hour it shows with the AM/PM part: 1 PM is 13,
+  12 AM is 0.
+- **Why both, and why AM/PM.** A typed hour from 1 to 12 still has to match the Hours part alone, as before. From a PM
+  time, `"00:30"` sets 12:30 (Hours 12, AM/PM PM), and main prints `ok` there; the branch exits 1. Comparing the
+  Hours part with the typed hour modulo 12 alone would print `ok` for that 12:30.
+- **Left as on main.** A text with no AM/PM keeps the field's AM/PM for an hour from 1 to 12: `"12:30"` from 07:05
+  sets 00:30 with `ok` on both trees (`repro-branch.txt`). Chrome moves on from Hours after a first digit of 2 or
+  more, so `"23:59"` puts 3 in Minutes and 59 in AM/PM and exits 1, where main prints `ok`.
+- **Tests.** Added lines only (`2ab5436e`): the `ChromeParts` fake plays Chrome's 12-hour Hours for a number outside
+  1-12, and 9 cases cover the texts above.
+- **Not a tell.** No new CDP method and no new call: the read-back uses the parts `PARTS_JS` already read after the
+  last key.
+- **Undo.** Revert the fix commit `15813bb0`; its tests commit then fails 6 cases.
+
+## Ruling: the #311 merge's conflict resolution changes three test lines (2026-12-26, #311, burn-down loop 6, r4 verifier)
+- **What.** The merge `dd4dee20` of `origin/main` `aa8e74bc` changes the expected error in `abx/tests/test_type.py`
+  `test_field_whose_parts_all_hidden_fails_before_any_key`, and `stealth-check/t_abx.py` `check_month_datetime_field`
+  passes its two check names as text where it read `ALL_CHECKS[254]` and `[255]`. The branch's own commits after the
+  tests commit `5959cddf` change no test line
+  (`evidence/issues/311-month-datetime-type/r4-verifier/tests-untouched.txt`, sections 1 and 2).
+- **Ruling: accepted.** The hidden-parts test still asserts that `type` fails and that no character of the text
+  reaches the page; only the error text changes, to the one main's #312 refusal gives before `type_parts` runs. The
+  branch's own error stays under test in `test_field_whose_press_leaves_no_part_focused_fails_before_any_key`
+  (`2ab5436e`). For the two integration checks, an `ast` comparison at the PR head finds both literal names in
+  `ALL_CHECKS` (indices 309 and 310), equal to what `ALL_CHECKS[254]` and `[255]` held at `f7c3f146`, and the function
+  body equal to the pre-merge one apart from the name argument (`tests-untouched.txt`, section 3). Both checks pass in
+  this round's integration run (`r4-verifier/integration/integration.txt`).
+- **Undo.** Revert the merge's resolution of these lines; the hidden-parts test then fails on main's earlier refusal,
+  and `test_it_check_ids.py` fails on the two index call sites.

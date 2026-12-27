@@ -1,0 +1,69 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 311 (body; no comments); gh issue view 312",
+    "gh pr view 406 (body); git diff origin/main...HEAD outside evidence/ (r1-review/code-diff.txt): DECISIONS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/dates.html",
+    "abx/abx/page.py _parts, Tab.type_text; abx/abx/human.py key_timings, char_key_events; abx/abx/cli.py on_ref, cmd_type",
+    "evidence/issues/311-month-datetime-type/REPORT.md, r2-verifier/verdict.json, r2-verifier/probe/main-vs-branch.txt, r1-coder/probe/main-vs-branch.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at c8bf8d7e (PR head): 1039 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 5959cddf: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py on the branch's own commits, no merge commit; the tests commit's own change to the #283 test is ruled accepted in DECISIONS.md (r1 verifier)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R311-1",
+      "severity": "should-fix",
+      "lens": "scope",
+      "location": "PR #406 body; abx/abx/cli.py:762-763; abx/tests/test_type.py:548",
+      "claim": "The branch fixes #312 and leaves it open. A date field whose parts the page hides all now exits 1 (`no part of <ref> has focus (typed \"\")`) before any text key, where main printed ok with the date unchanged; that is #312's Done-when. The PR body never names #312 and #312 is OPEN, so a later burn-down would work it again.",
+      "evidence": "issue-312-state.txt (#312 OPEN; PR body mentions 312 zero times); ../r1-coder/probe/main-vs-branch.txt line 19 (Noedit date: main `ok -> 2027-01-02`, branch `error: no part of e4157 has focus (typed \"\")`, 3 of 3); abx/tests/test_type.py:548 test_field_whose_parts_all_hidden_fails_before_any_key",
+      "reproduced": true,
+      "fix": "Add `Closes #312` to the PR body and a REPORT.md row citing r1-coder/probe/main-vs-branch.txt line 19. No code change."
+    },
+    {
+      "id": "R311-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:748-749, 761, 771-774",
+      "claim": "The read-back condition `not (now is not None and int(now) == int(digits[1]) if digits else typed.isalpha() and ...)` is correct only because a conditional expression binds looser than `and`; a reader has to work out the grouping. PARTS_JS rows are also read by position (`part[2]`, `shown[last][0]`), so the reader must remember the [aria-label, aria-valuenow, aria-valuetext] order from page.py.",
+      "evidence": "abx/abx/cli.py:773-774 and 748-749 at c8bf8d7e (r1-review/code-diff.txt)",
+      "reproduced": true,
+      "fix": "Write the read-back as an if/else on `digits` (or a small `shows(typed, now, said)` predicate) and unpack rows as `name, now, said` where they are read."
+    },
+    {
+      "id": "R311-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:70",
+      "claim": "The reflowed Date fields paragraph leaves one 157-character line; the lines around it wrap at 120.",
+      "evidence": "skills/browser/SKILL.md:70: `text left empty). Check the value with `snapshot --all`. On such a field, `not clickable (covered by button \"Show … picker …\")` means the page laid the`",
+      "reproduced": true,
+      "fix": "Rewrap the paragraph at 120 columns."
+    },
+    {
+      "id": "R311-4",
+      "severity": "nit",
+      "lens": "readability (tests)",
+      "location": "abx/tests/test_type.py:565",
+      "claim": "`NUMBER_PARTS[\"Week\"] = (1, 53)` adds a key to a module dict defined about 150 lines earlier, at import time, so a reader of the ChromeParts fake does not see Week's range where the other parts' ranges are.",
+      "evidence": "abx/tests/test_type.py:565 at c8bf8d7e",
+      "reproduced": true,
+      "fix": "Put \"Week\": (1, 53) in the NUMBER_PARTS literal."
+    }
+  ],
+  "summary": "Read the whole non-evidence diff, the issue, REPORT.md and the r1/r2 verifier evidence. The change meets #311's Done-when: in real Chrome month and datetime-local texts set their value with ok and a part that does not show its keys exits 1 (r2-verifier/probe/main-vs-branch.txt; t_abx.py checks 254 and 255 pass in r2-verifier/integration). No new CDP method: PARTS_JS and BAD_INPUT_JS go through Runtime.callFunctionOn in the abx world, and DOM.describeNode is reused; DECISIONS.md records both. Per-character type_text calls draw each key's timings independently as before (human.key_timings), so splitting the text adds no timing tell beyond one isolated-world call per key; r2 measured medians within a few ms of main. SKILL.md is narrowed as the issue asked. Tests drive cmd_type through the fake CDP and assert what Chrome receives and what the parts end up showing; the only removed/changed test line is ruled. Unit suite 1039 passed at the PR head. One should-fix: the branch also fixes #312 but neither closes nor cites it. Three nits on readability and line wrap. Nothing blocking."
+}

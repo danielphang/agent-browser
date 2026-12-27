@@ -15,10 +15,10 @@ from urllib.parse import urlsplit
 
 from . import chrome, human, pace
 from .cdp import CDP, CDPError
-from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS, GRIDS,
-                   HTML5_DRAG_JS, NO_TEXT_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES, Crashed, Loading,
-                   NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, in_state, modal_ids, node_line,
-                   pick_option, type_ahead_target)
+from .page import (BAD_INPUT_JS, CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCUS_JS, FRAMES_SEEN_JS,
+                   GRIDS, HTML5_DRAG_JS, NO_TEXT_JS, PARTS_JS, SELECT_JS, SELECTED_JS, TEXT_JS, VENDORS, WAIT_STATES,
+                   Crashed, Loading, NotClickable, Tab, TabClosed, _url, format_snapshot, iframe_line, in_state,
+                   modal_ids, node_line, pick_option, type_ahead_target)
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
@@ -773,7 +773,8 @@ class Run:
             raise Fail(f"cannot type into {ref} ({why})")
 
         async def go():
-            if (part := await self.on_ref(el.first_part(ref.node))) is None:
+            parts = await self.on_ref(el.date_parts(ref.node))
+            if (part := await self.on_ref(el.first_part(ref.node, parts))) is None:
                 raise Fail(f"cannot type into {ref} (date or time field shows no part)")
             await self.on_ref(el.click_node(part, text=False))  # keys need a focusable element, not its text
             for _ in range(10):  # an icon may focus its field a moment after the click (a timer, an animation)
@@ -787,12 +788,56 @@ class Run:
             elif chord := await self.on_ref(el.call(ref.node, END_KEY_JS)):
                 await self.tab.keys(human.press_key_events(chord))
             stuck = await self.on_ref(el.call(ref.node, CHIP_CARET_JS))
-            await self.tab.type_text(self.args.text)
+            await self.on_ref(self.type_parts(el, parts) if parts else self.tab.type_text(self.args.text))
             if stuck is not None and stuck == await self.on_ref(el.call(ref.node, CHIP_CARET_JS)):
                 raise Fail("nothing typed (focus is on a part of the field that takes no text)")
             if self.args.settle:
                 await self.settle(nav_s=1.5)
         await self.act("act", go)
+
+    async def type_parts(self, el, parts):
+        """Type the text into a date or time <input> from its focused part (`parts`: its parts in order). Chrome
+        leaves a part by itself only once it is full, so a Year took "2029 10" as 202910 (#311): at a run of
+        characters that are not letters or digits, if the part that kept the last letter or digit still has focus,
+        ArrowRight moves to the next part, unless a letter follows a name that part shows (the m of "a.m."). A number
+        part drops letters, so the "Week" of "Week 05" moves nothing. Each part must then show what it took: the
+        number its digits make after any letters it dropped, or a name its letters begin. An Hours part with AM/PM
+        shows the hour 13 as 1 PM and 0 as 12 AM. The input must then have a value: Chrome keeps none for February 31
+        or while a part is empty."""
+        def shows_name(part):
+            return bool(part[2]) and not part[2].isdecimal()
+
+        ref, text = self.args.ref, self.args.text
+        took, last = {}, None  # part index -> the letters and digits typed into it; the part that kept the last one
+        at, shown = await el.call(parts[0], PARTS_JS)
+        for i, ch in enumerate(text):
+            if not ch.isalnum():
+                await self.tab.type_text(ch)
+                continue
+            if at == last and not text[i - 1].isalnum() and (ch.isdecimal() or not shows_name(shown[at])):
+                await self.tab.keys(human.press_key_events("ArrowRight"))
+                if (at := (await el.call(parts[0], PARTS_JS))[0]) == last:
+                    raise Fail(f'{ref} has no part after {shown[last][0]} for "{text[i:]}"')
+            if at < 0:
+                raise Fail(f'no part of {ref} has focus (typed "{text[:i]}")')
+            await self.tab.type_text(ch)
+            took[at] = took.get(at, "") + ch
+            now, shown = await el.call(parts[0], PARTS_JS)
+            if ch.isdecimal() or shows_name(shown[at]):
+                last = at
+            at = now
+        pm = any(name == "AM/PM" and value == "2" for name, value, _ in shown)
+        for at, typed in took.items():
+            name, value, said = shown[at]
+            if digits := re.fullmatch(r"[^\W\d_]*(\d+)", typed):
+                fits = value is not None and int(digits[1]) in (
+                    {int(value), int(value) % 12 + 12 * pm} if name == "Hours" else {int(value)})
+            else:
+                fits = typed.isalpha() and (said or "").casefold().startswith(typed.casefold())
+            if not fits:
+                raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
+        if took and await el.call(ref.node, BAD_INPUT_JS):
+            raise Fail(f'{ref} has no value after "{text}" (a part is empty, or the parts name no real date)')
 
     async def cmd_select(self):
         """Like a keyboard user: click the dropdown (focus; on macOS this opens its menu, which CDP keys can't drive),

@@ -1,0 +1,49 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder (review fix wave 1; folder rvf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Coder), references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 311 (body, no comments); gh issue view 312 (OPEN); gh pr view 406 (body)",
+    "evidence/issues/311-month-datetime-type/REPORT.md, r1-review/verdict.json, r1-review/issue-312-state.txt, r1-coder/probe/main-vs-branch.txt (line 19), r1-coder/probe/regress.py, r1-coder/probe/www/edge-r2.html, rf1-coder/verdict.json, r2-verifier/verdict.json",
+    "abx/abx/cli.py type_parts (lines 740-777), abx/tests/test_type.py test_field_whose_parts_all_hidden_fails_before_any_key (line 548), skills/browser/SKILL.md Date fields"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at deb7a843 (PR head before this wave): 1039 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 5959cddf: 0 removed or changed lines in abx/tests and stealth-check/t_abx.py on the branch's own commits, no merge commit; this wave changes nothing outside evidence/",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "#312's proof at the PR head, real Chrome (throwaway profile, CDP 9341, local edge-r2.html), 3 fresh loads each: `type <Noedit date ref> \"02/16/2029\" --clear` on a date field whose parts the page hides exits 1 with `error: no part of <ref> has focus (typed \"\")` and no `ok` on the branch (deb7a843); origin/main 72bf2f98 prints `ok`. The value stays 2027-01-02 on both",
+      "result": "pass",
+      "evidence": "probe/noedit-main-vs-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at this wave's head",
+      "result": "not-exercised",
+      "evidence": "This wave changes evidence and the PR body only (tests-untouched.txt, last command). The code at deb7a843 equals 80e6c3ef, where the r2 verifier ran t_abx.py: 253 PASS, 0 FAIL, 11 not exercised (../r2-verifier/integration/integration.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C311-rvf1-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md Date fields (lines 62-70)",
+      "claim": "The Date fields paragraph names the errors `type` gives for a part that shows something else, too many parts and no value, but not the one an agent gets on a field whose parts the page hides: `error: no part of <ref> has focus (typed \"\")`. Its `snapshot --all` lists no spinbutton under the field. #312 suggested the wording `cannot type into <ref> (date field shows no part)`.",
+      "evidence": "probe/noedit-branch.txt (each type's error line and the snapshot after it); skills/browser/SKILL.md:62-70",
+      "reproduced": true,
+      "fix": "Optional follow-up: name that error in the Date fields paragraph, or reword it to say the page hides the field's parts."
+    }
+  ],
+  "summary": "R311-1 (should-fix): the branch fixes #312 and the PR did not say so. Fixed with no code change. The PR body's Why now says it closes #312 too, and REPORT.md gets a section on #312 plus this wave's checks table. Proof at the PR head in real Chrome: on the #283 r2 page's date field with every part hidden, the branch exits 1 with `no part of <ref> has focus (typed \"\")` 3 of 3, where origin/main 72bf2f98 prints ok 3 of 3; the value stays 2027-01-02 on both, and both leave the picker button focused (probe/noedit-main-vs-branch.txt). Unit suite at deb7a843: 1039 passed. Tests untouched. Integration not re-run: the code equals what the r2 verifier ran (253 PASS, 0 FAIL). One nit for the follow-up list: SKILL.md does not name the hidden-parts error. The screen was locked for the probe (probe/screen-state.txt); the probe checks no OS focus or frontmost state."
+}

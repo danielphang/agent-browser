@@ -1,0 +1,14 @@
+$ grep -n "Status:\|for the next verifier\|for the verifier\|^### " evidence/issues/311-month-datetime-type/REPORT.md
+11:## Status: c2 fix wave done, for the verifier
+66:## Test change for the verifier to rule
+196:### r1-coder — coder round 1
+216:### r1-verifier — verifier round 1
+235:### rf1-coder — coder (fix wave 1 after the r1 verifier; folder rf1-coder) round 2
+251:### r2-verifier — verifier (narrowed: the rf1 fix wave's findings V311-1 and V311-2, its diff, and a main-vs-branch regression run) round 2
+270:### r1-review — code reviewer round 1
+287:### rvf1-coder — coder (review fix wave 1; folder rvf1-coder) round 1
+301:### rvf1-verifier — verifier (narrowed: review finding R311-1 and a regression run; folder rvf1-verifier) round 1
+314:### r2-review — code reviewer round 2
+332:### c2-coder — coder (loop 6 fix wave after the second review; folder c2-coder) round 3
+$ gh pr view 406 --json body | grep "next verifier"
+25:- Tests: the branch's own commits after the tests commit add 125 lines and change none. The merge changes three test lines (one expected error, two check names passed as text), for the next verifier to rule in DECISIONS.md.

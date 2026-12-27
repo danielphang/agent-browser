@@ -1,0 +1,22 @@
+[excerpt: 20 of 581 lines; full file: issues/311-month-datetime-type/r1-review/code-diff.txt in the raw evidence folder, or that name plus .d00feee452f0 (see slim.py); sha256 d00feee452f0e888db5245b4950698ba27239f6be769fc318670d82e47ce5bc6]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..87f60c00 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4301,3 +4301,68 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+[… 561 lines cut …]
+     check_date_field()
++    check_month_datetime_field()
+     check_type_settle()
+     check_range_thumb()
+     check_settings()
+diff --git a/stealth-check/www/dates.html b/stealth-check/www/dates.html
+index 946f6b10..f7980783 100644
+--- a/stealth-check/www/dates.html
++++ b/stealth-check/www/dates.html
+@@ -6,4 +6,5 @@
+ <h1>Dates page</h1>
+ <p><input type=date aria-label="Tee date" value="2027-01-02"> <input type=date aria-label="Return date"></p>
+ <p><input type=time aria-label="Tee time" value="07:05"> <input type=month aria-label="Season" value="2027-01"></p>
++<p><input type=datetime-local aria-label="Tee when" value="2027-01-02T07:05"></p>
+ </body>

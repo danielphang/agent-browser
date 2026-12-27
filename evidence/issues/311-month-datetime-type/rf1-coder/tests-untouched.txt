@@ -1,0 +1,9 @@
+$ git diff --stat 5959cddf HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_type.py | 76 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 76 insertions(+)
+$ git diff 5959cddf HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines)
+0
+$ git log --oneline 5959cddf..HEAD -- abx/tests stealth-check/t_abx.py
+54a0fb8b fix(type): a number part's dropped letters move nothing, a.m. stays in AM/PM, and a field left with no value fails (#311)
+4ace0550 tests for #311 rf1: letters a number part drops, dotted AM/PM, a field with no value
+$ git log --merges --oneline 5959cddf..HEAD

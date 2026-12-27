@@ -1,0 +1,22 @@
+# #311 r1 coder: t_abx.py check 63 (#34 wait-popup, tracked in #149) failed once in the full integration run at a25b2849
+# (../integration/integration.txt: click 2.4 s, wait 5.3 s, new tab=False, next snapshot still on waitpopup.html).
+# The check runs open, snapshot, click, wait and snapshot; it runs no `type`, the only command this diff changes.
+# Repeats with run_check.py (t_abx's own server, Chrome and check function), lane ports 9335/8781, screen locked:
+repeat-1.txt: PASS
+repeat-2.txt: PASS
+repeat-3.txt: FAIL
+main-repeat-1.txt: PASS
+main-repeat-2.txt: PASS
+main-repeat-3.txt: PASS
+interleaved-branch-4.txt: PASS
+interleaved-main-4.txt: PASS
+interleaved-branch-5.txt: PASS
+interleaved-main-5.txt: PASS
+interleaved-branch-6.txt: PASS
+interleaved-main-6.txt: FAIL
+interleaved-branch-7.txt: PASS
+interleaved-main-7.txt: PASS
+interleaved-branch-8.txt: PASS
+interleaved-main-8.txt: PASS
+branch (a25b2849): 7 of 8 repeats pass (repeat-3 failed); main (319c655c, git archive): 7 of 8 pass (interleaved-main-6 failed).
+Load averages: loadavg-*.txt and the first line of each interleaved file.

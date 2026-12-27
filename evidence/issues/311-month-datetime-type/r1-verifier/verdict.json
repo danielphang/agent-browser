@@ -1,0 +1,80 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 311 (body, no comments); gh pr view 406",
+    "git diff origin/main...HEAD (DECISIONS.md, abx/abx/cli.py cmd_type and type_parts, abx/abx/page.py PARTS_JS, date_parts, first_part, call, keys, type_text; abx/abx/human.py key_timings, press_key_events)",
+    "abx/tests/test_type.py (tests commit 5959cddf diff), stealth-check/t_abx.py checks 254-255, stealth-check/www/dates.html, stealth-check/server.py",
+    "skills/browser/SKILL.md Date fields",
+    "evidence/issues/311-month-datetime-type/INTENT.md, REPORT.md, r1-coder/verdict.json, r1-coder/probe/regress.py and main-vs-branch.txt, r1-coder/flake34/run_check.py and flakes.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at f2fefa35: 1028 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at f2fefa35 (CDP 9343, web 8781), screen locked: 252 PASS, 1 FAIL, 11 not exercised. The FAIL is the #34 wait-popup check (runs no `type`); repeated 3 times with the same check function on the same ports it failed 0 of 3, so it is a flake, reported on #340 with lane and load averages",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "#34 wait-popup check repeats after the integration FAIL: 0 of 3 failed (load 12.45, 23.16, 20.44)",
+      "result": "pass",
+      "evidence": "flake34/repeat-1.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records them as NOT EXERCISED"
+    },
+    {
+      "name": "tests untouched after the tests commit: git diff 5959cddf HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit's 4 changed lines of a #283 test are ruled in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's proof, own probe (throwaway Chrome, local pages): `type <Season ref> \"03/2028\" --clear` sets 2028-03 and `type <Tee when ref> \"02/16/2029 10:30 AM\" --clear` sets 2029-02-16T10:30, each `ok`, 3 of 3 fresh loads; main 0 of 3 (2027-03, 202910-02-16T03:00); also in an iframe, without --clear, and for 9 other month/datetime-local/date/time texts, each 3 of 3",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "issue's proof in t_abx.py checks 254 and 255 (month and datetime-local set with ok 3 of 3; \"021620291030AM\" exits 1 with an error line and no ok)",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression, 24 cases x 3 fresh loads: main is right more often than the branch on 3 cases (Vweek \"W05 2028\" 3/3 vs 0/3, Vweek \"Week 05, 2028\" 3/3 vs 0/3, Vtime \"10:30 a.m.\" 3/3 vs 0/3); see V311-1",
+      "result": "fail",
+      "evidence": "probe/main-vs-branch.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V311-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity a: main does better than the branch)",
+      "location": "abx/abx/cli.py:748-764 (type_parts: every letter or digit counts as taken by the focused part, and a separator after any of them triggers ArrowRight)",
+      "claim": "Letters that a number part ignores, and the dots of a dotted AM/PM, break `type` where main sets the right value with `ok`. On a week field (value 2027-W02), `\"W05 2028\" --clear` sets 2028-W05 on both, but the branch then exits 1 (`the Week part of … shows \"05\" after \"W05\" was typed into it`): the read-back compares \"W05\" with 5. `\"Week 05, 2028\"` (the label Chrome draws) makes the branch press ArrowRight after \"Week \" so 05 goes into Year, then exit 1 (`has no part after Year for \"2028\"`) with the field left empty; main sets 2028-W05. On a time field, `\"10:30 a.m.\" --clear` sets 10:30 on both, but the branch presses ArrowRight after \"a.\" and exits 1 (`has no part after AM/PM for \"m.\"`). An agent gets `error:` for a value that was set, or loses the value main would have set.",
+      "evidence": "probe/main-vs-branch.txt (rows Vweek W05 2028, Vweek Week 05, 2028, Vtime 10:30 a.m.); raw transcripts probe/main.txt, probe/branch.txt, probe/main-extra.txt, probe/branch-extra.txt",
+      "reproduced": true,
+      "fix": "Count a character as taken by a part only when the part can take it: digits for a number part, letters for a named part (Chrome drops letters typed into a number part). A letter on a number part then neither joins `took` nor sets `last`, so it triggers no ArrowRight and no read-back mismatch. For letters after a named part that already shows a name (the m of a.m.), do not move on. Add the three texts as unit cases on the ChromeParts fake (it needs a week kind) and rerun the main-vs-branch probe."
+    },
+    {
+      "id": "V311-2",
+      "severity": "should-fix",
+      "lens": "correctness (issue's suggested fix: read the value back)",
+      "location": "abx/abx/cli.py:759-764 (the read-back checks each part, never the input's value)",
+      "claim": "A text whose parts each show what was typed but whose field has no value still prints `ok`. `type <date ref> \"02/31/2029\" --clear` leaves the value empty with `ok`, and `\"02/16/2029 10:30\"` into an empty datetime-local field (AM/PM never typed) leaves it empty with `ok`, 3 of 3 each. Main does the same, so this is not a regression; the issue asks to read the value back and fail when it does not match.",
+      "evidence": "probe/main-vs-branch.txt (rows Vdate 02/31/2029, Vempty 02/16/2029 10:30); probe/branch.txt",
+      "reproduced": true,
+      "fix": "After the parts check, read the input's value in the same PARTS_JS call (or validity.badInput) and exit 1 with `<ref> has no value after \"…\"` when every part holds something typed or kept but the value is empty; or narrow SKILL.md to say the value must be checked with snapshot --all."
+    }
+  ],
+  "summary": "Re-ran the unit suite (1028 passed) and t_abx.py (252 PASS; the one FAIL, the #34 wait-popup check, passed 3 of 3 repeats: a flake, reported on #340). Own probe on local pages, main vs branch, 24 cases x 3 fresh loads: the issue's texts set 2028-03 and 2029-02-16T10:30 with ok on the branch (main 0 of 3), also inside an iframe, without --clear, with lowercase pm and month names, with seconds, and on week fields typed as 5/2028. Tell hunt: no new CDP method (allowlist test unchanged and green); every key event the page saw was trusted (1530 events), and the ArrowRight's dwell (median 103 ms) and the flight before and after it (median 195 ms and 91 ms, min 55 ms) stay within the range of the text keys' dwell and flight on main (probe/keygaps.txt). Blocking V311-1: a letter that a number part ignores (the W or Week of a week text) or the dots of a.m. make the branch exit 1 or move to the wrong part where main sets the right value with ok (3 cases, 3/3 vs 0/3). Should-fix V311-2: a field left with no value (02/31/2029) still prints ok, as on main. The tests commit's changed #283 time case is ruled accepted in DECISIONS.md."
+}

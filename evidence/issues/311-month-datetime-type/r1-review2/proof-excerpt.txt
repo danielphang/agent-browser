@@ -1,0 +1,19 @@
+# Excerpt of /Users/dphang/dev/agent-browser-evidence/issues/311-month-datetime-type/r4-verifier/integration/integration.txt (r4 verifier run at 624209da) and /Users/dphang/dev/agent-browser-evidence/issues/311-month-datetime-type/r4-verifier/probe/main-vs-branch.txt
+$ git diff --stat 624209da HEAD -- abx skills stealth-check DECISIONS.md   (only DECISIONS.md, the r4 verifier's test-change ruling: code at PR head equals the r4 run)
+ DECISIONS.md | 16 ++++++++++++++++
+ 1 file changed, 16 insertions(+)
+exit=0
+$ grep -n '#311' integration.txt
+192:PASS type: on dates.html `type <Season ref> "03/2028" --clear` sets the month field to 2028-03 and `type <Tee when ref> "02/16/2029 10:30 AM" --clear` sets the datetime-local field to 2029-02-16T10:30, each printing ok, 3 of 3 fresh loads (#311) — runs=[('Season', '03/2028', [0, 0, 0, 0], 'ok', '2028-03', '2028-03'), ('Tee when', '02/16/2029 10:30 AM', [0, 0, 0, 0], 'ok', '2029-02-16T10:30', '2029-02-16T10:30'), ('Season', '03/2028', [0, 0, 0, 0], 'ok', '2028-03', '2028-03'), ('Tee when', '02/16/2029 10:30 AM', [0, 0, 0, 0], 'ok', '2029-02-16T10:30', '2029-02-16T10:30'), ('Season', '03/202
+193:PASS type: `type <Tee when ref> "021620291030AM" --clear`, with no separator after the year, exits 1 with an `error:` line naming a part and no `ok` (#311) — exits=[0, 0, 1] out='error: the Minutes part of e3204 shows "00" after "0AM" was typed into it\nscreenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/it311/run-20261226-230223/home/runs/2026-12-26/232251-type.png'  [abx type: a part that does not show its keys; #311]
+$ tail -3 integration.txt
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/it311/run-20261226-230223
+SUMMARY: 308 PASS, 0 FAIL, 20 not exercised, 1591 INFO; exit 0
+exit=0
+$ grep -E "Vmonth|Vwhen  .02/16/2029 10:30 AM|cases where" main-vs-branch.txt
+Vtime  '10:30 AM'             10:30              3/3   3/3    0 ok -> 10:30 || 0 ok -> 10:30
+Vwhen  '02/16/2029 10:30 AM'  2029-02-16T10:30   0/3   3/3    0 ok -> 202910-02-16T03:00 || 0 ok -> 2029-02-16T10:30
+Vmonth '03/2028'              2028-03            0/3   3/3    0 ok -> 2027-03 || 0 ok -> 2028-03
+cases where main is right more often than the branch: []
+$ grep bundleID screen-state.txt
+    bundleID="com.apple.loginwindow"

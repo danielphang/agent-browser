@@ -1,0 +1,69 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 311 (body; no comments); gh pr view 406 (body, commits)",
+    "gh pr diff 406 (pr-diff-full.txt); git diff origin/main...HEAD outside evidence/ (code-diff.txt): DECISIONS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_type.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/dates.html",
+    "abx/abx/cli.py cmd_type, type_parts; abx/abx/page.py PARTS_JS, BAD_INPUT_JS, Tab.call, Tab.keys, Tab.type_text, date_parts, first_part; abx/abx/human.py key_timings, press_key_events; abx/tests/test_allowlist.py; TELLS.md C6",
+    "evidence/issues/311-month-datetime-type/REPORT.md, INTENT.md, r1-review/verdict.json, r2-verifier/verdict.json, r2-verifier/probe/main-vs-branch.txt, r2-verifier/probe/keygaps.txt, r2-verifier/probe/vprobe.py, rvf1-verifier/verdict.json, rvf1-coder/verdict.json, rf1-coder/verdict.json, r1-coder/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at fc75826e (PR head): 1039 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 5959cddf: 76 added lines, 0 removed or changed, in abx/tests and stealth-check/t_abx.py on the branch's own commits; no merge commit; the tests commit's own change to the #283 test is ruled accepted in DECISIONS.md (r1 verifier)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression, the reviewer's 9 cases x 3 fresh loads (throwaway Chrome CDP 9347/9348, local v311.html; main = git archive origin/main 72bf2f98): main is right more often on 2 cases, Vtime \"13:15\" and \"00:30\" (main ok with the value 3/3, branch exit 1 with the same value 3/3); see R311-r2-1",
+      "result": "fail",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at the PR head",
+      "result": "not-exercised",
+      "evidence": "Not run by this review: the code outside evidence/ is unchanged since 80e6c3ef, where the r2 verifier ran it (../r2-verifier/integration/integration.txt: 253 PASS, 0 FAIL, 11 not exercised). Screen locked during this review's probe (probe/screen-state.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R311-r2-1",
+      "severity": "blocking",
+      "lens": "correctness (regression, Severity a)",
+      "location": "abx/abx/cli.py:771-775 (type_parts read-back); abx/tests/test_type.py:415 (NUMBER_PARTS Hours)",
+      "claim": "A 24-hour time into a 12-hour field now exits 1 although Chrome set the value. Chrome takes \"13\" in the Hours part as 01 with PM, and \"00\" as 12 with AM, so the field holds 13:15 or 00:30. The read-back compares the Hours part's aria-valuenow (1, 12) with the typed number (13, 0) and fails: `error: the Hours part of e47 shows \"01\" after \"13\" was typed into it`. Main prints ok with the same value, 3 of 3 each. The same false error hits a datetime-local field: \"02/16/2029 13:15\" sets 2029-02-16T13:15 and exits 1 (main sets 202913-02-16T15:05 there, so that row is no regression). An agent that writes times in 24-hour form gets `error:` for a value that was set, and may retry or give up. The unit fake caps a 12-hour Hours part at 12 (`min(int(typed), high)`), so no unit test can see this.",
+      "evidence": "r2-review/probe/main-vs-branch.txt rows Vtime '13:15' and '00:30' (main 3/3, branch 0/3) and Vwhen '02/16/2029 13:15'; raw transcripts probe/branch.txt (first `$ abx type e47 13:15 --clear` block: exit 1, then snapshot `InputTime \"Vtime\" = \"13:15\"`) and probe/main.txt line 144 and 4815",
+      "reproduced": true,
+      "fix": "In the read-back, accept an Hours part of a field with an AM/PM part when its value matches the typed hour on a 12-hour clock (typed 0 shows 12, typed 13-23 shows typed - 12), and model that in ChromeParts (Chrome 158 shows 01 and moves AM/PM to PM for \"13\"). Add the probe's two texts as unit cases with the values main sets."
+    },
+    {
+      "id": "R311-r2-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/cli.py:766-773",
+      "claim": "`now` names two things in type_parts: in the typing loop it is the index of the part that has focus (`now, shown = await el.call(...)`, `at = now`), and five lines later in the read-back loop it is a part's aria-valuenow (`name, now, said = shown[at]`). A reader tracing `now` meets both in one screen.",
+      "evidence": "abx/abx/cli.py:766 `now, shown = await el.call(parts[0], PARTS_JS)`, :769 `at = now`, :771 `name, now, said = shown[at]`",
+      "reproduced": true,
+      "fix": "Name the first `focused` (or assign `at, shown = ...` after `last` is set) and keep `now` for aria-valuenow."
+    },
+    {
+      "id": "R311-r2-3",
+      "severity": "nit",
+      "lens": "stealth (key timing)",
+      "location": "abx/abx/cli.py:759",
+      "claim": "The gap between ArrowRight's keyup and the next digit's keydown is Tab.keys' 50-120 ms chord gap plus one PARTS_JS round trip, not a drawn flight: median 94.2 ms (min 59.0) against 187.8 ms for other flights. A hand moving from the arrow keys back to the digits takes longer than one between neighbouring keys. TELLS.md C6 fires only at sd < 5 ms and chord keys already go out 50-120 ms apart, so this is not a tell by the project's rule.",
+      "evidence": "../r2-verifier/probe/keygaps.txt (`flight after ArrowRight n= 86 min= 59.0 median= 94.2`, `flight other n=1548 median= 187.8`); abx/abx/page.py:1114-1117 Tab.keys",
+      "reproduced": true,
+      "fix": "Optional: after ArrowRight, sleep one flight from human.key_timings(1, rng) before the next character."
+    }
+  ],
+  "summary": "Read the whole PR diff, the issue, REPORT.md and the earlier verdicts, and ran a main-vs-branch probe of 9 texts the earlier rounds did not try. Blocking R311-r2-1 (Severity a): a 24-hour time into a time field (\"13:15\", \"00:30\") sets the right value on both trees, but main prints ok 3 of 3 and the branch exits 1 3 of 3, because the read-back compares the 12-hour Hours part (01, 12) with the typed 13 or 00; datetime-local \"02/16/2029 13:15\" gets the same false error. The other 7 texts: the branch matches or beats main (\"March 2028\", \"02/16/2029 09:05\" now set; \"Feb 16, 2029\" now exits 1 where main set 0029-12-20 with ok). Unit suite 1039 passed at fc75826e; tests commit has only added lines since 5959cddf. No new CDP method (Runtime.callFunctionOn and DOM.describeNode are on the allowlist), and DECISIONS.md records both scripts. Docs: SKILL.md's Date fields paragraph names the separators, both issue texts and the errors. Two new nits (a name reused for two things, the gap after ArrowRight). The r1 review nits R311-2, R311-3 and R311-4 and rvf1's C311-rvf1-1 are still open, unchanged in code. origin/main (72bf2f98) is ahead of the merge base 319c655c; the branch has not merged it yet."
+}

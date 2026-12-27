@@ -1,0 +1,23 @@
+[excerpt: 21 of 425 lines; full file: issues/311-month-datetime-type/r1-coder/red.txt in the raw evidence folder, or that name plus .0bbf77203328 (see slim.py); sha256 0bbf77203328b4c530a8a3d44b368996f85b22c95b4a89afb6137363349bfe38]
+$ cd abx && uv run pytest -q   (tests commit on top of origin/main 319c655c, no implementation)
+........................................................................ [  7%]
+........................................................................ [ 14%]
+........................................................................ [ 21%]
+........................................................................ [ 28%]
+[… 404 lines cut …]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts0-03/2028-want0]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-month-parts1-March 2028-want1]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts2-02/16/2029 10:30 AM-want2]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-datetime-local-parts3-02/16/2029, 10:30 PM-want3]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear0-date-parts4-1/5/2028-want4]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts0-03/2028-want0]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-month-parts1-March 2028-want1]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts2-02/16/2029 10:30 AM-want2]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-datetime-local-parts3-02/16/2029, 10:30 PM-want3]
+FAILED tests/test_type.py::test_each_part_the_text_names_lands_in_its_own_part[clear1-date-parts4-1/5/2028-want4]
+FAILED tests/test_type.py::test_part_that_does_not_show_what_was_typed_into_it_fails[date-parts0-16/02/2029-the Month part of e7 shows "12" after "16" was typed into it]
+FAILED tests/test_type.py::test_part_that_does_not_show_what_was_typed_into_it_fails[datetime-local-parts1-021620291030AM-the Minutes part of e7 shows "0" after "0AM" was typed into it]
+FAILED tests/test_type.py::test_text_with_more_parts_than_the_field_fails_before_typing_them
+FAILED tests/test_type.py::test_field_whose_parts_all_hidden_fails_before_any_key
+14 failed, 1014 passed in 156.79s (0:02:36)
+[exit 1]

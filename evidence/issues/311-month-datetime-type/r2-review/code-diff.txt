@@ -1,0 +1,22 @@
+[excerpt: 20 of 231 lines; full file: issues/311-month-datetime-type/r2-review/code-diff.txt in the raw evidence folder, or that name plus .e670e1b2626e (see slim.py); sha256 e670e1b2626e93f30bf98782123ee89836062d47de83b883e4dd2f5e0a695c9d]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..87f60c00 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4301,3 +4301,68 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+[… 211 lines cut …]
++  when the text has more parts than the field, and when the field ends with no value (`"02/31/2029"`, or a part the
++  text left empty). Check the value with `snapshot --all`. On such a field, `not clickable (covered by button "Show … picker …")` means the page laid the
+   field's own calendar button over it, not a popup to close, and `click` refuses that button as `(hidden)`. Reach its
+   parts by keyboard: click the nearest text field (a `textbox` line) before it, then `abx press Tab` until
+   `snapshot --all` shows one of the date's parts `(focused)`. With no text field before it, press `Tab` the same way
+diff --git a/stealth-check/www/dates.html b/stealth-check/www/dates.html
+index 946f6b10..f7980783 100644
+--- a/stealth-check/www/dates.html
++++ b/stealth-check/www/dates.html
+@@ -6,4 +6,5 @@
+ <h1>Dates page</h1>
+ <p><input type=date aria-label="Tee date" value="2027-01-02"> <input type=date aria-label="Return date"></p>
+ <p><input type=time aria-label="Tee time" value="07:05"> <input type=month aria-label="Season" value="2027-01"></p>
++<p><input type=datetime-local aria-label="Tee when" value="2027-01-02T07:05"></p>
+ </body>

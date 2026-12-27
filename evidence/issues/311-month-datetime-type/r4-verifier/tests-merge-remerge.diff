@@ -1,0 +1,159 @@
+commit dd4dee20dfc72ba2cb5ecaaf19967c0eb304882b
+Merge: f7c3f146 aa8e74bc
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 21:54:35 2026 -0800
+
+    Merge origin/main into issue/311-month-datetime-type
+    
+    Main refuses a date or time field whose page hides every part before any
+    input (#312, `cannot type into <ref> (date or time field shows no part)`)
+    and checks a mention chip's caret around the keys (#228). Both are kept:
+    `Tab.first_part(node, parts)` returns None for such a field, and `type`
+    asks CHIP_CARET_JS around `type_parts` or `type_text`.
+    
+    Conflict resolution changes three test lines, for the next verifier to
+    rule (DECISIONS.md):
+    - test_type.py: test_field_whose_parts_all_hidden_fails_before_any_key
+      expects main's #312 error, which now comes before the branch's
+      "no part of e7 has focus".
+    - t_abx.py: the two #311 checks pass their names as text, since main's
+      #362 wizard checks took ALL_CHECKS[254] and [255].
+    
+    slim.py moves this issue's round subfolders and large files out of git.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_type.py b/abx/tests/test_type.py
+index 02f5ba9d..923fbc81 100644
+--- a/abx/tests/test_type.py
++++ b/abx/tests/test_type.py
+@@ -576,7 +576,7 @@ def test_field_whose_parts_all_hidden_fails_before_any_key(monkeypatch, tmp_path
+     cdp = HiddenPartsCDP("date", DATE_PARTS, {35, 37, 39})
+     with pytest.raises(cli.Fail) as e:
+         run_type(monkeypatch, tmp_path, cdp, "02/16/2029", "--clear")
+-    assert str(e.value) == 'no part of e7 has focus (typed "")'
++    assert str(e.value) == "cannot type into e7 (date or time field shows no part)"
+     assert "".join(k.get("text", "") for k in keys(cdp)) == ""
+ 
+ 
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+remerge CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+index 6d2b7828..2505ffcf 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -709,13 +709,6 @@ ALL_CHECKS = [
+     "ref the full snapshot gave it (#358)",
+     "calendar: on calendar.html?typed, `type` 02/15/2027 into Check-in and 02/18/2027 into Check-out: the page shows "
+     "checkin=2027-02-15 checkout=2027-02-18, 3 of 3 fresh loads (#358)",
+-<<<<<<< f7c3f146 (evidence(#311): gatekeeper gates, spot checks, test-change record, REPORT.md status (left open: blocking R311-r2-1))
+-    "type: on dates.html `type <Season ref> \"03/2028\" --clear` sets the month field to 2028-03 and `type <Tee when "
+-    "ref> \"02/16/2029 10:30 AM\" --clear` sets the datetime-local field to 2029-02-16T10:30, each printing ok, 3 of 3 "
+-    "fresh loads (#311)",
+-    "type: `type <Tee when ref> \"021620291030AM\" --clear`, with no separator after the year, exits 1 with an `error:` "
+-    "line naming a part and no `ok` (#311)",
+-=======
+     "wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, "
+     "`click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the "
+     "terms`, Next: the review step lists exactly those values, 2 of 2 fresh loads (#362)",
+@@ -853,7 +846,11 @@ ALL_CHECKS = [
+     "page it left (#171)",
+     "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+     "url= of the page it went back to, not the page it left (#171 V1)",
+->>>>>>> aa8e74bc (fix(abx): back reports the page it went back to when a frame delays the back (#171) (#234))
++    "type: on dates.html `type <Season ref> \"03/2028\" --clear` sets the month field to 2028-03 and `type <Tee when "
++    "ref> \"02/16/2029 10:30 AM\" --clear` sets the datetime-local field to 2029-02-16T10:30, each printing ok, 3 of 3 "
++    "fresh loads (#311)",
++    "type: `type <Tee when ref> \"021620291030AM\" --clear`, with no separator after the year, exits 1 with an `error:` "
++    "line naming a part and no `ok` (#311)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -1951,34 +1948,6 @@ def check_date_field():
+           f"runs={part}", "abx type: a date field's Month part; #283")
+ 
+ 
+-<<<<<<< f7c3f146 (evidence(#311): gatekeeper gates, spot checks, test-change record, REPORT.md status (left open: blocking R311-r2-1))
+-def check_month_datetime_field():
+-    """#311: dates.html's Season (type=month, 2027-01) and Tee when (type=datetime-local, 2027-01-02T07:05). Chrome
+-    leaves a named Month part and a Year part followed by other parts only when they are full, so on main "03/2028"
+-    leaves the year and "02/16/2029 10:30 AM" sets 202910-02-16T03:00, each with `ok`
+-    (evidence/issues/311-month-datetime-type/r1-coder/probe/steps1.txt)."""
+-    def value(out, name):
+-        m = re.search(rf'^\s*- DateTime "{name}" = "(.*?)"', out, re.M)
+-        return m and m[1]
+-
+-    runs = []
+-    for _ in range(3):
+-        for name, text, want in (("Season", "03/2028", "2028-03"), ("Tee when", "02/16/2029 10:30 AM", "2029-02-16T10:30")):
+-            o = abx("open", BASE + "/dates.html")
+-            s = abx("snapshot", "--all")
+-            t = abx("type", ref(s.out, "DateTime", name) or "e0", text, "--clear")
+-            a = abx("snapshot", "--all")
+-            runs.append((name, text, [o.code, s.code, t.code, a.code], t.line1, value(a.out, name), want))
+-    check(ALL_CHECKS[254], all(codes == [0, 0, 0, 0] and line1 == "ok" and got == want
+-                               for _, _, codes, line1, got, want in runs),
+-          f"runs={runs}", "abx type: month and datetime-local fields; #311")
+-    o = abx("open", BASE + "/dates.html")
+-    s = abx("snapshot", "--all")
+-    t = abx("type", ref(s.out, "DateTime", "Tee when") or "e0", "021620291030AM", "--clear")
+-    check(ALL_CHECKS[255], [o.code, s.code, t.code] == [0, 0, 1] and t.line1.startswith("error: the ")
+-          and " part of " in t.line1 and "ok" not in t.out.split(),
+-          f"exits={[o.code, s.code, t.code]} out={t.out.strip()!r}", "abx type: a part that does not show its keys; #311")
+-=======
+ def check_hidden_date_field():
+     """#312: hiddendate.html hides every part of its date and time fields (::-webkit-datetime-edit display:none), as a
+     page that draws its own date text can. A click on such a field focuses no part, and the keys change nothing: main
+@@ -2002,7 +1971,38 @@ def check_hidden_date_field():
+           f"open exit={o.code} snapshots={s.code},{a.code} values after={values} "
+           f"(name, exit, line1, wanted line1, mousemoves before, after, mousedowns, keys)={seen}",
+           "abx type: a date or time field that shows no part; #312")
+->>>>>>> aa8e74bc (fix(abx): back reports the page it went back to when a frame delays the back (#171) (#234))
++
++
++def check_month_datetime_field():
++    """#311: dates.html's Season (type=month, 2027-01) and Tee when (type=datetime-local, 2027-01-02T07:05). Chrome
++    leaves a named Month part and a Year part followed by other parts only when they are full, so on main "03/2028"
++    leaves the year and "02/16/2029 10:30 AM" sets 202910-02-16T03:00, each with `ok`
++    (evidence/issues/311-month-datetime-type/r1-coder/probe/steps1.txt)."""
++    def value(out, name):
++        m = re.search(rf'^\s*- DateTime "{name}" = "(.*?)"', out, re.M)
++        return m and m[1]
++
++    runs = []
++    for _ in range(3):
++        for name, text, want in (("Season", "03/2028", "2028-03"), ("Tee when", "02/16/2029 10:30 AM", "2029-02-16T10:30")):
++            o = abx("open", BASE + "/dates.html")
++            s = abx("snapshot", "--all")
++            t = abx("type", ref(s.out, "DateTime", name) or "e0", text, "--clear")
++            a = abx("snapshot", "--all")
++            runs.append((name, text, [o.code, s.code, t.code, a.code], t.line1, value(a.out, name), want))
++    check("type: on dates.html `type <Season ref> \"03/2028\" --clear` sets the month field to 2028-03 and `type <Tee "
++          "when ref> \"02/16/2029 10:30 AM\" --clear` sets the datetime-local field to 2029-02-16T10:30, each printing "
++          "ok, 3 of 3 fresh loads (#311)",
++          all(codes == [0, 0, 0, 0] and line1 == "ok" and got == want for _, _, codes, line1, got, want in runs),
++          f"runs={runs}", "abx type: month and datetime-local fields; #311")
++    o = abx("open", BASE + "/dates.html")
++    s = abx("snapshot", "--all")
++    t = abx("type", ref(s.out, "DateTime", "Tee when") or "e0", "021620291030AM", "--clear")
++    check("type: `type <Tee when ref> \"021620291030AM\" --clear`, with no separator after the year, exits 1 with an "
++          "`error:` line naming a part and no `ok` (#311)",
++          [o.code, s.code, t.code] == [0, 0, 1] and t.line1.startswith("error: the ")
++          and " part of " in t.line1 and "ok" not in t.out.split(),
++          f"exits={[o.code, s.code, t.code]} out={t.out.strip()!r}", "abx type: a part that does not show its keys; #311")
+ 
+ 
+ def check_type_settle():
+@@ -4512,11 +4512,8 @@ def run_checks():
+     check_editors()
+     check_chip_editors()
+     check_date_field()
+-<<<<<<< f7c3f146 (evidence(#311): gatekeeper gates, spot checks, test-change record, REPORT.md status (left open: blocking R311-r2-1))
+-    check_month_datetime_field()
+-=======
+     check_hidden_date_field()
+->>>>>>> aa8e74bc (fix(abx): back reports the page it went back to when a frame delays the back (#171) (#234))
++    check_month_datetime_field()
+     check_type_settle()
+     check_range_thumb()
+     check_settings()

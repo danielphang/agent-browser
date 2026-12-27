@@ -1,0 +1,25 @@
+$ sed -n 387,397p abx/tests/test_type.py  (main test, from origin/main #312)
+@pytest.mark.parametrize("kind, parts", [("date", DATE_PARTS), ("time", TIME_PARTS)])
+@pytest.mark.parametrize("clear", [[], ["--clear"]])
+def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monkeypatch, tmp_path, kind, parts, clear):
+    """#312: a page that hides every part (::-webkit-datetime-edit{display:none}) leaves a click on the box no part to
+    focus, and the keys change nothing: main printed `ok` and kept the value
+    (evidence/issues/312-date-field-no-part/r1-coder/repro/repro-main.txt)."""
+    cdp = HiddenPartsCDP(kind, parts, {n for n, _, _ in parts})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "01/15/2028", *clear)
+    assert str(e.value) == "cannot type into e7 (date or time field shows no part)"
+    assert [m for m, _ in cdp.sent if m.startswith("Input.")] == []
+
+$ sed -n 577,584p abx/tests/test_type.py  (branch test, added by #311)
+def test_field_whose_parts_all_hidden_fails_before_any_key(monkeypatch, tmp_path):
+    """The page hides every part (::-webkit-datetime-edit display:none): the press focuses none (#283 r2 verifier,
+    Noedit date: main and #283 both print ok and the date stays as it was)."""
+    cdp = HiddenPartsCDP("date", DATE_PARTS, {35, 37, 39})
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "02/16/2029", "--clear")
+    assert str(e.value) == "cannot type into e7 (date or time field shows no part)"
+    assert "".join(k.get("text", "") for k in keys(cdp)) == ""
+
+$ git show origin/main:abx/tests/test_type.py | grep -n "def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input"
+379:def test_date_or_time_field_that_shows_no_part_is_refused_before_any_input(monkeypatch, tmp_path, kind, parts, clear):

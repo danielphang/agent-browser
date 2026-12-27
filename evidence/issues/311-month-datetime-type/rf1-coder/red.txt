@@ -1,0 +1,22 @@
+[excerpt: 20 of 391 lines; full file: issues/311-month-datetime-type/rf1-coder/red.txt in the raw evidence folder, or that name plus .9e214df562e9 (see slim.py); sha256 9e214df562e9794a079ea0aaf8a593b89167478cd8b64476ad5d83df2cf140fb]
+...................................................FFFFF.FF......        [100%]
+=================================== FAILURES ===================================
+_ test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts0-W05 2028-want0] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1098c0050>
+[… 371 lines cut …]
+>       with pytest.raises(cli.Fail) as e:
+             ^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE Fail
+
+tests/test_type.py:604: Failed
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts0-W05 2028-want0]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts1-Week 05, 2028-want1]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[week-parts2-W5 2028-want2]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts3-10:30 a.m.-want3]
+FAILED tests/test_type.py::test_letters_a_number_part_drops_and_dotted_am_pm_land_in_their_parts[time-parts4-1:15 P.M.-want4]
+FAILED tests/test_type.py::test_field_whose_parts_make_no_value_fails_after_the_last_key[date-parts0-02/31/2029]
+FAILED tests/test_type.py::test_field_whose_parts_make_no_value_fails_after_the_last_key[datetime-local-parts1-02/16/2029 10:30]
+7 failed, 58 passed in 0.39s
+exit 1

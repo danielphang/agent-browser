@@ -1,0 +1,93 @@
+[excerpt: 56 of 159815 lines; full file: issues/311-month-datetime-type/r2-review/pr-diff-full.txt in the raw evidence folder, or that name plus .f3b8f15a6ddc (see slim.py); sha256 f3b8f15a6ddc6bd621a4d364f83b1caa9fa0f828d21724847669aace0115cf78]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 1f8275b4..87f60c00 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -4301,3 +4301,68 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+[… 605 lines cut …]
++V311-2 texts exit 1 3 of 3. Unit suite: 1039 passed. Integration at `54a0fb8b`, screen locked: 253 PASS, 0 FAIL,
+[… 27 lines cut …]
++| full unit suite at a25b2849: 1028 passed (the tests commit 5959cddf alone: 14 failed, all new #311 tests, 1014 passed; red.txt) | pass | `r1-coder/unit.txt` |
+[… 14 lines cut …]
++| full unit suite at f2fefa35: 1028 passed, exit 0 | pass | `r1-verifier/unit.txt` |
+[… 1 lines cut …]
++| #34 wait-popup check repeats after the integration FAIL: 0 of 3 failed (load 12.45, 23.16, 20.44) | pass | `r1-verifier/flake34/repeat-1.txt` |
++| focus and frontmost checks in the integration run | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records them as NOT EXERCISED |
+[… 15 lines cut …]
++| full unit suite at 54a0fb8b: 1039 passed. The rf1 tests commit 4ace0550 alone: 7 failed (the 5 V311-1 texts and the 2 V311-2 texts, each with the error the branch gave in real Chrome), 58 passed in test_type.py (red.txt) | pass | `rf1-coder/unit.txt` |
+[… 12 lines cut …]
++| full unit suite at 80e6c3ef: 1039 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+[… 15 lines cut …]
++| full unit suite at c8bf8d7e (PR head): 1039 passed, exit 0 | pass | `r1-review/unit.txt` |
+[… 11 lines cut …]
++| full unit suite at deb7a843 (PR head before this wave): 1039 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
+[… 29 lines cut …]
++branch (a25b2849): 7 of 8 repeats pass (repeat-3 failed); main (319c655c, git archive): 7 of 8 pass (interleaved-main-6 failed).
+[… 45322 lines cut …]
++14 failed, 1014 passed in 156.79s (0:02:36)
+[… 317 lines cut …]
++1028 passed in 156.13s (0:02:36)
+[… 25 lines cut …]
++      "name": "full unit suite at a25b2849: 1028 passed (the tests commit 5959cddf alone: 14 failed, all new #311 tests, 1014 passed; red.txt)",
+[… 714 lines cut …]
++1039 passed in 155.91s (0:02:35)
+[… 22 lines cut …]
++      "name": "full unit suite at c8bf8d7e (PR head): 1039 passed, exit 0",
+[… 51 lines cut …]
++  "summary": "Read the whole non-evidence diff, the issue, REPORT.md and the r1/r2 verifier evidence. The change meets #311's Done-when: in real Chrome month and datetime-local texts set their value with ok and a part that does not show its keys exits 1 (r2-verifier/probe/main-vs-branch.txt; t_abx.py checks 254 and 255 pass in r2-verifier/integration). No new CDP method: PARTS_JS and BAD_INPUT_JS go through Runtime.callFunctionOn in the abx world, and DOM.describeNode is reused; DECISIONS.md records both. Per-character type_text calls draw each key's timings independently as before (human.key_timings), so splitting the text adds no timing tell beyond one isolated-world call per key; r2 measured medians within a few ms of main. SKILL.md is narrowed as the issue asked. Tests drive cmd_type through the fake CDP and assert what Chrome receives and what the parts end up showing; the only removed/changed test line is ruled. Unit suite 1039 passed at the PR head. One should-fix: the branch also fixes #312 but neither closes nor cites it. Three nits on readability and line wrap. Nothing blocking."
+[… 23341 lines cut …]
++1028 passed in 156.61s (0:02:36)
+[… 23 lines cut …]
++      "name": "full unit suite at f2fefa35: 1028 passed, exit 0",
+[… 9 lines cut …]
++      "name": "#34 wait-popup check repeats after the integration FAIL: 0 of 3 failed (load 12.45, 23.16, 20.44)",
+[… 6 lines cut …]
++      "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records them as NOT EXERCISED"
+[… 44 lines cut …]
++  "summary": "Re-ran the unit suite (1028 passed) and t_abx.py (252 PASS; the one FAIL, the #34 wait-popup check, passed 3 of 3 repeats: a flake, reported on #340). Own probe on local pages, main vs branch, 24 cases x 3 fresh loads: the issue's texts set 2028-03 and 2029-02-16T10:30 with ok on the branch (main 0 of 3), also inside an iframe, without --clear, with lowercase pm and month names, with seconds, and on week fields typed as 5/2028. Tell hunt: no new CDP method (allowlist test unchanged and green); every key event the page saw was trusted (1530 events), and the ArrowRight's dwell (median 103 ms) and the flight before and after it (median 195 ms and 91 ms, min 55 ms) stay within the range of the text keys' dwell and flight on main (probe/keygaps.txt). Blocking V311-1: a letter that a number part ignores (the W or Week of a week text) or the dots of a.m. make the branch exit 1 or move to the wrong part where main sets the right value with ok (3 cases, 3/3 vs 0/3). Should-fix V311-2: a field left with no value (02/31/2029) still prints ok, as on main. The tests commit's changed #283 time case is ruled accepted in DECISIONS.md."
+[… 55996 lines cut …]
++    ("/v311.html", "Vdate", "02/28/2029", ["--clear"], "2029-02-28"),                    # a real date: no V311-2 error
+[… 142 lines cut …]
++1039 passed in 156.38s (0:02:36)
+[… 22 lines cut …]
++      "name": "full unit suite at 80e6c3ef: 1039 passed, exit 0",
+[… 56 lines cut …]
++  "summary": "Narrowed round 2. Re-ran the unit suite (1039 passed) and t_abx.py (253 PASS, 0 FAIL, 11 not exercised for the locked screen); the issue's proof checks pass. V311-1 is fixed: the three texts main set and the branch failed at r1 now set 2028-W05 and 10:30 with ok, 3 of 3, also on fields with no value, which exercises the fix wave's new rule for empty parts. V311-2 is fixed: a date past its month's end and a field with an empty part exit 1 with `has no value after …`, and real dates still print ok. Main vs branch over 44 cases x 3 loads: main is never right more often except \"10:30 AM EST\", which the branch refuses per its documented more-parts rule (nit V311-r2-1, value 10:30 on both). Key events all trusted, timings within a few ms of main. Tests commit has only added lines; nothing to rule."
+[… 31351 lines cut …]
++    ("/v311.html", "Vdate", "02/28/2029", ["--clear"], "2029-02-28"),                    # a real date: no V311-2 error
+[… 480 lines cut …]
++7 failed, 58 passed in 0.39s
+[… 37 lines cut …]
++1039 passed in 155.96s (0:02:35)
+[… 25 lines cut …]
++      "name": "full unit suite at 54a0fb8b: 1039 passed. The rf1 tests commit 4ace0550 alone: 7 failed (the 5 V311-1 texts and the 2 V311-2 texts, each with the error the branch gave in real Chrome), 58 passed in test_type.py (red.txt)",
+[… 40 lines cut …]
++  "summary": "Reproduced both findings at 9ab39307 (probe/repro-branch.txt). V311-1 (blocking): Chrome drops a letter typed into a number part, so `type` now moves on at a separator only from a part that kept the last character (a digit, or a letter while the part shows a name), and a letter after a separator stays in a part that shows a name (the m of a.m.); the read-back compares a number part with the digits after any letters it dropped. `type` reads the parts after each letter or digit instead of before. V311-2 (should-fix): after the parts check `type` reads the input's validity.badInput (BAD_INPUT_JS, abx world, one more Runtime.callFunctionOn) and exits 1 with `<ref> has no value after \"…\"`; Chrome answers true for 02/31/2029 and for an empty AM/PM, false for a real date (probe/badinput-branch.txt). A text with no letter or digit skips that read, so `type <ref> \"\" --clear` still prints ok as on main. Tests: 11 added cases in test_type.py, red at the tests commit for the 7 finding texts. Unit 1039 passed; integration 253 PASS 0 FAIL; main-vs-branch over 29 cases: main never better. Key events all trusted, dwell and flight medians within 7 ms of main's (probe/keygaps.txt). SKILL.md names the no-value error; DECISIONS.md records the change. Comment Sicko (no-comments) was not spawned: this agent has no Task tool; the diff adds one comment, on BAD_INPUT_JS, in the form every *_JS constant in page.py has."
+[… 400 lines cut …]
++1039 passed in 156.63s (0:02:36)
+[… 22 lines cut …]
++      "name": "full unit suite at deb7a843 (PR head before this wave): 1039 passed, exit 0",
+[… 31 lines cut …]
++  "summary": "R311-1 (should-fix): the branch fixes #312 and the PR did not say so. Fixed with no code change. The PR body's Why now says it closes #312 too, and REPORT.md gets a section on #312 plus this wave's checks table. Proof at the PR head in real Chrome: on the #283 r2 page's date field with every part hidden, the branch exits 1 with `no part of <ref> has focus (typed \"\")` 3 of 3, where origin/main 72bf2f98 prints ok 3 of 3; the value stays 2027-01-02 on both, and both leave the picker button focused (probe/noedit-main-vs-branch.txt). Unit suite at deb7a843: 1039 passed. Tests untouched. Integration not re-run: the code equals what the r2 verifier ran (253 PASS, 0 FAIL). One nit for the follow-up list: SKILL.md does not name the hidden-parts error. The screen was locked for the probe (probe/screen-state.txt); the probe checks no OS focus or frontmost state."
+[… 425 lines cut …]
++1039 passed in 156.25s (0:02:36)
+[… 36 lines cut …]
++      "name": "full unit suite at 3fbb5a66: 1039 passed, exit 0",
+[… 15 lines cut …]
++  "summary": "R311-1 is fixed with no code change. PR 406's body now says `Closes #312`, GitHub parses it as a closing reference (closingIssuesReferences [311, 312]), and REPORT.md has a #312 section and checks row. The verifier re-ran #312's proof itself at the PR head 3fbb5a66: on the hidden-parts date field the branch exits 1 with `no part of <ref> has focus (typed \"\")` 3 of 3, origin/main 72bf2f98 prints ok 3 of 3, and the value stays 2027-01-02 on both. Regression: unit suite 1039 passed at 3fbb5a66; tests untouched (added lines only, no merge). Integration not re-run: this wave touched only evidence/ and the PR body. Screen locked during the probe (probe/screen-state.txt); the probe checks no OS focus or frontmost state."
+[… 78 lines cut …]
+     check_date_field()
++    check_month_datetime_field()
+     check_type_settle()
+     check_range_thumb()
+     check_settings()
+diff --git a/stealth-check/www/dates.html b/stealth-check/www/dates.html
+index 946f6b10..f7980783 100644
+--- a/stealth-check/www/dates.html
++++ b/stealth-check/www/dates.html
+@@ -6,4 +6,5 @@
+ <h1>Dates page</h1>
+ <p><input type=date aria-label="Tee date" value="2027-01-02"> <input type=date aria-label="Return date"></p>
+ <p><input type=time aria-label="Tee time" value="07:05"> <input type=month aria-label="Season" value="2027-01"></p>
++<p><input type=datetime-local aria-label="Tee when" value="2027-01-02T07:05"></p>
+ </body>

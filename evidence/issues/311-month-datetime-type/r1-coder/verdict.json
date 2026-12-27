@@ -1,0 +1,89 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 311 (no comments); gh issue view 312, 205, 340; gh issue list --state all --limit 200 (dedup)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/cli.py (cmd_type, on_ref, check_ref, ready_tab), abx/abx/page.py (DATE_FIELD_JS, NO_TEXT_JS, FOCUS_JS, END_KEY_JS, _parts, first_part, Tab.call, type_text, keys), abx/abx/human.py (key events)",
+    "abx/tests/test_type.py, abx/tests/test_allowlist.py; stealth-check/t_abx.py (header, R, ref, ALL_CHECKS, check_date_field, check_wait_popup, run order), stealth-check/www/dates.html, stealth-check/server.py",
+    "skills/browser/SKILL.md (Date fields), DECISIONS.md (#283 entries, last entries), TELLS.md (B13, C-series)",
+    "evidence/issues/283-date-field-type (r1-verifier/edge: edge.html, edge.py, branch/main edge.txt; r2-verifier/main-vs-branch.txt, www/edge-r2.html)",
+    "evidence/issues/360-press-chords/r1-coder/run_check.py, evidence/issues/358-popup-calendar/r1-coder/verdict.json and REPORT.md (format)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at a25b2849: 1028 passed (the tests commit 5959cddf alone: 14 failed, all new #311 tests, 1014 passed; red.txt)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at a25b2849 (CDP 9335, web 8781), screen locked: 252 PASS, 1 FAIL, 11 not exercised. The FAIL is check 63 (#34 wait-popup, a known flake tracked in #149, which runs no `type`): in repeats the branch passed 7 of 8 and main's tree 7 of 8 (flake34/flakes.txt); reported on #340",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "issue proof in t_abx.py, check 254: on dates.html `type <Season ref> \"03/2028\" --clear` sets 2028-03 and `type <Tee when ref> \"02/16/2029 10:30 AM\" --clear` sets 2029-02-16T10:30, each `ok`, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "issue proof in t_abx.py, check 255: `type <Tee when ref> \"021620291030AM\" --clear` exits 1 with `error: the Minutes part of e2688 shows \"00\" after \"0AM\" was typed into it` and no `ok`",
+      "result": "pass",
+      "evidence": "integration/integration.txt"
+    },
+    {
+      "name": "issue proof on the issue's own page (#283 edge.html): Season 03/2028, 3/2028 and March 2028 set 2028-03; Local when 02/16/2029 10:30 AM, 02/16/2029, 10:30 AM and 2/16/2029 10:30 PM set the named value; each 3 of 3, `ok`",
+      "result": "pass",
+      "evidence": "probe/regress-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression, 20 cases x 3 fresh loads on edge.html, edge-r2.html and dates.html: main is never right more often than the branch; main is right 0 of 3 on 13 cases where the branch is right 3 of 3 (11) or both 0 of 3 (Noedit date, Nohour time: main prints ok with a wrong value, the branch exits 1)",
+      "result": "pass",
+      "evidence": "probe/main-vs-branch.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit: `git diff 5959cddf -- abx/tests stealth-check/t_abx.py` is empty",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (integration/screen-state.txt: com.apple.loginwindow); t_abx.py records them as NOT-EXERCISED"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C311-1",
+      "severity": "nit",
+      "lens": "test-change",
+      "location": "abx/tests/test_type.py:291-297 (tests commit 5959cddf)",
+      "claim": "The tests commit changes 4 lines of the #283 test test_date_or_time_field_is_pressed_in_its_first_part_then_typed: its time case now types \"01:15 PM\" where it typed \"01/15/2028\". In real Chrome that date typed into a time field sets 13:15 and main prints ok; the branch exits 1 (the AM/PM part cannot show \"2028\"). Needs the r1 verifier's ruling in DECISIONS.md (a draft entry is there).",
+      "evidence": "tests-commit-diff.txt; probe/time-date-main.txt; probe/time-date-branch.txt",
+      "reproduced": true
+    },
+    {
+      "id": "C311-2",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "abx/abx/cli.py cmd_type (a part's own spinbutton ref takes the plain type_text path)",
+      "claim": "`type` into one part's own spinbutton ref of a month or datetime-local field keeps main's behaviour: `type <Local when Month ref> \"02/16/2029 10:30 AM\" --clear` sets 202910-02-16T03:00 and `type <Season Month ref> \"03/2028\" --clear` leaves the year, each printing ok. Out of scope (INTENT.md); proposed as a follow-up issue.",
+      "evidence": "probe/partref-branch.txt",
+      "reproduced": true
+    },
+    {
+      "id": "C311-3",
+      "severity": "nit",
+      "lens": "pre-existing",
+      "location": "stealth-check/t_abx.py check_wait_popup (check 63)",
+      "claim": "Check 63 (#34 wait-popup) fails about 1 run in 8 on both main and the branch under load (tracked in #149); it failed once in this branch's full integration run.",
+      "evidence": "flake34/flakes.txt",
+      "reproduced": true
+    }
+  ],
+  "summary": "Chrome leaves a date or time part by itself only once it is full (a month field's named Month never; a datetime-local Year after six digits), and separator keys move nothing (probe/steps1.txt, steps2.txt). `type` on a date or time input's ref now reads the focused part before each letter or digit (PARTS_JS, abx isolated world, no new CDP method), presses ArrowRight at a separator when the part that took the last letter or digit still has focus, and after the last key checks each part shows what it took, exiting 1 otherwise; a text with more parts than the field and a field with no focused part also exit 1. The issue's texts now set 2028-03 and 2029-02-16T10:30 with ok, 3 of 3. As a side effect the case in #312 (every part hidden) now exits 1 instead of printing ok. Test change needing a ruling: C311-1."
+}
