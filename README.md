@@ -137,13 +137,15 @@ says so instead of working around it. Open work is tracked in
 | environment | `ABX_AGENT` (main) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |
 | per-site budgets | default 5/10s · 20/1m · 120/10m · 400/1h · 2000/24h acts per site; a full window makes the next act wait (`paced: waiting …s (cap …)`), or, past `ABX_MAX_WAIT`, fail at once with `error: paced: next act on <site> allowed in …s (…); not waiting` and nothing used. Override in `~/.abx/pacing.json`: `"caps": {"*": {"1h": 300}, "<site>": {"24h": 500}}`, `null` = off |
 
-Full reference: `skills/browser/SKILL.md`. Per-site notes the agent keeps: `skills/browser/sites/`.
+Full reference: `skills/browser/SKILL.md` and the files under `skills/browser/references/` that it names. Per-site
+notes the agent keeps: `skills/browser/sites/`.
 
 ## Development
 
 ```sh
 cd abx && uv run pytest -q -n 12                            # unit tests (no Chrome; `node` on PATH)
 uv run --project abx python stealth-check/t_abx.py          # integration: throwaway Chrome on 9335 + local probe page
+python3 stealth-check/t_skill.py run --skill skills/browser --label after --out DIR   # skill task test (below)
 ```
 
 The integration test drives a throwaway Chrome against a local page that records what a site's bot script would see
@@ -160,6 +162,12 @@ function. A run stopped with SIGTERM still stops its Chrome and its probe server
 The script keeps its throwaway profiles and transcripts under `$ABX_IT_BASE` (default: `abx-it/` in the system
 temp dir).
 
+The skill task test gives eight tasks on local pages (`stealth-check/www/tasks/`) to fresh `claude -p` agents that
+read only the skill, on throwaway Chromes (CDP ports 9340 and up, web ports 8781 and up). `t_skill.py compare`
+checks that a second set of runs passes as many tasks as the first, with a median of at most 10% more abx commands
+per passed run (the rules from #462). `t_skill.py measure` gives the tokens a clean session spends to load a skill
+file. The script's docstring has the details.
+
 Tests run locally: the unit suite on macOS is the gate for every merge. `.github/workflows/test.yml` runs the unit
 tests on Ubuntu only when started by hand (`gh workflow run test`); it skips the one test that needs a Mac's everyday
 Chrome data dir (`test_profiles.py`). The integration test needs a real Chrome and a display, so
@@ -174,7 +182,7 @@ Layout:
 ```
 abx/                 the CLI (abx/abx/*.py) and its unit tests (abx/tests/)
 skills/browser/      the shipped skill + per-site notes
-stealth-check/       integration test, probe page, local test server
+stealth-check/       integration test, skill task test, probe page, local test server
 dev-skills/          project-only skills (devel-workflow)
 evidence/            raw evidence from the build, one folder per stage round; INDEX.md is the ledger
 DESIGN-abx.md TELLS.md DECISIONS.md REPORT.md ACCEPTANCE.md WORKFLOW.md

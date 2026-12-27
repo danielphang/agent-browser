@@ -7,8 +7,9 @@ need it.
 ---------------------------------------------------------------------------------------------------------------------
 ## Part A — instructions for the acceptance agent
 
-You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, this file,
-and the site notes SKILL.md points to under `skills/browser/sites/` (read and append). Do not open anything under
+You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, the files
+under `skills/browser/references/` that it names, this file, and the site notes SKILL.md points to under
+`skills/browser/sites/` (read and append). Do not open anything under
 `abx/`, `stealth-check/`, `evidence/` (except to write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or
 `DECISIONS.md`. If SKILL.md doesn't tell you how to do something, that is a finding — write it down; don't go looking in
 the code.

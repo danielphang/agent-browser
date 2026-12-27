@@ -594,6 +594,10 @@ Frontmatter `name: browser`, description: drive the user's real agent Chrome for
 (autonomy: ask before book/buy/send/post/delete/account changes; never curl/WebFetch/`fetch()` the target site; don't guess
 URLs; don't repeat identical queries; never touch hidden elements; exit 3 → stop and ask the user; stuck → retry once then ≤3
 different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent per domain), site notes in `sites/<domain>.md`.
+SKILL.md keeps what an agent needs on every task, in at most 2,200 words (`abx/tests/test_skill_size.py`). Six files
+under `skills/browser/references/` hold the rest (dates, forms, pages, output lines and errors, each command in full,
+pacing), and SKILL.md names each by the case that calls for it (#462). `stealth-check/t_skill.py` runs eight local
+tasks with fresh agents to compare two versions of the skill.
 
 ## Tests
 - Unit (`uv run pytest`): human.py shape/timing properties (path starts at origin, ends at target, monotone-ish progress,
@@ -615,4 +619,5 @@ different strategies then report), parallel use (`ABX_AGENT=<name>`, one agent p
 1Password `--secret`, `batch`, switching tabs (raising an earlier tab without closing the later ones needs
 `Target.activateTarget` or `Page.bringToFront`, both on the never list, #350), `js`, console/network
 reading, reading `Retry-After` itself (D12, needs network reading; a conservative backoff stands in), dwell scaled by page length (D2).
-SKILL.md notes: if the user moves the real mouse over an agent window the pointer appears to jump (harmless).
+The skill (`references/pages.md`) notes: if the user moves the real mouse over an agent window the pointer appears to
+jump (harmless).

@@ -6306,3 +6306,41 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Tests.** The fix wave adds test lines only: a unit case whose removed node still resolves, and the integration
   check. No test line is removed or changed (`rf1-coder/tests-untouched.txt`), so no ruling is needed.
 - **Undo.** Revert the fix commit; the unit case and `check_text_ref_removed` then fail.
+
+## Cut SKILL.md to 2,067 words, with a task test fixed before the cut (2026-12-27, #462, burn-down loop 6, r1 coder)
+- **What.** `skills/browser/SKILL.md` keeps setup, the observe-act-verify loop, two common page patterns (date fields,
+  long lists), the output lines and exit codes, one line per command, the rules and site notes: 2,067 words, 4,582
+  tokens to load. Six files under `skills/browser/references/` (`dates.md`, `forms.md`, `pages.md`, `output.md`,
+  `commands.md`, `pacing.md`) hold the rest, and SKILL.md names each by the case that calls for it. Before the cut it
+  had 8,455 words and 17,944 tokens (`evidence/issues/462-skill-cut/r1-coder/measure-before.txt`,
+  `measure-780b1d5a.txt`).
+- **The test came first.** The tests commit (94356469) holds eight task pages in `stealth-check/www/tasks/`, the
+  runner `stealth-check/t_skill.py` and `abx/tests/test_skill_size.py`. Each run gives a fresh `claude -p` agent the
+  skill and the task, with no settings, skills, plugins, MCP servers or CLAUDE.md, and only `abx` and a few read-only
+  shell commands allowed.
+- **Model: sonnet** (`claude-sonnet-5-5` in every run record). The issue's token figure was measured with sonnet, and
+  a model that leans more on the skill's text makes a cut more likely to show. Undo: rerun with `--model opus`.
+- **The runner changed once, before the counted baseline.** In the first baseline, one apply run stopped after the
+  runner refused its `ls <skill>/../..` (Claude Code refuses `ls` on a path with `..` in dontAsk mode); a real session
+  would have run it. The runner now allows `command -v`, `which`, `realpath`, `ls`, `echo` and `cat`, stamps its own
+  hash in each record, and runs again a run where a refusal left the agent with no abx command (aafbe96f). The first
+  baseline is kept in `r1-coder/before-v1/` and counts for nothing; the counted baseline is `r1-coder/before/`, from
+  runner `c5ed26cd09b5`, as are all later runs.
+- **Result: rule 1 holds, rule 2 fails after the two rounds the issue allows.** Every run passed: 24 of 24 before
+  and 24 of 24 after each round. The median abx commands per passed run, against 5.5 before (limit 6.05): 7.0 on the
+  cut skill (`r1-coder/compare.txt`), 6.5 after putting back the `snapshot` and `text` caps and the lazy-list recipe
+  (`compare2.txt`), and 6.5 after putting back the date-field and long-list patterns (`compare3.txt`). As the issue
+  says, the PR stays a draft with these numbers.
+- **The same skill gave 5.5 and 6.0.** A second baseline on the pre-cut skill, run after the cut with the same runner
+  (`r1-coder/before2/`), had a median of 6.0; against it the two restored versions pass rule 2
+  (`compare-before2.txt`). It does not replace the counted baseline. Total abx commands over the 24 passed runs: 163
+  before, 165 in the second baseline, 163 after the second round.
+- **Who read a reference file.** On the cut skill, all three tee runs read `references/dates.md`; one feed run tried
+  to read `references/pages.md` with `sed`, which the runner refused. After the first round, two of three tee runs
+  read `dates.md`. After the second round, with the date pattern back in SKILL.md, no run read a reference file. No
+  other run in the 72 on the cut skill read one. The commit message of the second round (780b1d5a) says no tee run
+  read `dates.md`; the records of the runs after the first round show two did (`r1-coder/after2/runs.jsonl`,
+  `other_calls`).
+- **Not met: the page-text rule.** The issue asks to cut after "the page-text rule" has merged. That rule is a drafted
+  issue that has not been filed. SKILL.md leaves 133 words under the 2,200-word cap for it.
+- **Undo.** Revert the three `skills(browser)` commits; the tests commit then fails `test_skill_md_has_at_most_2200_words`.

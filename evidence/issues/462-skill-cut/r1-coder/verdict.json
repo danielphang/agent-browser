@@ -1,0 +1,63 @@
+{
+  "stage": "06-coder",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 462",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/crisp-writing/SKILL.md",
+    "skills/browser/SKILL.md (at 6e1efffc)",
+    "stealth-check/t_abx.py",
+    "stealth-check/server.py",
+    "abx/abx/chrome.py",
+    "abx/abx/cli.py",
+    "abx/tests/test_skill_act_list.py"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q -n 12): 1405 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched after the tests commit 94356469 (abx/tests, stealth-check/t_abx.py)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, size: SKILL.md 2,067 words (cap 2,200) and 4,582 tokens (cap 5,000), measured as the 17,065 figure was",
+      "result": "pass",
+      "evidence": "measure-780b1d5a.txt"
+    },
+    {
+      "name": "issue proof, rule 1: no 3/3 task under 2/3 after, total passes not lower (24/24 before, 24/24 after each round)",
+      "result": "pass",
+      "evidence": "compare3.txt"
+    },
+    {
+      "name": "issue proof, rule 2: median abx commands per passed run at most 10% higher (5.5 before; 7.0, 6.5, 6.5 after the cut and the two rounds the issue allows; limit 6.05)",
+      "result": "fail",
+      "evidence": "compare3.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "no abx code changed: the diff touches skills/browser, docs, stealth-check/t_skill.py and the new pages under stealth-check/www/tasks/, which t_abx.py does not load; the task runs drove throwaway Chromes on a locked screen (screen-state-before.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C462-1",
+      "severity": "blocking",
+      "lens": "fit",
+      "location": "skills/browser/SKILL.md; issue #462 Done-when, second bullet",
+      "claim": "The median number of abx commands per passed run is 6.5 on the restored skill against 5.5 on the counted baseline (limit 6.05), after the two rounds of putting text back that the issue allows. As the issue says, the PR stays a draft with the numbers. A second baseline on the same pre-cut skill and runner gave 6.0, and against it both restored versions pass (6.5 <= 6.6); total abx commands over 24 passed runs are 163 before and 163 after the second round.",
+      "evidence": "compare.txt, compare2.txt, compare3.txt, compare-before2.txt, runs-summary.tsv",
+      "reproduced": true,
+      "fix": "Owner decision: accept the cut with these numbers, or name another round or another baseline rule."
+    }
+  ],
+  "summary": "Tests first (94356469): eight local task pages, the fresh-agent runner stealth-check/t_skill.py and a 2,200-word cap test. The runner changed once before the counted baseline (aafbe96f) after a refused setup command ended one run; the first baseline is kept as before-v1 and not counted. SKILL.md went from 8,455 words / 17,944 tokens to 1,936 / 4,293, then, over the two rounds the issue allows, back to 2,067 / 4,582. Every one of the 96 counted task runs passed. Rule 2 (median abx commands) fails against the counted baseline: 7.0, 6.5, 6.5 against a limit of 6.05. The PR is a draft, as the issue says."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 119 lines; full file: issues/462-skill-cut/r1-coder/runner-diff.txt in the raw evidence folder, or that name plus .e79be8dfec20 (see slim.py); sha256 e79be8dfec20bb35405dafd1cfe1cfbf1e34040dff9fe29c5def5535f8c337c1]
+$ git diff 94356469 -- stealth-check/t_skill.py stealth-check/www/tasks
+diff --git a/stealth-check/t_skill.py b/stealth-check/t_skill.py
+index 8b9de2f9..d8fad33e 100644
+--- a/stealth-check/t_skill.py
++++ b/stealth-check/t_skill.py
+[… 99 lines cut …]
+         with lock:
+             slot = slots.pop()
+@@ -290,8 +304,9 @@ def run(args):
+ 
+     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
+     try:
+-        with ThreadPoolExecutor(args.slots) as ex:
+-            list(ex.map(job, jobs))
++        for _ in range(1 + RETRIES):
++            with ThreadPoolExecutor(args.slots) as ex:
++                list(ex.map(job, pending()))
+     finally:
+         subprocess.run(["pkill", "-f", f"user-data-dir={SCRATCH}/{args.label}-"])
+ 
+exit=0
