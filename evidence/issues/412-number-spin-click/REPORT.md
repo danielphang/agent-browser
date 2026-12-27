@@ -175,6 +175,44 @@ The rvf1 verifier rechecked the r1 review's two findings at `ed677ad6`. Evidence
 - **Changed test lines.** `DECISIONS.md` rules them accepted ("Ruling: the #412 fix wave rvf1 merges `thumb_boxes`
   and `text_areas` into `shadow_boxes`").
 
+## Review, round 2
+
+The r2 reviewer read the whole diff at `83dd9a9f` and reported no blocking or should-fix finding
+(`r2-review/verdict.json`). The unit suite passes, 1394 tests (`r2-review/unit.txt`). Every test line changed after
+the tests commit is ruled in `DECISIONS.md` (`r2-review/tests-diff.txt`). The shipped code has not changed since
+`b7321c81`, where the forced press left 1150 on main and 150 on the branch, 3 of 3 each (`r2-review/scope.txt`). On
+Chrome 159, text, email and password fields have no `editing-view-port`, so they keep their whole box
+(`r2-review/plain-text-tree.txt`).
+
+- **Nits.** The unit fake answers abx's page question by its JS text (RV2-N1). One PR-body phrase about `hover` was
+  vague (RV2-N2); the PR body now says `hover` still moves over the field.
+
+## Gatekeeper
+
+Evidence is in `gatekeeper/`.
+
+- **Gates.** `gate.py` passes every verdict; the last verifier (`rvf1-verifier`) and the last reviewer (`r2-review`)
+  gate `pass` with no blocking finding and no failed check (`gatekeeper/gates.txt`).
+- **Spot checks.** `rvf1-verifier/helper-identity.txt` prints "SUMMARY: both identical" and, for its negative
+  control, "SUMMARY: DIFFERENT". The raw `rvf1-verifier/integration.txt` ends "SUMMARY: 310 PASS, 0 FAIL, 20 not
+  exercised, 1621 INFO; exit 0", with both #412 checks on lines 201 and 202 and the shop journey on line 216.
+  `r2-review/scope.txt` quotes `main shop/index.html [Maximum price] force=0.9,0.3 load=0: type e3055 150 -> exit 0
+  line1='ok' 2.3s | after: value='1150'` and `branch … load=0: type e3049 150 -> exit 0 line1='ok' 2.1s | after:
+  value='150'`.
+- **Test changes.** The branch has no merge commit. `d0dea68e` and `48d5fac2` change test lines, and the tests
+  commit changes `check_shop`'s `--clear` line; `DECISIONS.md` rules each one accepted (lines 6185 and 6255).
+  `974c95a2` adds lines only. `test_allowlist.py` matches `origin/main` (`gatekeeper/tests-diff.txt`).
+- **After `git merge origin/main`.** Git printed "Already up to date." (`origin/main` `1c372381` is in the branch).
+  The unit suite passes, "1394 passed in 57.16s" (`gatekeeper/rebased-tests.txt`).
+
+## Deferred
+
+Nothing. All three should-fix findings (V412-1, RV412-1, RV412-2) are fixed and re-verified, and the only
+not-exercised item is the focus checks the locked screen forces.
+
+A defect main already has, found by the rf1 coder, is filed as #492: `click` on a range whose thumb has no size sets
+the slider to 0 and prints `ok`, on main and on this branch alike (`rf1-coder/range-zero-thumb.txt`).
+
 ## Decisions made without you
 
 - The integration check reaches the arrows through abx's own random point on 2em fields, and checks that each press
@@ -186,6 +224,8 @@ The rvf1 verifier rechecked the r1 review's two findings at `ed677ad6`. Evidence
 - `abx/tests/test_it_proxy.py` calls the merged helper by its new name, `shadow_boxes`. Keeping `thumb_boxes` as a
   second name for it was considered and not done (`DECISIONS.md`, "The #412 checks read a range's thumb and a
   field's text area with one helper").
+- The r1 verifier proposed a follow-up issue for V412-1. The gatekeeper did not file it, because fix wave rf1
+  fixed V412-1 and the r2 verifier proved the fix (`r2-verifier/repro-branch.txt`).
 
 ## Not exercised
 
@@ -203,6 +243,10 @@ The rvf1 verifier rechecked the r1 review's two findings at `ed677ad6`. Evidence
 - `Tab.aim` runs `RANGE_JS` and then `INPUT_JS` on every node that is not a range. One script that returns the part
   id would remove `INPUT_JS` (RV412-N1).
 - The two checks' `inside()` helpers differ only in the key they read, `"thumb"` or `"area"` (RVF1-N1).
+- When a container clips away a number field's text area and shows only its arrows, the branch's refusal names
+  the label, `covered by label`, instead of the clipping (V412-N1).
+- The unit fake in `test_number_click.py` answers abx's page question by the text of `INPUT_JS`, so a refactor
+  that keeps every press in place would fail it (RV2-N1).
 
 ## Checks
 
@@ -328,3 +372,29 @@ gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "f
 | integration: focus and frontmost checks in that run | not-exercised | screen locked: screen-state.txt shows frontmost com.apple.loginwindow (loadavg.txt 5.31 5.18 5.42); all 20 NOT-EXERCISED lines in integration.txt say screen locked |
 | tests-untouched for the fix wave 1093bc28..ed677ad6: t_abx.py 12 added / 40 removed and test_it_proxy.py lines 90-91 changed, all the helper merge; no merge commits since the tests commit 34d1b37c; test_allowlist.py unchanged against origin/main. Ruled accepted in DECISIONS.md, 'Ruling: the #412 fix wave rvf1 merges thumb_boxes and text_areas into shadow_boxes' | pass | `rvf1-verifier/tests-diff.txt` |
 | main-vs-branch regression run still applies: the fix wave changes no file under abx/abx, skills/, DESIGN-abx.md or TELLS.md since b7321c81, where r2-verifier/repro-main.txt and repro-branch.txt ran it; the branch is 0 behind origin/main | pass | `rvf1-verifier/scope.txt` |
+
+### r2-review — code-reviewer round 2
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite at 83dd9a9f: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `r2-review/unit.txt` |
+| tests-untouched at 83dd9a9f: no merge commits after the tests commit 34d1b37c; test_allowlist.py unchanged against origin/main; removed or changed test lines after the tests commit are d0dea68e (11) and 48d5fac2 (37), and against main the thumb_boxes/test_it_proxy rename and check_shop's --clear; each is ruled accepted in DECISIONS.md (the two '## Ruling: the #412' entries, lines 6185 and 6255) | pass | `r2-review/tests-diff.txt` |
+| issue's proof still applies at the head: no file under abx/abx, skills/, DESIGN-abx.md, TELLS.md or stealth-check/www changed since b7321c81, where the forced (0.9, 0.3) `type <Maximum price> 150` left 1150 on main and 150 on the branch, 3 of 3 each; the full t_abx.py at ed677ad6 (only evidence and DECISIONS.md changed since) passes both #412 checks and the shop journey without --clear, 310 PASS 0 FAIL; branch 0 behind origin/main | pass | `r2-review/scope.txt` |
+
+Nits:
+- **RV2-N1** FieldCDP answers the page question by abx's own JS source text: `INPUT_JS = getattr(page, "INPUT_JS", None)` and `self.answers = {INPUT_JS: True, ...}`. A refactor that keeps every press where it is, such as RV412-N1's single JS returning the part id, makes the fake answer '' and every case in the file fail. The getattr fallback was for the red run before the constant existed and is now dead. Same convention as test_range_click.py's RANGE_JS answer, so this is not new to this PR. — test_number_click.py:146 'INPUT_JS = getattr(page, "INPUT_JS", None)'; :168 'self.answers = {INPUT_JS: True, page.SCROLLER_JS: None, ...}'; FieldCDP.send returns self.answers.get(functionDeclaration, "")
+- **RV2-N2** '`hover` still goes (fix wave rf1)' does not say what hover does. DESIGN-abx.md and DECISIONS.md say it: hover still moves over the field. — gh pr view 491 body: '`not clickable (no room for text beside its buttons)` before any input; `hover` still goes (fix wave rf1).'
+
+### gatekeeper — gatekeeper round 1
+
+gate: `{"gate": "pass", "stage": "issue-412-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus and frontmost checks in t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| unit suite after git merge origin/main ('Already up to date.': origin/main 1c372381 is in HEAD f323db40): cd abx && uv run pytest -q -n 12, 1394 passed, exit 0 | pass | `gatekeeper/rebased-tests.txt` |
+| tests-untouched at HEAD f323db40: no merge commit after the tests commit 34d1b37c; d0dea68e (10 removed) and 48d5fac2 (37 removed) are ruled accepted in DECISIONS.md (lines 6185 and 6255), as is the tests commit's check_shop --clear line; 974c95a2 adds lines only; test_allowlist.py unchanged against origin/main | pass | `gatekeeper/tests-diff.txt` |
+| issue's proof (spot-checked): type <Maximum price> 150 with the press forced to (0.9, 0.3) leaves 1150 with ok on main and 150 on the branch, 3 of 3 each; abx/abx, skills/, DESIGN-abx.md, TELLS.md and stealth-check/www unchanged since b7321c81 where it ran | pass | `gatekeeper/../r2-review/scope.txt` |
+| integration at ed677ad6 (spot-checked raw file): SUMMARY 310 PASS, 0 FAIL, 20 not exercised, exit 0; both #412 checks (lines 201, 202) and the shop journey without --clear (line 216) PASS; only evidence and DECISIONS.md changed since | pass | `gatekeeper/../rvf1-verifier/integration.txt` |
+| focus and frontmost checks in t_abx.py | not-exercised | ../rvf1-verifier/screen-state.txt: com.apple.loginwindow (screen locked) before the last integration run; the diff touches neither abx/abx/chrome.py nor abx/abx/cli.py |
