@@ -1,0 +1,8 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -oE "send\(\"[A-Za-z]+\.[A-Za-z]+\"" | sort -u
+$ grep -n "DOM.describeNode\|Runtime.callFunctionOn\|Input.dispatchKeyEvent" abx/tests/test_allowlist.py
+11:    "Page.getLayoutMetrics", "Runtime.callFunctionOn", "Runtime.evaluate", "Input.dispatchMouseEvent",
+12:    "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
+22:ALLOW |= {"DOM.describeNode"}
+75:    for m in ["Accessibility.getFullAXTree", "Input.dispatchMouseEvent", "Input.dispatchKeyEvent",
+
+(no added `send("<Domain>.<method>"` line in abx/abx; DOM.describeNode moved from Tab.first_part to Tab.date_parts; PARTS_JS and BAD_INPUT_JS go through Tab.call = Runtime.callFunctionOn; ArrowRight goes through Input.dispatchKeyEvent)
