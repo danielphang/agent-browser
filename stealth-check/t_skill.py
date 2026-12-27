@@ -9,16 +9,19 @@ Run from the project root:
     python3 stealth-check/t_skill.py measure skills/browser/SKILL.md
 
 - `run` gives each task to a fresh `claude -p` agent: no settings, skills, plugins, MCP servers or CLAUDE.md, a
-  working folder outside the repo, the tools Bash (only `abx …` commands) and Read. Its prompt is the skill as Claude
-  Code loads one ("Base directory for this skill: …" and the SKILL.md body; the folder is a copy of --skill, so
-  references/ and sites/ come with it), then the task. `abx` on the agent's PATH drives a throwaway Chrome: CDP port
-  9340 + slot, profile and ABX_HOME in the run's folder. Each run starts stealth-check/server.py on port 8781 + slot
-  with an empty log; the task pages post what the agent did there. Scratch folders live in $ABX_SKILL_BASE
-  (default: abx-skill/ in the system temp dir).
+  working folder outside the repo, the tools Bash (`abx …` and the read-only commands in ALLOWED) and Read. Its
+  prompt is the skill as Claude Code loads one ("Base directory for this skill: …" and the SKILL.md body; the folder
+  is a copy of --skill, so references/ and sites/ come with it), then the task. `abx` on the agent's PATH drives a
+  throwaway Chrome: CDP port 9340 + slot, profile and ABX_HOME in the run's folder. Each run starts
+  stealth-check/server.py on port 8781 + slot with an empty log; the task pages post what the agent did there.
+  Scratch folders live in $ABX_SKILL_BASE (default: abx-skill/ in the system temp dir). Each record carries the
+  runner's hash, so two sets of runs can be shown to come from the same runner.
 - Each run appends one JSON line to DIR/runs.jsonl: task, rep, pass, why, the abx commands (n_abx counts each `abx`
   in a Bash call; n_logged counts the rows abx wrote to its action log), other tool calls, tokens, cost, seconds and
   the agent's answer. DIR/<run>/ keeps the agent's stream-json transcript, the probe log and abx's action log.
-  A run already in runs.jsonl is skipped, unless its status is "error" (claude gave no result).
+  A run already in runs.jsonl is skipped, unless its status is "error": claude gave no result, or the runner refused
+  a setup command (`ls <path>/..` is refused whatever ALLOWED says) and the agent then ran no abx command. Errors are
+  run again, at most RETRIES more times per call; they never count as a pass or a fail.
 - A task passes when every event it wants is in the probe log, its `exact` events are exactly those listed, and every
   `answer` pattern is in the agent's answer (the text after its last "ANSWER:", or its whole reply without one).
 - `compare` prints passes per task and the median abx commands per passed run, then the two #462 rules; exit 1 if
@@ -27,6 +30,7 @@ Run from the project root:
   minus the same call without the file (the method behind the 17,065-token figure in #462).
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -49,6 +53,10 @@ WWW = ROOT / "stealth-check" / "www"
 SCRATCH = Path(os.environ.get("ABX_SKILL_BASE", Path(tempfile.gettempdir()) / "abx-skill"))
 CDP_PORT, WEB_PORT, MAX_SLOTS = 9340, 8781, 9
 TIMEOUT = 20 * 60
+RETRIES = 2
+ALLOWED = ["Bash(abx *)", "Bash(command -v *)", "Bash(which *)", "Bash(realpath *)", "Bash(ls *)", "Bash(echo *)",
+           "Bash(cat *)", "Read"]
+RUNNER = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()[:12]
 CV = b"%PDF-1.4\n% Dana Reyes, line cook. Six years in restaurant kitchens.\n" + b"0" * 2000 + b"\n%%EOF\n"
 
 
@@ -221,7 +229,7 @@ def run_one(task, rep, args, slot, out):
     env = dict(os.environ, PATH=f"{bindir}:{os.environ['PATH']}", **env_abx)
     cmd = ["claude", "-p", "--model", args.model, "--safe-mode", "--setting-sources", "", "--strict-mcp-config",
            "--disable-slash-commands", "--tools", "Bash,Read",
-           "--allowedTools", "Bash(abx *),Bash(command -v abx),Bash(which abx),Read",
+           "--allowedTools", ",".join(ALLOWED),
            "--permission-mode", "dontAsk", "--no-session-persistence", "--output-format", "stream-json", "--verbose"]
     stream = base / "stream.jsonl"
     t0, timed_out = time.monotonic(), False
@@ -242,13 +250,16 @@ def run_one(task, rep, args, slot, out):
     secs = round(time.monotonic() - t0, 1)
     calls, final = read_stream(stream)
     reply = (final or {}).get("result") or ""
+    n_abx = sum(map(abx_count, calls))
     if final is None and not timed_out:
         status, why = "error", "claude gave no result"
+    elif not n_abx and any(c.get("refused") for c in calls):
+        status, why = "error", "the runner refused a setup command and the agent ran no abx command"
     else:
         ok, why = check(task, read_events(log), reply)
         status = "pass" if ok and not timed_out else "fail"
         why = "timed out; " + why if timed_out else why
-    keep = out / rid
+    keep = out / (rid if status != "error" else f"{rid}-error-{int(time.time())}")
     keep.mkdir(parents=True, exist_ok=True)
     for name in ("stream.jsonl", "probe.jsonl"):
         shutil.copy(base / name, keep / name)
@@ -256,8 +267,9 @@ def run_one(task, rep, args, slot, out):
               for line in f.read_text().splitlines()]
     (keep / "actions.jsonl").write_text("".join(line + "\n" for line in logged))
     abx_calls = [c for c in calls if abx_count(c)]
-    return {"run": rid, "task": task.id, "rep": rep, "label": args.label, "status": status, "why": why,
-            "n_abx": sum(map(abx_count, abx_calls)), "n_logged": len(logged),
+    return {"run": rid, "task": task.id, "rep": rep, "label": args.label, "runner": RUNNER, "status": status,
+            "why": why,
+            "n_abx": n_abx, "n_logged": len(logged),
             "abx": [c["input"]["command"] for c in abx_calls],
             "other_calls": [{"tool": c["tool"], "input": c["input"], "refused": c.get("refused", False)}
                             for c in calls if not abx_count(c)],
@@ -270,10 +282,12 @@ def run(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     runs = out / "runs.jsonl"
-    done = {r["run"] for r in load(runs) if r["status"] != "error"} if runs.exists() else set()
     tasks = [BY_ID[t] for t in args.only.split(",")] if args.only else TASKS
-    jobs = [(t, rep) for rep in range(1, args.reps + 1) for t in tasks if f"{args.label}-{t.id}-{rep}" not in done]
     slots, lock = list(range(args.slots)), threading.Lock()
+
+    def pending():
+        done = {r["run"] for r in load(runs) if r["status"] != "error"} if runs.exists() else set()
+        return [(t, rep) for rep in range(1, args.reps + 1) for t in tasks if f"{args.label}-{t.id}-{rep}" not in done]
 
     def job(tr):
         with lock:
@@ -290,8 +304,9 @@ def run(args):
 
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     try:
-        with ThreadPoolExecutor(args.slots) as ex:
-            list(ex.map(job, jobs))
+        for _ in range(1 + RETRIES):
+            with ThreadPoolExecutor(args.slots) as ex:
+                list(ex.map(job, pending()))
     finally:
         subprocess.run(["pkill", "-f", f"user-data-dir={SCRATCH}/{args.label}-"])
 
