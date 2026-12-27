@@ -269,3 +269,18 @@ def test_back_that_a_single_page_app_answers_by_restoring_the_url_it_left_is_not
     lines, secs = back(commit_s=0, same_doc=True)
     assert f"url={L} title=Page L" in lines, lines
     assert secs < 1.5
+
+
+def test_back_still_on_its_way_after_10s_says_so(back):
+    """V6-1 (#236): a cross-site iframe's beforeunload holds the back past the 10 s wait. Main and the branch at
+    22d9e732 both printed only the url= of the page being left, main in 1.13 s, the branch in 10.25 s
+    (r4-verifier-loop6/regress row M). An agent that reads that line alone runs back again and goes two pages back."""
+    lines, secs = back()
+    assert any(line.startswith(f"back: still on its way to {S};") for line in lines), lines
+    assert f"url={L} title=Page L" in lines, lines
+
+
+@pytest.mark.parametrize("kw", [{"commit_s": 9.5}, {"drop_s": 0.5}], ids=["commits-at-9.5s", "dropped"])
+def test_back_that_commits_or_is_dropped_within_10s_says_nothing_about_a_back_on_its_way(back, kw):
+    lines, secs = back(**kw)
+    assert not any(line.startswith("back:") for line in lines), lines
