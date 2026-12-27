@@ -851,9 +851,9 @@ ALL_CHECKS = [
     "fresh loads (#311)",
     "type: `type <Tee when ref> \"021620291030AM\" --clear`, with no separator after the year, exits 1 with an `error:` "
     "line naming a part and no `ok` (#311)",
-    "type: on numberfield.html `type` 150 into three empty number fields (Quantity, 2em wide; Maximum price, 64 px; "
-    "Price, 2em in a right-to-left paragraph) and \" socks\" into a 4em search field holding \"boots\" each exits 0 "
-    "with ok, and the next snapshot shows 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
+    "type: on numberfield.html `type` 2 into two empty number fields 2em wide (Quantity; Price, in a right-to-left "
+    "paragraph), 150 into an empty one 64 px wide (Maximum price) and \" socks\" into a 7em search field holding "
+    "\"boots\" each exits 0 with ok, and the next snapshot shows 2, 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
     "type: in those runs each `type` is one trusted mousedown whose point lies inside the field's text area, the DIV "
     "with id editing-view-port in its user-agent shadow tree, read before the type (#412)",
 ]
@@ -2125,14 +2125,15 @@ def check_range_thumb():
 
 def check_number_field():
     """#412: numberfield.html has three empty number fields, Quantity (2em wide), Maximum price (64 px, as on the shop
-    page) and Price (2em, in a right-to-left paragraph), and a 4em search field, Find, holding "boots". Chrome draws a
+    page) and Price (2em, in a right-to-left paragraph), and a 7em search field, Find, holding "boots". Chrome draws a
     number field's spin arrows at the end of its box (the left end when right-to-left) and a search field's clear
     button at its right end, beside the text area. A press on the arrows steps the empty field to 1, and a press on the
     clear button empties it, before any key (evidence/issues/412-number-spin-click/r1-coder/press-buttons.txt). Main's
     `type` presses a point from 20 to 80 percent of the box's width, which on the 2em fields lies over the arrows more
-    often than not."""
-    fields = [("qty", "spinbutton", "Quantity", "150", "150"), ("max", "spinbutton", "Maximum price", "150", "150"),
-              ("rtl", "spinbutton", "Price", "150", "150"), ("find", "searchbox", "Find", " socks", "boots socks")]
+    often than not. Each typed text fits its field: text wider than the field scrolls it, and the probe counts that
+    scroll as one without a wheel (C7/C11)."""
+    fields = [("qty", "spinbutton", "Quantity", "2", "2"), ("max", "spinbutton", "Maximum price", "150", "150"),
+              ("rtl", "spinbutton", "Price", "2", "2"), ("find", "searchbox", "Find", " socks", "boots socks")]
     runs = []
     for i in range(3):
         o = abx("open", f"{BASE}/numberfield.html?tag=number{i}")
@@ -2153,9 +2154,10 @@ def check_number_field():
         (x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["area"] or [0, 0, 0, 0]
         return len(r["downs"]) == 1 and tr is True and bx <= x < bx + bw and by <= y < by + bh
 
-    check("type: on numberfield.html `type` 150 into three empty number fields (Quantity, 2em wide; Maximum price, "
-          "64 px; Price, 2em in a right-to-left paragraph) and \" socks\" into a 4em search field holding \"boots\" each "
-          "exits 0 with ok, and the next snapshot shows 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
+    check("type: on numberfield.html `type` 2 into two empty number fields 2em wide (Quantity; Price, in a "
+          "right-to-left paragraph), 150 into an empty one 64 px wide (Maximum price) and \" socks\" into a 7em "
+          "search field holding \"boots\" each exits 0 with ok, and the next snapshot shows 2, 150 and \"boots "
+          "socks\", 3 of 3 fresh loads (#412)",
           all(r["exits"] == [0] * 4 and r["line1"] == "ok" and r["value"] == r["want"] for r in runs),
           f"runs={[(r['load'], r['field'], r['exits'], r['line1'], r['value']) for r in runs]}",
           "abx type: a field's text area; #412")
