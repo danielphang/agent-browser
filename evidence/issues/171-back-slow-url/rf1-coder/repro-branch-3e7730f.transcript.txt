@@ -1,0 +1,22 @@
+[excerpt: 20 of 663 lines; full file: issues/171-back-slow-url/rf1-coder/repro-branch-3e7730f.transcript.txt in the raw evidence folder, or that name plus .71558483c299 (see slim.py); sha256 71558483c29905e03fefb4cc55839df10c1b28537b382186b1d52f51f30c7d4e]
+$ abx open http://127.0.0.1:8786/back.html?nostore&rf=F1
+[exit 0] [6.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&rf=F1 title=Back test
+[… 643 lines cut …]
+
+$ abx click e777
+[exit 0] [2.21s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next&nocookie title=Back test
+--- stderr
+
+$ abx back
+[exit 0] [1.40s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?rf=J3 title=Back test (restored)
+--- stderr
+

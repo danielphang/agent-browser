@@ -1,0 +1,22 @@
+[excerpt: 20 of 98 lines; full file: issues/171-back-slow-url/r1-verifier/repro-iframe-after.transcript.txt in the raw evidence folder, or that name plus .c7f8b3bb7a64 (see slim.py); sha256 c7f8b3bb7a64d544f2c23814fddb51ddb61bf1f0ae72f746c174cbc827286d2b]
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=1
+[exit 0] [6.45s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=1 title=Back test
+[… 78 lines cut …]
+--- stdout
+ok
+http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=2 · Back test
+- heading "Back test" [e87]
+- StaticText "#171: with" [e90]
+- StaticText "?nostore" [e91]
+- StaticText "the server answers this page after 2 s with" [e92]
+- StaticText "Cache-Control: no-store" [e93]
+- StaticText ". "Next page" sets a cookie, so Chrome evicts such a page from its back/forward cache and fetches it again on back." [e94]
+- link "Next page" [e96] -> http://127.0.0.1:8786/back.html?next
+- link "Next page, no cookie" [e99] -> http://127.0.0.1:8786/back.html?next&nocookie
+- link "Same-page link" [e102] -> http://127.0.0.1:8786/back.html?nostore&fr=1500&vrun=2#below
+- StaticText "Below" [e105]
+--- stderr
+

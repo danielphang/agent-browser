@@ -1,0 +1,22 @@
+[excerpt: 20 of 547 lines; full file: issues/171-back-slow-url/r1-coder/repro-main.transcript.txt in the raw evidence folder, or that name plus .76f75ff6a2d3 (see slim.py); sha256 76f75ff6a2d3e7b57051e79e53adf7cc9969495bdd8c8e65cf740978af62b6c4]
+$ abx open http://127.0.0.1:8786/back.html?nostore&run=1
+[exit 0] [6.48s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&run=1 title=Back test
+[… 527 lines cut …]
+--- stderr
+
+$ abx click e2
+[exit 0] [2.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?next title=Back test
+--- stderr
+
+$ abx back
+[exit 3] [15.58s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "r171" window, then continue
+--- stderr
+

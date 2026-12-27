@@ -1,0 +1,22 @@
+MUTANT no history check (drop and RV4-1): exit 1; 2 failed, 49 passed in 6.82s
+  FAILED tests/test_back_commit.py::test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out
+  FAILED tests/test_back_commit.py::test_back_that_a_single_page_app_answers_by_restoring_the_url_it_left_is_not_slowed
+MUTANT history check by entry id, not URL (the merge's): exit 1; 1 failed, 50 passed in 7.58s
+  FAILED tests/test_back_commit.py::test_back_that_a_single_page_app_answers_by_restoring_the_url_it_left_is_not_slowed
+MUTANT no page read (ENTRY_JS): exit 1; 8 failed, 43 passed in 6.60s
+  FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s]
+  FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+  FAILED tests/test_back_commit.py::test_back_from_the_back_forward_cache_is_not_slowed
+  FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+  FAILED tests/test_back_commit.py::test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed
+  FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s]
+  FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+  FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin]
+MUTANT no back-to-another-URL precondition: exit 1; 2 failed, 49 passed in 6.83s
+  FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+  FAILED tests/test_back_commit.py::test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed
+MUTANT no unready guard (#334): exit 1; 3 failed, 48 passed in 6.11s
+  FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[sent-crashed]
+  FAILED tests/test_hung_page.py::test_back_from_a_tab_still_loading_or_crashed_ends_a_backoff_streak_only_on_a_page_the_site_sent[restored-crashed]
+  FAILED tests/test_hung_page.py::test_back_goes_back_in_a_crashed_tab
+exit=0

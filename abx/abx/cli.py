@@ -22,6 +22,9 @@ from .page import (CHIP_CARET_JS, DRAG_TAKEN_JS, DRAG_WATCH_JS, END_KEY_JS, FOCU
 
 # Identity and HTTP status of the current document, read in the isolated world (no Network domain; TELLS D12).
 DOC_JS = "[performance.timeOrigin, (performance.getEntriesByType('navigation')[0] || {}).responseStatus || 0]"
+# The document and URL the page shows. A back to another URL changes the URL when it commits; a back that lands on a
+# new document at the URL it left (a sign-in page that sends a signed-in user on, #171) changes the document.
+ENTRY_JS = "[performance.timeOrigin, location.href]"
 # Bytes the site sent for the current document: 0 when it came from Chrome's cache (#285). Chrome's own error page for
 # an error status with an empty body reads 0 even when fetched, so there it is true instead.
 TRANSFER_JS = ("location.protocol == 'chrome-error:' || "
@@ -439,8 +442,9 @@ class Run:
         await self.switch_to(self.state["opener"], announce=False)
 
     async def settle(self, max_s=10.0, nav_s=0.0):
-        """Wait for the page to stop changing after an action. A tab that closes meanwhile was closed by what the action
-        sent, as a picker's window.close() does once you pick: continue in its opener (#146)."""
+        """Wait for the page to stop changing after an action, and return the note printed when it did not stop cleanly.
+        A tab that closes meanwhile was closed by what the action sent, as a picker's window.close() does once you pick:
+        continue in its opener (#146)."""
         try:
             done = await self.tab.settle(max_s, nav_s)
         except TabClosed:
@@ -450,6 +454,9 @@ class Run:
                               'if content is missing, abx wait --text "<expected>"')
         elif not done:
             self.lines.append("settle: timeout")
+        else:
+            return None
+        return self.lines[-1]
 
     async def check_challenge(self, tabs=()):
         """A challenge in the page or `tabs` is handed to the user (exit 3) on every look. It raises the pacing
@@ -902,17 +909,42 @@ class Run:
         """Load the previous page in the tab's history, paced on its page's domain (#275). The entry is read again
         after the pacing wait: a page may add entries meanwhile (R106-1), and one that navigates or goes back on its own
         can leave no previous entry, so nothing loads. With no previous page, `back` closes an adopted tab instead
-        (#106)."""
+        (#106). Chrome answers Page.navigateToHistoryEntry when it takes the back, but the page being left stays live,
+        calm and complete until the back commits: Chrome first runs every frame's beforeunload (a cross-site iframe's
+        can take seconds while this page answers), then waits for the server (#171). So when settle stops on the page
+        being left while a back to another URL is still pending, wait until the page no longer answers as the document
+        and URL it was (a read that fails: the document is gone) or Chrome's history no longer shows the URL the back
+        goes to (Chrome dropped the back, as when the previous page answers 204; or the back committed and a
+        single-page app's popstate handler put back the URL it left), then delete the first settle's note, which was
+        about the page left, and settle again. If the back is still pending 10 s after it started, back reports the
+        page being left with that note. A back to an entry with the same URL (one the page pushed, or an iframe's)
+        prints the same url= either way and may change nothing the page shows, so it never waits; nor does a back from
+        a page abx could not read (still loading or crashed, #334)."""
         if not (entry := await self.previous_entry()):
             return await self.close_to_opener()
 
         async def go():
+            left = None if self.unready else await self.tab.read(ENTRY_JS, None, 0)
             if not (now := await self.previous_entry()):
                 raise Fail("no previous page in this tab")
+
+            async def pending():
+                if await self.tab.read(ENTRY_JS, None, 0) != left:
+                    return False
+                h = await self.tab.send("Page.getNavigationHistory")
+                return h["entries"][h["currentIndex"]]["url"] == now["url"]
             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": now["id"]})
             if self.unready:
                 await self.ready_tab()
-            await self.settle()
+            end = time.monotonic() + 10
+            note = await self.settle()
+            if left and left[1] != now["url"] and await pending():
+                while time.monotonic() < end:
+                    await asyncio.sleep(0.2)
+                    if not await pending():
+                        if note:
+                            self.lines.remove(note)
+                        return await self.settle()
         await self.act("act", go, pace.domain_of(entry["url"]))
 
     async def previous_entry(self):

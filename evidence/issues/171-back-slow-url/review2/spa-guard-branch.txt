@@ -1,0 +1,22 @@
+[excerpt: 20 of 187 lines; full file: issues/171-back-slow-url/review2/spa-guard-branch.txt in the raw evidence folder, or that name plus .6bddd8c44efe (see slim.py); sha256 6bddd8c44efe0ceab5652d36cd98037310fc52602b7cf1b3b29cffdeaa96be2b]
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9341, web 8781, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/rev2-171-branch-n8wm_bow
+$ abx open http://127.0.0.1:8781/spaguard.html?mode=replace&r=1
+[exit 0] [3.76s]
+--- stdout
+ok
+[… 167 lines cut …]
+$ abx click e51
+[exit 0] [2.12s]
+--- stdout
+ok
+url=http://127.0.0.1:8781/spaguard.html?mode=pushguard&step=2 title=SPA guard
+--- stderr
+
+$ abx back
+[exit 0] [1.11s]
+--- stdout
+ok
+url=http://127.0.0.1:8781/spaguard.html?mode=pushguard&step=2 title=SPA guard
+--- stderr
+
+RESULT pushguard run 3: exit 0, back 1.11s, 'url=http://127.0.0.1:8781/spaguard.html?mode=pushguard&step=2 title=SPA guard'

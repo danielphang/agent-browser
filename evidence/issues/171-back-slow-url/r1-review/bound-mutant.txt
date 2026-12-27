@@ -1,0 +1,30 @@
+# Reviewer R1 evidence: is the 10 s bound in cmd_back pinned by any test? HEAD c477cc5, copies made with git archive.
+# abx-mutant = abx with `time.monotonic() < end and` removed from cmd_back's wait loop (diff below).
+# tests/test_bound_probe.py (scratchpad only, not in the repo) = the PR's own `back` fixture, Chrome never commits nor drops the back.
+--- /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/bound/abx/abx/cli.py	2026-12-06 12:15:50
++++ /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/bound/abx-mutant/abx/cli.py	2026-12-06 12:19:12
+@@ -683,7 +683,7 @@
+             left = await self.tab.read(ENTRY_JS, None, 0)
+             await self.tab.send("Page.navigateToHistoryEntry", {"entryId": h["entries"][back]["id"]})
+             end = time.monotonic() + 10
+-            while (time.monotonic() < end and await self.tab.read(ENTRY_JS, None, 0) == left
++            while (await self.tab.read(ENTRY_JS, None, 0) == left
+                    and (await self.tab.send("Page.getNavigationHistory"))["currentIndex"] == back):
+                 await asyncio.sleep(0.2)
+             await self.settle()
+
+## abx: $ PYTHONPATH=abx python -m pytest -q tests/test_back_commit.py  (60 s wall timeout)
+.......                                                                  [100%]
+7 passed in 0.05s
+exit=0
+## abx: $ PYTHONPATH=abx python -m pytest -q tests/test_bound_probe.py  (60 s wall timeout)
+.                                                                        [100%]
+1 passed in 0.08s
+exit=0
+## abx-mutant: $ PYTHONPATH=abx-mutant python -m pytest -q tests/test_back_commit.py  (60 s wall timeout)
+.......                                                                  [100%]
+7 passed in 0.09s
+exit=0
+## abx-mutant: $ PYTHONPATH=abx-mutant python -m pytest -q tests/test_bound_probe.py  (60 s wall timeout)
+TIMEOUT after 60 s wall: the wait loop never ends (fake clock keeps advancing)
+exit=timeout

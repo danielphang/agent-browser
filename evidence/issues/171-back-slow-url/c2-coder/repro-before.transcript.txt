@@ -1,0 +1,22 @@
+[excerpt: 20 of 772 lines; full file: issues/171-back-slow-url/c2-coder/repro-before.transcript.txt in the raw evidence folder, or that name plus .b52bb98cdad7 (see slim.py); sha256 b52bb98cdad7d112ae9ba2ebae198aac04ae77d36b74fe3f225e4e9a6ed7e4f4]
+$ abx open http://127.0.0.1:8793/back.html?nostore&c2=A1
+[exit 0] [5.99s]
+--- stdout
+ok
+url=http://127.0.0.1:8793/back.html?nostore&c2=A1 title=Back test
+[… 752 lines cut …]
+
+$ abx back
+[exit 0] [1.16s]
+--- stdout
+ok
+url=http://127.0.0.1:8794/acct?c2=R2 title=Account
+--- stderr
+
+$ abx text
+[exit 0] [0.11s]
+--- stdout
+ok
+ACCOUNT
+--- stderr
+

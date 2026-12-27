@@ -1,0 +1,22 @@
+[excerpt: 20 of 166 lines; full file: issues/171-back-slow-url/r2-review/tests-diff.txt in the raw evidence folder, or that name plus .28315238acbd (see slim.py); sha256 28315238acbdf8ce590eda2ebc948921f0d25fed1205bbafdb5224b04c369927]
+$ git log --merges --oneline f97a3a2..HEAD
+$ git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^(commit|[-+][^-+])'
+commit 7b7c5e4801f985fe587a01ebb0e6432a25f7d46e
++        assert now[0] < 60, "abx back still waiting after 60 s"
++
+[… 146 lines cut …]
++    before it starts the back, and the page itself answers, calm and complete, all that time. `back` prints the url= of
++    the no-store page it went back to (fetched again: the server sees it twice), not backframe.html's."""
++    path = "/back.html?nostore&tag=back171f"
++    o = abx("open", BASE + path)
++    f = abx("open", BASE + "/backframe.html")
++    b = abx("back")
++    fetched = sum(1 for ln in HDRLOG.read_text().splitlines() if json.loads(ln).get("path") == path)
++    check(ALL_CHECKS[132], o.code == 0 and f.code == 0 and b.code == 0
++          and f"url={BASE}{path} title=Back test" in b.out.splitlines() and fetched == 2,
++          f"back exit={b.code} ({b.secs:.1f}s) out={b.out.strip()[-160:]!r} server GETs={fetched}", "abx back; #171 V1")
++
++
++    check_back_slow_frame()
+removed-or-changed test lines (lines starting with '-' excluding '---'):
+0

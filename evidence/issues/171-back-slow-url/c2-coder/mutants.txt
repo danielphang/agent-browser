@@ -1,0 +1,38 @@
+[excerpt: 31 of 69 lines; full file: issues/171-back-slow-url/c2-coder/mutants.txt in the raw evidence folder, or that name plus .fdf2f453d0bd (see slim.py); sha256 fdf2f453d0bdea29e366acd98d25d7e757d3853f4813b4325035a1327e77b136]
+$ python3 mutants.py   # each mutant on a copy of the fixed abx/abx/cli.py (settle first, then wait if still pending), tests/test_back_commit.py (11 tests)
+## mutant: gate removed (a same-URL back waits too)
+- return (new_url and await self.tab.read(ENTRY_JS, None, 0) == left
++ return (await self.tab.read(ENTRY_JS, None, 0) == left
+exit=1
+[… 2 lines cut …]
+FAILED tests/test_back_commit.py::test_back_to_an_entry_with_the_same_url_in_the_same_document_is_not_slowed
+FAILED tests/test_back_commit.py::test_back_that_leaves_what_the_page_shows_as_it_was_is_not_slowed
+2 failed, 9 passed in 0.21s
+[… 6 lines cut …]
+FAILED tests/test_back_commit.py::test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed
+1 failed, 10 passed in 0.12s
+[… 6 lines cut …]
+FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+1 failed, 10 passed in 0.12s
+[… 7 lines cut …]
+FAILED tests/test_back_commit.py::test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out
+1 failed, 10 passed in 0.12s
+[… 7 lines cut …]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 10 passed in 0.14s
+[… 10 lines cut …]
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/s title=Page S' in ['url=http://x/l title=Page L']
+E       assert 10 <= 0.9249999999999999
+E       AssertionError: ['url=http://x/l title=Page L']
+E       assert 'url=http://x/l title=Page S' in ['url=http://x/l title=Page L']
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[1.5s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[6s]
+FAILED tests/test_back_commit.py::test_back_that_commits_late_prints_the_page_it_went_back_to[3s-opaque-origin]
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+FAILED tests/test_back_commit.py::test_back_to_a_page_that_sends_the_user_on_to_the_page_left_prints_it_when_it_commits
+6 failed, 5 passed in 0.12s
+
+exit=0

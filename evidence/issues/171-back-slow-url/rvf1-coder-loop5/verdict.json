@@ -1,0 +1,57 @@
+{
+  "stage": "issue-171-code",
+  "round": 5,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py, scripts/report.py; dev-skills/crisp-writing/SKILL.md (sections 1-2)",
+    "gh issue view 171 (body and comments); gh pr view 234 (open, not draft)",
+    "evidence/issues/171-back-slow-url/r3-review/verdict.json, never-calm.txt, repro_never_calm.py, carousel-branch.txt, carousel-main.txt, repro_carousel.py; REPORT.md; c2-coder/main-vs-branch.txt, c2-coder/mutants.py; r4-verifier/regress/main-vs-branch.txt, r4-verifier/verdict.json; r3-verifier/repro_r3.py, summarize_r3.py",
+    "abx/abx/cli.py (DOC_JS/ENTRY_JS, act, on_dialog, to_opener, Run.settle, cmd_back, main), abx/abx/page.py (Tab.settle), abx/abx/cdp.py (send, _read_until, _on_event), abx/tests/test_back_commit.py, DESIGN-abx.md (abx back), DECISIONS.md (#171 entries)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 20b3d15 (abx code final for this wave): 933 passed (930 + 3 new), exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: git diff f53456b..20b3d15 -- abx/tests stealth-check/t_abx.py adds 66 lines to test_back_commit.py (three tests and one import) and removes or changes 0; earlier test-line changes are ruled in DECISIONS.md 'Ruling: the #171 c2 fix wave changes five test lines'",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at 20b3d15 (lane A ports 9335/8771, ABX_IT_BASE=$TMPDIR/abx-it-171, screen locked, loadavg 5.13 4.81 5.24): 234 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue's Done-when proof: both #171 t_abx.py checks PASS at 20b3d15 (integration.txt line 175: back to the 2 s no-store page Chrome fetches again prints url=back.html?nostore in 2.9 s, server GETs=2; line 176: V1, back 4.7 s, prints the url= of the page gone back to)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, tabs, no focus steal, restore after new-tab click) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; the NOT EXERCISED lines in integration.txt. This wave does not touch launch or focus code."
+    },
+    {
+      "name": "main-vs-branch regression run, r3-verifier/repro_r3.py unchanged, main 7b34b0c vs branch 20b3d15, 28 runs per tree, 13 scenarios, same session: the branch prints the right url= and has the tab there at least as often as main in every row (V1 rows F, D, R: main 0/8, branch 8/8); row A (the issue's route) main 2.85-2.87 s, branch 2.86-2.88 s; row M (the 10 s bound) 10.24 s, down from 11.13 s at 51d0b06 (r4 verifier); in rows A, B and G to N the branch's slowest run is at most 0.01 s slower than main's; F, D and R take longer because the branch waits for the back to commit (main prints the page left there)",
+      "result": "pass",
+      "evidence": "regress/main-vs-branch.txt"
+    },
+    {
+      "name": "RV3-1 on real Chrome, the reviewer's harness r3-review/repro_carousel.py unchanged, at 20b3d15: back from the carousel prints url=back.html?nostore (the page gone back to) with no 'settle: cycling' line in 3/3 runs, 6.13-6.17 s; the r3 review saw the line in 2/3 runs on the branch at 51d0b06, and main prints the page left 3/3",
+      "result": "pass",
+      "evidence": "carousel-branch.txt"
+    },
+    {
+      "name": "RV3-2 on the unit tests' fake Chrome, the reviewer's harness r3-review/repro_never_calm.py unchanged, at 20b3d15: never-calm page, back never commits: ['settle: timeout', 'url=http://x/l title=Page L'] in 10.29 s (main 10.28 s with the same lines; 51d0b06 20.56 s with two timeout lines)",
+      "result": "pass",
+      "evidence": "never-calm.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "RV3-1 and RV3-2 are fixed, and the fix found and fixed a third defect in the reviewer's literal fix. Code (cli.py, about 15 lines): Run.settle returns the note it printed ('settle: cycling ...' or 'settle: timeout') or None; cmd_back settles, and when a back to another URL is still pending it polls every 0.2 s until 10 s from the back. If the page leaves or Chrome drops the back in time, back removes exactly that note and settles again (RV3-1). If the 10 s run out, back settles no more and prints the page left with its note (RV3-2: 10.29 s and one timeout line on the fake, as main's 10.28 s). The same-URL gate moved out of pending() to its one caller, and the back-to-back pending() calls are gone (RV3-3's first half, done in passing; RV3-4 and RV3-5 untouched). Third defect: the first fix commit 7577dcf used the suggested del self.lines[n:], which also deletes a 'dialog:' line, because on_dialog runs inside any CDP call (cdp.py _on_event). A test of it fails at 7577dcf and passes at 51d0b06 (red-dialog.txt, dialog-at-51d0b06.txt); 20b3d15 fixes it. Tests: three added to test_back_commit.py, added lines only (tests-diff.txt); the two review tests fail at 51d0b06 (red.txt); each condition of the wait fails a test without it (mutants.txt). Real Chrome at 20b3d15: carousel back right url= with no note 3/3 (carousel-branch.txt); regression run main 7b34b0c vs branch, 28 runs each: the branch is never worse on url= or tab, row M 10.24 s (was 11.13 s) (regress/main-vs-branch.txt). One 7577dcf full-harness row A run took 3.49 s; it did not recur in 5 row-A-only runs (2.82-2.87 s, 51d0b06 2.85-2.89 s) or at 20b3d15 (2.86-2.88 s, main 2.85-2.87 s) (regress/rowA-summary.txt). Evidence folder is rvf1-coder-loop5/, since rvf1-coder/ already holds the loop 4 coder's committed verdict. A first integration run at 7577dcf was stopped at 68 PASS 0 FAIL once the dialog defect made it stale; its partial files were overwritten by the 20b3d15 run. no-comments: no Agent tool in this session, so no Comment Sicko pass; the diff adds no comment lines and edits two docstrings to match the code. /deslop skipped: cursor-team-kit is not installed. origin/main is at d5b01e1, past the merge base 7b34b0c; the merge rule's merge of origin/main has not run."
+}

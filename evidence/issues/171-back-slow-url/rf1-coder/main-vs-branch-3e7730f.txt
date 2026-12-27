@@ -1,0 +1,10 @@
+$ python3 summarize.py repro-main.jsonl repro-branch.jsonl
+| scenario | main right url=/runs | main back s | main GETs of start | branch right url=/runs | branch back s | branch GETs of start |
+|---|---|---|---|---|---|---|
+| F: V1, cross-site iframe's beforeunload holds 1.5 s (backframe.html), slow no-store S | 0/3 | 1.14-1.16 | [1] | 3/3 | 4.91-4.93 | [2] |
+| A: issue route, slow no-store S, Next page sets a cookie | 3/3 | 3.21-3.21 | [2] | 3/3 | 3.41-3.42 | [2] |
+| G: "Leave site?" dismissed, Chrome drops the back | 3/3 | 2.06-2.25 | [1] | 3/3 | 2.06-2.39 | [1] |
+| H: same document, entry pushed with the same URL | 3/3 | 1.2-1.24 | [1] | 3/3 | 1.18-1.2 | [1] |
+| I: same document, #hash | 3/3 | 1.18-1.19 | [1] | 3/3 | 1.18-1.18 | [1] |
+| J: back/forward cache, fast page | 3/3 | 1.48-1.49 | [1] | 3/3 | 1.4-1.41 | [1] |
+[exit 0]

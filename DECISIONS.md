@@ -5748,3 +5748,190 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   (`evidence/issues/279-type-unknown-unicode/gk-loop6/spot-check.txt`, `r4-verifier/main-vs-branch.txt`).
 - **Why.** The diff touches no prerender, launch or focus code, and nothing a rerun could check changed since e4a54f31.
 - **Undo.** File the follow-up issue: one unlocked `t_abx.py` run on main covers the prerender and focus checks.
+
+## `back` waits until the page being left stops answering as itself, then settles (2026-12-06, #171, burn-down loop 4; r1 coder, rewritten in fix wave 1)
+- Changed in burn-down loop 5 (the c2 coder entry below): the wait reads `[performance.timeOrigin, location.href]`,
+  runs only for a back to another URL, and comes after a first settle. The claim below that every other case takes about main's time did not hold
+  for an opaque-origin `#below` back, an entry an opaque-origin page pushed with its own URL, or an iframe's entry.
+- What: `cmd_back` reads `[performance.timeOrigin, navigation.currentEntry.key]` in the isolated world before
+  `Page.navigateToHistoryEntry`. Then, for at most 10 s, it waits while the page still answers with that value and
+  `Page.getNavigationHistory` still points at the previous entry, and then runs the normal settle. No new CDP method and
+  no TELLS change: both reads were already allowed, the page cannot see an isolated-world read, and the history read
+  is browser-side. t_abx.py gains two checks: back to a no-store page Chrome must fetch again (the issue's route; r1)
+  and back from `www/backframe.html` (V1).
+- Why: Chrome answers `navigateToHistoryEntry` when it takes the back. It holds protocol messages to the page only
+  once the navigation has started, and that is after every frame's `beforeunload`. Until then the page being left
+  answers reads. With a main-frame `beforeunload`, a read sent 3 ms after the answer came back from the page being left
+  at 6 ms (0 ms handler) and at 1.504 s (1500 ms handler) (`evidence/issues/171-back-slow-url/r1-verifier/pending-probe-v.jsonl`).
+  There settle still landed right (15/15, `r1-verifier/main-vs-branch.txt`), because the handler blocks the page's own
+  thread and its next poll is held until the commit. A cross-site iframe runs its `beforeunload` in its own process,
+  so the page stays free, calm and `complete`, and settle stopped on it after about 0.9 s. `back` printed the url= of the
+  page it left in 6/6 runs at 1500 and 3000 ms (`r1-verifier/repro-iframe-*.jsonl`; again at efd5e81 in
+  `rf1-coder/repro-iframe-before.jsonl`), and the tab reached the previous page seconds later. The r1 entry said settle
+  "never reads the old page", from a probe page with no `beforeunload`; that was wrong (r1-verifier V2).
+- Signals, Chrome 158 (`rf1-coder/entry-probe.jsonl`): `currentIndex` points at the target entry from the answer on,
+  and at the page being left again once Chrome drops the back ("Leave site?" dismissed: 7, then 6, then 7 at 0.63 s).
+  `navigation.currentEntry.key` is readable in the isolated world. It changes on a same-document back to an entry
+  with the same URL, where timeOrigin and href do not (samepush). It is null on an opaque-origin page (data:), where
+  timeOrigin still changes (`rf1-coder/entry-probe-opaque.jsonl`). A read that fails means the document went away at
+  the commit, so it ends the wait at once. Waiting one more poll cost 0.2 s on the issue's route
+  (`rf1-coder/main-vs-branch-3e7730f.txt`).
+- Not chosen: a larger `nav_s`. Settle measures it from its first poll, so a fast back/forward-cache back would always
+  wait it out (the issue says so).
+- Main vs branch (`rf1-coder/main-vs-branch.txt`, `rf1-coder/main-vs-branch-v.txt`): V1 went from 0/3 to 3/3 right
+  url=. Every other case (the issue's route, main-frame `beforeunload` 0/1.5/3 s, slow body, "Leave site?" dismissed,
+  same-URL entry, `#hash`, back/forward cache) prints the same url= as main in about the same time. The
+  back/forward-cache back is 0.3 s faster (1.48 to 1.19 s).
+- Fix wave 2 (`rf2-coder/main-vs-branch.txt`, the r2 verifier's `repro_r2.py` on both trees): a previous entry
+  that now answers 204 ends the wait the way "Leave site?" does, and back prints the page it stayed on in 1.19 s, as
+  main does. A back from an opaque-origin (data:) page takes 1.2 s. The bound: with a 12 s iframe `beforeunload`,
+  back waits 10 s and prints the page it left at 11.3 s, the same url= main prints at 1.15 s.
+- Kept from r1: `no-store` alone is restored from the back/forward cache on Chrome 158 (1 GET), so `www/back.html`'s
+  "Next page" sets a cookie and Chrome must fetch the page again (`r1-coder/probe-r0/README.txt`).
+- Found along the way (r1, still true): a previous page slower than 15 s makes `back` exit 3 with "page not
+  responding". The held read reaches `CDP.send`'s 15 s timeout (`r1-coder/repro-main.jsonl`, 17 s row). It is out of
+  scope and proposed as a new issue.
+- Undo: revert the fix commit (`abx/abx/cli.py`); `test_back_commit.py` and the V1 t_abx check then fail.
+
+## Test-change ruling, #171 r1 verifier (2026-12-06, burn-down loop 4)
+- `git log -p --first-parent --no-merges f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py` is empty: no test line
+  was removed or changed after the tests commit. The one later change to a test fixture, `stealth-check/server.py` in
+  54f8966, moves the `nostore` route's inline comment to the usage line; the code is byte-for-byte the same
+  (`evidence/issues/171-back-slow-url/r1-verifier/tests-diff.txt`). Ruled: accepted, nothing weakened.
+
+## #171 c2 coder: merge with main; `back` settles first and waits only for a back to another URL (2026-12-19, burn-down loop 5)
+- **Merge.** `origin/main` (`7b34b0c`) was merged into the branch (`e33022b`). Five files conflicted, and each
+  resolution keeps both sides. `cmd_back` paces on the previous entry's domain and reads the history again inside the
+  act (#275, R106-1), then waits for the back to commit (#171). `t_abx.py` keeps main's checks in place. The two #171
+  check names move to the end of `ALL_CHECKS` (235 and 236), and their calls run after main's. `server.py` sends the
+  `nostore` header beside main's `.csv` headers. `DESIGN-abx.md` and this file keep both texts. The unit suite passed
+  927 on the merge (`evidence/issues/171-back-slow-url/c2-coder/pytest-merge.txt`).
+- **What changed (RV2-1).** The wait now reads `ENTRY_JS = [performance.timeOrigin, location.href]` (the issue's
+  proposed fix) and runs only when Chrome's history lists the previous entry under another URL than the current one.
+  The navigation API key is no longer read. `back` settles first and waits only if the page still answers as before
+  and the back is still pending; after the wait it settles again. The 10 s bound counts from the back.
+- **Why.** The r2 reviewer found that a same-page `#below` back on an opaque-origin page (`Content-Security-Policy:
+  sandbox`) waited out the 10 s bound: there `navigation.currentEntry` is null and the document stays, so the old
+  `ENTRY_JS` read the same value after the commit. The c2 coder found two more backs that waited out the bound for the
+  same reason: an entry an opaque-origin page pushed with its own URL, and an iframe's entry after a click inside the
+  iframe on a normal origin. Main printed the right url= in 1.1 s in all three. The branch at `e33022b` took
+  11.1-11.2 s (`c2-coder/repro-main.jsonl`, `c2-coder/repro-before.jsonl`, rows P, Q and F). A back to an entry with
+  the same URL prints the same url= whether it has committed or not, so it skips the wait. Any other back changes the
+  URL the page shows when it commits. `timeOrigin` stays for a back that lands on a new document at the URL it left:
+  a sign-in page that sends the signed-in user on to the page being left (row R; main and the branch print the
+  account page in 1.1-1.2 s).
+- **Why settle first.** On the issue's own route the branch at `e33022b` took 3.16-3.18 s and main `7b34b0c`
+  2.86-2.87 s (`c2-coder/repro-before.jsonl`, `c2-coder/repro-main.jsonl`, rows A). At the r3 verifier's run both took
+  about 3.2 s. A trace of each CDP call of `back` shows why (`c2-coder/trace-a/`). Chrome holds the first read until
+  the back commits, 2.03-2.04 s after it starts, on every tree (`trace-a/summary.txt`). On main that read is settle's
+  first poll, and `back` ends 0.68-0.69 s after the commit. At `86fc4b9` it was the wait's read, and settle then
+  started with its 0.3 s sleep, so `back` ended 1.01-1.02 s after the commit. With settle first, the held read is
+  settle's poll again: 0.71 s after the commit, and `back` takes 2.86-2.88 s (`trace-a/settle-first.jsonl`).
+- **Not chosen.** The reviewer's fix, adding `location.href` to the old `ENTRY_JS`, ends the wait for the opaque-origin
+  `#below` back only; the same-URL and iframe backs still wait out the bound. A `gone` hook in `Tab.settle`, under
+  which a poll counts only once the page has left, gives the same timing. It needs a new argument through
+  `Run.settle` and changes the `settle` fakes in `test_back_close.py` and `test_settle.py`.
+- **Residual.** If Chrome starts holding the page's calls in the few milliseconds between settle's last poll on the
+  page being left and the next read, that read returns the new page once the back commits, and `back` prints its url=
+  without a second settle. Main prints the same url= in that case without settling the new page either. Not observed.
+- **Tests.** `test_back_commit.py` gains three tests: the opaque-origin `#below` back, a back that changes nothing the
+  page shows, and the sign-in back. The first two failed at `e33022b` (`c2-coder/red.txt`, 11.07 s each). Each
+  condition of the wait has a test that fails without it (`c2-coder/mutants.txt`).
+- **Test lines changed (ruling pending: the next verifier rules them).**
+  - The merge `e33022b` changes two lines of `stealth-check/t_abx.py`: `ALL_CHECKS[131]` and `[132]` become `[235]` and
+    `[236]`, because main's new checks took positions 131 onward. The two names moved to the end of the list unchanged.
+    The merge also adds four lines to the fake Chrome in `test_back_commit.py`: it answers `cli.AGE_JS` and
+    `cli.TRANSFER_JS`, which main's `check_status` reads (#285). Evidence: `c2-coder/remerge-diff-tests.txt`.
+  - Commit `9f7e722` changes the fake's history in `test_back_commit.py`: with `same_doc` it lists the previous entry
+    under L's URL, as Chrome lists an entry the page pushed with its own URL (`rf1-coder/entry-probe.jsonl`, case
+    `samepush`, entries 5 and 6). One code line changed (split over two) and one docstring line changed. The existing
+    same-URL test keeps its assertions and passes before and after the fix.
+- **Undo.** Revert the fix commit; the opaque-origin `#below` test and the test of a back that changes nothing the
+  page shows then fail.
+
+## Ruling: the #171 c2 fix wave changes five test lines (2026-12-19, burn-down loop 5, r4 verifier)
+- **What.** After tests commit `f97a3a2`, the branch changes test lines in two places
+  (`evidence/issues/171-back-slow-url/r4-verifier/tests-diff.txt`). (1) The merge of `origin/main` `7b34b0c`
+  (`e33022b`) moves the two #171 check names in `stealth-check/t_abx.py` from the middle of `ALL_CHECKS` to its end,
+  with the text unchanged, changes `check(ALL_CHECKS[131], …)` and `check(ALL_CHECKS[132], …)` to `[235]` and `[236]`,
+  and moves the two check calls after main's. It also adds four lines to the fake Chrome in `test_back_commit.py`.
+  (2) Commit `9f7e722` changes one docstring line and one code line of that fake: with `same_doc`, its history lists
+  the previous entry under L's URL instead of S's.
+- **Ruling: accepted.** No check loses a condition. At the branch head `ALL_CHECKS` holds 237 names; indices 235 and 236
+  are the two #171 names, and main's checks hold 131 and 132 (`r4-verifier/all-checks-index.txt`). The fake's new
+  history line matches Chrome: an entry a page pushed with its own URL is listed under that URL
+  (`rf1-coder/entry-probe.jsonl`, case `samepush`, entries 5 and 6 both `back.html?next&ep=samepush`). The same-URL
+  test keeps its assertions, and removing the same-URL gate from `cmd_back` makes it fail (`c2-coder/mutants.txt`).
+  The four added lines answer reads main's `check_status` makes.
+- **Undo.** Revert the #171 squash commit.
+
+## `back` settles again only when the back commits or drops within 10 s (2026-12-19, burn-down loop 5, #171 review fix wave 1)
+- **What.** `Run.settle` returns the note it printed (`settle: cycling …` or `settle: timeout`), or None. If the wait
+  sees the page leave, or Chrome drop the back, before 10 s from the back, `back` removes the first settle's note and
+  settles again. If the 10 s pass with the back still pending, `back` stops waiting and settles no more: it prints
+  the page being left with that note. The same-URL gate moves from `pending()` to its one caller, and the wait reads
+  `pending()` once per 0.2 s poll. The other callers of `Run.settle` ignore its return value.
+- **Why.** The r3 reviewer found two faults (`evidence/issues/171-back-slow-url/r3-review/verdict.json`). First, the
+  first settle's note about the page being left stayed beside the url= of the page gone back to: a carousel's
+  `settle: cycling` hint printed for a static page in 2 of 3 runs on Chrome (RV3-1, `r3-review/carousel-branch.txt`).
+  Second, when that settle used up 10 s on a page that never calms, a second settle ran on the same page: `back`
+  took 20.6 s and printed `settle: timeout` twice, where main takes 10.3 s and prints it once (RV3-2,
+  `r3-review/never-calm.txt`).
+- **Evidence.** In `rvf1-coder-loop5/`: both review tests fail at `51d0b06` (`red.txt`), and each condition of the
+  wait fails a test without it (`mutants.txt`). The reviewer's harnesses at `20b3d15`: the carousel back prints `url=`
+  of the page gone back to with no note in 3 of 3 runs (`carousel-branch.txt`); the fake never-calm back takes
+  10.29 s with one timeout line (`never-calm.txt`). The 10 s bound case (row M) takes 10.24 s, down from 11.13 s at
+  `51d0b06` (`regress/main-vs-branch.txt`, `../r4-verifier/regress/main-vs-branch.txt`).
+- **Not chosen.** The reviewer's fix, deleting every line printed after the first settle (`7577dcf`), also deletes a
+  `dialog:` line: `on_dialog` runs inside any CDP call, so a dialog abx answers during the first settle or the wait
+  prints its line there. A test of that fails at `7577dcf` and passes at `51d0b06` (`red-dialog.txt`,
+  `dialog-at-51d0b06.txt`).
+- **Tests.** `test_back_commit.py` gains three tests, added lines only, so no ruling is needed (`tests-diff.txt`).
+- **Undo.** Revert the two fix commits; the three new tests then fail.
+
+## #171 loop 6 coder: merge with main; `back` stops waiting once Chrome's current entry has another URL (2026-12-26, burn-down loop 6, c2-coder-loop6)
+- **Merge.** `origin/main` (`6d416c4f`) was merged into the branch (`e0365fc1`). Four files conflicted, and each
+  resolution keeps both sides.
+  - `cmd_back` keeps main's `previous_entry` read after the pacing wait and its "no previous page in this tab"
+    refusal (#461), and main's `ready_tab` call for a tab abx could not read (#334). The #171 wait is rebuilt on
+    `previous_entry`. The history check compares Chrome's current entry with the entry the back goes to. The
+    back-to-another-URL check compares that entry's URL with the `location.href` that `ENTRY_JS` read before the
+    back; the loop 5 code compared the URLs of two history entries. The fake Chrome in `test_back_commit.py` lists
+    each entry under the URL the page shows there (`rf1-coder/entry-probe.jsonl`, case `samepush`).
+  - A back from a tab abx could not read before the back (still loading or crashed) skips the wait. Without that,
+    the `ENTRY_JS` read raises `Crashed`, and three of main's crashed-tab tests in `test_hung_page.py` fail
+    (`evidence/issues/171-back-slow-url/c2-coder-loop6/merge-without-unready-guard.txt`).
+  - In `stealth-check/t_abx.py` main's checks keep their places. The two #171 names go at the end of `ALL_CHECKS`,
+    and their `check()` calls pass the name instead of an index (#374), so a later merge moves no index (RV4-4).
+  - `DESIGN-abx.md` joins main's #334 text and the #171 text in one entry. This file keeps main's entries, then the
+    #171 entries.
+  - The unit suite passed 1215 on the resolution (`c2-coder-loop6/pytest-merge.txt`).
+- **What changed (RV4-1).** `pending()` compares the URL of Chrome's current entry with the URL the back goes to. The
+  merge compared the entry's id. The `ENTRY_JS` comment is reworded (RV4-2).
+- **Why.** The loop 5 reviewer found that a single-page app whose `popstate` handler puts the URL it left back with
+  `history.replaceState` made `back` wait out its 10 s bound, where main answers in about 1 s with the same url=
+  (RV4-1, `review2/verdict.json`). The back commits in the same document, so the page answers `ENTRY_JS` as before,
+  and Chrome's current entry is the one the back went to, now listed under the URL left. The reviewer suggested
+  also requiring that entry to keep its pre-back URL. The URL comparison alone also ends the wait when Chrome drops
+  the back: the current entry is then the page being left, and the wait runs only when its URL differs from the URL
+  the back goes to. So the id comparison goes.
+- **Evidence.** Real Chrome, local page, the reviewer's harness `review2/repro_spa_guard.py`, three runs per tree
+  (`c2-coder-loop6/spa-guard-main.txt` at main `6d416c4f`, `c2-coder-loop6/spa-guard-branch.txt` at `326d8077`):
+  - main: `RESULT replace run 1: exit 0, back 1.17s`, `run 2: exit 0, back 1.12s`, `run 3: exit 0, back 1.15s`.
+  - branch: `RESULT replace run 1: exit 0, back 1.14s`, `run 2: exit 0, back 1.14s`, `run 3: exit 0, back 1.15s`.
+  - Every run on both trees prints `url=http://127.0.0.1:8781/spaguard.html?mode=replace&step=2 title=SPA guard`. The
+    `pushguard` control takes 1.15-1.16 s on main and 1.15-1.17 s on the branch.
+  - The new unit test failed at `e0365fc1` (`secs` 10.06, `c2-coder-loop6/red.txt`) and passes at `326d8077`. Each
+    condition of the wait, removed alone, fails at least one test, and the merge's id comparison fails the new test
+    (`c2-coder-loop6/mutants.txt`).
+  - The main-vs-branch runs of the loop 4 and loop 5 harnesses give the same results as the loop 5 verifier's
+    (`c2-coder-loop6/regress/main-vs-branch.txt`, `c2-coder-loop6/regress-c2/main-vs-branch.txt`). The V1 rows F, D
+    and R print the page gone back to in 0/8 runs on main and 8/8 on the branch. In every other run the branch prints
+    the same url= line and exits as main, at most 0.12 s slower, except the 10 s bound (row M): both print
+    `url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next` with exits `[0, 0, 0]` and nothing
+    on stderr; main takes 1.11 s and the branch 10.28 s.
+- **Test lines changed (ruling pending: the next verifier rules them).** The merge `e0365fc1` changes two lines of
+  `stealth-check/t_abx.py`: `check(ALL_CHECKS[235], …` and `check(ALL_CHECKS[236], …` become `check("<name>", …`,
+  with each name as `ALL_CHECKS` lists it. The conditions and details of both checks are unchanged. Commit `87c3fe7a`
+  adds one test to `test_back_commit.py`, added lines only (`c2-coder-loop6/tests-diff.txt`).
+- **Undo.** Revert the fix commit `326d8077`; the single-page-app test then fails.

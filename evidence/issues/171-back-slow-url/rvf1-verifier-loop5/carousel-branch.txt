@@ -1,0 +1,22 @@
+[excerpt: 20 of 68 lines; full file: issues/171-back-slow-url/rvf1-verifier-loop5/carousel-branch.txt in the raw evidence folder, or that name plus .42344c7edc87 (see slim.py); sha256 42344c7edc875b672696878875ede23cb00b3dde7c9f33df64be634ae1b06d3e]
+# tree /Users/dphang/dev/agent-browser-wt/issue-171/abx (branch); Chrome CDP 9344, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r3rev-171-branch-57ayx49u
+$ abx open http://127.0.0.1:8795/back.html?nostore&r3rev=1
+[exit 0] [5.77s]
+--- stdout
+ok
+[… 48 lines cut …]
+$ abx open http://127.0.0.1:8795/backcarousel.html
+[exit 0] [1.47s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/backcarousel.html title=Back carousel
+--- stderr
+
+$ abx back
+[exit 0] [6.18s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test
+--- stderr
+
+RESULT run 3: url line = 'url=http://127.0.0.1:8795/back.html?nostore&r3rev=3 title=Back test'; cycling line = False
