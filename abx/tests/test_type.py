@@ -489,6 +489,10 @@ class ChromeParts:
             low, high = NUMBER_PARTS[label]
             typed = self.typed + ev["text"]
             self.typed, self.values[self.at] = typed, min(int(typed), high) if int(typed) >= low else None
+            if label == "Hours" and not low <= int(typed) <= high:
+                self.values[self.at] = int(typed) % 12 or 12
+                if int(typed) > high:
+                    self.values.update({i: 2 for i, (_, name, _, _) in enumerate(self.spins()) if name == "AM/PM"})
             if len(typed) == len(str(high)) or int(typed) * 10 > high:
                 self.move()
 
@@ -653,6 +657,51 @@ def test_empty_text_with_clear_is_not_held_to_a_value(monkeypatch, tmp_path):
     cdp.chrome.values = {1: 16, 2: 2029}
     run_type(monkeypatch, tmp_path, cdp, "", "--clear")
     assert [k["key"] for k in keys(cdp) if k["type"] == "rawKeyDown"] == ["Meta", "a", "Backspace"]
+
+
+# ---- #311 r2 review R311-r2-1: a 24-hour hour typed into a 12-hour Hours part ---------------------------------------
+# Chrome 158 takes "13" in a 12-hour Hours part as 1 and sets AM/PM to PM, and "0" or "00" as 12 with AM/PM left as it
+# was: from 07:05, "13:15" and "00:30" set 13:15 and 00:30; from 19:05, "00:30" sets 12:30
+# (evidence/issues/311-month-datetime-type/c2-coder/probe/repro-branch.txt, repro-pm-branch.txt). Main printed ok for
+# each. ChromeParts plays this for an Hours part that takes a number outside 1-12. AM/PM is value 1 for AM, 2 for PM.
+@pytest.mark.parametrize("kind, parts, text, was, want", [
+    ("time", TIME_PARTS, "13:15", {2: 1}, {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+    ("time", TIME_PARTS, "00:30", {2: 1}, {"Hours": "12", "Minutes": "30", "AM/PM": "1"}),
+    ("time", TIME_PARTS, "0:30", {2: 1}, {"Hours": "12", "Minutes": "30", "AM/PM": "1"}),
+    ("time", TIME_PARTS, "13:15 PM", {2: 1}, {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+    ("time", TIME_PARTS, "13:15", {2: 2}, {"Hours": "1", "Minutes": "15", "AM/PM": "2"}),
+    ("datetime-local", DATETIME_PARTS, "02/16/2029 13:15", {5: 1},
+     {"Month": "2", "Day": "16", "Year": "2029", "Hours": "1", "Minutes": "15", "AM/PM": "2"})])
+def test_24_hour_time_into_a_12_hour_field_prints_ok(monkeypatch, tmp_path, kind, parts, text, was, want):
+    cdp = DateFieldCDP(kind, parts)
+    cdp.chrome.values = dict(was)
+    run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+    assert shown(cdp) == want
+    assert "".join(k.get("text", "") for k in keys(cdp)) == text
+
+
+@pytest.mark.parametrize("text, was, error", [
+    ("00:30", {2: 2}, 'the Hours part of e7 shows "12" after "00" was typed into it'),
+    ("13:15 AM", {2: 1}, 'the Hours part of e7 shows "1" after "13" was typed into it'),
+    ("00:30 PM", {2: 1}, 'the Hours part of e7 shows "12" after "00" was typed into it')])
+def test_24_hour_time_the_field_shows_at_another_hour_fails(monkeypatch, tmp_path, text, was, error):
+    """From 19:05, "00:30" sets 12:30 (repro-pm-branch.txt). "13:15 AM" sets 01:15 and "00:30 PM" sets 12:30."""
+    cdp = DateFieldCDP("time", TIME_PARTS)
+    cdp.chrome.values = dict(was)
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, text, "--clear")
+    assert str(e.value) == error
+
+
+def test_field_whose_press_leaves_no_part_focused_fails_before_any_key(monkeypatch, tmp_path):
+    """A page that moves focus from the pressed part to an element where keys may go: no part has focus, so the
+    keys of the text would go elsewhere."""
+    cdp = DateFieldCDP("date", DATE_PARTS)
+    cdp.chrome.press = lambda x, y: None
+    with pytest.raises(cli.Fail) as e:
+        run_type(monkeypatch, tmp_path, cdp, "02/16/2029", "--clear")
+    assert str(e.value) == 'no part of e7 has focus (typed "")'
+    assert "".join(k.get("text", "") for k in keys(cdp)) == ""
 
 
 # ---- #345: `type --settle` waits for the page to settle after the last key, as `press` does --------------------------
