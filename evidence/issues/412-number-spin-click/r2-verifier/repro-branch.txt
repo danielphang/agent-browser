@@ -1,0 +1,56 @@
+# r2 verifier: V412-1 and the issue's case with branch's abx (branch b7321c8155fa1ab5d4ed8417267ccddee1902877), server 127.0.0.1:8781 (scratch copy of stealth-check/www + v412 pages), throwaway Chrome CDP 9341
+$ python3 drive.py branch 9341 tiny12
+branch v412.html [Tiny number] force=None load=0: type e14 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: type e137 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: type e263 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=3: type e389 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=4: type e514 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=5: type e639 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=6: type e765 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=7: type e890 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=8: type e1016 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=9: type e1142 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=10: type e1268 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=11: type e1394 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value=None | LOG || LOG
+[exit 0]
+$ python3 drive.py branch 9341 tiny
+branch v412.html [Tiny number] force=None load=0: type e1519 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: type e1645 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: type e1771 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny2 number] force=None load=0: type e1897 7 -> exit 0 line1='ok' 1.7s | after: value='7' | LOG down tiny2 fx=0.166 fy=0.320 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+branch v412.html [Tiny2 number] force=None load=1: type e2024 7 -> exit 0 line1='ok' 1.1s | after: value='7' | LOG down tiny2 fx=0.243 fy=0.459 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+branch v412.html [Tiny2 number] force=None load=2: type e2152 7 -> exit 0 line1='ok' 1.2s | after: value='7' | LOG down tiny2 fx=0.205 fy=0.273 val="" trusted=true | focus tiny2 | key 7 | input tiny2 type=insertText val="7" || LOG
+[exit 0]
+$ python3 drive.py branch 9341 tinyacts
+branch v412.html [Tiny number] force=None load=0: click e2278 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: click e2403 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: click e2529 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=0: hover e2654 -> exit 0 line1='ok' 2.0s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=1: hover e2780 -> exit 0 line1='ok' 1.4s | after: value=None | LOG || LOG
+branch v412.html [Tiny number] force=None load=2: hover e2905 -> exit 0 line1='ok' 1.7s | after: value=None | LOG || LOG
+[exit 0]
+$ python3 drive.py branch 9341 shop
+branch shop/index.html [Maximum price] force=0.9,0.3 load=0: type e3049 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=1: type e3245 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=2: type e3442 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=0: type e3639 150 -> exit 0 line1='ok' 2.4s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=1: type e3837 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=2: type e4033 150 -> exit 0 line1='ok' 2.2s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=3: type e4230 150 -> exit 0 line1='ok' 2.2s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=4: type e4427 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=5: type e4625 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+[exit 0]
+$ python3 drive.py branch 9341 r2edge
+branch v412r2.html [Narrow search] force=None load=0: type e4794 x -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value='boots' | LOG
+branch v412r2.html [Narrow search] force=None load=1: type e4831 x -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value='boots' | LOG
+branch v412r2.html [Narrow search] force=None load=2: type e4868 x -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value='boots' | LOG
+branch v412r2.html [Narrow nospin] force=None load=0: type e4906 7 -> exit 0 line1='ok' 1.4s | after: value='7' | LOG down nospin6 fx=0.386 fy=0.442 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+branch v412r2.html [Narrow nospin] force=None load=1: type e4945 7 -> exit 0 line1='ok' 0.9s | after: value='7' | LOG down nospin6 fx=0.528 fy=0.395 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+branch v412r2.html [Narrow nospin] force=None load=2: type e4984 7 -> exit 0 line1='ok' 1.0s | after: value='7' | LOG down nospin6 fx=0.600 fy=0.349 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+branch v412r2.html [Tiny filled number] force=None load=0: type e5024 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.3s | after: value='5' | LOG
+branch v412r2.html [Tiny filled number] force=None load=1: type e5061 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value='5' | LOG
+branch v412r2.html [Tiny filled number] force=None load=2: type e5098 7 -> exit 1 line1='error: not clickable (no room for text beside its buttons)' 0.2s | after: value='5' | LOG
+branch v412r2.html [Narrow text] force=None load=0: type e5136 7 -> exit 0 line1='ok' 1.1s | after: value='7' | LOG down txt6 fx=0.411 fy=0.349 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+branch v412r2.html [Narrow text] force=None load=1: type e5175 7 -> exit 0 line1='ok' 0.8s | after: value='7' | LOG down txt6 fx=0.268 fy=0.488 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+branch v412r2.html [Narrow text] force=None load=2: type e5214 7 -> exit 0 line1='ok' 0.7s | after: value='7' | LOG down txt6 fx=0.411 fy=0.674 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+[exit 0]

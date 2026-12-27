@@ -1,0 +1,22 @@
+[excerpt: 20 of 88 lines; full file: issues/412-number-spin-click/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .b8b09623176b (see slim.py); sha256 b8b09623176b9fe897d4467d7e4807e6c36dd7210e84c786ef7ee5e22cb334ad]
+# r2 verifier: test changes in the fix wave (6469c55e..HEAD) and since the tests commit 34d1b37c
+$ git log --merges --oneline 34d1b37c..HEAD
+[merge commits: 0]
+$ git log -p --first-parent --no-merges 6469c55e..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" removed/changed lines:
+0
+[… 68 lines cut …]
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(0)
++    asyncio.run(tab.hover_node(INPUT))
++    (x, y, w, h), last = NARROWER[0], inputs(cdp)[-1][1]
++    assert {p["type"] for _, p in inputs(cdp)} == {"mouseMoved"}
++    assert x <= last["x"] < x + w and y <= last["y"] < y + h
++
++
++@pytest.mark.parametrize("seed", range(5))
++def test_click_on_a_field_with_a_text_area_3_px_wide_presses_that_area(seed):
++    cdp = FieldCDP(NARROW)
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(seed)
++    asyncio.run(tab.click_node(INPUT))
++    assert pressed(cdp) == [("mousePressed", "field"), ("mouseReleased", "field")]
