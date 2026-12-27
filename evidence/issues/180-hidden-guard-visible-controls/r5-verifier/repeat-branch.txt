@@ -1,0 +1,38 @@
+# r5-verifier second run of MF1, MM1, MC1 (branch HEAD 3713e471, Chrome 9344, web 8794); screenshot of r5.html from the first attempt is r5-branch.png (abx open + screenshot + text, below)
+ok
+url=http://127.0.0.1:8794/r5.html title=start
+[exit 0]
+ok
+After MF1
+
+After MM1
+
+After MO1
+
+After MC1
+
+ Gray toggle TF1
+Plain box link P1
+Normal link K
+[exit 0]
+# target Veiled row MF1 ref e37
+ok
+url=http://127.0.0.1:8794/r5.html title=down:mf1 click:mf1 change:mf1=true
+[exit 0]
+ok
+http://127.0.0.1:8794/r5.html · down:mf1 click:mf1 change:mf1=true
+- checkbox "Veiled row MF1" (checked, focused) [e37]
+# target Masked row MM1 ref e95
+ok
+url=http://127.0.0.1:8794/r5.html title=down:mm1 click:mm1 change:mm1=true
+[exit 0]
+ok
+http://127.0.0.1:8794/r5.html · down:mm1 click:mm1 change:mm1=true
+- checkbox "Masked row MM1" (checked, focused) [e95]
+# target Clipped row MC1 ref e158
+error: not clickable (covered by section)
+screenshot: /tmp/abx-r5vshot2-180-tvsI/home/runs/2026-12-26/210813-click.png
+[exit 1]
+ok
+http://127.0.0.1:8794/r5.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5
+- checkbox "Clipped row MC1" [e158]

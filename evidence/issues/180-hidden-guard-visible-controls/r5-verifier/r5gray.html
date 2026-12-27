@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>start</title><style>html{filter:grayscale(1)}</style>
+<!-- r5-verifier page-wide filter (#180: the same shapes on a page whose html has filter:grayscale(1), as a mourning-day or theme rule sets it), burn-down loop 6): R4V-1's class (a filter or mask hides it) on the checkbox path TARGET_JS
+     does not take: an opacity:0 native checkbox laid over the box its parent draws (the MUI shape STYLE_JS lets
+     through, #180 (b)), inside a wrapper that hides it. MF1 wrapper filter:opacity(0); MM1 wrapper mask-image
+     transparent; MO1 wrapper opacity:0 (control: STYLE_JS counts it); MC1 wrapper clip-path:inset(50%).
+     TF1 a sr-only toggle with a plain label in a filter:grayscale(1) box (a filter that hides nothing: the fix's
+     recorded cost). MU a plain MUI shape (control). K a plain link. Title logs down:<id>, click:<id>,
+     change:<id>=<checked>, wheel:<n>, hash. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .mui{position:relative;display:inline-flex;padding:9px;vertical-align:middle}
+ .mui input{position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer;z-index:1}
+ .mui svg{width:24px;height:24px}
+ .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .mask{-webkit-mask-image:linear-gradient(transparent,transparent);mask-image:linear-gradient(transparent,transparent)}
+ p{margin:4px 0}
+ section{margin:0 0 8px;position:relative;min-height:44px}
+</style>
+<body>
+<section><div style="filter:opacity(0)"><span class=mui><input type=checkbox id=mf1 aria-label="Veiled row MF1"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></span></div><p>After MF1</p></section>
+<section><div class=mask><span class=mui><input type=checkbox id=mm1 aria-label="Masked row MM1"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></span></div><p>After MM1</p></section>
+<section><div style="opacity:0"><span class=mui><input type=checkbox id=mo1 aria-label="Faded row MO1"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></span></div><p>After MO1</p></section>
+<section><div style="clip-path:inset(50%)"><span class=mui><input type=checkbox id=mc1 aria-label="Clipped row MC1"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></span></div><p>After MC1</p></section>
+<section><div style="filter:grayscale(1)"><label id=tf1l><input type=checkbox id=tf1 class=sr><span class=track></span> Gray toggle TF1</label></div></section>
+<section><span class=mui><input type=checkbox id=mu aria-label="Plain row MU"><svg viewBox="0 0 24 24"><path d="M19 5v14H5V5h14m0-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2z"/></svg></span></section>
+<section><a id=p1 href="#p1" style="display:contents"><span style="display:inline-block;padding:4px 10px;border:1px solid #888">Plain box link P1</span></a></section>
+<section><a id=k href="#k">Normal link K</a></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('change', e => put('change:' + e.target.id + '=' + e.target.checked), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>
