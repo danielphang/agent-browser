@@ -1,0 +1,5 @@
+$ git log --merges --oneline f2113117..HEAD
+$ git log -p --first-parent --no-merges f2113117..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0
+$ git diff 53f51f9d(origin/main) f2113117 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   # removed/changed lines in the tests commit vs main
+0

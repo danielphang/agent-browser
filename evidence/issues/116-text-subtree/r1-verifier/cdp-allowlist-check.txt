@@ -1,0 +1,13 @@
+# CDP methods sent by 'abx text <ref>' (text-ref-cdp-br.txt, logged by cdplog.py) vs the allowlist in abx/tests/test_allowlist.py
+## used
+DOM.resolveNode
+Page.createIsolatedWorld
+Runtime.callFunctionOn
+Runtime.evaluate
+Target.attachToTarget
+Target.getTargets
+## used but not on the allowlist (comm -23 used allowlist)
+## end (empty section above = none)
+## plain 'abx text' on frames.html: branch and main send the same methods in the same order (diff cdp-plain-text-br.log cdp-plain-text-main.log)
+diff exit=0 (identical)
+Target.getTargets Target.attachToTarget Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Accessibility.getFullAXTree Page.createIsolatedWorld Runtime.evaluate DOM.describeNode Page.createIsolatedWorld Runtime.evaluate DOM.describeNode Page.createIsolatedWorld Runtime.evaluate DOM.describeNode Page.createIsolatedWorld Runtime.evaluate Target.getTargets Accessibility.getFullAXTree Target.attachToTarget Page.createIsolatedWorld Runtime.evaluate Accessibility.getFullAXTree Accessibility.getFullAXTree Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate Page.createIsolatedWorld Runtime.evaluate 

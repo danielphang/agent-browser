@@ -1,0 +1,22 @@
+[excerpt: 20 of 106 lines; full file: issues/116-text-subtree/r1-verifier/removed-main.txt in the raw evidence folder, or that name plus .6694e8bfbf2f (see slim.py); sha256 6694e8bfbf2fe371a8890ca7b9cce04ca39f0ae47bd0415cedb01394a5bda22b]
+##### main run 1
+$ [main] abx open http://127.0.0.1:8785/vt116.html?run=1
+ok
+url=http://127.0.0.1:8785/vt116.html?run=1 title=VT116
+exit=0
+[… 86 lines cut …]
+exit=2
+$ [main] abx text e1349
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: e1349
+exit=2
+$ [main] abx text e1352
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: e1352
+exit=2
+$ [main] abx click e1352
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116/home-main/runs/2026-12-27/074353-click.png
+exit=1
