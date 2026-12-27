@@ -300,6 +300,8 @@ PARTS_JS = """function () {
 BAD_INPUT_JS = "function () { return this.validity.badInput; }"
 # Run on a node a pointer goes to: true for a range <input>, whose thumb Chrome moves to a press anywhere else on it.
 RANGE_JS = "function () { return this.localName === 'input' && this.type === 'range'; }"
+# Run on a node a pointer goes to: true for an <input>, whose user-agent shadow tree may draw buttons beside its text.
+INPUT_JS = "function () { return this.localName === 'input'; }"
 # Run on a `drag` source (#347): true when it or an ancestor in the flat tree is an HTML5 drag source, as
 # draggable=true makes one (Chrome's user-agent style gives it `-webkit-user-drag: element`).
 HTML5_DRAG_JS = """function () {
@@ -1048,14 +1050,25 @@ class Tab:
                 return part
         return None if parts and not await self.hidden(backend_id) else backend_id
 
-    async def thumb(self, backend_id):
-        """The node whose box the pointer goes to on `backend_id`: a range <input>'s thumb, a DIV with id "thumb" in its
-        user-agent shadow tree, else the node. A press elsewhere on a range moves the thumb there and sets a new value;
-        a press on the thumb only focuses the range (#346)."""
-        if not await self.call(backend_id, RANGE_JS):
+    async def aim(self, backend_id, press):
+        """The node whose box the pointer goes to on `backend_id`: a DIV in an <input>'s user-agent shadow tree, else
+        the node. On a range, its thumb (id "thumb"): a press elsewhere on a range moves the thumb there and sets a new
+        value, and a press on the thumb only focuses the range (#346). On another <input>, its text area (id
+        "editing-view-port") when it has one. Chrome draws a number field's spin arrows and a search field's clear
+        button beside that DIV; a press on the arrows steps the value, and one on the clear button empties the field
+        (#412). When that text area has no width, as in a number field narrower than its arrows, the arrows cover the
+        rest of the text line, and a `press` raises NotClickable before any input."""
+        if await self.call(backend_id, RANGE_JS):
+            part = "thumb"
+        elif await self.call(backend_id, INPUT_JS):
+            part = "editing-view-port"
+        else:
             return backend_id
         node = (await self.send("DOM.describeNode", {"backendNodeId": backend_id, "depth": -1, "pierce": True}))["node"]
-        return next(_parts(node, "id", "thumb"), backend_id)
+        aimed = next(_parts(node, "id", part), backend_id)
+        if press and part != "thumb" and aimed != backend_id and not (await self.box(aimed))[2]:
+            raise NotClickable("no room for text beside its buttons")
+        return aimed
 
     async def hover_node(self, backend_id):
         """click_node's guarded path to the element, then leave the pointer there (no press)."""
@@ -1099,16 +1112,16 @@ class Tab:
         approves, else `off-screen` (#287). `file_ok`
         (upload): see-through file inputs, see STYLE_JS and COVER_JS. A press on a natively disabled control
         (`:disabled`: no mousedown or click reaches the page) is refused before any input; a hover is not (#277). The
-        point comes from the part of `thumb`'s box inside the element's: a custom thumb can overflow its range, and a
-        box around the range can crop that part. Every check still judges the element (#346). The element's box is
-        first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
+        point comes from the part of `aim`'s box inside the element's: a custom thumb can overflow its range, and a
+        box around the range can crop that part. Every check still judges the element (#346, #412). The element's box
+        is first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
         nothing left, `scrolled out of its container`, before any input. `then` (`drag`, #347): called with the point
         in place of the press, after the same checks. `room` (dx, dy): the point comes from the part where a point dx,
         dy px further is in the viewport too, when there is one."""
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)
-        part = await self.thumb(backend_id)
+        part = await self.aim(backend_id, press)
         fx, fy = human.click_point((0, 0, 1, 1), self.rng)  # same relative point on every re-measure
         top, last, seen, held, stuck, ate = self.top, None, None, None, False, set()
         anchor, f = backend_id, self

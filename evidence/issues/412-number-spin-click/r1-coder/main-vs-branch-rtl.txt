@@ -1,0 +1,9 @@
+# as main-vs-branch.txt, right-to-left Price only, forced to 0.25,0.3: 0.1 put main's press at x=1107.9, left of the arrows at x 1108.4 to 1123.4 (describe-fields.txt, input 2594)
+$ SPECS='numberfield.html|spinbutton|Price|0.25,0.3' spike/main_vs_branch.sh $SCRATCH/main/abx abx 3
+main numberfield.html [Price] force=0.25,0.3 load=1: type e2345 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "1150" (focused) [e2345]
+main numberfield.html [Price] force=0.25,0.3 load=2: type e2386 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "1150" (focused) [e2386]
+main numberfield.html [Price] force=0.25,0.3 load=3: type e2427 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "1150" (focused) [e2427]
+branch numberfield.html [Price] force=0.25,0.3 load=1: type e2468 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2468]
+branch numberfield.html [Price] force=0.25,0.3 load=2: type e2510 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2510]
+branch numberfield.html [Price] force=0.25,0.3 load=3: type e2552 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2552]
+[exit 0]

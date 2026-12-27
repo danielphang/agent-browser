@@ -1,0 +1,19 @@
+# rvf1 coder: abx/tests/test_it_proxy.py on this round's t_abx.py (shadow_boxes, no thumb_boxes)
+$ cd abx && uv run pytest -v tests/test_it_proxy.py | grep -E "PASS|FAIL|ERROR|passed|failed"
+tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed] PASSED [ 14%]
+tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing] PASSED [ 28%]
+tests/test_it_proxy.py::test_shadow_boxes_reaches_the_test_chrome[closed] PASSED [ 42%]
+tests/test_it_proxy.py::test_shadow_boxes_reaches_the_test_chrome[refusing] PASSED [ 57%]
+tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed] PASSED [ 71%]
+tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing] PASSED [ 85%]
+tests/test_it_proxy.py::test_no_harness_call_takes_the_default_proxy PASSED [100%]
+============================== 7 passed in 3.98s ===============================
+exit=0
+
+# the old line, t.thumb_boxes("probe.html"), against this round's t_abx.py (copy of HEAD's test file in the scratchpad)
+$ cd abx && uv run pytest -q -p no:cacheprovider <scratchpad>/rvf1/test_old_it_proxy.py -k thumb_boxes | grep -E "AttributeError|passed|failed"   (git show HEAD:abx/tests/test_it_proxy.py, HARNESS pointed at this worktree's stealth-check/t_abx.py)
+E       AttributeError: module 't_abx_under_test' has no attribute 'thumb_boxes'
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/test_old_it_proxy.py:91: AttributeError
+E       AttributeError: module 't_abx_under_test' has no attribute 'thumb_boxes'
+/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/test_old_it_proxy.py:91: AttributeError
+2 failed, 5 deselected in 0.75s

@@ -1,0 +1,23 @@
+# main abx: git archive of origin/main 1c372381c082ed76e8cbed3f0209331e642b73c5 abx/; branch abx: worktree at 1a04ae0c525e40dfe9bafccd420b30983d0d261c
+# server: stealth-check/server.py <scratch copy of stealth-check/www plus v412*.html> 8781; main Chrome CDP 9340, branch Chrome CDP 9341, throwaway profiles in the scratchpad
+# FORCE=fx,fy replaces human.click_point with that fraction of the box abx aims at (force.py); force=None is abx's own random point
+$ python3 drive.py main <port> shop
+main shop/index.html [Maximum price] force=0.9,0.3 load=0: type e30 150 -> exit 0 line1='ok' 2.7s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=1: type e225 150 -> exit 0 line1='ok' 2.5s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=2: type e422 150 -> exit 0 line1='ok' 2.5s | after: value='1150'
+main shop/index.html [Maximum price] force=None load=0: type e617 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+main shop/index.html [Maximum price] force=None load=1: type e813 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+main shop/index.html [Maximum price] force=None load=2: type e1010 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+main shop/index.html [Maximum price] force=None load=3: type e1205 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+main shop/index.html [Maximum price] force=None load=4: type e1401 150 -> exit 0 line1='ok' 2.3s | after: value='150'
+main shop/index.html [Maximum price] force=None load=5: type e1598 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+$ python3 drive.py branch <port> shop
+branch shop/index.html [Maximum price] force=0.9,0.3 load=0: type e30 150 -> exit 0 line1='ok' 3.2s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=1: type e227 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=0.9,0.3 load=2: type e423 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=0: type e620 150 -> exit 0 line1='ok' 2.4s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=1: type e818 150 -> exit 0 line1='ok' 1.9s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=2: type e1014 150 -> exit 0 line1='ok' 1.8s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=3: type e1212 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=4: type e1408 150 -> exit 0 line1='ok' 2.3s | after: value='150'
+branch shop/index.html [Maximum price] force=None load=5: type e1606 150 -> exit 0 line1='ok' 2.0s | after: value='150'

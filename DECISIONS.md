@@ -6138,3 +6138,132 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   this round's integration run (`r4-verifier/integration/integration.txt`).
 - **Undo.** Revert the merge's resolution of these lines; the hidden-parts test then fails on main's earlier refusal,
   and `test_it_check_ids.py` fails on the two index call sites.
+
+## `click` and `type` press a text field's text area, off the buttons Chrome draws beside it (2026-12-27, #412, burn-down loop 6, r1 coder)
+- **What.** `click_node` takes its point from the box `Tab.aim` returns, which was `Tab.thumb`. On an `<input>` other
+  than a range (`INPUT_JS`), that is the DIV with id `editing-view-port` in its user-agent shadow tree
+  (`DOM.describeNode`, depth -1, pierce), when it has one. On a range it is the thumb, as before (#346). Any other
+  node, and a field without that DIV, keeps its own box.
+- **Why.** Chrome 159 draws a number field's spin arrows beside that DIV, at the right end of the box and at the left
+  end in a right-to-left field, and a search field's clear button
+  (`evidence/issues/412-number-spin-click/r1-coder/describe-fields.txt`). A press on the arrows steps an empty field
+  to 1, and a press on the clear button empties the field (`r1-coder/press-buttons.txt`). Main drew the point from 20
+  to 80 percent of the input's box, so `type <Maximum price> 150` could leave 1150 and print `ok`. With the click point
+  forced to the right tenth, main left 1150 in 3 of 3 loads of `shop/index.html` and the branch left 150
+  (`r1-coder/main-vs-branch.txt`).
+- **Why the shadow tree.** The issue suggested drawing x from the left part of a number field's box. In a
+  right-to-left field Chrome draws the arrows at the left end (`describe-fields.txt`, input 2594), and a rule for
+  number fields leaves a search field's clear button in reach. The text area's box comes from Chrome's own layout of
+  each field.
+- **The check forces nothing.** The issue asked for a t_abx.py check with the click point forced into the right fifth
+  of the box. Forcing it needs a wrapper that replaces `human.click_point` inside abx, and a refactor of `click_node`
+  could turn that wrapper into a no-op that still passes. `check_number_field` instead types into fields 2em wide,
+  where abx's own random point lies over the arrows more often than not on main, and also checks that each press lies
+  inside the text area. On main it failed both checks, before and after the change below
+  (`r1-coder/red-integration.txt`, `red-integration-2.txt`). The forced run is kept as evidence
+  (`main-vs-branch.txt`).
+- **Each typed text fits its field.** The first full integration run at `db3ddad7` failed the probe-wide check
+  "probe: no scroll without wheel (C7/C11)" on numberfield.html alone (`r1-coder/integration-first.txt`). "150"
+  (22.2 px in the fields' 13.3 px Arial) is wider than a 2em number field's 11.7 px text area, and "boots socks"
+  (70.4 px) than a 4em search field's, so Chrome scrolls the field's text as each key lands. The probe counts any
+  scroll more than 1 s after a wheel. Commit `d0dea68e` types 2 into the two 2em fields and widens the search field
+  to 7em (71.8 px of text area). After it the probe counts no such scroll on the page, and both #412 checks pass on
+  the branch and fail on main (`r1-coder/branch-number-check.txt`, `red-integration-2.txt`). These are changed test
+  lines after the tests commit `34d1b37c`, in `check_number_field` (its first check's name and the `fields` list)
+  and in `www/numberfield.html`; the r1 verifier rules on them.
+- **`check_shop` drops `--clear`.** The tests commit `34d1b37c` drops `--clear` from the Maximum price `type` in
+  `check_shop`, as the "#359: the shop check types the maximum price with `--clear`" entry's undo says and the
+  issue's comment asks. It is the one existing test line the tests commit changes; the r1 verifier rules on it.
+- **Not a tell.** No new CDP method: `DOM.describeNode` was already on the allowlist (#9, #283, #346). The pointer
+  path, events and timing are unchanged. The point on a number or search field now comes from its text line, the
+  middle 15.5 px of a 21.5 px box in Chrome 159.
+- **Cost.** One more `Runtime.callFunctionOn` (`INPUT_JS`) per click on a node that is not a range, and one
+  `DOM.describeNode` per click on an `<input>`.
+- **Undo.** Revert the fix commit; its tests commit then fails `test_number_click.py` and the two
+  "type: … (#412)" checks.
+
+## Ruling: the #412 tests commit drops `--clear` from `check_shop`, and d0dea68e refits the #412 check (2026-12-27, #412, burn-down loop 6, r1 verifier)
+- **What.** The tests commit `34d1b37c` changes one existing line: `check_shop` types the Maximum price as
+  `type <ref> 150`, without `--clear`. After it, `d0dea68e` changes `check_number_field`: the 2em Quantity and Price
+  fields get `2` where they got `150`, the first check's name says so, and `www/numberfield.html` widens `#find` from
+  4em to 7em. Nothing under `abx/tests` changes after the tests commit, and the branch has no merge commit
+  (`evidence/issues/412-number-spin-click/r1-verifier/tests-untouched.txt`).
+- **Ruling on `--clear`: accepted.** PR #410 added `--clear` so this defect could not fail the shop journey; the
+  "#359" entry's undo and the issue's comment ask to drop it. Without it, the check types into the empty field the
+  way the issue's reproduction does, so it asserts more than before. It passes at the branch head:
+  "PASS shop: … `type` 150 into Maximum price and `click` Go … read 60, 30, 20, 20, 16, 12, 12 and 12 results …
+  2 of 2 fresh loads (#359)" (`r1-verifier/integration.txt`).
+- **Ruling on d0dea68e: accepted.** Both assertions of the check are unchanged: every `type` prints `ok` and leaves
+  the typed text, and every press lies inside the field's `editing-view-port` box. A 2em field still puts main's
+  random point over the arrows more often than not, and a press on the up arrow still shows as a wrong value (`12`
+  where `1150` showed before). On main's abx code the refitted check still fails both lines: load 2's Price read
+  `12`, and 5 of 12 presses lay outside the text area (`r1-verifier/red-number-check-main.txt`). "150" is wider
+  than a 2em field's 11.7 px text area, so Chrome scrolled the field's text and the probe-wide check "no scroll
+  without wheel (C7/C11)" failed on the page (`r1-coder/integration-first.txt`, `r1-coder/text-widths.txt`). That
+  failure came from the page, not from abx.
+- **Undo.** Restore `150` in the two 2em fields and 4em on `#find` (the C7/C11 check then fails on numberfield.html),
+  or put `--clear` back in `check_shop`.
+
+## A press on a field whose text area has no width is refused (2026-12-27, #412, burn-down loop 6, rf1 coder)
+- **What.** `Tab.aim` takes `press` from `click_node`. For a press on an `<input>` other than a range, when the text
+  area it found (`editing-view-port`) has no width, it raises `NotClickable("no room for text beside its buttons")`
+  before any input. `click` and `type` then exit 1 with `error: not clickable (no room for text beside its
+  buttons)`. A `hover` still moves over the field, and a range's thumb is aimed at as before.
+- **Why.** The r1 verifier found that a number field 10 px wide still had its press land on an arrow (V412-1). Its
+  text area is 0 px wide at the left edge of the content box, and its arrows start at the same x, 15 px wide
+  (`evidence/issues/412-number-spin-click/rf1-coder/describe-tiny.txt`: `DIV 1748 ['id', 'editing-view-port']
+  [116.8, 320.6, 0.0, 15.5]`, `DIV 1749 [... 'id', 'spin']  [116.8, 320.6, 15.0, 15.5]`). The r1 code pressed that
+  x in every load. Each press stepped the value before any key, and `type 7` left 17 with `ok` in 6 of 12 loads and
+  07 in the other 6 (`rf1-coder/repro-before.txt`).
+- **Why refuse.** Outside the arrows, the field's box holds only its border and padding: 4 px on the left, 3 px above
+  and below. A press there needs the arrows' box as a cut, a second path through `click_node` for a layout the
+  verifier judged no real page likely has. The refusal is one condition and sends no input. Two other fixes were
+  considered and not built: pressing the padding beside the arrows, and reading the value after the press (the field
+  would already hold the stepped value).
+- **Why text areas only.** A range's thumb can have no size too. With `width:0;height:0` on the thumb, `click` presses
+  the thumb's point and the value stays 30, on main and on the branch, 3 of 3 each (`rf1-coder/range-zero-thumb.txt`).
+  A rule for every aimed part with no width or height would refuse that click.
+- **Main against the branch.** Main presses an arrow in every load as well. On 12 fresh loads, `type <Tiny number> 7`
+  printed `ok` each time after an `input` event with no `inputType` and before any key, and the field read `17` in 7
+  loads and `07` in 5 (the snapshot shows `7` for `07`). `click` printed `ok` and stepped the field to 1 or 0 in 3 of
+  3 (`rf1-coder/repro-after-main.txt`). On the branch, `type` and `click` exit 1 in 15 of 15 and 3 of 3, with no event
+  on the page; `hover` prints `ok` in 3 of 3 as on main; a text area 3 px wide still takes `type 7`, 3 of 3; and the
+  issue's shop case leaves 150 in 9 of 9 (`rf1-coder/repro-after-branch.txt`).
+- **Cost.** One more `DOM.getContentQuads` per press on an `<input>` with a text area.
+- **Undo.** Revert the fix commit `d1f142c4`; the tests commit before it, `974c95a2`, then fails the two refusal
+  tests in `test_number_click.py`.
+
+## The #412 checks read a range's thumb and a field's text area with one helper (2026-12-27, #412, burn-down loop 6, rvf1 coder)
+- **What.** `stealth-check/t_abx.py` replaces `thumb_boxes(url_part)` and `text_areas(url_part)` with
+  `shadow_boxes(url_part, part_id)`. `check_range_thumb` calls it with `"thumb"`, and `check_number_field` with
+  `"editing-view-port"`. In `abx/tests/test_it_proxy.py`, `test_thumb_boxes_reaches_the_test_chrome` becomes
+  `test_shadow_boxes_reaches_the_test_chrome` and calls `t.shadow_boxes("probe.html", "thumb")`. Its assertions stay.
+- **Why.** The r1 review found that `text_areas` repeats `thumb_boxes` with only the shadow-tree id, the docstring
+  and local names changed (RV412-1, `evidence/issues/412-number-spin-click/r1-review/tests-diff.txt`). The unit test
+  calls the helper by name: with its old line, both cases fail on the new `t_abx.py` with `AttributeError: module
+  't_abx_under_test' has no attribute 'thumb_boxes'` (`rvf1-coder/test-it-proxy.txt`). Keeping `thumb_boxes` as a
+  second name for the new helper was considered and not done.
+- **Same boxes.** On one throwaway Chrome, the two old helpers and `shadow_boxes` return equal boxes for both ids, on
+  two loads each of `rangethumb.html` and `numberfield.html`: `SUMMARY: 8 of 8 pairs equal` (`rvf1-coder/equiv.txt`).
+  `t_abx.py --only check_range_thumb,check_number_field` gives `SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 2 INFO;
+  exit 0` (`rvf1-coder/only-checks.txt`).
+- **Changed test lines.** In `t_abx.py`: the helper's definition, `text_areas` (added by the tests commit
+  `34d1b37c`, now removed), and the calls in `check_range_thumb` and `check_number_field`. In `test_it_proxy.py`:
+  lines 90 and 91. The next verifier rules on them.
+- **Undo.** Revert this round's `test(it)` commit.
+
+## Ruling: the #412 fix wave rvf1 merges `thumb_boxes` and `text_areas` into `shadow_boxes` (2026-12-27, #412, burn-down loop 6, rvf1 verifier)
+- **What.** Commit `48d5fac2` changes these test lines: the definition of `thumb_boxes` in `stealth-check/t_abx.py`
+  (on main since #346) becomes `shadow_boxes(url_part, part_id)`, `text_areas` (added by the tests commit `34d1b37c`)
+  is removed, and the calls in `check_range_thumb` and `check_number_field` pass `"thumb"` and
+  `"editing-view-port"`. In `abx/tests/test_it_proxy.py`, lines 90 and 91 rename the test and call
+  `t.shadow_boxes("probe.html", "thumb")`. The branch has no merge commit, and `test_allowlist.py` matches
+  `origin/main` (`evidence/issues/412-number-spin-click/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** No check loses a condition. With docstrings removed, `shadow_boxes` has the same syntax tree as
+  each old helper after renaming its locals and replacing its id literal with `part_id`: "SUMMARY: both identical". A
+  negative control that leaves the `"thumb"` literal in place prints "SUMMARY: DIFFERENT"
+  (`rvf1-verifier/helper-identity.txt`). The unit test keeps both assertions, `== {}` and `proxied_chrome ==
+  ["DOM.getDocument"]`. The unit suite passes, 1394 tests (`rvf1-verifier/unit.txt`). The full `t_abx.py` run at
+  `ed677ad6` gives "SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0", including the three #346
+  range checks and the two #412 numberfield.html checks (`rvf1-verifier/integration.txt`, lines 198 to 202).
+- **Undo.** Revert `48d5fac2`.

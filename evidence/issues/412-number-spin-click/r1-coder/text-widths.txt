@@ -1,0 +1,12 @@
+$ git rev-parse HEAD
+d0dea68e5ef095e5884be42f9a9ac886609451ba
+# a URL this profile never loaded, so Chrome fetches the page at this head (an earlier ?tag=measure load came from its cache)
+$ abx open http://127.0.0.1:8780/numberfield.html?tag=widths-d0dea68e
+ok
+url=http://127.0.0.1:8780/numberfield.html?tag=widths-d0dea68e title=numberfield
+$ uv run --project abx python spike/measure.py 9340   # [id, computed width, font, [[text, px], ...]]
+['qty', '26.6641px', '13.3333px Arial', [['1', 7.4], ['2', 7.4], ['12', 14.8], ['150', 22.2], ['1150', 28.7], ['boots', 32.6], ['boots socks', 70.4]]]
+['max', '64px', '13.3333px Arial', [['1', 7.4], ['2', 7.4], ['12', 14.8], ['150', 22.2], ['1150', 28.7], ['boots', 32.6], ['boots socks', 70.4]]]
+['rtl', '26.6641px', '13.3333px Arial', [['1', 7.4], ['2', 7.4], ['12', 14.8], ['150', 22.2], ['1150', 28.7], ['boots', 32.6], ['boots socks', 70.4]]]
+['find', '93.3281px', '13.3333px Arial', [['1', 7.4], ['2', 7.4], ['12', 14.8], ['150', 22.2], ['1150', 28.7], ['boots', 32.6], ['boots socks', 70.4]]]
+[exit 0]

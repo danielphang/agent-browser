@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>v412</title>
+<style>body{margin:16px;font-family:-apple-system,sans-serif} p{margin:12px 4px}
+#num{width:64px} #nospin{width:64px} #nospin::-webkit-inner-spin-button,#nospin::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+#css-rtl{width:64px;direction:rtl} #dl{width:120px} #pw{width:120px} #em{width:120px} #srch{width:7em}
+.clip{display:inline-block;width:20px;overflow:hidden;vertical-align:middle} .clip input{width:64px;margin-left:-44px}
+.clip2{display:inline-block;width:14px;overflow:hidden;vertical-align:middle} .clip2 input{width:64px;margin-left:-58px}
+#tiny{width:10px} #tiny2{width:18px}
+#big{width:64px;font-size:30px} #pad{width:64px;padding-left:20px}
+</style>
+<body>
+<p><label>Plain number <input type=number id=num min=0></label></p>
+<p><label>No spin number <input type=number id=nospin min=0></label></p>
+<p><label>CSS rtl number <input type=number id=css-rtl min=0></label></p>
+<p><label>Datalist text <input type=text id=dl list=opts></label><datalist id=opts><option value=apple><option value=banana></datalist></p>
+<p><label>Password <input type=password id=pw></label></p>
+<p><label>Email <input type=email id=em></label></p>
+<p><label>Search box <input type=search id=srch value=boots></label></p>
+<p><label>Clipped number <span class=clip><input type=number id=clipped min=0></span></label></p>
+<p><label>Spin only number <span class=clip2><input type=number id=spinonly min=0></span></label></p>
+<p><label>Tiny number <input type=number id=tiny min=0></label></p>
+<p><label>Tiny2 number <input type=number id=tiny2 min=0></label></p>
+<p><label>Big number <input type=number id=big min=0></label></p>
+<p><label>Padded number <input type=number id=pad min=0></label></p>
+<p>Same-origin frame <iframe id=sf src="v412frame.html" width=260 height=60></iframe></p>
+<pre id=log>LOG</pre>
+<script src=v412log.js></script>
+</body>

@@ -1,0 +1,56 @@
+# r2 verifier: V412-1 and the issue's case with main's abx (git archive origin/main 1c372381 abx/), server 127.0.0.1:8781 (scratch copy of stealth-check/www + v412 pages), throwaway Chrome CDP 9340
+$ python3 drive.py main 9340 tiny12
+main v412.html [Tiny number] force=None load=0: type e11 7 -> exit 0 line1='ok' 2.1s | after: value='7' | LOG down tiny fx=0.401 fy=0.622 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=1: type e138 7 -> exit 0 line1='ok' 1.4s | after: value='7' | LOG down tiny fx=0.179 fy=0.483 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=2: type e264 7 -> exit 0 line1='ok' 1.4s | after: value='7' | LOG down tiny fx=0.457 fy=0.715 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=3: type e390 7 -> exit 0 line1='ok' 1.4s | after: value='17' | LOG down tiny fx=0.234 fy=0.203 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=4: type e517 7 -> exit 0 line1='ok' 1.3s | after: value='17' | LOG down tiny fx=0.401 fy=0.297 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=5: type e643 7 -> exit 0 line1='ok' 1.2s | after: value='7' | LOG down tiny fx=0.512 fy=0.715 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=6: type e769 7 -> exit 0 line1='ok' 1.4s | after: value='17' | LOG down tiny fx=0.179 fy=0.343 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=7: type e895 7 -> exit 0 line1='ok' 1.2s | after: value='17' | LOG down tiny fx=0.457 fy=0.297 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=8: type e1022 7 -> exit 0 line1='ok' 1.3s | after: value='7' | LOG down tiny fx=0.345 fy=0.576 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=9: type e1148 7 -> exit 0 line1='ok' 1.3s | after: value='17' | LOG down tiny fx=0.623 fy=0.203 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=10: type e1274 7 -> exit 0 line1='ok' 1.2s | after: value='17' | LOG down tiny fx=0.179 fy=0.203 val="" trusted=true | focus tiny | input tiny type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="17" || LOG
+main v412.html [Tiny number] force=None load=11: type e1400 7 -> exit 0 line1='ok' 1.3s | after: value='7' | LOG down tiny fx=0.290 fy=0.762 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+[exit 0]
+$ python3 drive.py main 9340 tiny
+main v412.html [Tiny number] force=None load=0: type e1527 7 -> exit 0 line1='ok' 1.3s | after: value='7' | LOG down tiny fx=0.234 fy=0.669 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=1: type e1653 7 -> exit 0 line1='ok' 1.2s | after: value='7' | LOG down tiny fx=0.512 fy=0.669 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny number] force=None load=2: type e1779 7 -> exit 0 line1='ok' 1.4s | after: value='7' | LOG down tiny fx=0.734 fy=0.715 val="" trusted=true | focus tiny | input tiny type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny type=insertText val="07" || LOG
+main v412.html [Tiny2 number] force=None load=0: type e1906 7 -> exit 0 line1='ok' 1.3s | after: value='17' | LOG down tiny2 fx=0.512 fy=0.320 val="" trusted=true | focus tiny2 | input tiny2 type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny2 type=insertText val="17" || LOG
+main v412.html [Tiny2 number] force=None load=1: type e2033 7 -> exit 0 line1='ok' 1.4s | after: value='17' | LOG down tiny2 fx=0.512 fy=0.227 val="" trusted=true | focus tiny2 | input tiny2 type=none val="1" | key Meta | key ArrowRight | key 7 | input tiny2 type=insertText val="17" || LOG
+main v412.html [Tiny2 number] force=None load=2: type e2159 7 -> exit 0 line1='ok' 1.2s | after: value='7' | LOG down tiny2 fx=0.282 fy=0.506 val="" trusted=true | focus tiny2 | input tiny2 type=none val="0" | key Meta | key ArrowRight | key 7 | input tiny2 type=insertText val="07" || LOG
+[exit 0]
+$ python3 drive.py main 9340 tinyacts
+main v412.html [Tiny number] force=None load=0: click e2284 -> exit 0 line1='ok' 2.4s | after: value='1' | LOG down tiny fx=0.234 fy=0.203 val="" trusted=true | focus tiny | input tiny type=none val="1" || LOG
+main v412.html [Tiny number] force=None load=1: click e2410 -> exit 0 line1='ok' 2.2s | after: value='1' | LOG down tiny fx=0.623 fy=0.343 val="" trusted=true | focus tiny | input tiny type=none val="1" || LOG
+main v412.html [Tiny number] force=None load=2: click e2537 -> exit 0 line1='ok' 2.3s | after: value='1' | LOG down tiny fx=0.679 fy=0.203 val="" trusted=true | focus tiny | input tiny type=none val="1" || LOG
+main v412.html [Tiny number] force=None load=0: hover e2664 -> exit 0 line1='ok' 1.4s | after: value=None | LOG || LOG
+main v412.html [Tiny number] force=None load=1: hover e2788 -> exit 0 line1='ok' 1.5s | after: value=None | LOG || LOG
+main v412.html [Tiny number] force=None load=2: hover e2912 -> exit 0 line1='ok' 1.5s | after: value=None | LOG || LOG
+[exit 0]
+$ python3 drive.py main 9340 shop
+main shop/index.html [Maximum price] force=0.9,0.3 load=0: type e3055 150 -> exit 0 line1='ok' 2.3s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=1: type e3250 150 -> exit 0 line1='ok' 2.7s | after: value='1150'
+main shop/index.html [Maximum price] force=0.9,0.3 load=2: type e3446 150 -> exit 0 line1='ok' 2.5s | after: value='1150'
+main shop/index.html [Maximum price] force=None load=0: type e3642 150 -> exit 0 line1='ok' 2.4s | after: value='150'
+main shop/index.html [Maximum price] force=None load=1: type e3839 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+main shop/index.html [Maximum price] force=None load=2: type e4034 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+main shop/index.html [Maximum price] force=None load=3: type e4230 150 -> exit 0 line1='ok' 2.3s | after: value='150'
+main shop/index.html [Maximum price] force=None load=4: type e4426 150 -> exit 0 line1='ok' 2.1s | after: value='150'
+main shop/index.html [Maximum price] force=None load=5: type e4622 150 -> exit 0 line1='ok' 2.0s | after: value='150'
+[exit 0]
+$ python3 drive.py main 9340 r2edge
+main v412r2.html [Narrow search] force=None load=0: type e4791 x -> exit 0 line1='ok' 1.4s | after: value='x' | LOG down nsrch fx=0.323 fy=0.512 val="boots" trusted=true | focus nsrch | input nsrch type=none val="" | key x | input nsrch type=insertText val="x"
+main v412r2.html [Narrow search] force=None load=1: type e4829 x -> exit 0 line1='ok' 1.3s | after: value='bootsx' | LOG down nsrch fx=0.252 fy=0.605 val="boots" trusted=true | focus nsrch | key Meta | key ArrowRight | key x | input nsrch type=insertText val="bootsx"
+main v412r2.html [Narrow search] force=None load=2: type e4866 x -> exit 0 line1='ok' 1.3s | after: value='bootsx' | LOG down nsrch fx=0.180 fy=0.512 val="boots" trusted=true | focus nsrch | key Meta | key ArrowRight | key x | input nsrch type=insertText val="bootsx"
+main v412r2.html [Narrow nospin] force=None load=0: type e4904 7 -> exit 0 line1='ok' 1.3s | after: value='7' | LOG down nospin6 fx=0.743 fy=0.256 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+main v412r2.html [Narrow nospin] force=None load=1: type e4942 7 -> exit 0 line1='ok' 1.0s | after: value='7' | LOG down nospin6 fx=0.528 fy=0.395 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+main v412r2.html [Narrow nospin] force=None load=2: type e4980 7 -> exit 0 line1='ok' 0.9s | after: value='7' | LOG down nospin6 fx=0.671 fy=0.395 val="" trusted=true | focus nospin6 | key 7 | input nospin6 type=insertText val="7"
+main v412r2.html [Tiny filled number] force=None load=0: type e5019 7 -> exit 0 line1='ok' 2.2s | after: value='67' | LOG down tinyv fx=0.770 fy=0.465 val="5" trusted=true | focus tinyv | input tinyv type=none val="6" | key Meta | key ArrowRight | key 7 | input tinyv type=insertText val="67"
+main v412r2.html [Tiny filled number] force=None load=1: type e5057 7 -> exit 0 line1='ok' 1.4s | after: value='67' | LOG down tinyv fx=0.215 fy=0.233 val="5" trusted=true | focus tinyv | input tinyv type=none val="6" | key Meta | key ArrowRight | key 7 | input tinyv type=insertText val="67"
+main v412r2.html [Tiny filled number] force=None load=2: type e5095 7 -> exit 0 line1='ok' 1.3s | after: value='47' | LOG down tinyv fx=0.548 fy=0.791 val="5" trusted=true | focus tinyv | input tinyv type=none val="4" | key Meta | key ArrowRight | key 7 | input tinyv type=insertText val="47"
+main v412r2.html [Narrow text] force=None load=0: type e5134 7 -> exit 0 line1='ok' 1.6s | after: value='7' | LOG down txt6 fx=0.411 fy=0.581 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+main v412r2.html [Narrow text] force=None load=1: type e5172 7 -> exit 0 line1='ok' 1.0s | after: value='7' | LOG down txt6 fx=0.197 fy=0.628 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+main v412r2.html [Narrow text] force=None load=2: type e5210 7 -> exit 0 line1='ok' 0.9s | after: value='7' | LOG down txt6 fx=0.411 fy=0.721 val="" trusted=true | focus txt6 | key 7 | input txt6 type=insertText val="7"
+[exit 0]

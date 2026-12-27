@@ -1,0 +1,20 @@
+$ uv run --project abx python plain.py 9344  (headless throwaway Chrome, file:// page plain.html: text, email, text with datalist, password)
+<!doctype html><body><input type=text id=t><input type=email id=e><input id=l list=dl><datalist id=dl><option>a</datalist><input type=password id=p></body>
+chrome Chrome/159.0.8154.113
+       INPUT ['type', 'text', 'id', 't'] 
+         #document-fragment None user-agent
+           DIV [] 
+       INPUT ['type', 'email', 'id', 'e'] 
+         #document-fragment None user-agent
+           DIV [] 
+       INPUT ['id', 'l', 'list', 'dl'] 
+         #document-fragment None user-agent
+           DIV ['id', 'text-field-container', 'pseudo', '-webkit-textfield-decoration-container', 'style', 'unicode-bidi: normal;'] 
+             DIV ['id', 'editing-view-port'] 
+               DIV [] 
+             DIV ['pseudo', '-webkit-calendar-picker-indicator', 'id', 'picker', 'aria-hidden', 'true', 'style', 'display: list-item; list-style: inside disclosure-open; counter-increment: list-item 0; block-size: 1em;'] 
+           #document-fragment None user-agent
+       INPUT ['type', 'password', 'id', 'p'] 
+         #document-fragment None user-agent
+           DIV [] 
+[exit 0]

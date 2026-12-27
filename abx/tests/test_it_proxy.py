@@ -87,8 +87,8 @@ def test_main_world_eval_reaches_the_test_chrome(t, proxied_chrome):
     assert proxied_chrome == ["Runtime.evaluate"]
 
 
-def test_thumb_boxes_reaches_the_test_chrome(t, proxied_chrome):
-    assert t.thumb_boxes("probe.html") == {}
+def test_shadow_boxes_reaches_the_test_chrome(t, proxied_chrome):
+    assert t.shadow_boxes("probe.html", "thumb") == {}
     assert proxied_chrome == ["DOM.getDocument"]
 
 

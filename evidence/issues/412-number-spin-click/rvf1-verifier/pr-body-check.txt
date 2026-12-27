@@ -1,0 +1,23 @@
+# PR 491 at Sun Dec 27 04:15:01 PST 2026: gh pr view 491 --json body,title,isDraft,headRefOid
+title: fix(click): press a text field's text area, off its spin arrows and clear button (#412)
+isDraft: False
+headRefOid: ed677ad68c3fd664a05271aee8160e756a44303f
+body lines: 40
+headings: ['## Why', '## What changed', '## Scope', '## Tradeoffs', '## Blast Radius', '## Verification']
+cites r2-verifier/integration.txt: True
+links REPORT.md: True
+cites 1a04ae0c: False
+--- Verification section ---
+
+Forced click on the shop's Maximum price: main 1150, branch 150, 3 of 3 loads each. Full `t_abx.py` at `b7321c81`,
+after the refusal code: 310 PASS, 0 FAIL, 20 not exercised (screen locked), [r2-verifier/integration.txt](https://github.com/danielphang/agent-browser/blob/issue/412-number-spin-click/evidence/issues/412-number-spin-click/r2-verifier/integration.txt).
+Unit suite at `48d5fac2`: 1394 passed. [REPORT.md](https://github.com/danielphang/agent-browser/blob/issue/412-number-spin-click/evidence/issues/412-number-spin-click/REPORT.md)
+
+🤖 Generated with [Claude Code](https://claude.com/claude-code)
+
+https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+# rvf1-coder/unit.txt tail (PR says 'Unit suite at 48d5fac2: 1394 passed')
+# rvf1 coder: unit suite at 1093bc28143a9d9da83d50e60cc18357333f605b plus this round's working-tree edits (stealth-check/t_abx.py shadow_boxes, abx/tests/test_it_proxy.py)
+$ cd abx && uv run pytest -q -n 12
+26:1394 passed in 57.34s

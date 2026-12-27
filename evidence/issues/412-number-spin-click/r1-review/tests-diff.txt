@@ -1,0 +1,50 @@
+# r1 review at d85359c7c34366125e117b5f814eda56a1e38c54, origin/main 1c372381c082ed76e8cbed3f0209331e642b73c5
+$ git diff origin/main...HEAD --stat -- abx/tests/test_allowlist.py
+(empty above = allowlist unchanged)
+$ git log --merges --oneline 34d1b37c..HEAD
+(empty above = no merge commits)
+$ git log -p --first-parent --no-merges 34d1b37c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www | removed lines (^-[^-])
+commit 974c95a2 test(click): refuse a press on a number field narrower than its arrows (#412, V412-1)
+commit d0dea68e test(it): fit each text the #412 check types to its field
+-    "type: on numberfield.html `type` 150 into three empty number fields (Quantity, 2em wide; Maximum price, 64 px; "
+-    "Price, 2em in a right-to-left paragraph) and \" socks\" into a 4em search field holding \"boots\" each exits 0 "
+-    "with ok, and the next snapshot shows 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
+-    page) and Price (2em, in a right-to-left paragraph), and a 4em search field, Find, holding "boots". Chrome draws a
+-    often than not."""
+-    fields = [("qty", "spinbutton", "Quantity", "150", "150"), ("max", "spinbutton", "Maximum price", "150", "150"),
+-              ("rtl", "spinbutton", "Price", "150", "150"), ("find", "searchbox", "Find", " socks", "boots socks")]
+-    check("type: on numberfield.html `type` 150 into three empty number fields (Quantity, 2em wide; Maximum price, "
+-          "64 px; Price, 2em in a right-to-left paragraph) and \" socks\" into a 4em search field holding \"boots\" each "
+-          "exits 0 with ok, and the next snapshot shows 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
+-#find{width:4em}</style>
+$ git diff origin/main...HEAD -- stealth-check/t_abx.py | removed lines
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+$ diff of text_areas against thumb_boxes
+1,3c1,4
+< def thumb_boxes(url_part):
+<     """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
+<     CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
+---
+> def text_areas(url_part):
+>     """#412 (test code, not abx): {input id: [x, y, w, h]} of each input's text area on the page, the DIV with id
+>     "editing-view-port" in its user-agent shadow tree, read over the harness's own CDP connection. Chrome draws a
+>     number field's spin arrows and a search field's clear button beside it."""
+8c9
+<     def thumbs(node, host=None):
+---
+>     def areas(node, host=None):
+11c12
+<         if host and attrs.get("id") == "thumb":
+---
+>         if host and attrs.get("id") == "editing-view-port":
+14c15
+<             yield from thumbs(child, host)
+---
+>             yield from areas(child, host)
+24,25c25,26
+<         for i, (host, thumb) in enumerate(thumbs(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+<             q = send(i, "DOM.getContentQuads", {"backendNodeId": thumb})["quads"][0]
+---
+>         for i, (host, area) in enumerate(areas(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+>             q = send(i, "DOM.getContentQuads", {"backendNodeId": area})["quads"][0]
+diff exit=1

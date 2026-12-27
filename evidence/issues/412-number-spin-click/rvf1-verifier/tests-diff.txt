@@ -1,0 +1,22 @@
+[excerpt: 20 of 132 lines; full file: issues/412-number-spin-click/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .647032630cb9 (see slim.py); sha256 647032630cb988fa1d4817a5d858bb042c71e70e3c955936191945e4ab6862e2]
+# merges since tests commit 34d1b37c:
+# (none above = no merge commits)
+# fix wave rvf1: git log -p --first-parent --no-merges 1093bc28..HEAD -- abx/tests stealth-check/t_abx.py
+commit 48d5fac26aaae396de57cded5bdb57a1a2a46ee7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+[… 112 lines cut …]
+     for i in range(3):
+         o = abx("open", f"{BASE}/numberfield.html?tag=number{i}")
+         s = abx("snapshot")
+-        areas = text_areas("numberfield.html")
++        areas = shadow_boxes("numberfield.html", "editing-view-port")
+         for fid, role, name, text, want in fields:
+             t = abx("type", ref(s.out, role, name) or "e0", text)
+             a = abx("snapshot")
+# numstat
+2	2	abx/tests/test_it_proxy.py
+12	40	stealth-check/t_abx.py
+# test_allowlist.py vs origin/main:
+# (empty = unchanged)
+# remaining references to old names outside evidence/ and DECISIONS.md:
+# (none above = none)

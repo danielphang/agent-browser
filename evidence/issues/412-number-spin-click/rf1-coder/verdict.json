@@ -1,0 +1,41 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 412 --comments",
+    "evidence/issues/412-number-spin-click/INTENT.md",
+    "evidence/issues/412-number-spin-click/REPORT.md",
+    "evidence/issues/412-number-spin-click/r1-verifier/verdict.json",
+    "evidence/issues/412-number-spin-click/r1-verifier/extra-paths.txt (full file in the raw evidence folder)",
+    "evidence/issues/412-number-spin-click/r1-verifier/drive.py",
+    "evidence/issues/412-number-spin-click/r1-verifier/force.py",
+    "evidence/issues/412-number-spin-click/r1-verifier/v412.html",
+    "evidence/issues/412-number-spin-click/r1-coder/describe-fields.txt (full file in the raw evidence folder)",
+    "abx/abx/page.py",
+    "abx/abx/cli.py",
+    "abx/tests/test_number_click.py",
+    "stealth-check/t_abx.py (check_number_field, text_areas)",
+    "skills/browser/SKILL.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md",
+    "dev-skills/crisp-writing/SKILL.md"
+  ],
+  "checks": [
+    {"name": "unit suite at the fix commit d1f142c4 with this round's doc edits: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "this round's added tests fail on the r1 code and pass on the fix: the click and type refusal tests fail (6 of 12, 'DID NOT RAISE'), the hover and 3 px text area tests pass on both; test_number_click.py 137 passed after the fix (unit.txt)", "result": "pass", "evidence": "red.txt"},
+    {"name": "tests-untouched diff for this round, 6469c55e..HEAD: abx/tests/test_number_click.py 55 lines added, 0 removed or changed, stealth-check/t_abx.py untouched, no merge commits", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue's proof, branch side, at d1f142c4: type <Maximum price> 150 on shop/index.html leaves 150 with ok, 3 of 3 with the point forced to (0.9, 0.3) and 6 of 6 with abx's own point", "result": "pass", "evidence": "repro-after-branch.txt"},
+    {"name": "main-vs-branch regression run on the 10 px field (V412-1), branch file repro-after-branch.txt: main's type 7 pressed an arrow before any key in 12 of 12 and printed ok over 17 (7) or 07 (5), main's click stepped it to 1 or 0 in 3 of 3; the branch's type exits 1 in 15 of 15 and its click in 3 of 3 with 'error: not clickable (no room for text beside its buttons)' and no event on the page; hover prints ok in 3 of 3 on both; the 18 px field (3 px text area) takes type 7 in 3 of 3", "result": "pass", "evidence": "repro-after-main.txt"},
+    {"name": "main-vs-branch regression run on ranges whose thumb has no size: the same results on both, a 0x0 thumb keeps 30 in 3 of 3 and an unsized appearance:none thumb goes to 0 in 3 of 3 (a defect main already has)", "result": "pass", "evidence": "range-zero-thumb.txt"},
+    {"name": "integration: full stealth-check/t_abx.py at the fix", "result": "not-exercised", "evidence": "the kickoff leaves the full t_abx.py run to the verifier after this round; screen locked at this round's start (screen-state.txt, com.apple.loginwindow)"}
+  ],
+  "findings": [
+    {"id": "RF412-N1", "severity": "nit", "lens": "fit", "location": "abx/abx/page.py Tab.aim", "claim": "The fix refuses the press: abx can no longer click or type into a field whose text area has no width. On main the same type printed ok over 17 or 07 in every load (repro-after-main.txt). The field's border and padding (4 px on the left, 3 px above and below) would take a press that steps nothing; DECISIONS.md records why that path was not built and how to undo.", "evidence": "describe-tiny.txt", "reproduced": true}
+  ],
+  "summary": "V412-1 reproduced at 6469c55e: on v412.html's 10 px number field the text area is 0 px wide and the arrows start at its x, so every press stepped the value and type 7 left 17 in 6 of 12 loads and 07 in 6 (repro-before.txt, describe-tiny.txt). Fix (d1f142c4): Tab.aim takes press from click_node and raises NotClickable('no room for text beside its buttons') before any input when an <input>'s text area has no width; hover and range thumbs are unchanged. Tests first (974c95a2, added lines only, red on the r1 code). On real Chrome the branch now refuses type and click with no event on the page, hovers as before, still types into a 3 px text area, and leaves 150 on the shop case; main pressed an arrow in every load. Unit 1394 passed. Docs: DESIGN-abx.md, skills/browser/SKILL.md, DECISIONS.md. Not run: the full t_abx.py (the verifier's next). Main already has a range defect (unsized appearance:none thumb: click sets 0 with ok), proposed as a new issue."
+}

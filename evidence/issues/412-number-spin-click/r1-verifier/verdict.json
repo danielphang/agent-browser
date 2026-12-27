@@ -1,0 +1,47 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "gh issue view 412 --comments",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "git diff origin/main...HEAD (abx/abx/page.py, stealth-check/t_abx.py, stealth-check/www/numberfield.html, DESIGN-abx.md, TELLS.md, DECISIONS.md)",
+    "abx/tests/test_number_click.py",
+    "evidence/issues/412-number-spin-click/INTENT.md",
+    "evidence/issues/412-number-spin-click/REPORT.md",
+    "evidence/issues/412-number-spin-click/r1-coder/red-integration-2.txt",
+    "evidence/issues/412-number-spin-click/r1-coder/integration.txt"
+  ],
+  "checks": [
+    {"name": "unit suite at 1a04ae0c: cd abx && uv run pytest -q -n 12 (1382 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration: full stealth-check/t_abx.py at 1a04ae0c, CDP 9335, web 8771 (310 PASS, 0 FAIL, 20 not exercised, exit 0); both #412 checks, the shop journey without --clear, and every probe-wide check pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration: focus and frontmost checks in that run", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows frontmost com.apple.loginwindow; the run's 20 not-exercised lines each say screen locked"},
+    {"name": "tests-untouched diff after the tests commit 34d1b37c: abx/tests unchanged, test_allowlist.py unchanged against main, no merge commits; d0dea68e's changed lines in check_number_field and numberfield.html and the tests commit's --clear line in check_shop ruled accepted in DECISIONS.md", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue's proof: type <Maximum price> 150 on shop/index.html with the click point forced to (0.9, 0.3) of the aimed box: main 1150 in 3 of 3 loads with ok, branch 150 in 3 of 3; with abx's own point 150 in 6 of 6 on both", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "issue's proof: the #412 t_abx.py checks fail on main's abx code (Price read 12 in load 2; 5 of 12 presses outside the text area) and pass on the branch", "result": "pass", "evidence": "red-number-check-main.txt"},
+    {"name": "issue's proof: test_number_click.py fails on main's page.py (41 of 125) and passes on the branch", "result": "pass", "evidence": "unit-red-main.txt"},
+    {"name": "main-vs-branch regression run: forced x sweep 0.0-0.99 on the shop field (main 1150 at 0.75 and 0.8, branch 150 at every fraction abx can draw), and 16 extra cases (no-spin, CSS rtl, clipped, large font, padded, same-origin and cross-origin iframe number fields, datalist, password, email, search, hover, click, arrows-only, 10 px and 18 px fields): the branch never does worse than main", "result": "pass", "evidence": "extra-paths.txt"}
+  ],
+  "findings": [
+    {
+      "id": "V412-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:1053 Tab.aim",
+      "claim": "A number field narrower than its spin arrows (width:10px, so editing-view-port has no width) still gets its press on an arrow: `type <Tiny number> 7` printed ok and left 17 in 6 of 12 loads on the branch, and the x of the press was the same in every load. Main left 17 in 5 of 12 loads on the same reproduction, so the branch does no worse (not class a). The field shows no digit at all, so no real page is likely to have it; it is the issue's defect on a layout the fix does not reach. Classed should-fix, not blocking: main has it at the same rate, and DECISIONS precedent files defects main already has outside the PR.",
+      "evidence": "extra-paths.txt (tiny and tiny12 blocks: branch 'force=None load=0: type e6213 7 -> exit 0 line1='ok' ... value='17' | LOG down tiny fx=0.179 ... input tiny type=none val=\"1\"'; counts main 5x17/7x7, branch 6x17/6x7)",
+      "reproduced": true,
+      "fix": "When the text area has no width, refuse the press (`error: not clickable (no room beside its arrows)`) or have `type` read the value after the press and fail when the press changed it."
+    },
+    {
+      "id": "V412-N1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py click_node, `_overlap(await self.box(part), shown)`",
+      "claim": "On a number field whose container clips away its text area and shows only the arrows, the branch exits 1 with `error: not clickable (covered by label)` (main printed ok and left 17 or 07). The error is right, but its reason names the label when the text area is clipped by its container.",
+      "evidence": "extra-paths.txt (spinonly block)"
+    }
+  ],
+  "summary": "The fix holds. Unit 1382 passed; full integration 310 PASS, 0 FAIL, 20 not exercised (screen locked). The issue's case reproduces on main (forced right tenth: 1150 with ok, 3 of 3) and not on the branch (150, 3 of 3); a forced x sweep shows main pressing the up arrow at 0.75 and 0.8 of the input while the branch stays in the text area for every fraction abx draws (0.2-0.8). On 16 extra local cases the branch is never worse than main, and fixes main's silent failures on CSS-rtl, large-font, padded, iframe (same- and cross-origin) and datalist fields. No new CDP method; the allowlist test is unchanged and passes, and the probe-wide tell checks pass. The test changes after the tests commit are ruled accepted in DECISIONS.md. One should-fix: a number field narrower than its arrows still gets 17 for `type 7`, as main does at the same rate. One nit on an error's reason."
+}

@@ -1,0 +1,17 @@
+# main = git archive 1c372381 abx (origin/main) at $SCRATCH/main/abx; branch = worktree 34d1b37c + uncommitted fix in abx/abx/page.py
+ abx/abx/page.py | 27 ++++++++++++++++++---------
+ 1 file changed, 18 insertions(+), 9 deletions(-)
+$ spike/main_vs_branch.sh $SCRATCH/main/abx abx 3
+main shop/index.html [Maximum price] force=0.9,0.3 load=1: type e943 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "1150" (focused) [e943]
+main shop/index.html [Maximum price] force=0.9,0.3 load=2: type e1138 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "1150" (focused) [e1138]
+main shop/index.html [Maximum price] force=0.9,0.3 load=3: type e1334 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "1150" (focused) [e1334]
+main numberfield.html [Price] force=0.1,0.3 load=1: type e1505 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e1505]
+main numberfield.html [Price] force=0.1,0.3 load=2: type e1546 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e1546]
+main numberfield.html [Price] force=0.1,0.3 load=3: type e1587 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e1587]
+branch shop/index.html [Maximum price] force=0.9,0.3 load=1: type e1653 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "150" (focused) [e1653]
+branch shop/index.html [Maximum price] force=0.9,0.3 load=2: type e1850 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "150" (focused) [e1850]
+branch shop/index.html [Maximum price] force=0.9,0.3 load=3: type e2047 150 -> exit 0 line1=ok | after: - spinbutton "Maximum price" = "150" (focused) [e2047]
+branch numberfield.html [Price] force=0.1,0.3 load=1: type e2219 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2219]
+branch numberfield.html [Price] force=0.1,0.3 load=2: type e2261 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2261]
+branch numberfield.html [Price] force=0.1,0.3 load=3: type e2303 150 -> exit 0 line1=ok | after: - spinbutton "Price" = "150" (focused) [e2303]
+[exit 0]

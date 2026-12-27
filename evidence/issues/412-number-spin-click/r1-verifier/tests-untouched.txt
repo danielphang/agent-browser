@@ -1,0 +1,22 @@
+[excerpt: 20 of 90 lines; full file: issues/412-number-spin-click/r1-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .90a50564d6b8 (see slim.py); sha256 90a50564d6b8a4de4a6d8d4e4c84e6b444e2d1e4fd9efa0746a20d133d153876]
+$ git log --merges --oneline 34d1b37c..HEAD
+[no merge commits]
+
+$ git log -p --first-parent --no-merges 34d1b37c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www
+commit d0dea68e5ef095e5884be42f9a9ac886609451ba
+[… 70 lines cut …]
++++ b/stealth-check/www/numberfield.html
+@@ -1,6 +1,6 @@
+ <!doctype html><meta charset=utf-8><title>numberfield</title>
+ <style>body{margin:16px;font-family:-apple-system,sans-serif} p{margin:16px 4px} #qty,#rtl{width:2em} #max{width:64px}
+-#find{width:4em}</style>
++#find{width:7em}</style>
+ <body>
+ <h1>Number fields</h1>
+ <p><label>Quantity <input type=number id=qty min=0></label></p>
+
+$ git show 34d1b37c -- stealth-check/t_abx.py abx/tests | grep "^-[^-]"  (lines the tests commit removes or changes)
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+
+$ git diff origin/main HEAD --stat -- abx/tests/test_allowlist.py
+[empty: allowlist unchanged]

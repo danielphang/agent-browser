@@ -1,0 +1,42 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 412 --comments",
+    "gh pr view 491 (title, body)",
+    "evidence/issues/412-number-spin-click/REPORT.md, MANIFEST.tsv",
+    "evidence/issues/412-number-spin-click/r1-review/verdict.json, tests-diff.txt, unit.txt",
+    "evidence/issues/412-number-spin-click/r2-verifier/verdict.json, integration.txt (excerpt and the full file in the raw evidence folder), drive.py",
+    "evidence/issues/412-number-spin-click/rf1-coder/verdict.json",
+    "stealth-check/t_abx.py (header, main, cdp_main_world_eval, thumb_boxes, text_areas, check_range_thumb, check_number_field)",
+    "stealth-check/server.py (usage)",
+    "abx/tests/test_it_proxy.py",
+    "DECISIONS.md (#412 entries)"
+  ],
+  "checks": [
+    {"name": "unit suite on this round's code (run on the working tree that became 48d5fac2): cd abx && uv run pytest -q -n 12 (1394 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests diff for this round, 1093bc28..48d5fac2: 37 removed or changed lines, in t_abx.py (thumb_boxes becomes shadow_boxes, text_areas removed, the calls in check_range_thumb and check_number_field) and test_it_proxy.py lines 90 and 91 (the test's name and its call); test_allowlist.py unchanged against origin/main; no merge commits since the tests commit 34d1b37c; DECISIONS.md lists every changed line for the next verifier's ruling", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "ruling on this round's changed test lines", "result": "not-exercised", "evidence": "a coder never rules; DECISIONS.md, 'The #412 checks read a range's thumb and a field's text area with one helper', lists the lines for the next verifier"},
+    {"name": "main-vs-branch regression run for RV412-1: HEAD 1093bc28's thumb_boxes and text_areas against this round's shadow_boxes on one throwaway Chrome (CDP 9341, server.py on 8790), two loads each of rangethumb.html and numberfield.html, both part ids on both pages: 8 of 8 pairs equal, exit 0", "result": "pass", "evidence": "equiv.txt"},
+    {"name": "integration, the two checks that call shadow_boxes: t_abx.py --only check_range_thumb,check_number_field on this round's code, CDP 9335, web 8771 (5 PASS, 0 FAIL, 0 not exercised, exit 0)", "result": "pass", "evidence": "only-checks.txt"},
+    {"name": "integration: full stealth-check/t_abx.py at this round's commit", "result": "not-exercised", "evidence": "the kickoff leaves the full t_abx.py run to the verifier after this round; screen locked at this round's start (screen-state.txt, com.apple.loginwindow; loadavg.txt)"}
+  ],
+  "findings": [
+    {
+      "id": "RVF1-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py check_range_thumb inside() and check_number_field inside()",
+      "claim": "The two checks' inside() helpers differ only in the key they read, r[\"thumb\"] against r[\"area\"]. Merging them changes more existing test lines, so this round leaves them.",
+      "evidence": "t_abx.py: '(x, y, tr), (bx, by, bw, bh) = (r[\"downs\"] or [[None] * 3])[0], r[\"thumb\"] or [0, 0, 0, 0]' in check_range_thumb; the same line with r[\"area\"] in check_number_field",
+      "reproduced": true
+    }
+  ],
+  "summary": "RV412-1 fixed in 48d5fac2: shadow_boxes(url_part, part_id) replaces thumb_boxes and text_areas in t_abx.py; check_range_thumb passes \"thumb\" and check_number_field \"editing-view-port\". abx/tests/test_it_proxy.py called thumb_boxes by name, so its test is renamed and calls t.shadow_boxes(\"probe.html\", \"thumb\"), assertions unchanged; with the old line both cases fail with AttributeError on the new t_abx.py (test-it-proxy.txt). On real Chrome the old helpers and shadow_boxes return equal boxes, 8 of 8 pairs (equiv.txt), and the two checks pass alone, 5 PASS 0 FAIL (only-checks.txt). The changed test lines wait for the next verifier's ruling (DECISIONS.md rvf1 entry). RV412-2 fixed: REPORT.md drops the stale not-exercised line, adds sections for the r2 verifier, the r1 review and this round, and its tables are regenerated with report.py; the PR body's Verification cites r2-verifier/integration.txt at b7321c81 (310 PASS, 0 FAIL) (report-check.txt). The PR body also moves the Chrome sentence from What changed to Why (nit RV412-N2). Unit 1394 passed. Not run: the full t_abx.py (the next verifier's). One nit: the two checks' inside() helpers repeat each other."
+}

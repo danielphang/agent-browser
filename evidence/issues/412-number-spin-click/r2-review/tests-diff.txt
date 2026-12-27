@@ -1,0 +1,31 @@
+$ git log --merges --oneline 34d1b37c..HEAD
+[exit 0] (empty: no merge commits)
+$ git diff --stat origin/main HEAD -- abx/tests/test_allowlist.py
+[exit 0] (empty: allowlist unchanged)
+$ git log --first-parent --no-merges --format="%h %s" 34d1b37c..HEAD -- abx/tests stealth-check/t_abx.py stealth-check/www/numberfield.html
+48d5fac2 test(it): read a range's thumb and a field's text area with one helper (#412, RV412-1)
+974c95a2 test(click): refuse a press on a number field narrower than its arrows (#412, V412-1)
+d0dea68e test(it): fit each text the #412 check types to its field
+$ removed or changed test lines per commit after the tests commit (lines starting with -)
+## 48d5fac2 test(it): read a range's thumb and a field's text area with one helper (#412, RV412-1)
+removed/changed lines: 37
+## 974c95a2 test(click): refuse a press on a number field narrower than its arrows (#412, V412-1)
+removed/changed lines: 0
+## d0dea68e test(it): fit each text the #412 check types to its field
+removed/changed lines: 11
+$ git diff origin/main HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"  (removed or changed lines against main)
+-def test_thumb_boxes_reaches_the_test_chrome(t, proxied_chrome):
+-    assert t.thumb_boxes("probe.html") == {}
+-def thumb_boxes(url_part):
+-    """#346 (test code, not abx): {input id: [x, y, w, h]} of each range's thumb on the page, read over the harness's own
+-    CDP connection from the input's user-agent shadow tree, where Chrome draws the thumb as a DIV with id "thumb"."""
+-    def thumbs(node, host=None):
+-        if host and attrs.get("id") == "thumb":
+-            yield from thumbs(child, host)
+-        for i, (host, thumb) in enumerate(thumbs(send(1, "DOM.getDocument", {"depth": -1, "pierce": True})["root"]), 2):
+-            q = send(i, "DOM.getContentQuads", {"backendNodeId": thumb})["quads"][0]
+-        thumbs = thumb_boxes("rangethumb.html")
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+$ grep ruling headings in DECISIONS.md
+6185:## Ruling: the #412 tests commit drops `--clear` from `check_shop`, and d0dea68e refits the #412 check (2026-12-27, #412, burn-down loop 6, r1 verifier)
+6255:## Ruling: the #412 fix wave rvf1 merges `thumb_boxes` and `text_areas` into `shadow_boxes` (2026-12-27, #412, burn-down loop 6, rvf1 verifier)

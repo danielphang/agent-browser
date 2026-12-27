@@ -1,0 +1,12 @@
+# r2 verifier: HEAD's abx/tests/test_number_click.py run against the r1 code (git archive 6469c55e abx/), i.e. before the fix d1f142c4
+$ uv run pytest -q tests/test_number_click.py
+   5 E       Failed: DID NOT RAISE NotClickable
+   1 FAILED tests/test_number_click.py::test_type_into_a_field_narrower_than_its_arrows_fails_and_sends_no_input
+   1 FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[4]
+   1 FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[3]
+   1 FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[2]
+   1 FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[1]
+   1 FAILED tests/test_number_click.py::test_click_on_a_field_narrower_than_its_arrows_is_refused_before_any_input[0]
+   1 E       Failed: DID NOT RAISE Fail
+   1 6 failed, 131 passed in 0.44s
+[exit 1]

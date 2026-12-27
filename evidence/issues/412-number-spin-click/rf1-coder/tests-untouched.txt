@@ -1,0 +1,22 @@
+[excerpt: 20 of 70 lines; full file: issues/412-number-spin-click/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .0bbc01c64bb4 (see slim.py); sha256 0bbc01c64bb4882a56b2b5b3d91a8fb412fc391d2d4fdf05ef2d9667f093d801]
+# rf1 coder: test lines this fix wave changes, from the r1 verifier's head 6469c55e to HEAD d1f142c4; no merge commits in that range
+$ git log --oneline --merges 6469c55e..HEAD
+$ git diff --numstat 6469c55e..HEAD -- abx/tests stealth-check/t_abx.py
+55	0	abx/tests/test_number_click.py
+$ git diff 6469c55e..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"
+[… 50 lines cut …]
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(0)
++    asyncio.run(tab.hover_node(INPUT))
++    (x, y, w, h), last = NARROWER[0], inputs(cdp)[-1][1]
++    assert {p["type"] for _, p in inputs(cdp)} == {"mouseMoved"}
++    assert x <= last["x"] < x + w and y <= last["y"] < y + h
++
++
++@pytest.mark.parametrize("seed", range(5))
++def test_click_on_a_field_with_a_text_area_3_px_wide_presses_that_area(seed):
++    cdp = FieldCDP(NARROW)
++    tab = Tab(cdp, "T", "S")
++    tab.rng = random.Random(seed)
++    asyncio.run(tab.click_node(INPUT))
++    assert pressed(cdp) == [("mousePressed", "field"), ("mouseReleased", "field")]

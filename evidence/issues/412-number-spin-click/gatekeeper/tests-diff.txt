@@ -1,0 +1,22 @@
+[excerpt: 20 of 284 lines; full file: issues/412-number-spin-click/gatekeeper/tests-diff.txt in the raw evidence folder, or that name plus .4dbb865a15bf (see slim.py); sha256 4dbb865a15bfda6db05f2cd10c637eb0e3604afef243c430c37d13935fe6fec7]
+# gatekeeper tests-untouched at HEAD f323db40; tests commit 34d1b37c
+$ git log --merges --oneline 34d1b37c..HEAD   (empty: no merge commit, so no --remerge-diff part)
+$ per commit in git log --first-parent --no-merges 34d1b37c..HEAD -- abx/tests stealth-check/t_abx.py: removed/added test lines
+d0dea68e test(it): fit each text the #412 check types to its field | removed=10 added=12
+974c95a2 test(click): refuse a press on a number field narrower than its arrows (#412, V412-1) | removed=0 added=42
+[… 264 lines cut …]
+         o = abx("open", f"{BASE}/numberfield.html?tag=number{i}")
+@@ -2153,9 +2154,10 @@ def check_number_field():
+         (x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["area"] or [0, 0, 0, 0]
+         return len(r["downs"]) == 1 and tr is True and bx <= x < bx + bw and by <= y < by + bh
+ 
+-    check("type: on numberfield.html `type` 150 into three empty number fields (Quantity, 2em wide; Maximum price, "
+-          "64 px; Price, 2em in a right-to-left paragraph) and \" socks\" into a 4em search field holding \"boots\" each "
+-          "exits 0 with ok, and the next snapshot shows 150 and \"boots socks\", 3 of 3 fresh loads (#412)",
++    check("type: on numberfield.html `type` 2 into two empty number fields 2em wide (Quantity; Price, in a "
++          "right-to-left paragraph), 150 into an empty one 64 px wide (Maximum price) and \" socks\" into a 7em "
++          "search field holding \"boots\" each exits 0 with ok, and the next snapshot shows 2, 150 and \"boots "
++          "socks\", 3 of 3 fresh loads (#412)",
+           all(r["exits"] == [0] * 4 and r["line1"] == "ok" and r["value"] == r["want"] for r in runs),
+           f"runs={[(r['load'], r['field'], r['exits'], r['line1'], r['value']) for r in runs]}",
+           "abx type: a field's text area; #412")

@@ -1,0 +1,22 @@
+[excerpt: 20 of 77 lines; full file: issues/412-number-spin-click/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .8a776bf27381 (see slim.py); sha256 8a776bf27381a201994820ed20fba158f4ccceffefd679e097569ac31bac04c4]
+$ git diff 34d1b37c -- abx/tests stealth-check/t_abx.py stealth-check/www/numberfield.html   # tests commit 34d1b37c .. HEAD d0dea68e; no merge commits (0)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index e2ea9e9c..551ad556 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+[… 57 lines cut …]
+ <h1>Number fields</h1>
+ <p><label>Quantity <input type=number id=qty min=0></label></p>
+[exit 0]
+# abx/tests: no change after the tests commit. stealth-check/t_abx.py and www/numberfield.html: commit d0dea68e changes the lines above (DECISIONS.md, #412 entry, "Each typed text fits its field"); the r1 verifier rules on them.
+
+$ git diff 1c372381 34d1b37c --stat -- abx/tests stealth-check   # what the tests commit itself changes against main
+ abx/tests/test_number_click.py     | 129 +++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py             |  80 ++++++++++++++++++++++-
+ stealth-check/www/numberfield.html |  11 ++++
+ 3 files changed, 219 insertions(+), 1 deletion(-)
+
+$ git diff 1c372381 34d1b37c -- abx/tests stealth-check | grep '^-[^-]'   # lines the tests commit removes or changes
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+$ git diff 1c372381 34d1b37c -- stealth-check/t_abx.py | grep '^+ .*top = abx'   # its replacement
++        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")

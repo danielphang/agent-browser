@@ -1,0 +1,22 @@
+[excerpt: 20 of 85 lines; full file: issues/412-number-spin-click/r1-coder/describe-fields.txt in the raw evidence folder, or that name plus .90ed48906c9a (see slim.py); sha256 90ed48906c9a0af02df3fe055d53919bae9143ac7efddf600550d2446d595410]
+$ git rev-parse HEAD
+34d1b37cf0b720171ee073302beaeb0c16854001
+$ abx open http://127.0.0.1:8780/numberfield.html?tag=describe; abx snapshot
+ok
+- spinbutton "Quantity" [e2592]
+[… 65 lines cut …]
+       DIV 2782 ['id', 'editing-view-port']  [37.9, 486.9, 49.0, 15.5]
+         DIV 2695 []  [37.9, 486.9, 49.0, 15.5]
+       DIV 2783 ['pseudo', '-webkit-inner-spin-button', 'id', 'spin']  [86.9, 486.9, 15.0, 15.5]
+[exit 0]
+$ uv run --project abx python spike/describe.py 9340 shop 2663
+chrome Chrome/159.0.8154.113
+ INPUT 2663 ['type', 'number', 'name', 'max', 'min', '0', 'aria-label', 'Maximum price', 'placeholder', 'Max']  [137.0, 483.9, 72.0, 21.5]
+   #document-fragment 2833 None user-agent no box
+     DIV 2784 ['pseudo', '-webkit-input-placeholder', 'id', 'placeholder', 'style', 'display: block !important;']  [141.0, 486.9, 49.0, 15.5]
+       #text 2697 None  [141.0, 486.9, 25.2, 15.0]
+     DIV 2785 ['id', 'text-field-container', 'pseudo', '-webkit-textfield-decoration-container', 'style', 'unicode-bidi: normal;']  [141.0, 486.9, 64.0, 15.5]
+       DIV 2786 ['id', 'editing-view-port']  [141.0, 486.9, 49.0, 15.5]
+         DIV 2698 []  [141.0, 486.9, 49.0, 15.5]
+       DIV 2787 ['pseudo', '-webkit-inner-spin-button', 'id', 'spin']  [190.0, 486.9, 15.0, 15.5]
+[exit 0]

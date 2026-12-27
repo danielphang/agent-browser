@@ -1,0 +1,49 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "pstack principle-minimize-reader-load and principle-test-behavior-not-implementation (lenses only)",
+    "gh issue view 412 (body and comment)",
+    "gh pr view 491 (title, isDraft, headRefOid, body)",
+    "git diff origin/main...HEAD at 83dd9a9f: abx/abx/page.py, abx/tests/test_number_click.py, abx/tests/test_it_proxy.py, stealth-check/t_abx.py, stealth-check/www/numberfield.html, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md, DECISIONS.md",
+    "abx/abx/page.py _parts, _overlap, Tab.box, Tab.aim, Tab.hover_node, Tab.click_node",
+    "evidence/issues/412-number-spin-click/REPORT.md",
+    "r1-review/verdict.json, r2-verifier/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json",
+    "r1-coder/describe-fields.txt (excerpt and raw file)",
+    "r2-verifier/repro-main.txt, repro-branch.txt, v412r2.html",
+    "rvf1-verifier/integration.txt (excerpt and raw file)"
+  ],
+  "checks": [
+    {"name": "unit suite at 83dd9a9f: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched at 83dd9a9f: no merge commits after the tests commit 34d1b37c; test_allowlist.py unchanged against origin/main; removed or changed test lines after the tests commit are d0dea68e (11) and 48d5fac2 (37), and against main the thumb_boxes/test_it_proxy rename and check_shop's --clear; each is ruled accepted in DECISIONS.md (the two '## Ruling: the #412' entries, lines 6185 and 6255)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue's proof still applies at the head: no file under abx/abx, skills/, DESIGN-abx.md, TELLS.md or stealth-check/www changed since b7321c81, where the forced (0.9, 0.3) `type <Maximum price> 150` left 1150 on main and 150 on the branch, 3 of 3 each; the full t_abx.py at ed677ad6 (only evidence and DECISIONS.md changed since) passes both #412 checks and the shop journey without --clear, 310 PASS 0 FAIL; branch 0 behind origin/main", "result": "pass", "evidence": "scope.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-N1",
+      "severity": "nit",
+      "lens": "test behaviour, not implementation",
+      "location": "abx/tests/test_number_click.py:146 and :168",
+      "claim": "FieldCDP answers the page question by abx's own JS source text: `INPUT_JS = getattr(page, \"INPUT_JS\", None)` and `self.answers = {INPUT_JS: True, ...}`. A refactor that keeps every press where it is, such as RV412-N1's single JS returning the part id, makes the fake answer '' and every case in the file fail. The getattr fallback was for the red run before the constant existed and is now dead. Same convention as test_range_click.py's RANGE_JS answer, so this is not new to this PR.",
+      "evidence": "test_number_click.py:146 'INPUT_JS = getattr(page, \"INPUT_JS\", None)'; :168 'self.answers = {INPUT_JS: True, page.SCROLLER_JS: None, ...}'; FieldCDP.send returns self.answers.get(functionDeclaration, \"\")",
+      "reproduced": false,
+      "fix": "None needed for this PR. When Tab.aim's two questions are merged, have the fake answer from the node's described tag and type rather than from the JS text."
+    },
+    {
+      "id": "RV2-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #491 body, What changed, second bullet",
+      "claim": "'`hover` still goes (fix wave rf1)' does not say what hover does. DESIGN-abx.md and DECISIONS.md say it: hover still moves over the field.",
+      "evidence": "gh pr view 491 body: '`not clickable (no room for text beside its buttons)` before any input; `hover` still goes (fix wave rf1).'",
+      "reproduced": true,
+      "fix": "'`hover` still moves over the field.'"
+    }
+  ],
+  "summary": "No blocking or should-fix finding at 83dd9a9f. Tab.aim points click, type and hover at an <input>'s editing-view-port, so a press never lands on a number field's spin arrows, a search field's clear button or a datalist's picker, and refuses a press when that area has no width; a range still aims at its thumb. No CDP method is added (test_allowlist.py unchanged; DOM.describeNode was already allowed), DESIGN-abx.md, TELLS.md C3, SKILL.md and DECISIONS.md match the code, and every test line changed after the tests commit is ruled. Both r1-review findings are fixed: shadow_boxes replaces thumb_boxes and text_areas, and REPORT.md and the PR body cite the integration run after the refusal code. The PR's 'plain text fields keep their whole box' holds on Chrome 159: text, email and password inputs have no editing-view-port, and a datalist field has one beside its picker (plain-text-tree.txt). The proof holds: forced (0.9, 0.3) gives 1150 on main and 150 on the branch, 3 of 3 (r2-verifier/repro-*.txt), and the full t_abx.py at ed677ad6 passes both #412 checks and the shop journey without --clear. Unit 1394 passed at the head. Two nits: the unit fake answers by abx's JS text, and one PR-body phrase about hover is vague."
+}
