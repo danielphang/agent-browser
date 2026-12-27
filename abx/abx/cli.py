@@ -916,10 +916,10 @@ class Run:
         and URL it was (a read that fails: the document is gone) or Chrome's history no longer shows the URL the back
         goes to (Chrome dropped the back, as when the previous page answers 204; or the back committed and a
         single-page app's popstate handler put back the URL it left), then delete the first settle's note, which was
-        about the page left, and settle again. If the back is still pending 10 s after it started, back reports the
-        page being left with that note. A back to an entry with the same URL (one the page pushed, or an iframe's)
-        prints the same url= either way and may change nothing the page shows, so it never waits; nor does a back from
-        a page abx could not read (still loading or crashed, #334)."""
+        about the page left, and settle again. If the back is still pending 10 s after it started, back says it is
+        still on its way and reports the page being left with that note. A back to an entry with the same URL (one the
+        page pushed, or an iframe's) prints the same url= either way and may change nothing the page shows, so it never
+        waits; nor does a back from a page abx could not read (still loading or crashed, #334)."""
         if not (entry := await self.previous_entry()):
             return await self.close_to_opener()
 
@@ -945,6 +945,8 @@ class Run:
                         if note:
                             self.lines.remove(note)
                         return await self.settle()
+                self.lines.append(f"back: still on its way to {now['url']}; run abx snapshot in a moment before you "
+                                  f"act (another back now goes one page further back)")
         await self.act("act", go, pace.domain_of(entry["url"]))
 
     async def previous_entry(self):

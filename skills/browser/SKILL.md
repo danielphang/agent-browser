@@ -379,7 +379,9 @@ Act (paced per site; the pointer moves like a hand, so each takes a moment):
 - `abx back` — previous page in this tab. While a page is still on its way (`url=?`, or `error: the page is still
   loading`), the page a click or `open` was loading is not in the tab's history yet: `back` goes to the page before
   the one you were on. After a `back` still on its way, the next `back` goes one page further back. Its `url=` line
-  names the page; it takes about 30 s there. In a tab a link opened (after `new tab:`) with no previous page left, it
+  names the page; it takes about 30 s there. If a `back` is still on its way after 10 s, it prints
+  `back: still on its way to <url>; …` and a `url=` line that names the page you are still on: snapshot in a moment
+  before you act. In a tab a link opened (after `new tab:`) with no previous page left, it
   closes that tab, as a person would with Cmd+W, and you are back in the tab that opened it: `closed tab: <url>`, then
   `url=` of that tab. Use it to return to a results list that opens each result in a new tab; if that fails, `open`
   the list URL again — the one page you may `open` that the user did not give you. A page you typed into may ask

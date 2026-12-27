@@ -418,7 +418,8 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   #171). So when the previous entry's URL differs from the URL the page shows and settle stops while the page still
   answers `[performance.timeOrigin, location.href]` as before the back and the history's current entry still has
   the previous entry's URL, wait while both hold (max 10 s from the back). If either changes in time, delete the
-  first settle's note (it was about the page left) and settle again; if not, print the page left with that note.
+  first settle's note (it was about the page left) and settle again; if not, print
+  `back: still on its way to <url>; …` and the page left with that note (V6-1, #236).
   The current entry is the page being left again when Chrome drops the back (the previous page answered 204). It
   has the URL left when the back committed in the same document and a single-page app's `popstate` handler put that
   URL back with `history.replaceState` (RV4-1). A back to an entry with the same URL (one the page pushed, or an
