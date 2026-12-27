@@ -6080,3 +6080,45 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   In the probe every key event was trusted, and the medians of key dwell and flight are within 7 ms of main's
   (`rf1-coder/probe/keygaps.txt`).
 - **Undo.** Revert the rf1 fix commit; its tests commit then fails 7 cases.
+
+## #311 merges main's #312 refusal; three test lines changed in the conflict resolution (2026-12-26, #311, burn-down loop 6, c2 coder)
+- **What.** The merge of `origin/main` (`aa8e74bc`) into the #311 branch is `dd4dee20`. Main refuses a date or time
+  field whose page hides every part before any input (#312, `cannot type into <ref> (date or time field shows no
+  part)`), and checks a mention chip's caret around the keys (#228). The merge keeps both: `Tab.date_parts` gives the
+  parts, `Tab.first_part(node, parts)` returns None for such a field as on main, and `type` asks `CHIP_CARET_JS`
+  before and after `type_parts` or `type_text`. A date input is not contenteditable, so the chip check answers None
+  there and changes nothing.
+- **Test change for the verifier to rule.** `git show --remerge-diff dd4dee20 -- abx/tests stealth-check/t_abx.py`
+  shows three changed test lines:
+  - `abx/tests/test_type.py` `test_field_whose_parts_all_hidden_fails_before_any_key` expects
+    `cannot type into e7 (date or time field shows no part)` where it expected `no part of e7 has focus (typed "")`.
+    Main's refusal runs before `type_parts`, so the branch's error no longer comes on that field. The test's other
+    assertion, that no character of the text reaches the page, is unchanged. The new test
+    `test_field_whose_press_leaves_no_part_focused_fails_before_any_key` (added lines, `2ab5436e`) keeps the
+    branch's error under test, on a field whose press leaves no part focused.
+  - `stealth-check/t_abx.py` `check_month_datetime_field` passes its two check names as text where it read them as
+    `ALL_CHECKS[254]` and `[255]`. Main's #362 wizard checks took those two indices; the #311 names now come last in
+    `ALL_CHECKS`, and a name passed as text survives any merge that adds names (`test_it_check_sites.py`). Each
+    check's condition is unchanged; the first one's two lines join into one
+    (`evidence/issues/311-month-datetime-type/c2-coder/tests-untouched.txt`).
+- **Undo.** Revert the merge's resolution of these lines; the unit suite then fails the hidden-parts test, and
+  `test_it_check_ids.py` fails on two call sites for `ALL_CHECKS[254]` and `[255]`.
+
+## `type` reads a 24-hour hour back from a 12-hour time field's Hours and AM/PM parts (2026-12-26, #311, burn-down loop 6, c2 coder)
+- **What.** The second code review found that `type <time ref> "13:15" --clear` and `"00:30" --clear` set 13:15 and
+  00:30 and exit 1, where main prints `ok` (R311-r2-1, blocking). Chrome 158 takes "13" in a 12-hour Hours part as 1
+  and sets AM/PM to PM, and "0" or "00" as 12 with AM/PM left as it was
+  (`evidence/issues/311-month-datetime-type/c2-coder/probe/repro-branch.txt`, `repro-pm-branch.txt`). The read-back
+  now takes an Hours part as either the number it shows or the 24-hour hour it shows with the AM/PM part: 1 PM is 13,
+  12 AM is 0.
+- **Why both, and why AM/PM.** A typed hour from 1 to 12 still has to match the Hours part alone, as before. From a PM
+  time, `"00:30"` sets 12:30 (Hours 12, AM/PM PM), and main prints `ok` there; the branch exits 1. Comparing the
+  Hours part with the typed hour modulo 12 alone would print `ok` for that 12:30.
+- **Left as on main.** A text with no AM/PM keeps the field's AM/PM for an hour from 1 to 12: `"12:30"` from 07:05
+  sets 00:30 with `ok` on both trees (`repro-branch.txt`). Chrome moves on from Hours after a first digit of 2 or
+  more, so `"23:59"` puts 3 in Minutes and 59 in AM/PM and exits 1, where main prints `ok`.
+- **Tests.** Added lines only (`2ab5436e`): the `ChromeParts` fake plays Chrome's 12-hour Hours for a number outside
+  1-12, and 9 cases cover the texts above.
+- **Not a tell.** No new CDP method and no new call: the read-back uses the parts `PARTS_JS` already read after the
+  last key.
+- **Undo.** Revert the fix commit `15813bb0`; its tests commit then fails 6 cases.
