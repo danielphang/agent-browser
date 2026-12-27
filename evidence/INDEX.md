@@ -171,3 +171,27 @@ pstack folder: `/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.5
 | #313 | #368 | merged (2c4ac472) | unit.txt 771 passed; tests-untouched log empty | #370 #371; #453 |
 
 Refused commands: none.
+
+## Burn-down loop 6 (2026-12-27)
+Per-issue evidence: `evidence/issues/<N>-*/` (REPORT.md, gates.txt). Main after the loop: `6e1efffc`, unit suite 1403 passed.
+Outcomes: 11 merged (1 of them with a follow-up issue), 1 left open, 1 abandoned, 2 blocked. Focus checks were not exercised in the 11 merged PRs → #496 (one unlocked `t_abx.py` run on main).
+pstack folder: `/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51`. Scanners that returned nothing: none.
+| issue | PR | outcome | gatekeeper spot-check | next |
+|---|---|---|---|---|
+| #149 | #479 | merged (5aee27ca) | rvf1-verifier integration.txt sha256 matches MANIFEST.tsv; 308 PASS, 0 FAIL | #496 |
+| #374 | #480 | left open, ready (should-fix R2-1) | r2-review unlisted-call.txt: an unlisted check() call passes; main raises IndexError | fix R2-1 (a check() name missing from ALL_CHECKS passes both name tests) |
+| #456 | #482 | merged (8cd9cdc3) | rvf1-verifier integration.txt: 308 PASS, 0 FAIL; all 23 not exercised are screen locked | #496 |
+| #461 | #486 | merged (6ce90c93) | r1-verifier integration.txt line 39: the strip FAIL; strip-repeat-1/2/3.txt pass 0 FAIL (flake) | #487; #496 |
+| #460 | #488 | merged (c47404ed) | r2-verifier compare.txt: case 10 same on both; case 10b's false warning only on main | #489; #496 (touches focus) |
+| #279 | #302 | merged (0594742b) | rvf1-verifier2 and r2-review2 unit.txt: 1200 passed, exit 0 | #496 |
+| #72 | #91 | merged (6d416c4f) | r4-verifier name-counts.txt: C13 at [306] PASS, all four modifiers at location 1 | #496 |
+| #171 | #234 | merged (aa8e74bc) | r5-verifier integration.txt line 1893: 306 PASS, 0 FAIL | #496 |
+| #180 | #255 | abandoned, draft (blocking R5V-1 at the loop cap) | r5-verifier main-vs-branch.txt rows MF1, MM1, MC1 | POSTMORTEM.md on branch `issue/180-hidden-guard-visible-controls` |
+| #311 | #406 | merged (1c372381) | r4-verifier main-vs-branch.txt: no case where main is right more often | #496 |
+| #412 | #491 | merged (53f51f9d) | rvf1-verifier helper-identity.txt: both identical; negative control DIFFERENT | #496 |
+| #104 | — | blocked (design note gate fail) | gate.py re-run on r6-design-review: exit 20, 2 blocking, 3 should-fix | new design note |
+| #116 | #493 | merged (6e1efffc) | r2-verifier integration.txt is the run all three later verdicts cite | #496 |
+| #462 | #494 | blocked, draft (command-count rule fails after two restore rounds) | — | #495 |
+| #475 | #484 | merged with follow-up (e6012517) | r2-verifier replay-r2-summary.txt: 8 shared checks, none differ | #485; #496 |
+
+Refused commands: none.
