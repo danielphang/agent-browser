@@ -1,0 +1,23 @@
+Raw files the Done-when and regression claims rest on, opened in the raw folder /Users/dphang/dev/agent-browser-evidence/issues/171-back-slow-url
+$ cat r5-verifier/head.txt
+3c30275ede2eaa977e7a68538c768cc99f2f74f1
+$ grep -n "#171\|^SUMMARY" r5-verifier/integration.txt
+242:PASS back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the page it left (#171) — click exit=0 back exit=0 (2.9s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171 title=Back test' server GETs=2  [abx back; #171]
+243:PASS back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the url= of the page it went back to, not the page it left (#171 V1) — back exit=0 (4.7s) out='ok\nurl=http://127.0.0.1:8771/back.html?nostore&tag=back171f title=Back test' server GETs=2  [abx back; #171 V1]
+1893:SUMMARY: 306 PASS, 0 FAIL, 20 not exercised, 1564 INFO; exit 0
+$ grep -n bundleID r5-verifier/screen-state.txt
+2:    bundleID="com.apple.loginwindow"
+$ grep -nE "^(F|D|R|M|A): .*run 1" r5-verifier/regress/runs-compared.txt
+2:F: V1 as shipped, backframe.html (iframe beforeunload 1.5 s) run 1: url= DIFF, exits same [0, 0, 0], main 1.13 s, branch 4.67 s, extra +3.54 s
+3:D: V1 as r1 found it, bunextfr.html?bu=3000, slow no-store S run 1: url= DIFF, exits same [0, 0, 0], main 1.1 s, branch 6.16 s, extra +5.06 s
+4:A: issue route, slow no-store S, Next page sets a cookie     run 1: url= same, exits same [0, 0, 0], main 2.88 s, branch 2.88 s, extra +0.00 s
+5:R: V1 with a fast cacheable S, bunextfr.html?bu=1500         run 1: url= DIFF, exits same [0, 0, 0], main 1.12 s, branch 2.64 s, extra +1.52 s
+29:M: bound, bunextfr.html?bu=12000 (iframe beforeunload 12 s > run 1: url= same, exits same [0, 0, 0], main 1.11 s, branch 10.26 s, extra +9.15 s
+$ grep -n "back:" r5-verifier/regress/runs-compared.txt
+59:M run 1: stdout DIFF, stderr same, tab_on_want main False branch False, branch-only lines ['back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; run abx snapshot in a moment before you act (another back now goes one page further back)']
+60:runs where the branch prints a 'back:' line: 1 of 28
+$ largest branch-minus-main gap outside rows F, D, R, M
+G run 2 +0.26
+$ git merge-base HEAD origin/main; git rev-parse origin/main  (main not moved since the merge e0365fc1)
+6d416c4f212d58740feb48b08b45ad6711059244
+6d416c4f212d58740feb48b08b45ad6711059244
