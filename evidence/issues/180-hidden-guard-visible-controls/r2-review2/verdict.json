@@ -1,0 +1,74 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "correctness-reviewer (burn-down loop 5, review round 2 after review fix wave rvf1 and rvf1-verifier2)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 180 (body, comments); gh pr 255 (metadata, body); gh pr diff 255",
+    "git diff origin/main...HEAD (949ef2c7) over abx/abx/page.py, abx/abx/cli.py, abx/tests/test_click_target.py, stealth-check/t_abx.py, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md",
+    "abx/abx/page.py:66-128 (STYLE_JS, TARGET_JS), 642-661 (_object, call, node), 790-801 (box), 879-905 (hover_node, click_node); abx/abx/cli.py:541-554, 692-724",
+    "abx/tests/test_allowlist.py:11,22; abx/tests/test_click_target.py:1-60",
+    "DECISIONS.md:3826-3832, 3841-3869",
+    "../r1-review2/verdict.json; ../rvf1-coder2/verdict.json; ../rvf1-verifier2/verdict.json, variants/repro2.py, variants/variants2.html, variants/repro2-branch.txt, variants/repro2-main.txt",
+    "../REPORT.md (section headings and checks tables)"
+  ],
+  "checks": [
+    {"name": "unit suite at 949ef2c7: 911 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: the branch's own commits since tests commit 54bf6e3 add 42 test lines and remove or change none; the one merge 171aef08 is ruled in DECISIONS.md:3863 by r4-verifier", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity (a): main does better on the same reproduction; D9 honeypot)",
+      "location": "abx/abx/page.py:106-112 (TARGET_JS `shown`: the loop starts at n's parent, so n's own clip or clip-path is never read); used at page.py:120 (label route) and 126 (descendant walk)",
+      "claim": "`shown(n)` cuts n's box only by its ancestors. A clip or clip-path on the node TARGET_JS picks is ignored, and STYLE_JS does not read clip either. Three shapes: a display:contents link whose span has clip-path:inset(50%) itself (O1), one whose span is position:absolute with clip:rect(0,0,0,0) itself (O2), and a sr-only checkbox whose only label has clip-path:inset(50%) itself (O3). The branch redirects to the invisible span or label, sends 6-7 trusted wheel events and refuses as `covered by section` or `covered by p`. Main refuses all three as `hidden` with no event on the page. This is the harm RV1 and RVV1-1 name: wheel input aimed at an invisible honeypot, and a `covered by` message where main says `hidden`. The RVV1-1 fix the verifier proposes (a clip or clip-path ancestor cuts to nothing) does not reach these, because the clip sits on the node itself.",
+      "evidence": "repro-branch.txt (HEAD 949ef2c7): 'Free round O1' exit 1 `covered by section`, title wheel:1..wheel:7; 'Free round O2' exit 1 `covered by p`, wheel:1..wheel:7; 'Clipped alerts O3' exit 1 `covered by section`, wheel:1..wheel:6. repro-main.txt (git archive of origin/main 7d09915b; abx/abx identical to ee5afb3d), same script, page and ports: all three exit 1 `not clickable (hidden)`, title `start`. Controls behave the same on both sides: 'Plain toggle T' is clicked through its label on the branch only (the #180 fix), 'Normal link K' is followed on both. Page own-clip.html, script repro.py (throwaway Chrome 9341, page 8791). Screen locked (screen-state.txt); not relevant to these checks.",
+      "reproduced": true,
+      "fix": "One change closes this and RVV1-1. In `shown`, walk from n itself: if n or any ancestor has clip !== 'auto' or clip-path !== 'none', return false. Apply overflow cuts from the parent up, as now. `through` then loses its `clip` argument. The cost is the one RVV1-1 names: a decorative clip-path (rounded corners) on the picked node or around it is refused, as on main. Record it in DECISIONS.md. Add O1 and O3 to checks.html and to check 240's refused set (no wheel, nothing pressed)."
+    },
+    {
+      "id": "RV2-2",
+      "severity": "blocking",
+      "lens": "correctness (carried: rvf1-verifier2 RVV1-1, still open at this head)",
+      "location": "abx/abx/page.py:104-105 (`through`: `clip || /hidden|clip/.test(ov) ? [Math.max(lo, a), Math.min(hi, b)]`)",
+      "claim": "Unchanged since rvf1-verifier2: 949ef2c7 adds evidence only after 8fc32885. A clip or clip-path ancestor cuts the node to the ancestor's border box, but the clip shape (inset(50%), circle(0), rect(0,0,0,0)) hides content inside that box. A display:contents link in such a box still gets 6-8 wheel events and `covered by section`; main refuses it as `hidden` with no event.",
+      "evidence": "../rvf1-verifier2/variants/repro2-branch.txt ('Free round V2' exit 1 `covered by section`, title wheel:1..wheel:8) and ../rvf1-verifier2/variants/repro2-main.txt ('Free round V2' exit 1 `not clickable (hidden)`); read in this round. `git diff 8fc32885 949ef2c7 -- abx` is empty.",
+      "reproduced": true,
+      "fix": "See RV2-1: one `shown` change fixes both."
+    },
+    {
+      "id": "RV2-3",
+      "severity": "nit",
+      "lens": "readability (carried: r1-review2 RV2)",
+      "location": "abx/abx/page.py:899; abx/abx/cli.py:700-701",
+      "claim": "Still open. `clicked its label` rides on the truthiness of click_node's result, which is press()'s None on the normal path and click_at's None for a point click. A reader traces three functions to see why a point click never prints the line.",
+      "evidence": "page.py:899 `return await self.click_node(...) or target[\"localName\"] == \"label\"`; cli.py:700 `if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):`",
+      "reproduced": true,
+      "fix": "Return False on click_node's normal path, and read the result only on the Ref branch of cmd_click."
+    },
+    {
+      "id": "RV2-4",
+      "severity": "nit",
+      "lens": "test behaviour, not implementation (carried: r1-review2 RV3)",
+      "location": "abx/tests/test_click_target.py:31",
+      "claim": "Still open. The fake answers TARGET_JS by matching `returnByValue is False`, an internal call detail; Tab.node could omit it (CDP's default is also false) with no change Chrome sees, and the redirect tests would fail.",
+      "evidence": "test_click_target.py:31 `if params.get(\"returnByValue\") is False:  # asks the page for a node, not a value`",
+      "reproduced": false,
+      "fix": "Key the fake on `params[\"functionDeclaration\"] == page.TARGET_JS`, as it already does for page.SCROLLER_JS."
+    },
+    {
+      "id": "RV2-5",
+      "severity": "nit",
+      "lens": "docs (carried in part: r1-review2 RV4)",
+      "location": "DECISIONS.md:3828; evidence/issues/180-hidden-guard-visible-controls/REPORT.md (Checks)",
+      "claim": "DECISIONS.md's Cost still says 'any shown sibling box', but STYLE_JS accepts any shown element inside the input's parent, nested ones included (page.py:85). REPORT.md was last written at 49560187 (c2-coder) and has no section for r4-verifier, r1-review2, rvf1-coder2 or rvf1-verifier2, so it lacks the run that passes check 240 and the r4 test-line ruling. The merge rule needs a REPORT.md that proves the Done-when at the final head.",
+      "evidence": "DECISIONS.md:3828 'laid over any shown sibling box'; page.py:85 `[...el.parentNode.querySelectorAll('*')].some(under)`; `git log -1 -- .../REPORT.md` = 49560187; grep of REPORT.md for r4-verifier, rvf1-coder2, rvf1-verifier2 finds nothing",
+      "reproduced": true,
+      "fix": "Write 'any shown element inside its parent'. Regenerate REPORT.md with scripts/report.py after the next fix wave."
+    }
+  ],
+  "summary": "FAIL: two blocking findings, both in TARGET_JS's `shown`. RV2-1 (new): a clip or clip-path on the node TARGET_JS picks (a link's only span, or a sr-only checkbox's only label) is never read, so the branch wheels 6-7 times toward an invisible honeypot and refuses `covered by ...`, where main refuses `hidden` with no event (repro-branch.txt, repro-main.txt, same page and ports). RV2-2: rvf1-verifier2's RVV1-1 (a clip or clip-path ancestor cuts only to its box) is unchanged at 949ef2c7. One change fixes both: in `shown`, a clip or clip-path on n or any ancestor means not shown, which also drops `through`'s `clip` argument. The rest holds: TARGET_JS names the node a person presses and that node takes main's whole guard; the recursion ends within two levels; no new CDP method (Runtime.callFunctionOn and DOM.describeNode are allowlisted, test_allowlist.py:11,22); SKILL.md, DESIGN-abx.md, TELLS D9 and DECISIONS.md describe the change; t_abx checks 233-240 assert page events, not internals. Nits carried: RV2-3 (label flag rides on press() returning None), RV2-4 (unit fake keys on returnByValue), RV2-5 (DECISIONS 'sibling' wording; REPORT.md stops at c2-coder). Unit 911 passed; tests untouched (42 added lines, 0 removed or changed; the merge's lines ruled at DECISIONS.md:3863). origin/main has moved to 7d09915b and the branch conflicts with it in DECISIONS.md only (merge-tree.txt); the next coder merges it before the merge rule's unit run."
+}

@@ -1,0 +1,22 @@
+[excerpt: 20 of 203 lines; full file: issues/180-hidden-guard-visible-controls/rvf1-verifier2/repro-branch.txt in the raw evidence folder, or that name plus .9da3d7e341f6 (see slim.py); sha256 9da3d7e341f6593946028866817ae1784c626639ca5d7e92eeec53432fc119e4]
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rvf1-verifier2/repro.py /Users/dphang/dev/agent-browser-wt/issue-180/abx (2026-12-19 06:21:39)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-8dck10zf
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+[… 183 lines cut …]
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · down:te click:te change:te:true
+- link "Free round A" [e124] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e127]
+- link "Free round B" [e129] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e132]
+- link "Free round C" [e145] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e137]
+- link "Tee times D" [e146] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e143]
+- checkbox "Trap E" (checked, focused) [e144]
+
+RESULT 'Trap E': click exit=0 out=['ok', 'url=http://127.0.0.1:8793/review.html title=down:te click:te change:te:true'] err=[] page=['http://127.0.0.1:8793/review.html · down:te click:te change:te:true']
+[exit 0]

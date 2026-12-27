@@ -1,0 +1,22 @@
+[excerpt: 20 of 61 lines; full file: issues/180-hidden-guard-visible-controls/r3-gatekeeper2/spot-check.txt in the raw evidence folder, or that name plus .bacb83356cbb (see slim.py); sha256 bacb83356cbbe063d226a2c1123bf7a8566391a458b576257fe7bfa3d3af39c0]
+# gatekeeper spot-check of the last verifier (rvf1-verifier2) and last reviewer (r2-review2), read at HEAD 45babeba
+
+## r2-review2 RV2-1 claims: branch 'Free round O1' exit 1 covered by section, 'O2' covered by p; main both 'not clickable (hidden)'
+$ grep -n -A3 "abx click e22\|abx click e51" r2-review2/repro-branch.txt
+24:$ abx click e22
+[… 41 lines cut …]
+run                                   #34 wait-popup   #164 V1 (latefield2)   #164 RV1 (fruitbtn)   SUMMARY
+integration.txt          (branch)     FAIL             PASS                   PASS                  237 PASS, 1 FAIL
+integration-repeat1.txt  (branch)     PASS             PASS                   FAIL                  237 PASS, 1 FAIL
+integration-repeat2.txt  (branch)     PASS             FAIL                   FAIL                  236 PASS, 2 FAIL
+integration-repeat3.txt  (branch)     FAIL             FAIL                   FAIL                  235 PASS, 3 FAIL
+integration-main.txt     (main)       PASS             FAIL                   PASS                  229 PASS, 1 FAIL
+Every #164 FAIL (branch and main) has the same shape: the key list starts with the previous check's last keyup
+(('u','e','latefield') or ('u','e','latefield2')), taken in by in_window's 300 ms lead pad (t_abx.py:220-221); every key of
+the measured command lands on its own target. That is open issue #209's mechanism. #34 is open issue #149.
+No other check FAILed in any of the five runs.
+$ grep -n "FAIL" rvf1-verifier2/integration-repeat1.txt
+1:$ uv run --project abx python stealth-check/t_abx.py   (flake repeat 1 of the #34 wait-popup FAIL; HEAD 28ba8849, ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/it-runs, 2026-12-19 06:49:38)
+37:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+1076:SUMMARY: 237 PASS, 1 FAIL, 11 not exercised, 823 INFO; exit 1
+verdict: matches (RV1 fruitbtn FAIL in repeat1).

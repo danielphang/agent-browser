@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/180-hidden-guard-visible-controls/r2-verifier/test-diff.txt in the raw evidence folder, or that name plus .9cca5e8ad241 (see slim.py); sha256 9cca5e8ad241eff771b0b492a2e3bd968cc777baa4d4ddbd658a6ce8b3e4367f]
+$ git log --merges --oneline 54bf6e3..HEAD
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]" | cut -c1 | sort | uniq -c
+  27 +
+$ removed/changed lines (lines starting with -):
+$ fix wave 73f2f4f only:
+[… 102 lines cut …]
++    visually hidden input (checks.html's sr-only toggle, measured: evidence/issues/180-*/r1-coder/quads.txt)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "DOM.getContentQuads" and params["backendNodeId"] == 9:
++            self.sent.append((method, params))
++            return {"quads": [[11, 143, 12, 143, 12, 144, 11, 144], [12, 144, 56, 144, 56, 168, 12, 168],
++                              [56, 146, 133, 146, 133, 163, 56, 163]]}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
++    cdp = InlineLabelCDP(9)
++    assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
++    (x, y), = presses(cdp)
++    assert 12 <= x <= 56 and 144 <= y <= 168

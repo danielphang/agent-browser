@@ -1,0 +1,22 @@
+[excerpt: 20 of 214 lines; full file: issues/180-hidden-guard-visible-controls/r2-review2/repro-branch.txt in the raw evidence folder, or that name plus .0a9d144c5f7d (see slim.py); sha256 0a9d144c5f7dacd69d579f029b4bcec87d248209058d5a9ff9d58460eeba7a4b]
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/r2-review2/repro.py /Users/dphang/dev/agent-browser-wt/issue-180/abx (HEAD 949ef2c7, 2026-12-19 08:24:44)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-yz6hjeu4
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+[… 194 lines cut …]
+- link "Free round O2" [e135] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e122]
+- checkbox "Clipped alerts O3" [e124]
+- StaticText "Clipped alerts O3" [e125]
+- StaticText "After O3, visible text" [e127]
+- checkbox "Plain toggle T" [e129]
+- StaticText "Plain toggle T" [e130]
+- link "Normal link K" (focused) [e132] -> http://127.0.0.1:8791/own-clip.html#k
+
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8791/own-clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8791/own-clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8791/own-clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8791/own-clip.html · down:label click:label click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8791/own-clip.html#k · down:k click:k hash:#k']
+[script exit 0]

@@ -1,0 +1,31 @@
+# tests-untouched at HEAD 28ba8849; tests commit 54bf6e3; merges since: 171aef08 
+## 1. branch's own commits: git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py, removed/changed lines (lines starting with '-' that are not '---'):
+(count: 0)
+## commits in that range touching tests:
+a7450d7b test(abx): a link or label an overflow:hidden box clips away is refused as hidden (#180 RV1)
+6d1b902d test(abx): a Rails-written sr-only toggle is clicked through its label; a disabled one is refused (#180 C1)
+5956b9e3 test(abx): an opacity:0 checkbox beside shown text it does not overlap stays refused (#180 R1)
+73f2f4f7 test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+1cd129ba fix(abx): click presses what a person sees for see-through, label-drawn and empty-box controls (#180)
+## 2. this fix wave (57886c0a..HEAD) over abx/tests, stealth-check/t_abx.py, stealth-check/www: numstat
+9	0	stealth-check/t_abx.py
+9	0	stealth-check/www/checks.html
+## 3. merge 171aef08 remerge-diff (ruled by r4-verifier in DECISIONS.md):
+40
+491:  (`r4-verifier/headless-diag.txt`); it was left at the end and its Close button cut at `--max 2000`. After the fix it
+515:line is removed or changed (`evidence/issues/3-snapshot-modal-first/r4-verifier/tests-diff.txt`).
+523:  Same name, same assertion: **accepted** (patch-vs-patch diff in `r4-verifier/tests-diff.txt`).
+585:  `evidence/issues/6-native-select/r4-verifier/tests-diff.txt`): (1) `run_select` patches `asyncio.sleep` with the
+596:  the key and navigates got `selected: "Canada"` with nothing selected (`r4-verifier/verify-branch.txt`, edge4 #hot).
+## 4. fix wave files changed: git diff --stat 57886c0a HEAD -- . ':!evidence'
+ DECISIONS.md                  | 24 ++++++++++++++++++++++++
+ DESIGN-abx.md                 |  4 +++-
+ TELLS.md                      |  2 +-
+ abx/abx/page.py               | 29 ++++++++++++++++++++---------
+ stealth-check/t_abx.py        |  9 +++++++++
+ stealth-check/www/checks.html |  9 +++++++++
+ 6 files changed, 66 insertions(+), 11 deletions(-)
+## 5. CDP methods: allowlist file changed in fix wave?
+(empty above = unchanged)
+page.py fix-wave lines naming a CDP domain:
+(none)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 329 lines; full file: issues/180-hidden-guard-visible-controls/rvf1-coder2/tests-diff.txt in the raw evidence folder, or that name plus .33e33047934d (see slim.py); sha256 33e33047934d2ce54fd6431a6ae8091b3477acfe2322ab560c4b518a59cc578c]
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py   (the branch's own commits since the tests commit)
+commit a7450d7b47d632fe4b84f69e360a64833d2e0bc0
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 05:46:35 2026 -0800
+
+[… 309 lines cut …]
+@@ -3061,7 +3054,8 @@ def run_checks():
+     check_scroll_focused_field()
+     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+     check_scroll_after_click()
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    # 10s see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
++    check_hidden_guard()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+
+$ git diff 57886c0a HEAD --numstat -- abx/tests stealth-check/t_abx.py   (this fix wave: added, removed)
+9	0	stealth-check/t_abx.py
+$ git diff 57886c0a HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed test lines in this fix wave)
+0

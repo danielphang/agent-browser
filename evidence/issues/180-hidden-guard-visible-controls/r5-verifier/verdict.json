@@ -1,0 +1,64 @@
+{
+  "stage": "06-verify (narrowed re-verify after fix wave rf4, burn-down loop 6)",
+  "round": 5,
+  "role": "verifier",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, docs/harness/claude-code.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (verifier), references/verdict.schema.json",
+    "gh issue 180 (body, comments)",
+    "../r4-verifier2/verdict.json, repro.py; ../rf4-coder/verdict.json, repro.py, rf4.html, main-vs-branch.txt, tests-diff.txt",
+    "git show 2d6922f7 (tests: check 318, checks.html fixtures), 5c113c70 (fix: TARGET_JS shown, DECISIONS.md, DESIGN-abx.md, TELLS.md D9)",
+    "abx/abx/page.py STYLE_JS and TARGET_JS at 3713e471; git log -S 'const thru' (1cd129ba)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 3713e471 (cd abx && uv run pytest -q -n 12): 1228 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 3713e471, CDP 9335 / web 8771, ABX_IT_BASE $TMPDIR/abx-it-180-r5v: SUMMARY 316 PASS, 0 FAIL, 20 not exercised (all 20 `screen locked`), exit 0; load average 5.36 4.76 5.17 before the run",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "fix-wave finding R4V-1 (mask and filter on the node TARGET_JS picks or around it): check 318 PASS with `wheels 3 -> 3` (integration.txt:153); repro on rf4.html and r4v2.html: M1, M2, F1, G1, L1, L2 and r4v2's M1, F1 exit 1 `not clickable (hidden)` with page title `start` (no mousedown, click or wheel), identical to main; the cost row D1 (drop-shadow card) refused as on main",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue Done-when at 3713e471: checks 309-316 PASS (integration.txt:144-151) and `honeypot: opacity-0 link refused`, `honeypot: off-screen input refused` PASS (integration.txt:22-23). Repro on checks.html: Twilight rate, Select row 3, Dark mode, 2 players end `(checked, focused)`; the four empty-box links are followed (#img, #abs, #contents, #block); Keep me posted refused `hidden`",
+      "result": "pass",
+      "evidence": "repro-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run (same repro.py, Chrome 9343, web 8793; main = git archive of origin/main aa8e74bc abx/) on the issue's shapes and the carried findings' shapes (rf4.html, r4v2.html, checks.html with checks 317 and 318 fixtures): 45 rows, main does better on none (33 same, 12 branch-better: the #180 fix); slowest click 2.7 s branch, 2.6 s main. The r5.html and r5gray.html rows are this round's defect reproduction (finding R5V-1), not this check",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: the fix wave (87d37425..3713e471) adds 14 lines to stealth-check/t_abx.py (check 318) and removes or changes none; abx/tests unchanged; no merge in the wave; the branch's own commits since tests commit 54bf6e3 add 90 test lines and remove none. No ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (20 lock-forced NOT-EXERCISED lines)",
+      "result": "not-exercised",
+      "evidence": "Screen locked: screen-state.txt and screen-state-repro.txt show bundleID com.apple.loginwindow; integration.txt prints the 20 NOT-EXERCISED lines with `screen locked`."
+    }
+  ],
+  "findings": [
+    {
+      "id": "R5V-1",
+      "severity": "blocking",
+      "lens": "correctness (Severity (a): main does better on the same reproduction; D9 honeypot)",
+      "location": "abx/abx/page.py STYLE_JS `under` and `thru` (the see-through exemption for a checkbox or radio over a box its parent draws)",
+      "claim": "The checkbox path still lets R4V-1's and G5-1's hiding shapes through. An opacity:0 checkbox over the box its parent draws (the MUI shape the issue fixes) inside a wrapper with filter:opacity(0) (MF1) or a transparent mask-image (MM1) draws nothing (r5-branch.png: blank above `After MF1` and `After MM1`). The branch ticks it: exit 0, page logs `down:mf1 click:mf1 change:mf1=true` and `down:mm1 click:mm1 change:mm1=true`. Main refuses both `not clickable (hidden)` with no event (title `start`). With clip-path:inset(50%) on the wrapper (MC1) the branch sends 5 wheel events and refuses `covered by section`, where main refuses `hidden` with no event. `under` asks checkVisibility for opacity and visibility only, and the ancestor opacity product skips filter, mask and clip-path, so the input passes STYLE_JS and is pressed. The rf4 and c3 waves changed only TARGET_JS `shown`; this path dates from the first #180 fix (1cd129ba, git log -S 'const thru'). Same on r5gray.html (page-wide filter:grayscale(1)). Repeated on a second Chrome (repeat-branch.txt): same results. Context: main presses a checkbox with full opacity inside a filter:opacity(0) box too (its own gap, r4-verifier2/main-mask-filter.txt shows it for links); the branch widens it to the see-through shape main refuses.",
+      "evidence": "main-vs-branch.txt rows 'Veiled row MF1', 'Masked row MM1', 'Clipped row MC1' on r5.html and r5gray.html, and the hand-read notes at its end; repro-main.txt, repro-branch.txt; repeat-branch.txt; r5-branch.png; pages r5.html, r5gray.html; script repro.py, compare.py",
+      "reproduced": true,
+      "fix": "Take the see-through exemption (`thru`) only when no clip, clip-path, mask-image or filter other than none sits on the input or an ancestor, the rule `shown` already applies in TARGET_JS. MF1, MM1 and MC1 are then refused `hidden` with no event, as on main. Add the three to checks.html and to a check beside 318. Cost to record in DECISIONS.md: an MUI checkbox under any filter (a drop-shadow card, a page-wide grayscale) is refused, as on main."
+    }
+  ],
+  "summary": "FAIL on one blocking finding, R5V-1. The fix wave closes R4V-1: check 318 PASS with no wheel, and M1, M2, F1, G1, L1, L2 are refused `hidden` with no page event, identical to main. Unit 1228 passed; integration 316 PASS, 0 FAIL, 20 lock-forced not-exercised; the issue's Done-when holds (checks 309-316 and both honeypot checks PASS; the repro ticks the four boxes and follows the four links). The regression run on the issue's and the carried findings' shapes shows main better on none of 45 rows. The fix wave changed no test line, so no ruling is needed. Probing R4V-1's class on the other #180 path found R5V-1: the checkbox see-through exemption in STYLE_JS ignores a filter, mask or clip-path on the box around it, so the branch ticks an invisible MUI-shape checkbox (filter:opacity(0) or a transparent mask) that main refuses, and wheels 5 times before refusing a clip-path one that main refuses at once. The shape predates both fix waves (1cd129ba). Proposed issue (should-fix, not a regression): a page-wide filter turns off the #180 redirect for sr-only toggles and empty-box links. Screen locked; focus checks not-exercised."
+}

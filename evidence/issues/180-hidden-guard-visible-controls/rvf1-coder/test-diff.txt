@@ -1,0 +1,28 @@
+$ git log --merges --oneline 54bf6e3..HEAD
+(no merge commits above = none)
+
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[+-]" | grep -vE "^(\+\+\+|---) " | cut -c1 | sort | uniq -c
+  28 +
+
+$ git show 5956b9e -- abx/tests stealth-check/t_abx.py   (this round)
+5956b9e test(abx): an opacity:0 checkbox beside shown text it does not overlap stays refused (#180 R1)
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 160b8d7..4c4708d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -817,6 +817,7 @@ def check_hidden_guard():
+                                for el, r in got.items()),
+           " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+     got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
++           "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
+            "terms": click("checkbox", "I agree to the terms", "terms")}
+     check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                                and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+
+$ git diff --numstat 416980e 5956b9e
+1	0	stealth-check/t_abx.py
+1	0	stealth-check/www/checks.html
+
+$ git diff 416980e 5956b9e | grep -E "^\+" | grep -E "<!--|/\*|#|//"   (comments added this round)
+(none)

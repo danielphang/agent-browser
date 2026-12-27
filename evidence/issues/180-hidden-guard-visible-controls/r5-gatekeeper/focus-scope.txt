@@ -1,0 +1,19 @@
+# focus/launch scope at 5a25734f vs origin/main aa8e74bc
+$ git diff --stat origin/main...HEAD -- abx/abx/chrome.py
+(empty = no chrome.py line changed)
+$ git diff -U0 origin/main...HEAD -- abx/abx/cli.py
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index 057e20f2..677cbccb 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -558 +558 @@ class Run:
+-        await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
++        return await self.on_ref((await self.ref_tab(ref)).click_node(ref.node, **kw))
+@@ -719 +719,2 @@ class Run:
+-            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
++            if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):
++                self.lines.append("clicked its label")
+$ grep -n restore_front abx/abx/cli.py
+312:            chrome.restore_front(front, self.port)
+356:            chrome.restore_front(front, self.port)
+975:            chrome.restore_front(front, self.port)

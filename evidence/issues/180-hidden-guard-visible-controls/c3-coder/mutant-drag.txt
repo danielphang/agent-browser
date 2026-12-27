@@ -1,0 +1,41 @@
+# mutant: the #180 redirect in click_node drops then and room (as the branch had it before the merge with main):
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index 4103a13c..b14ae794 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -1154,7 +1154,7 @@ class Tab:
+         this one (TARGET_JS: a checkbox's label, an empty-box link's content), that node is clicked, guards and all;
+         returns True when it was a <label>."""
+         if target := await self.node(backend_id, TARGET_JS):
+-            return (await self.click_node(target["backendNodeId"], text, press, file_ok, then, room)
++            return (await self.click_node(target["backendNodeId"], text, press, file_ok)
+                     or target["localName"] == "label")
+         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
+                       or press and await self.call(backend_id, DISABLED_JS)):
+$ cd abx && uv run pytest -q tests/test_click_target.py
+........F                                                                [100%]
+=================================== FAILURES ===================================
+__________ test_drag_presses_the_named_node_and_releases_at_the_drop ___________
+
+    def test_drag_presses_the_named_node_and_releases_at_the_drop():
+        """`drag` (#347) goes through click_node with `then`: the button goes down on the node the page names, as a click's
+        press would, and comes up at the drop point, not where it went down."""
+        cdp = FakeCDP(11)
+        tab = Tab(cdp, "T", "S")
+    
+        async def drop(x, y):
+            return 700, 500
+        asyncio.run(tab.click_node(5, then=lambda x, y: tab.drag(x, y, drop)))
+        ups = [(p["x"], p["y"]) for m, p in cdp.sent if m == "Input.dispatchMouseEvent" and p["type"] == "mouseReleased"]
+        assert len(presses(cdp)) == 1 and inside(presses(cdp)[0], 11)
+>       assert ups == [(700, 500)]
+E       assert [(338.0708201...943035176489)] == [(700, 500)]
+E         
+E         At index 0 diff: (338.0708201609573, 314.2943035176489) != (700, 500)
+E         Use -v to get more diff
+
+tests/test_click_target.py:138: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_click_target.py::test_drag_presses_the_named_node_and_releases_at_the_drop
+1 failed, 8 passed in 0.04s
+[exit 1]

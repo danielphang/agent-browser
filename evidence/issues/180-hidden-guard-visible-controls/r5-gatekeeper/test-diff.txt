@@ -1,0 +1,13 @@
+# test-change rule at 5a25734f (gatekeeper r5, burn-down loop 6); tests commit 54bf6e3
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py  (added / removed-or-changed lines)
+  90 +
+$ git log --merges --first-parent --format="%h %s" 54bf6e3..HEAD
+55aec6a6 Merge origin/main into issue/180-hidden-guard-visible-controls
+171aef08 Merge origin/main into issue/180-hidden-guard-visible-controls
+$ git show --remerge-diff 55aec6a6 -- abx/tests stealth-check/t_abx.py | removed-or-changed line count
+      33
+$ git show --remerge-diff 171aef08 -- abx/tests stealth-check/t_abx.py | removed-or-changed line count
+      23
+$ grep DECISIONS.md rulings for #180
+6078:## #180 test-change ruling: test lines changed in the merge with main (2026-12-19, burn-down loop 5, r4 verifier)
+6142:## #180 test-change ruling: test lines changed in the second merge with main (2026-12-26, burn-down loop 6, r4 verifier)

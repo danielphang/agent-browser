@@ -1,0 +1,29 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180",
+                  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md",
+                  "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+                  "abx/abx/page.py", "abx/abx/cli.py", "abx/abx/human.py", "abx/tests/test_click_guard.py",
+                  "abx/tests/test_hover.py", "abx/tests/test_upload.py", "abx/tests/test_allowlist.py", "abx/tests/CONTRACT.md",
+                  "stealth-check/t_abx.py", "stealth-check/server.py", "stealth-check/www/probe.js",
+                  "stealth-check/www/index.html", "stealth-check/www/sticky.html", "skills/browser/SKILL.md",
+                  "DESIGN-abx.md", "TELLS.md (D9, C18)", "DECISIONS.md (#8 upload ruling, #178 entry)",
+                  "evidence/issues/174-sticky-bar-click/r1-coder/flakes.txt",
+                  "evidence/issues/178-snapshot-control-states/r1-coder/verdict.json"],
+  "checks": [
+    {"name": "tests first: at the tests commit 54bf6e3 with main's code, the 5 new click-target unit tests fail because the press lands on the ref's own box (5 failed, 656 passed)", "result": "pass", "evidence": "red.txt"},
+    {"name": "test added after the tests commit (inline label whose first quad is its 1x1 hidden input) fails with Tab.box's q[0] and passes with the fix", "result": "pass", "evidence": "red-box.txt"},
+    {"name": "unit suite green at 1cd129b (662 passed)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: since the tests commit 54bf6e3 only 19 added lines in abx/tests/test_click_target.py, 0 removed or changed; vs main 0 removed lines in abx/tests and t_abx.py", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue proof (real Chrome, checks.html, repro.py): main refuses all 8 shapes (hidden; Bootstrap radio covered by label); the branch clicks all 8 by their own ref (checkboxes and radio get a trusted change and read checked, the sr-only and btn-check ones print `clicked its label`, the 4 links are followed), and still refuses the opacity:0 checkbox over nothing and the sr-only checkbox whose only label holds a link, with no mousedown", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "main reproduction of the same 10 clicks (for the comparison above)", "result": "pass", "evidence": "repro-main.txt"},
+    {"name": "integration run t_abx.py at 1cd129b, clean tree: 140 PASS, 0 FAIL, 5 not exercised (locked screen); includes the 4 new #180 checks (137-140: see-through checkboxes, label route, empty-box links, the two traps still refused) and every existing D9 honeypot check (opacity-0 link, off-screen input, covered button, covered and opacity-0 StaticText, backdrop footer link) and probe: no untrusted input", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "Screen locked during the run: screen-state.txt shows com.apple.loginwindow frontmost; t_abx.py prints them NOT-EXERCISED."},
+    {"name": "main-vs-branch full t_abx.py regression run", "result": "not-exercised", "evidence": "The verifier's check: one lane-A run per agent; the coder ran the branch only. The issue's own page was compared main vs branch (repro-main.txt, repro-branch.txt)."}
+  ],
+  "findings": [],
+  "summary": "page.py: TARGET_JS, run on the ref's node before the guard, names the node a person presses instead (a checkbox/radio that STYLE_JS calls hidden, or that is clipped or pointer-events:none -> its first shown <label> holding no other control; an element whose own box has no area -> its first descendant box >= 4x4, non-blank text included); Tab.node maps it to a backend id via DOM.describeNode (already allowlisted, #9) and click_node clicks that node through the unchanged guard, returning True for a label so cmd_click prints `clicked its label`. STYLE_JS: a checkbox/radio's own opacity does not count when a shown element in its parent overlaps it by >= 4x4 (the #8 file-input rule, extended). Tab.box: first content quad >= 4x4 instead of q[0]; found during the fix: Chrome lists an inline label's pieces in order and the sr-only toggle's label's first piece was its 1x1 hidden input left of the body margin, so the press hit <html> (quads.txt; red-box.txt). Deviations from the issue's proposal, recorded in DECISIONS.md under Decisions made without you: the label route also covers clipped and pointer-events:none inputs (Bootstrap's btn-check radio passes the size rule and was refused as covered by another radio's label), labels holding a link/button/field are never pressed (a press on their text could follow the link), and 'over nothing' is enforced by requiring a shown overlapping element in the input's parent. No new CDP method; no new tell (the page sees a press on what a person would press). Docs: SKILL.md, DESIGN-abx.md, TELLS D9, DECISIONS.md (new entry plus a pointer under the #8 upload ruling). Pre-existing on main, not this change: t_abx.py's #164 RV1 key window catches the previous command's last keyup (#209); it failed in an aborted mixed-code run before the commit and passed in the clean run. Comment Sicko (no-comments) not run: this session has no agent-spawning tool; added comments were self-reviewed (each states a Chrome or library behaviour the code depends on). Probe log committed gzipped (integration/probe-abx.jsonl.gz)."
+}

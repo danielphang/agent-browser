@@ -1,0 +1,22 @@
+[excerpt: 20 of 104 lines; full file: issues/180-hidden-guard-visible-controls/r1-coder/repro-main.txt in the raw evidence folder, or that name plus .894715ab468a (see slim.py); sha256 894715ab468a757cbddf9ef3c50b423a7b2b6af868e0397ac9bfab2421afd9b7]
+# repro on main 53960da (no code change yet)
+Using CPython 3.13.13
+Creating virtual environment at: abx/.venv
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-180/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-180/abx
+[… 84 lines cut …]
+
+$ abx click e37
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-034207/home/runs/2026-12-07/034228-click.png
+
+RESULT hpcheck: line='- checkbox "Keep me posted" [e37]' exit=1 out1=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-034207/home/runs/2026-12-07/034228-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+$ abx click e38
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-034207/home/runs/2026-12-07/034230-click.png
+
+RESULT terms: line='- checkbox "I agree to the terms" [e38]' exit=1 out1=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-034207/home/runs/2026-12-07/034230-click.png'] mousedowns=[] changes=[] value='unchecked' None
+

@@ -1,0 +1,22 @@
+[excerpt: 20 of 503 lines; full file: issues/180-hidden-guard-visible-controls/c3-coder/red-checks-before.txt in the raw evidence folder, or that name plus .e35a4bfca69e (see slim.py); sha256 e35a4bfca69e21ac7548530d0c7f206e61201b94d58a47bc1f4fd0a72660976a]
+$ python3 repro.py <branch abx before the fix, f7bbc75a + uncommitted tests> checks <worktree stealth-check/www with the new fixtures>  (2026-12-26 19:01:14)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c3coder180-gvtjqt5a
+$ abx open http://127.0.0.1:8792/checks.html
+[exit 0]
+ok
+[… 483 lines cut …]
+- link "Free fitting" [e586] -> http://127.0.0.1:8792/checks.html#cutself
+- link "Free range balls" [e587] -> http://127.0.0.1:8792/checks.html#rect
+- link "Free club rental" [e588] -> http://127.0.0.1:8792/checks.html#cutbox
+- checkbox "Text alerts" [e567]
+- StaticText "Text alerts" [e568]
+- checkbox "Push alerts" [e569]
+- StaticText "Push alerts" [e570]
+- StaticText "Shown where the cut links and toggles would be" [e572]
+
+RESULT 'Free fitting': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free range balls': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free club rental': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Text alerts': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Push alerts': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+[repro exit 0]

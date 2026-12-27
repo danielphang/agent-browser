@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/180-hidden-guard-visible-controls/r2-review/repro-branch.txt in the raw evidence folder, or that name plus .84ce8554d208 (see slim.py); sha256 84ce8554d20802285ad2bb04177217e03ff1f3c1bcc6a6ce4b71485c5d7cdb45]
+$ python3 repro.py <worktree>/abx   (branch 22913c6, 2026-12-07 06:24:53)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2review-phrlpgih
+$ abx open http://127.0.0.1:8791/rails-toggle.html
+[exit 0]
+ok
+[… 42 lines cut …]
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/rails-toggle.html · changed push trusted=true
+- checkbox "Email alerts" [e4]
+- StaticText "Email alerts" [e5]
+- checkbox "Push alerts" (checked, focused) [e7]
+- StaticText "Push alerts" [e8]
+
+pkill: illegal option -- -
+usage: pkill [-signal] [-ILfilnovx] [-F pidfile] [-G gid]
+             [-P ppid] [-U uid] [-g pgrp] [-t tty] [-u euid]
+             pattern ...
+exit=0
+# note: the pkill line above failed (BSD pkill read the pattern as an option); the Chrome was stopped by hand with pkill -f -- <run dir>/profile, and repro.py now passes '--'.

@@ -1,0 +1,63 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "correctness-reviewer (burn-down loop 5, review round 1 after the c2 fix wave and r4-verifier)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 180 (body, comments); gh pr 255 (metadata, body)",
+    "git diff origin/main...HEAD (d52c6668) over abx/abx/page.py, abx/abx/cli.py, abx/tests/test_click_target.py, stealth-check/t_abx.py, stealth-check/www/checks.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/page.py:66-117 (STYLE_JS, TARGET_JS), 631-650 (_object, call, node), 779-815 (box, hidden), 868-933 (hover_node, click_node), 965-984 (hit_cover)",
+    "abx/tests/test_allowlist.py:11,22",
+    "../r2-review/verdict.json, ../r4-verifier/verdict.json, ../r4-verifier/repro.py, ../r4-verifier/repro-main.txt (header), ../r4-verifier/integration-branch.txt lines 21-22, 132-138, 1071",
+    "../REPORT.md (section headings)"
+  ],
+  "checks": [
+    {"name": "unit suite at d52c666: 911 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: the branch's own commits since the tests commit 54bf6e3 add test lines and remove or change none; the one merge (171aef0) renumbers the five #180 checks 137-141 to 233-237 and moves the call, ruled accepted in DECISIONS.md by r4-verifier", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "blocking",
+      "lens": "correctness (Severity (a): main does better than the branch on the same reproduction; D9 honeypot)",
+      "location": "abx/abx/page.py:109-114 (TARGET_JS descendant walk); abx/abx/page.py:887-888 (click_node redirect)",
+      "claim": "A link whose own box has no area because it clips its content away is a classic honeypot (`display:block;height:0;overflow:hidden`, `inline-block;width:0;height:0;overflow:hidden`, or a display:contents link inside a `height:0;overflow:hidden` div). TARGET_JS takes the first descendant box of at least 4x4 without asking whether an overflow clip leaves any of it on screen, so the redirected node passes STYLE_JS and the hit test fails at the point. abx then wheels the page 7 or 8 times toward the invisible link and refuses it as `covered by p`. Main refuses all three as `hidden` with no input at all. If this ships, abx sends trusted wheel input aimed at an invisible link, and the `covered by` message points the agent toward closing an overlay instead of telling it that the link is a hidden element it must not reach.",
+      "evidence": "repro-branch.txt: 'Free round A' exit 1 `error: not clickable (covered by p)`, page title `wheel:1 ... wheel:8`; 'Free round B' and 'Free round C' the same with 7 wheels each. repro-main.txt (origin/main ee5afb3, same script, page and ports): all three exit 1 `error: not clickable (hidden)`, page title `start` (no events). Page: review.html; script: repro.py (throwaway Chrome on 9343, page on 8793). Screen locked during both runs (screen-state.txt); not relevant to these checks.",
+      "reproduced": true,
+      "fix": "In TARGET_JS, intersect each candidate descendant box with the box of `this` and of every ancestor of the candidate (up to the document) whose computed overflow-x or overflow-y is `hidden` or `clip`, or that has a `clip`/`clip-path`. Skip a candidate left with less than 4x4. Do not intersect with `auto`/`scroll` containers, because the wheel can move content into those (#182 strips). With no candidate left, return null so that STYLE_JS judges the ref and refuses it as `hidden`, as main does. Add a `height:0;overflow:hidden` link to checks.html, and add it to check 236's refused set (`hidden`, no mousedown). Optionally, also assert that the page saw no wheel event."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "readability (carried: r2-review C2, r4-verifier C2)",
+      "location": "abx/abx/page.py:888, 933; abx/abx/cli.py:700-701",
+      "claim": "Still open. The `clicked its label` flag is the truthiness of click_node's result, and on the normal path that result is press()'s None (and click_at's for a point click). A reader has to trace three functions to see why a point click never prints the line.",
+      "evidence": "page.py:933 `return await top.press(px, py) if press else None`; cli.py:700 `if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):`",
+      "reproduced": true,
+      "fix": "Return False on click_node's normal path, and read the result only on the Ref branch in cmd_click."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "test behaviour, not implementation",
+      "location": "abx/tests/test_click_target.py:31",
+      "claim": "The fake page answers TARGET_JS by matching `returnByValue is False`. Tab.node could leave returnByValue at its default (also false in CDP) with no change Chrome can see, and the four redirect tests would then fail. The real redirect rules are proven only by t_abx checks 233-239, which observe the page's own events (behaviour).",
+      "evidence": "test_click_target.py:31 `if params.get(\"returnByValue\") is False:  # asks the page for a node, not a value`",
+      "reproduced": false,
+      "fix": "Key the fake on `params[\"functionDeclaration\"] == page.TARGET_JS`, as the existing branch already does for page.SCROLLER_JS."
+    },
+    {
+      "id": "RV4",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:3828; evidence/issues/180-hidden-guard-visible-controls/REPORT.md (Checks end at c2-coder); PR #255 body, Verification",
+      "claim": "Three docs are out of date with the code or with the latest round. (1) DECISIONS.md's Cost says 'laid over any shown sibling box', but STYLE_JS (page.py:85) accepts any shown descendant of the input's parent, nested ones included. (2) REPORT.md has no r4-verifier section, so its table lacks the run that passes checks 238-239 and rules the merge's test lines. (3) The PR body says the merge's test lines 'wait for the verifier's ruling', and r4-verifier has ruled them.",
+      "evidence": "page.py:85 `[...el.parentNode.querySelectorAll('*')].some(under)`; DECISIONS.md:3828; `grep -n r4-verifier REPORT.md` finds nothing; r4-verifier/verdict.json, 'tests-untouched' check",
+      "reproduced": true,
+      "fix": "In DECISIONS.md, write 'any shown element inside its parent'. Regenerate REPORT.md with scripts/report.py, and update the PR body's Verification after the RV1 fix wave."
+    }
+  ],
+  "summary": "FAIL: one blocking finding. The design holds for the shapes #180 names: TARGET_JS names the node a person presses, and that node takes main's whole guard. Recursion ends within two levels. No new CDP method: Runtime.callFunctionOn and DOM.describeNode are allowlisted (test_allowlist.py:11,22). Docs cover the change in SKILL.md, DESIGN-abx.md, TELLS D9 and DECISIONS.md. The issue's Done-when is proven: r4-verifier/integration-branch.txt lines 132-138 pass checks 233-239, lines 21-22 pass the two D9 honeypot checks, and the run ends 237 PASS, 0 FAIL. Blocking RV1: a zero-area link that clips its content away with overflow:hidden is a honeypot shape. Main refuses it as `hidden` with no input. The branch redirects to the clipped descendant, wheels the page 7 or 8 times, then refuses it as `covered by p`. Both runs used the same script and page (repro-main.txt, repro-branch.txt). The fix is to intersect the candidate box with its overflow:hidden/clip ancestors in TARGET_JS, plus one fixture added to check 236. Nits: RV2 (the label flag rides on press() returning None, carried from earlier rounds), RV3 (the unit fake keys on returnByValue), RV4 (stale wording in DECISIONS, REPORT.md and the PR body). Also confirmed: a display:contents link that holds bare text is now clicked and followed (repro-branch.txt 'Tee times D'), and an opacity:0 checkbox over shown content in its parent is pressed (the cost DECISIONS.md records, 'Trap E'). Unit suite: 911 passed. Tests-untouched holds, and the merge's renumbering is ruled."
+}

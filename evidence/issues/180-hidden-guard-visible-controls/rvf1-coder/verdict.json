@@ -1,0 +1,23 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave rvf1 after r1-review)",
+  "inputs_read": ["pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md",
+                  "principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+                  "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+                  "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh issue 149",
+                  "r1-review/verdict.json, overlap-fixtures.txt", "rf1-coder/verdict.json, mutant.diff, gate.txt",
+                  "r2-verifier/verdict.json, gate.txt",
+                  "abx/abx/page.py (STYLE_JS, TARGET_JS)", "stealth-check/www/checks.html",
+                  "stealth-check/t_abx.py (ALL_CHECKS 137-141, check_hidden_guard, check_wait_popup)"],
+  "checks": [
+    {"name": "unit suite (abx/ unchanged since 416980e; tree equal to 5956b9e): 662 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and t_abx.py has 28 added lines, 0 removed or changed, no merge commits; this round adds 1 line (the hpbeside entry in check 140's refused set). No ruling needed", "result": "pass", "evidence": "test-diff.txt"},
+    {"name": "issue Done-when at 5956b9e: #180 checks 137-141 pass (check 140 now also refuses #hpbeside: exit 1, 'error: not clickable (hidden)', no mousedown, no change, unchecked), plus 'honeypot: opacity-0 link refused' and 'honeypot: off-screen input refused'", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration t_abx.py at 5956b9e: 141 PASS, 0 FAIL, exit 0. An earlier run on the same tree before commit (integration-run1.txt) had 140 PASS, 1 FAIL: #34 'tab the page opened during wait --text is adopted' (wait 5.6 s, no ?popup=1 tab), the known timing flake open on main as #149; it passed in the mutant run and in this rerun (wait 4.7 s)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before every run; t_abx.py printed 5 NOT-EXERCISED focus lines (integration.txt:4,150,155-157)."},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "The verifier's check; this round changed only a test fixture and one t_abx.py line, no abx/ code (test-diff.txt numstat)."}
+  ],
+  "findings": [],
+  "summary": "R1 fixed with added lines only. checks.html gains #hpbeside: an opacity:0 checkbox with no label, named by aria-label 'Send me offers', with a shown text span beside it that does not overlap it (the input's right margin keeps the span 3 px clear, so the >=4x4 overlap test in STYLE_JS is false). t_abx.py check 140's refused set gains that control. Proof the fixture pins the rule: mutant.diff drops the two overlap lines from STYLE_JS `under`. The mutant passes all 662 unit tests (mutant-unit.txt), but t_abx check 140 FAILs, because abx pressed and ticked #hpbeside (mutant-integration.txt:109, hpbeside exit 0, downs ['hpbeside'], trusted change, checked). It was the only FAIL in that run. On the real code at 5956b9e check 140 passes with #hpbeside refused and nothing pressed (integration.txt:109), and the whole run is 141/0. No abx/ code changed, no CDP method or tell was added, and the diff adds no comments (test-diff.txt), so Comment Sicko had nothing to review and was not spawned. The check 140 name and the docstring are unchanged and still accurate, since #hpbeside is also 'an opacity:0 checkbox over nothing'. Pre-existing on main, not this change: #149 (#34 wait-popup timing flake) failed once in integration-run1.txt. Not in this wave: R2 and R3 (nits). REPORT.md was not regenerated."
+}

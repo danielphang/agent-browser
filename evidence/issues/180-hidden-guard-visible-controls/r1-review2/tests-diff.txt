@@ -1,0 +1,53 @@
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -c / added and removed lines
+added:       33  removed-or-changed:        0
+commit 6d1b902d test(abx): a Rails-written sr-only toggle is clicked through its label; a disabled one is refused (#180 C1)
+commit 5956b9e3 test(abx): an opacity:0 checkbox beside shown text it does not overlap stays refused (#180 R1)
+commit 73f2f4f7 test(abx): guard what a click presses for a ref, record the opacity label route (#180 rf1)
+commit 1cd129ba fix(abx): click presses what a person sees for see-through, label-drawn and empty-box controls (#180)
+
+$ git log --merges --first-parent --format=%h 54bf6e3..HEAD
+171aef08 Merge origin/main into issue/180-hidden-guard-visible-controls
+
+$ git show --remerge-diff 171aef08 -- abx/tests stealth-check/t_abx.py | grep "^[-+][^-+]"
+-<<<<<<< 14eaf2b2 (evidence for #180: r3 gatekeeper (gates, test diff, spot-check, verdict, REPORT.md regenerated))
+-    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
+-    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
+-    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
+-    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
+-    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
+-    "a block around a float) are clicked by their own ref and followed (#180)",
+-    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+-    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
+-    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
+-    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
+-    "pressed or changed (#180 V2)",
+-=======
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
++    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
++    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
++    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
++    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
++    "a block around a float) are clicked by their own ref and followed (#180)",
++    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
++    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
++    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
++    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
++    "pressed or changed (#180 V2)",
+-    for i, els in [(137, ["twilight", "row3"]), (138, ["dark", "p2"])]:
++    for i, els in [(233, ["twilight", "row3"]), (234, ["dark", "p2"])]:
+-    check(ALL_CHECKS[139], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
++    check(ALL_CHECKS[235], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
+-    check(ALL_CHECKS[140], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
++    check(ALL_CHECKS[236], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+-    check(ALL_CHECKS[141], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
++    check(ALL_CHECKS[237], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
+-<<<<<<< 14eaf2b2 (evidence for #180: r3 gatekeeper (gates, test diff, spot-check, verdict, REPORT.md regenerated))
+-    # 10i see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
+-    check_hidden_guard()
+-=======
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    # 10s see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
++    check_hidden_guard()
+
+Ruled: DECISIONS.md "#180 test-change ruling: test lines changed in the merge with main" (r4 verifier).

@@ -1,0 +1,64 @@
+{
+  "stage": "06-code (fix wave after verify r4, burn-down loop 6)",
+  "round": 1,
+  "role": "coder (burn-down loop 6, fresh coder for the final round: fix wave on r4-verifier2 R4V-1)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue 180 (comments); gh pr 255 (title, body, draft state)",
+    "../INTENT.md, ../design.md, ../REPORT.md; ../r4-verifier2/verdict.json, main-vs-branch.txt, repro.py, r4v2.html, maskfilter.html, visible.txt, main-mask-filter.txt; ../c3-coder/verdict.json, repro.py, red-checks-before.txt, green-checks-after.txt",
+    "abx/abx/page.py STYLE_JS, TARGET_JS, click_node; abx/tests/test_click_target.py, test_it_check_ids.py, test_it_check_sites.py; stealth-check/t_abx.py ALL_CHECKS, check_hidden_guard; stealth-check/www/checks.html",
+    "DECISIONS.md #180 entries; DESIGN-abx.md click guard paragraph; TELLS.md D9 row"
+  ],
+  "checks": [
+    {
+      "name": "unit suite (cd abx && uv run pytest -q -n 12) with the fix, abx/ identical to 5c113c70: 1228 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests first: t_abx.py --only check_hidden_guard at 2d6922f7 (new check 318 and five checks.html fixtures, no fix): check 318 FAIL, all five pressed (the three links followed, the two toggles ticked through their label); checks 309-317 PASS; exit 1",
+      "result": "pass",
+      "evidence": "red-check318-before.txt"
+    },
+    {
+      "name": "the finding's proof: t_abx.py --only check_hidden_guard with the fix (abx/ as committed in 5c113c70): SUMMARY 10 PASS, 0 FAIL, exit 0; check 318 PASS with `wheels 3 -> 3`, each fixture exit 1 `not clickable (hidden)`, no mousedown, no change (line 12); checks 309-317 PASS",
+      "result": "pass",
+      "evidence": "green-check318-after.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on the mask and filter shapes and on r4-verifier2's own repro: main (aa8e74bc) does better than the branch after the fix on none of 40 rows. rf4.html: M1, M2 (-webkit-mask-image only), F1, G1, L1, L2 and the decorative drop-shadow card D1 go from pressed before the fix to exit 1 `not clickable (hidden)` with page title `start`, identical to main; P1 and T still clicked (branch only); K followed on both. r4-verifier2/repro.py: M1 and F1 now identical to main; the other 28 rows unchanged from 4b5d8b6c",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: this wave (87d37425..5c113c70) adds 14 lines to stealth-check/t_abx.py (check 318's name and body) and removes or changes none; abx/tests unchanged; the branch's own commits since tests commit 54bf6e3 remove no test line",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "full t_abx.py integration run at 5c113c70",
+      "result": "not-exercised",
+      "evidence": "Left to the verifier after this wave, as the kickoff directs; only check_hidden_guard was run (red-check318-before.txt, green-check318-after.txt)."
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py",
+      "result": "not-exercised",
+      "evidence": "Screen locked: screen-state.txt, screen-state-green.txt and screen-state-repro.txt show com.apple.loginwindow frontmost; check_hidden_guard holds no focus check."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RF4-1",
+      "severity": "nit",
+      "lens": "correctness (known cost of the mask and filter rule, recorded in DECISIONS.md)",
+      "location": "abx/abx/page.py TARGET_JS `shown` (any mask-image or filter other than none on the node or an ancestor gives false)",
+      "claim": "A filter or mask that hides nothing also counts as hiding. A zero-area link in a card with filter:drop-shadow(0 2px 4px #0006) was clicked on its text before the fix and is now refused as `hidden`, as on main. A fade-out mask on a list counts the same way (read from the code, not run). Both refuse as main does, so main does no better.",
+      "evidence": "main-vs-branch.txt 'Card link D1' (repro-main.txt and repro-branch-after.txt: exit=1 `not clickable (hidden)`, title start; repro-branch-before.txt: exit=0 ok, hash:#d1)",
+      "reproduced": true,
+      "fix": "None needed; recorded in DECISIONS.md 'The hidden guard skips what a mask or filter hides'."
+    }
+  ],
+  "summary": "Done. R4V-1 reproduced and fixed. Before the fix the branch pressed six hidden shapes that main refuses with no event: a display:contents link whose span has a transparent mask (M1, and M2 with only -webkit-mask-image) or filter:opacity(0) (F1), one in a filter:opacity(0) box (G1), and sr-only toggles whose label has filter:opacity(0) (L1) or sits in a masked box (L2) (repro-branch-before.txt vs repro-main.txt). Tests first (2d6922f7): five checks.html fixtures and t_abx.py check 318, red before the fix (red-check318-before.txt). Fix (5c113c70): TARGET_JS's `shown` gives false for a mask-image or filter other than none on the node or an ancestor, beside clip and clip-path (1 code line, the TARGET_JS comment updated). After it, all six are refused `hidden` with no page event, identical to main; check 318 PASS with wheels 3 -> 3 and checks 309-317 still PASS (green-check318-after.txt); r4-verifier2's own repro shows M1 and F1 identical to main and the other 28 rows unchanged; main does better on none of 40 rows. Unit 1228 passed. Test lines: 14 added, none removed or changed, so no ruling is needed. DECISIONS.md gains 'The hidden guard skips what a mask or filter hides' with the cost (a decorative drop-shadow card around a zero-area link is refused as on main: RF4-1); DESIGN-abx.md and TELLS D9 name mask and filter. STYLE_JS was not changed: main's own gap (a link with its own box under a mask or filter:opacity(0) is pressed on main too, r4-verifier2/main-mask-filter.txt) stays out of this PR, as R4V-1's fix says. Not run: the full t_abx.py (left to the verifier). Comment Sicko (no-comments) was not spawned: this session has no Agent tool; the only comment change rewrites TARGET_JS's existing comment to name mask and filter. Screen locked; focus checks not-exercised."
+}

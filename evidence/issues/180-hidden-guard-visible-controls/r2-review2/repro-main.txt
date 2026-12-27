@@ -1,0 +1,22 @@
+[excerpt: 20 of 213 lines; full file: issues/180-hidden-guard-visible-controls/r2-review2/repro-main.txt in the raw evidence folder, or that name plus .4d814c72fb9f (see slim.py); sha256 4d814c72fb9fba456e93d00205efd944fe83803f26ab87cd84ec44de4920f1c0]
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/r2-review2/repro.py <git archive of origin/main 7d09915b abx> (abx/ identical to ee5afb3d), 2026-12-19 08:25:12
+# abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-ee5afb3/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r2rev2-t6yuzquy
+$ abx open http://127.0.0.1:8791/own-clip.html
+[exit 0]
+ok
+[… 193 lines cut …]
+- link "Free round O2" [e135] -> http://127.0.0.1:8791/own-clip.html#o2
+- StaticText "After O2, visible text" [e122]
+- checkbox "Clipped alerts O3" [e124]
+- StaticText "Clipped alerts O3" [e125]
+- StaticText "After O3, visible text" [e127]
+- checkbox "Plain toggle T" [e129]
+- StaticText "Plain toggle T" [e130]
+- link "Normal link K" (focused) [e132] -> http://127.0.0.1:8791/own-clip.html#k
+
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Plain toggle T': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8791/own-clip.html#k · down:k click:k hash:#k']
+[script exit 0]

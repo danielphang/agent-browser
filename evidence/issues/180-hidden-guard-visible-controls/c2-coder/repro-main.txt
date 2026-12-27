@@ -1,0 +1,22 @@
+[excerpt: 20 of 110 lines; full file: issues/180-hidden-guard-visible-controls/c2-coder/repro-main.txt in the raw evidence folder, or that name plus .34520d11dc01 (see slim.py); sha256 34520d11dc01c1eb589bd7d61581d8f1aa3f28254190c384d0cb892facfc16bb]
+$ python3 repro.py <scratch git-archive of origin/main ee5afb3>/abx   (2026-12-19 03:01:27)
+# abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-ee5afb3/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-2xn61mg5
+$ abx open http://127.0.0.1:8791/c2.html
+[exit 0]
+ok
+[… 90 lines cut …]
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-2xn61mg5/home/runs/2026-12-19/030138-click.png
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · c2
+- checkbox "Email alerts" [e42]
+- StaticText "Email alerts" [e43]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e46]
+- checkbox "Push alerts" [e48]
+- StaticText "Push alerts" [e49]
+
+RESULT 'Push alerts': click exit=1 out=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-2xn61mg5/home/runs/2026-12-19/030138-click.png'] page=['http://127.0.0.1:8791/c2.html · c2'] box=['- checkbox "Push alerts" [e48]']
+[repro exit 0]

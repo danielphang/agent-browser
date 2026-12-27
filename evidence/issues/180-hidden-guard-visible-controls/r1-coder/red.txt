@@ -1,0 +1,22 @@
+[excerpt: 20 of 119 lines; full file: issues/180-hidden-guard-visible-controls/r1-coder/red.txt in the raw evidence folder, or that name plus .1c262be78ce3 (see slim.py); sha256 1c262be78ce3abc913012b69529a8866359a8dbc62e07a7c763b9930092b7b00]
+$ cd abx && uv run pytest -q   (at the tests commit, before any code change)
+....................................FF.FFF.............................. [ 10%]
+........................................................................ [ 21%]
+........................................................................ [ 32%]
+........................................................................ [ 43%]
+[… 99 lines cut …]
+E       assert (1 == 1 and False)
+E        +  where 1 = len([(40.59747450069852, 40.34714058507654)])
+E        +    where [(40.59747450069852, 40.34714058507654)] = presses(<test_click_target.FakeCDP object at 0x1092ab9b0>)
+E        +      where <test_click_target.FakeCDP object at 0x1092ab9b0> = <abx.cli.Run object at 0x1092d5650>.cdp
+E        +  and   False = inside((40.59747450069852, 40.34714058507654), (11))
+
+tests/test_click_target.py:105: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_click_target.py::test_press_lands_on_the_node_the_page_names[9-True]
+FAILED tests/test_click_target.py::test_press_lands_on_the_node_the_page_names[11-False]
+FAILED tests/test_click_target.py::test_hover_goes_to_the_named_node_without_a_press
+FAILED tests/test_click_target.py::test_click_says_when_it_pressed_the_label[9-lines0]
+FAILED tests/test_click_target.py::test_click_says_when_it_pressed_the_label[11-lines1]
+5 failed, 656 passed in 56.07s
+[exit 1]

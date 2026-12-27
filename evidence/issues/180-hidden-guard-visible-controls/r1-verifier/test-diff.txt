@@ -1,0 +1,27 @@
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) "
++
++
++class InlineLabelCDP(FakeCDP):
++    """Node 9 is an inline <label> as Chrome reports it: its quads are its pieces in order, and the first is its 1x1
++    visually hidden input (checks.html's sr-only toggle, measured: evidence/issues/180-*/r1-coder/quads.txt)."""
++
++    async def send(self, method, params=None, session_id=None, **kw):
++        if method == "DOM.getContentQuads" and params["backendNodeId"] == 9:
++            self.sent.append((method, params))
++            return {"quads": [[11, 143, 12, 143, 12, 144, 11, 144], [12, 144, 56, 144, 56, 168, 12, 168],
++                              [56, 146, 133, 146, 133, 163, 56, 163]]}
++        return await super().send(method, params, session_id, **kw)
++
++
++def test_an_inline_label_is_pressed_on_its_first_piece_a_person_could_press():
++    cdp = InlineLabelCDP(9)
++    assert asyncio.run(Tab(cdp, "T", "S").click_node(5))
++    (x, y), = presses(cdp)
++    assert 12 <= x <= 56 and 144 <= y <= 168
+[exit 0]
+
+$ git diff --numstat origin/main HEAD -- abx/tests stealth-check/t_abx.py
+124	0	abx/tests/test_click_target.py
+49	0	stealth-check/t_abx.py
+$ git log --merges 54bf6e3..HEAD --oneline
+(no merges => no remerge-diff)

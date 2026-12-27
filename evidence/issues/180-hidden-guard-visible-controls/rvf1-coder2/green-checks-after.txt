@@ -1,0 +1,22 @@
+[excerpt: 20 of 171 lines; full file: issues/180-hidden-guard-visible-controls/rvf1-coder2/green-checks-after.txt in the raw evidence folder, or that name plus .fb58aaea7199 (see slim.py); sha256 fb58aaea71998b715e787d248682fcb53ee0a8c65696558a8a97615ebc400060]
+$ python3 repro.py <worktree abx with the RV1 fix> checks <worktree stealth-check/www>  (2026-12-19 05:52:38)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-c536u_ll
+$ abx open http://127.0.0.1:8794/checks.html
+[exit 0]
+ok
+[… 151 lines cut …]
+- StaticText "I agree to the" [e142]
+- link "terms" [e143] -> http://127.0.0.1:8794/checks.html#terms
+- checkbox "Locked alerts" (disabled) [e145]
+- StaticText "Locked alerts" [e146]
+- checkbox "Covered toggle" [e148]
+- StaticText "Covered toggle" [e149]
+- link "Free round" [e172] -> http://127.0.0.1:8794/checks.html#trap
+- link "Free lesson" [e154] -> http://127.0.0.1:8794/checks.html#clip
+- checkbox "Clipped alerts" [e157]
+- StaticText "Clipped alerts" [e158]
+- StaticText "Shown where the clipped link and toggle would be" [e160]
+
+RESULT 'Free lesson': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/checks.html · checks']
+RESULT 'Clipped alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/checks.html · checks']
+[exit 0]

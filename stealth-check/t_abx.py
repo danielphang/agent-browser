@@ -846,6 +846,30 @@ ALL_CHECKS = [
     "page it left (#171)",
     "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
     "url= of the page it went back to, not the page it left (#171 V1)",
+    "hidden guard: opacity:0 checkboxes over the box they draw (labelled, and named by aria-label only) are clicked by "
+    "their own ref; the page logs the press on them, a trusted change and the box ticked (#180)",
+    "hidden guard: a sr-only toggle checkbox and a clipped btn-check radio are clicked through their label "
+    "(`clicked its label`); the page logs the press on the label, a trusted change and the box ticked (#180)",
+    "hidden guard: links whose own box is empty (around a floated image, around an absolute span, display:contents, "
+    "a block around a float) are clicked by their own ref and followed (#180)",
+    "hidden guard: an opacity:0 checkbox over nothing and a sr-only checkbox whose only label holds a link are still "
+    "refused (`not clickable (hidden)`), nothing pressed or changed (#180)",
+    "hidden guard: what abx presses for a ref takes the guard: a sr-only checkbox whose label is under an overlay is "
+    "refused (`covered by ...`), a display:contents link whose only box is opacity:0 is refused (`hidden`), nothing "
+    "pressed or changed (#180 V2)",
+    "hidden guard: a sr-only toggle whose label also holds Rails' hidden input (the unchecked value) is clicked through "
+    "its label (`clicked its label`); the page logs the press on the label, a trusted change and the box ticked "
+    "(#180 C1)",
+    "hidden guard: a disabled sr-only toggle is refused (`not clickable (hidden)`) with nothing pressed, its label "
+    "included, and nothing changed (#180, #277)",
+    "hidden guard: a height:0;overflow:hidden link and a sr-only toggle whose label sits in a height:0;overflow:hidden "
+    "box are refused (`not clickable (hidden)`), with no wheel, nothing pressed and nothing changed (#180 RV1)",
+    "hidden guard: links whose only box has a clip-path:inset(50%) or clip:rect(0,0,0,0), or sits in a clip-path box, "
+    "and sr-only toggles whose label has one, or sits in one, are refused (`not clickable (hidden)`), with no wheel, "
+    "nothing pressed and nothing changed (#180 RV2-1, RVV1-1)",
+    "hidden guard: links whose only box has a mask-image or filter:opacity(0), or sits in a box with one, and sr-only "
+    "toggles whose label has one, or sits in one, are refused (`not clickable (hidden)`), with no wheel, nothing "
+    "pressed and nothing changed (#180 R4V-1)",
 ]
 CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
 FRAME_PAGE = "/frame.html"
@@ -3051,6 +3075,86 @@ def check_roles():
           "abx snapshot: verify a <details> opened; #178")
 
 
+def check_hidden_guard():
+    """#180: checks.html holds controls a person sees and clicks whose own box is see-through, clipped or empty. Each
+    is clicked by its own ref: the press lands on it, or on its label and the output says so, and the page logs the
+    change or follows the link. The two traps (opacity:0 over nothing; a hidden checkbox whose label holds a link, where
+    a press on the label could follow the link) are refused before any press."""
+    def click(role, name, el):
+        s = abx("snapshot")  # anew each time: a followed link changes the URL, which makes the old refs stale
+        r = abx("click", ref(s.out, role, name) or "e0")
+        time.sleep(1.2)
+        pl = page_line("checks.html") or {"x": {"changes": []}, "fields": {}}
+        return {"exit": r.code, "out": r.out.strip().splitlines()[:2], "downs": [c["el"] for c in clicks_in(r)],
+                "changes": [(c["el"], c["trusted"]) for c in in_window(pl["x"]["changes"], r) if c["ty"] == "change"],
+                "value": pl["fields"].get(el),
+                "url": next((ln.split(" ")[0] for ln in r.out.splitlines() if ln.startswith("url=")), "")}
+
+    def ticked(r, el, pressed):
+        return (r["exit"] == 0 and r["out"][:1] == ["ok"] and ("clicked its label" in r["out"]) == (pressed != el)
+                and r["downs"] == [pressed] and r["changes"] == [(el, True)] and r["value"] == "checked")
+
+    o = abx("open", BASE + "/checks.html")
+    boxes = {"twilight": ("checkbox", "Twilight rate", "twilight"), "row3": ("checkbox", "Select row 3", "row3"),
+             "dark": ("checkbox", "Dark mode", "darklbl"), "p2": ("radio", "2 players", "p2lbl")}
+    got = {el: click(role, name, el) for el, (role, name, _) in boxes.items()}
+    for i, els in [(309, ["twilight", "row3"]), (310, ["dark", "p2"])]:
+        check(ALL_CHECKS[i], o.code == 0 and all(ticked(got[el], el, boxes[el][2]) for el in els),
+              f"open exit={o.code} " + " ".join(f"{el}={got[el]}" for el in els), "abx click guard D9; #180")
+    links = {"lnkimg": ("Course photo", "#img"), "lnkabs": ("Book tee times", "#abs"),
+             "lnkcontents": ("Tee sheet", "#contents"), "lnkblock": ("Pebble Beach, 18 holes", "#block")}
+    got = {el: click("link", name, el) for el, (name, _) in links.items()}
+    check(ALL_CHECKS[311], all(r["exit"] == 0 and r["downs"] == [el] and r["url"].endswith(links[el][1])
+                               for el, r in got.items()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+    got = {"hpcheck": click("checkbox", "Keep me posted", "hpcheck"),
+           "hpbeside": click("checkbox", "Send me offers", "hpbeside"),
+           "terms": click("checkbox", "I agree to the terms", "terms")}
+    check(ALL_CHECKS[312], all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                               and not r["changes"] and r["value"] == "unchecked" for r in got.values()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180")
+    got = {"cov": click("checkbox", "Covered toggle", "cov"), "lnkhp": click("link", "Free round", "lnkhp")}
+    check(ALL_CHECKS[313], " ".join(got["cov"]["out"][:1]).startswith("error: not clickable (covered by ")
+          and got["lnkhp"]["out"][:1] == ["error: not clickable (hidden)"] and got["cov"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and not r["downs"] and not r["changes"] for r in got.values()),
+          " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 V2")
+    r = click("checkbox", "Email alerts", "email")
+    check(ALL_CHECKS[314], ticked(r, "email", "emaillbl"), f"email={r}", "abx click guard D9; #180 C1")
+    r = click("checkbox", "Locked alerts", "locked")
+    check(ALL_CHECKS[315], r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+          and not r["changes"] and r["value"] == "unchecked", f"locked={r}", "abx click guard D9; #180, #277")
+    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    got = {"lnkclip": click("link", "Free lesson", "lnkclip"), "clipbox": click("checkbox", "Clipped alerts", "clipbox")}
+    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    check(ALL_CHECKS[316], w0 is not None and w1 == w0 and got["clipbox"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                  and not r["changes"] for r in got.values()),
+          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 RV1")
+    cut = {"lnkcutself": ("link", "Free fitting"), "lnkrect": ("link", "Free range balls"),
+           "lnkcutbox": ("link", "Free club rental"), "cutlblbox": ("checkbox", "Text alerts"),
+           "cutbox": ("checkbox", "Push alerts")}
+    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    got = {el: click(role, name, el) for el, (role, name) in cut.items()}
+    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    check(ALL_CHECKS[317], w0 is not None and w1 == w0
+          and got["cutlblbox"]["value"] == got["cutbox"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                  and not r["changes"] for r in got.values()),
+          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()),
+          "abx click guard D9; #180 RV2-1, RVV1-1")
+    veil = {"lnkmask": ("link", "Free cart"), "lnkfilter": ("link", "Free caddie"),
+            "lnkfilterbox": ("link", "Free green fee"), "filterlblbox": ("checkbox", "Tee alerts"),
+            "maskbox": ("checkbox", "Score alerts")}
+    w0 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    got = {el: click(role, name, el) for el, (role, name) in veil.items()}
+    w1 = (page_line("checks.html") or {"x": {}})["x"].get("wheels")
+    check(ALL_CHECKS[318], w0 is not None and w1 == w0
+          and got["filterlblbox"]["value"] == got["maskbox"]["value"] == "unchecked"
+          and all(r["exit"] == 1 and r["out"][:1] == ["error: not clickable (hidden)"] and not r["downs"]
+                  and not r["changes"] for r in got.values()),
+          f"wheels {w0} -> {w1} " + " ".join(f"{el}={r}" for el, r in got.items()), "abx click guard D9; #180 R4V-1")
+
+
 FRAME_REF = re.compile(r'^\s*- (\S+) "(.*)" \[(f\d+e\d+)\]')
 
 
@@ -4428,6 +4532,8 @@ def run_checks():
     check_scroll_after_click()
     # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
     check_clipped()
+    # 10t see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
+    check_hidden_guard()
 
     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
     r = abx("open", BASE + "/challenge.html?tag=chal")

@@ -1,0 +1,22 @@
+[excerpt: 20 of 606 lines; full file: issues/180-hidden-guard-visible-controls/rf4-coder/repro-branch-before.txt in the raw evidence folder, or that name plus .ca4eafcea977 (see slim.py); sha256 ca4eafcea9771bfa18201c7970f1a782576b4145d588e8c43c34e8bf16e5f414]
+# branch before the fix: worktree at 87d374255a8f363adc0bd4483d2ec188d1230d8c, abx/ clean: 0 changes (2026-12-26 20:46:38)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf4coder180-652z9423
+$ abx open http://127.0.0.1:8781/rf4.html
+[exit 0]
+ok
+[… 586 lines cut …]
+- checkbox "Plain toggle T" [e565]
+- StaticText "Plain toggle T" [e566]
+- link "Normal link K" (focused) [e568] -> http://127.0.0.1:8781/rf4.html#k
+
+RESULT 'Free round M1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#m1 · down:span click:span hash:#m1']
+RESULT 'Free round M2': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#m2 · down:span click:span hash:#m2']
+RESULT 'Free round F1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#f1 · down:span click:span hash:#f1']
+RESULT 'Free round G1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#g1 · down:span click:span hash:#g1']
+RESULT 'Filtered alerts L1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html · down:label click:label click:l1 change:l1=true']
+RESULT 'Masked alerts L2': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html · down:span click:span click:l2 change:l2=true']
+RESULT 'Card link D1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#d1 · down:span click:span hash:#d1']
+RESULT 'Plain box link P1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#p1 · down:span click:span hash:#p1']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html · down:span click:span click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#k · down:k click:k hash:#k']
+[repro exit 0]

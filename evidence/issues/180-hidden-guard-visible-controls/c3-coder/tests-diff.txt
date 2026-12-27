@@ -1,0 +1,22 @@
+[excerpt: 20 of 228 lines; full file: issues/180-hidden-guard-visible-controls/c3-coder/tests-diff.txt in the raw evidence folder, or that name plus .713f40d0322c (see slim.py); sha256 713f40d0322c02c38bb1d7c31a9982c4c8670b37b71ccde11eab9de58157bbf2]
+# test-change rule at d378da64: tests commit 54bf6e3
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | (count of removed/changed lines)
+added lines: 68; removed lines: 0
+
+# this round's own test commit:
+[… 208 lines cut …]
+-    check_hidden_guard()
+-=======
+     # 10i an item scrolled out of a strip that scrolls sideways (#182) ---------------------------------------------------
+     check_strip()
+     # 10j clicks between two links along the viewport's top edge never take the pointer out of the document (#183) -----
+@@ -3061,7 +3054,8 @@ def run_checks():
+     check_scroll_focused_field()
+     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+     check_scroll_after_click()
+->>>>>>> ee5afb3d (fix(abx): a tab that closes continues in its opener (#146) (#232))
++    # 10s see-through, clipped and empty-box controls a person clicks (#180) ------------------------------------------
++    check_hidden_guard()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")

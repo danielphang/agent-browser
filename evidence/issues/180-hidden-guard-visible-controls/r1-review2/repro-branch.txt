@@ -1,0 +1,22 @@
+[excerpt: 20 of 203 lines; full file: issues/180-hidden-guard-visible-controls/r1-review2/repro-branch.txt in the raw evidence folder, or that name plus .0a521ff9c12e (see slim.py); sha256 0a521ff9c12e3435081d76fa7181a4abcf5bbc4113e69de77b0b0229225d6bd0]
+$ python3 repro.py <branch abx at d52c6668>  (2026-12-19 05:33:57)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r1rv2-zybaopj_
+$ abx open http://127.0.0.1:8793/review.html
+[exit 0]
+ok
+[… 183 lines cut …]
+[exit 0]
+ok
+http://127.0.0.1:8793/review.html · down:te click:te change:te:true
+- link "Free round A" [e124] -> http://127.0.0.1:8793/review.html#za
+- StaticText "After A, visible text" [e127]
+- link "Free round B" [e129] -> http://127.0.0.1:8793/review.html#zb
+- StaticText "After B, visible text" [e132]
+- link "Free round C" [e145] -> http://127.0.0.1:8793/review.html#zc
+- StaticText "After C, visible text" [e137]
+- link "Tee times D" [e146] -> http://127.0.0.1:8793/review.html#zd
+- StaticText "Big visible heading E" [e143]
+- checkbox "Trap E" (checked, focused) [e144]
+
+RESULT 'Trap E': click exit=0 out=['ok', 'url=http://127.0.0.1:8793/review.html title=down:te click:te change:te:true'] err=[] page=['http://127.0.0.1:8793/review.html · down:te click:te change:te:true']
+[repro exit 0]

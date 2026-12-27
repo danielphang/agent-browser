@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (lenses only)",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "gh issue 180", "gh pr 255 (body, commits)",
+    "git diff 53960da..22913c6 over abx/abx, abx/tests, stealth-check/t_abx.py, stealth-check/www/checks.html, skills/browser/SKILL.md, DECISIONS.md, DESIGN-abx.md, TELLS.md",
+    "abx/abx/page.py:66-114 (STYLE_JS, TARGET_JS), 493-512 (Tab._object, call, node), 626-643 (press, box), 664-725 (hidden, blocked, hover_node, click_node)",
+    "abx/abx/cli.py:430-431, 540-546", "abx/tests/test_click_target.py", "abx/tests/test_allowlist.py:11,20",
+    "evidence/.../REPORT.md", "evidence/.../r1-review/verdict.json", "evidence/.../rvf1-verifier/verdict.json, gate.txt, integration.txt, screen-state.txt",
+    "evidence/.../r1-coder/repro-main.txt", "evidence/.../r2-verifier/repro.py",
+    "git merge-tree --write-tree HEAD origin/main (f69465b)"
+  ],
+  "checks": [
+    {"name": "unit suite at 22913c6: 662 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git log -p --first-parent --no-merges 54bf6e3..HEAD over abx/tests and stealth-check/t_abx.py has 28 added lines, 0 removed or changed, 0 merge commits. No ruling needed", "result": "pass", "evidence": "test-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "C1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:102 (TARGET_JS label filter)",
+      "claim": "The label filter rejects any label holding an `input` other than the checkbox, and the selector `input` also matches `<input type=hidden>`. Rails' check_box helper writes a hidden input (the unchecked value) right before the checkbox, so the canonical Tailwind sr-only toggle written in a Rails label block (`<label><input type=hidden name=x value=0><input type=checkbox class=sr-only>...</label>`) gets no label and stays `not clickable (hidden)`. That is the exact Tailwind shape #180 targets. Not a regression: main refuses the sr-only toggle too (r1-coder/repro-main.txt 'RESULT dark'). DECISIONS.md's own rule is 'a label holding a link, a button or a field is never pressed', and a hidden input is not a field a person can press.",
+      "evidence": "repro-branch.txt: on rails-toggle.html, `abx click e4` on 'Email alerts' (label holds a hidden input) gives exit 1 'error: not clickable (hidden)' and the snapshot stays unchecked; the identical toggle without the hidden input, 'Push alerts' (e7), gives 'ok / clicked its label', title 'changed push trusted=true', snapshot '(checked, focused)'.",
+      "reproduced": true,
+      "fix": "In TARGET_JS use 'a[href], button, input:not([type=hidden]), select, textarea'. Add a Rails-shaped toggle to checks.html and its click to check 138's set (added lines only)."
+    },
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/abx/page.py:724; abx/abx/cli.py:543-544",
+      "claim": "r1-review R2 is still open at 22913c6. The label flag is True from the redirect branch, and on the normal path it is the return value of press(), which is None only because press() returns nothing. cmd_click also tests the truthiness of tab.click_at(). A reader traces three functions to see why a point click never prints `clicked its label`.",
+      "evidence": "page.py:724 `return await top.press(px, py) if press else None`; cli.py:543 `if await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t)):`",
+      "reproduced": true,
+      "fix": "As r1-review R2: await press and return False on the normal path, and read the result only on the Ref branch in cmd_click."
+    },
+    {
+      "id": "C3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/180-hidden-guard-visible-controls/REPORT.md:46 and its Checks section; PR #255 body, Verification",
+      "claim": "r1-review R3 is still open. REPORT.md still says 'The full main-vs-branch t_abx.py run is left to the verifier', though r2-verifier ran it, and its Checks tables stop at rf1-coder: r2-verifier, r1-review, rvf1-coder and rvf1-verifier are missing. That includes the #hpbeside fixture R1 added and the 141 PASS / 0 FAIL run at d28edfa. The PR body's Verification also ends at rf1. The merge rule reads REPORT.md as the proof table.",
+      "evidence": "REPORT.md:46; REPORT.md '### ' headings end at 'rf1-coder' (line 87); rvf1-verifier/integration.txt:433 'SUMMARY: 141 PASS, 0 FAIL'",
+      "reproduced": true,
+      "fix": "Regenerate the tables with scripts/report.py, drop the stale sentence, add a one-line rvf1 paragraph, and update the PR body's Verification."
+    }
+  ],
+  "summary": "Reviewed the whole PR diff at 22913c6 against #180. Nothing blocking. The design holds: TARGET_JS names the node a person presses, and that node goes through the unchanged guard. Recursion ends within two levels, because a label it picks has area and a descendant it picks has area. The only CDP methods used are Runtime.callFunctionOn and DOM.describeNode, both allowlisted (test_allowlist.py:11,20). Docs are updated: SKILL.md, DESIGN-abx.md, TELLS D9 and DECISIONS.md, each with the D9 cost. The evidence proves the Done-when. rvf1-verifier/integration.txt:106-110 has PASS for checks 137-141, lines 21-22 for 'honeypot: opacity-0 link refused' and 'off-screen input refused', and SUMMARY 141 PASS, 0 FAIL. Lock-forced focus checks were not exercised (screen-state.txt: loginwindow). Test lens: test_click_target.py asserts where Chrome receives the press and what click prints, so it tests behaviour, and test changes since 54bf6e3 are added lines only. Should-fix: C1. A Rails-written Tailwind toggle (a hidden input inside the label) is still refused, because `input` in the label filter matches type=hidden. Reproduced in real Chrome on a throwaway profile (port 9341, local page). Not a regression. The fix is one selector. Nits: C2 and C3 carry r1-review's R2 and R3, which are still open. Problem already on main: merging origin/main f69465b conflicts only in DECISIONS.md, where both sides append entries at the end (r1-review/merge-tree.txt)."
+}

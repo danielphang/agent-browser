@@ -1,0 +1,22 @@
+[excerpt: 20 of 308 lines; full file: issues/180-hidden-guard-visible-controls/r1-coder/repro-branch.txt in the raw evidence folder, or that name plus .17dabb0a3e92 (see slim.py); sha256 17dabb0a3e92679c07cfd3478a4aa188e0a110dbe51ebb572143193e3d1a6b5d]
+# repro on branch 1cd129b
+$ abx open http://127.0.0.1:8771/checks.html
+[exit 0]
+ok
+url=http://127.0.0.1:8771/checks.html title=checks
+[… 288 lines cut …]
+- link "Book tee times" [e30] -> http://127.0.0.1:8771/checks.html#abs
+- link "Tee sheet" [e48] -> http://127.0.0.1:8771/checks.html#contents
+- link "Pebble Beach, 18 holes" (focused) [e34] -> http://127.0.0.1:8771/checks.html#block
+- checkbox "Keep me posted" [e37]
+- checkbox "I agree to the terms" [e38]
+- StaticText "I agree to the" [e39]
+- link "terms" [e40] -> http://127.0.0.1:8771/checks.html#terms
+
+$ abx click e38
+[exit 1]
+error: not clickable (hidden)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-035659/home/runs/2026-12-07/035737-click.png
+
+RESULT terms: line='- checkbox "I agree to the terms" [e38]' exit=1 out1=['error: not clickable (hidden)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-180/run-20261207-035659/home/runs/2026-12-07/035737-click.png'] mousedowns=[] changes=[] value='unchecked' None
+

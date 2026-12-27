@@ -1,0 +1,22 @@
+[excerpt: 20 of 624 lines; full file: issues/180-hidden-guard-visible-controls/c3-coder/repro-branch-before.txt in the raw evidence folder, or that name plus .0d84ad3f83d1 (see slim.py); sha256 0d84ad3f83d1edcf9e659fdeba89e5dff047ca9beae0064461c19186933831e5]
+# branch before the fix: worktree at f7bbc75a6de305c91abc44b2bc3c7742227ca713 (merge with origin/main), abx/ clean: 0 changed files
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c3coder180-v81sb3pb
+$ abx open http://127.0.0.1:8792/clip.html
+[exit 0]
+ok
+[… 604 lines cut …]
+- checkbox "Plain toggle T" [e603]
+- StaticText "Plain toggle T" [e604]
+- link "Normal link K" (focused) [e606] -> http://127.0.0.1:8792/clip.html#k
+
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round V2': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Free round V3': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Free round V8': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Clipped alerts W1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4']
+RESULT 'Card link V9': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#v9 · down:span click:span hash:#v9']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html · down:span click:span click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#k · down:k click:k hash:#k']
+[repro exit 0]

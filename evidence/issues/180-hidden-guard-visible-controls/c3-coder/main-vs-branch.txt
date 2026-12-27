@@ -1,0 +1,53 @@
+# main vs branch on the same page (clip.html), script (repro.py), Chrome port 9342 and web port 8792, one fresh load per target.
+# main = git archive of origin/main aa8e74bc abx/; before = f7bbc75a (the merge with main 55aec6a6 plus an evidence-only commit; abx/ as in 55aec6a6), before the fix; after = 6ec90af9 plus the TARGET_JS fix, committed unchanged as d378da64.
+# Main does better than the branch after the fix on none of the ten targets: O1-W1 are refused `hidden` with no page event on both; V9 is refused `hidden` on both (the recorded cost); T is clicked through its label on the branch only (the #180 fix); K is followed on both.
+
+## repro-main.txt (# main: git archive of origin/main aa8e74bcb7b0e7bb16961b0ab2e415a4784d9420 abx/)
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V8': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Clipped alerts W1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Card link V9': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Plain toggle T': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#k · down:k click:k hash:#k']
+
+## repro-branch-before.txt (# branch before the fix: worktree at f7bbc75a6de305c91abc44b2bc3c7742227ca713 (merge with origin/main), abx/ clean: 0 ch)
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round V2': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Free round V3': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Free round V8': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5']
+RESULT 'Clipped alerts W1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/clip.html · wheel:1 wheel:2 wheel:3 wheel:4']
+RESULT 'Card link V9': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#v9 · down:span click:span hash:#v9']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html · down:span click:span click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#k · down:k click:k hash:#k']
+
+## repro-branch-after.txt (# branch after the fix: worktree at 6ec90af9 + the uncommitted TARGET_JS fix (git diff below))
+RESULT 'Free round O1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round O2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Free round V8': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Clipped alerts W1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Card link V9': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/clip.html · start']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html · down:span click:span click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8792/clip.html#k · down:k click:k hash:#k']
+
+## checks.html's five new fixtures (t_abx.py check 317), before and after the fix
+### red-checks-before.txt
+RESULT 'Free fitting': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free range balls': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free club rental': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Text alerts': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Push alerts': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8792/checks.html · checks']
+### green-checks-after.txt
+RESULT 'Free fitting': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free range balls': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Free club rental': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Text alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']
+RESULT 'Push alerts': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8792/checks.html · checks']

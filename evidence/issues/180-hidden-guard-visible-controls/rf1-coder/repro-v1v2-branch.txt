@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/180-hidden-guard-visible-controls/rf1-coder/repro-v1v2-branch.txt in the raw evidence folder, or that name plus .f6caccd5d9d1 (see slim.py); sha256 f6caccd5d9d147325510571d9029483e4024a7cf69656f2993d865d848cee60d]
+$ python3 /Users/dphang/dev/agent-browser-wt/issue-180/evidence/issues/180-hidden-guard-visible-controls/rf1-coder/repro.py abx stealth-check/www verifier   (branch ded1d44, 0 modified files under abx/ stealth-check/)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; www /Users/dphang/dev/agent-browser-wt/issue-180/stealth-check/www (+ verify180.html); set verifier; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524
+$ abx open http://127.0.0.1:8771/checks.html   (4.3s)
+[exit 0]
+ok
+[… 102 lines cut …]
+- radio "Plain radio" [e85]
+- link "Cheap tee times SEO Course map" [e88] -> http://127.0.0.1:8771/verify180.html#seo
+- link "Free" [e101] -> http://127.0.0.1:8771/verify180.html#trap
+- checkbox "Covered toggle" [e94]
+- StaticText "Covered toggle" [e95]
+- StaticText "overlay" [e96]
+
+$ abx click e94   (1.2s)
+[exit 1]
+error: not clickable (covered by div)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042540-click.png
+
+RESULT click verify180.html cov: want='V2 sr-only checkbox, label under overlay: refused' line='- checkbox "Covered toggle" [e94]' exit=1 out=['error: not clickable (covered by div)', 'screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf180/run-20261207-042524/home/runs/2026-12-07/042540-click.png'] mousedowns=[] changes=[] value='unchecked' None
+
+[exit 0]

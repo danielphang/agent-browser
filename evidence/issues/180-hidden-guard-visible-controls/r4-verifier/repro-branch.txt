@@ -1,0 +1,22 @@
+[excerpt: 20 of 294 lines; full file: issues/180-hidden-guard-visible-controls/r4-verifier/repro-branch.txt in the raw evidence folder, or that name plus .855ac6425ae4 (see slim.py); sha256 855ac6425ae40d9a25d7564c38abe61cd57ddd31ac141416e3a339a06bb19998]
+$ python3 repro.py /Users/dphang/dev/agent-browser-wt/issue-180/abx   (branch at 49560187, 2026-12-19 04:47:40)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-r4v-ccw16czs
+$ abx open http://127.0.0.1:8791/r4.html
+[exit 0]
+ok
+[… 274 lines cut …]
+- StaticText "Rails alerts" [e206]
+- checkbox "Upper alerts" [e199]
+- StaticText "Upper alerts" [e208]
+- checkbox "Mixed alerts Mixed note" [e200]
+- StaticText "Mixed alerts" [e210]
+- textbox "Mixed note" [e197]
+- checkbox "Locked alerts" (disabled) [e201]
+- StaticText "Locked alerts" [e213]
+- checkbox "Fieldset alerts" (disabled) [e202]
+- StaticText "Fieldset alerts" [e216]
+- checkbox "Plain alerts" (checked, focused) [e203]
+- StaticText "Plain alerts" [e218]
+
+RESULT 'Plain alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/r4.html · down:plainlbl change:plain:true'] box=['- checkbox "Plain alerts" (checked, focused) [e203]']
+[exit 0]

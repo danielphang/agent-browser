@@ -99,6 +99,8 @@ HOLDER_JS = """(attr => {
 # Run on the element, or with `text` true on a text node (a StaticText ref): its box is the text's, its style its
 # parent element's. Returns '' when it may be clicked, else why not. `fileOk` (upload): a file input's own opacity does
 # not count (the usual upload widget is an opacity:0 <input type=file> laid over a styled button); its ancestors' does.
+# Nor does a checkbox's or radio's when something shown in its parent is drawn under it (#180: MUI and Ant Design lay
+# an opacity:0 input over the box they draw); over nothing it is still hidden.
 STYLE_JS = """function (text, fileOk) {
   if (this.nodeType !== 1 && !(text && this.nodeType === 3)) return 'not an element';
   const el = this.nodeType === 3 ? this.parentElement || this.getRootNode().host : this;
@@ -106,11 +108,58 @@ STYLE_JS = """function (text, fileOk) {
   const g = document.createRange();
   g.selectNodeContents(this);
   const r = el === this ? this.getBoundingClientRect() : g.getBoundingClientRect(), s = getComputedStyle(el);
+  const under = d => { const b = d.getBoundingClientRect();
+    return d !== el && Math.min(r.right, b.right) - Math.max(r.left, b.left) >= 4
+      && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) >= 4
+      && d.checkVisibility({opacityProperty: true, visibilityProperty: true}); };
+  const thru = fileOk && el.type === 'file'
+    || el.matches('input[type=checkbox], input[type=radio]') && [...el.parentNode.querySelectorAll('*')].some(under);
+  const own = thru ? el.parentElement || el.getRootNode().host : el;
   let o = 1;
-  const own = fileOk && el.type === 'file' ? el.parentElement || el.getRootNode().host : el;
   for (let e = own; e && e.nodeType === 1; e = e.parentElement || e.getRootNode().host) o *= +getComputedStyle(e).opacity;
   return r.width < 4 || r.height < 4 || s.visibility === 'hidden' || o <= 0.1 ? 'hidden' : '';
 }"""
+# Run on a ref's node: the node a person presses for it instead, or null for the node itself (#180). A checkbox or
+# radio a person cannot press itself (STYLE_JS calls it hidden, or it is clipped or lets the pointer through: Tailwind's
+# sr-only, Bootstrap's btn-check) gives its first shown <label> that holds no other control: a press on a link in the
+# label would follow the link. A hidden <input> is no control (Rails' check_box writes one in the label). Any other
+# element whose own box has no area (an inline or display:contents link around a floated or positioned child, a block
+# link around a float) gives its first descendant at least 4x4, element or text (blank text is skipped: a press on a
+# space would land on whatever holds the link). A disabled control gives null, so the guard judges the control itself
+# (#277): a press on its label would tick nothing. A label or descendant counts only when no clip, clip-path, mask or
+# filter sits on it or around it, and the ancestors leave at least 4x4 of it: overflow hidden|clip cuts it to that
+# ancestor's box, and a scroller (overflow auto|scroll) can wheel any of it into its own box. A link that hides its
+# content (height:0;overflow:hidden, clip-path:inset(50%), filter:opacity(0)) is a honeypot, so it gives null and is
+# refused as hidden (#180 RV1, RV2-1, R4V-1).
+TARGET_JS = """function () {
+  const hidden = %s, g = document.createRange();
+  const through = (lo, hi, ov, a, b) => /auto|scroll/.test(ov) ? (hi - lo >= 4 ? [a, b] : [lo, hi])
+    : /hidden|clip/.test(ov) ? [Math.max(lo, a), Math.min(hi, b)] : [lo, hi];
+  const shown = n => {
+    g.selectNodeContents(n);
+    let {left: l, top: t, right: r, bottom: b} = (n.nodeType === 1 ? n : g).getBoundingClientRect();
+    for (let e = n.nodeType === 1 ? n : n.parentElement || n.getRootNode().host; e;
+         e = e.parentElement || e.getRootNode().host) {
+      const s = getComputedStyle(e), c = e.getBoundingClientRect();
+      if (s.clip !== 'auto' || s.clipPath !== 'none' || s.maskImage !== 'none' || s.filter !== 'none') return false;
+      [l, r] = through(l, r, s.overflowX, c.left, c.right);
+      [t, b] = through(t, b, s.overflowY, c.top, c.bottom);
+    }
+    return r - l >= 4 && b - t >= 4;
+  };
+  if (this.nodeType !== 1 || this.matches(':disabled')) return null;
+  if (this.matches('input[type=checkbox], input[type=radio]')) {
+    const s = getComputedStyle(this);
+    if (!hidden.call(this) && s.clip === 'auto' && s.clipPath === 'none' && s.pointerEvents !== 'none') return null;
+    return [...this.labels].find(l => !hidden.call(l) && shown(l) && [...l.querySelectorAll(
+      'a[href], button, input:not([type=hidden]), select, textarea')].every(c => c === this)) || null;
+  }
+  const r = this.getBoundingClientRect();
+  if (r.width && r.height) return null;
+  const w = document.createTreeWalker(this, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = w.nextNode(); n; n = w.nextNode()) if ((n.nodeType === 1 || n.data.trim()) && shown(n)) return n;
+  return null;
+}""" % STYLE_JS
 # Run on the element: '' unless the page made it unreachable — inside an `inert` subtree, or outside an open modal
 # (showModal() dialog, :modal). Hit-testing cannot see a modal: DOM.getNodeForLocation does not report its ::backdrop
 # as a cover (#42, #124). A modal under another is blocked too: elementFromPoint at its centre lands on the top modal
@@ -772,6 +821,15 @@ class Tab:
                                                                  "functionDeclaration": fn, "arguments": list(args),
                                                                  "returnByValue": True}))
 
+    async def node(self, backend_id, fn):
+        """Run `fn` like `call`, for the node it returns: DOM.describeNode's node (backendNodeId, localName...), or
+        None when it returns null."""
+        r = await self.send("Runtime.callFunctionOn", {"objectId": await self._object(backend_id),
+                                                       "functionDeclaration": fn, "returnByValue": False})
+        _value(r)
+        oid = r["result"].get("objectId")
+        return oid and (await self.send("DOM.describeNode", {"objectId": oid}))["node"]
+
     async def frame_owners(self):
         """{backend id: frame id} of each OWNERS_JS element in this document that holds a frame, read one at a time in
         the abx world until an index past the last. A document that stops answering (it navigated, or its frame went)
@@ -952,7 +1010,10 @@ class Tab:
             q = []
         if not q:
             raise NotClickable("hidden")
-        xs, ys = q[0][0::2], q[0][1::2]
+        # An inline element's quads are its pieces in order, an out-of-flow child's too (#180: a label's 1x1 visually
+        # hidden input comes first): the first one at least 4x4 is where a person would press.
+        sides = [(c[0::2], c[1::2]) for c in q]
+        xs, ys = next((s for s in sides if max(s[0]) - min(s[0]) >= 4 and max(s[1]) - min(s[1]) >= 4), sides[0])
         ox, oy = await self.root().origin()  # quads are in the local root's viewport
         return min(xs) + ox, min(ys) + oy, max(xs) - min(xs), max(ys) - min(ys)
 
@@ -1092,7 +1153,12 @@ class Tab:
         first cut to what its clipping ancestors show (`_shown`, #181), and the point comes from that part; with
         nothing left, `scrolled out of its container`, before any input. `then` (`drag`, #347): called with the point
         in place of the press, after the same checks. `room` (dx, dy): the point comes from the part where a point dx,
-        dy px further is in the viewport too, when there is one."""
+        dy px further is in the viewport too, when there is one. When the page names another node a person presses for
+        this one (TARGET_JS: a checkbox's label, an empty-box link's content), that node is clicked, guards and all;
+        returns True when it was a <label>."""
+        if target := await self.node(backend_id, TARGET_JS):
+            return (await self.click_node(target["backendNodeId"], text, press, file_ok, then, room)
+                    or target["localName"] == "label")
         if reason := (await self.hidden(backend_id, text, file_ok) or await self.blocked(backend_id)
                       or press and await self.call(backend_id, DISABLED_JS)):
             raise NotClickable(reason)

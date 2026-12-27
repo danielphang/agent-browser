@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><title>verify180</title>
+<style>
+ /* #180 r1 verifier: shapes checks.html does not hold. Served from a temp copy of stealth-check/www (local only). */
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ #out{height:30px;margin:0;overflow:hidden;font-size:11px}
+ section{margin:0 0 14px;position:relative}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .float{float:left;width:200px;padding:8px;border:1px solid #888}
+ .cards{overflow:hidden}
+</style>
+<body>
+<pre id=out>running</pre>
+<!-- V1 a display:contents link whose only content is bare text -->
+<section><p><a id=lnktext href="#text" style="display:contents">Plain text link</a></p></section>
+<!-- V2 trap-like: an opacity:0 checkbox laid over a shown sibling's text, no label (the D9 cost the PR records) -->
+<section><div style="position:relative;width:300px"><span>Daily newsletter</span><input type=checkbox id=optrap
+  aria-label="Share my data with partners" style="opacity:0;position:absolute;left:0;top:0;width:24px;height:18px;margin:0"></div></section>
+<!-- V3 an opacity:0 checkbox over nothing, with a shown <label for> (custom-checkbox pattern; also a trap shape) -->
+<section><div><input type=checkbox id=oplabel style="opacity:0;position:absolute;left:-2px"></div>
+  <label for=oplabel id=oplabellbl>Remember me</label></section>
+<!-- V4 a disabled sr-only checkbox drawn by its label -->
+<section><label id=dislbl><input type=checkbox id=dis class=sr-only disabled><span class=track></span> Locked option</label></section>
+<!-- V5 a plain visible checkbox and radio with labels (must still be pressed themselves, no `clicked its label`) -->
+<section><label><input type=checkbox id=plain> Plain box</label> <label><input type=radio name=r id=plainr> Plain radio</label></section>
+<!-- V6 an empty-box link whose first 4x4 descendant is off-screen SEO text, then a floated image -->
+<section class=cards><a id=lnkseo href="#seo"><span style="position:absolute;left:-9999px">Cheap tee times SEO</span><img
+  alt="Course map" width=120 height=40 style="float:left"
+  src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40'%3E%3Crect width='120' height='40' fill='%2390a0c0'/%3E%3C/svg%3E"></a></section>
+<!-- V7 an empty-box (display:contents) link whose first box is an opacity:0 decoy over nothing (trap): must stay refused -->
+<section><a id=lnkhp href="#trap" style="display:contents"><span style="opacity:0;display:inline-block;width:80px;height:20px">Free</span></a></section>
+<!-- V8 a visually hidden checkbox whose label is covered by an overlay: refused with a cover reason, nothing pressed -->
+<section><label id=covlbl><input type=checkbox id=cov class=sr-only><span class=track></span> Covered toggle</label>
+  <div style="position:absolute;left:0;top:-4px;width:300px;height:34px;background:rgba(255,255,255,.98)">overlay</div></section>
+<script>
+ const boxes = document.querySelectorAll('input[type=checkbox], input[type=radio]');
+ const mark = () => boxes.forEach(b => b.value = b.checked ? 'checked' : 'unchecked');
+ mark();
+ addEventListener('change', mark);
+</script>
+<script src=probe.js></script>
+</body>

@@ -1,0 +1,22 @@
+[excerpt: 20 of 107 lines; full file: issues/180-hidden-guard-visible-controls/c2-coder/repro-merged-before.txt in the raw evidence folder, or that name plus .f6d1e601be53 (see slim.py); sha256 f6d1e601be538c2b7a8c0b8050cc903dc75d88972c7b1c781d3b5a16daaf8932]
+$ python3 repro.py <worktree>/abx   (merge of origin/main ee5afb3 into 14eaf2b, conflicts resolved, before the c2 fix; 2026-12-19 03:01:42)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-c2coder-8_pxm1sp
+$ abx open http://127.0.0.1:8791/c2.html
+[exit 0]
+ok
+[… 87 lines cut …]
+url=http://127.0.0.1:8791/c2.html title=down:pushlbl change:push:true
+
+$ abx snapshot
+[exit 0]
+ok
+http://127.0.0.1:8791/c2.html · down:pushlbl change:push:true
+- checkbox "Email alerts" [e42]
+- StaticText "Email alerts" [e43]
+- checkbox "Locked alerts" (disabled) [e45]
+- StaticText "Locked alerts" [e46]
+- checkbox "Push alerts" (checked, focused) [e48]
+- StaticText "Push alerts" [e49]
+
+RESULT 'Push alerts': click exit=0 out=['ok', 'clicked its label'] page=['http://127.0.0.1:8791/c2.html · down:pushlbl change:push:true'] box=['- checkbox "Push alerts" (checked, focused) [e48]']
+[repro exit 0]

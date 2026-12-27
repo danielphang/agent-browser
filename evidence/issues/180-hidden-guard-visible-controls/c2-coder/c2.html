@@ -1,0 +1,31 @@
+<!doctype html><meta charset=utf-8><title>c2</title>
+<style>
+ /* c2-coder: Tailwind sr-only toggles. #email: Rails' check_box writes a hidden input (the unchecked value) before
+    the checkbox inside the label (r2-review C1). #locked: the same toggle, disabled (#277 merged from main): a person
+    who clicks its label ticks nothing. #push: the plain toggle (control). */
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ section{margin:0 0 12px}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+          white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .sr-only:checked + .track{background:#2563eb}
+</style>
+<body>
+<section>
+ <label id=emaillbl><input type=hidden name=email value=0><input type=checkbox id=email name=email value=1
+   class=sr-only><span class=track></span> Email alerts</label>
+</section>
+<section>
+ <label id=lockedlbl><input type=checkbox id=locked class=sr-only disabled><span class=track></span> Locked
+   alerts</label>
+</section>
+<section>
+ <label id=pushlbl><input type=checkbox id=push class=sr-only><span class=track></span> Push alerts</label>
+</section>
+<script>
+ const log = [];
+ const show = () => document.title = log.join(' ') || 'c2';
+ addEventListener('mousedown', e => { log.push('down:' + (e.target.closest('[id]')?.id || e.target.localName)); show(); });
+ addEventListener('change', e => { log.push('change:' + e.target.id + ':' + e.isTrusted); show(); });
+</script>
+</body>

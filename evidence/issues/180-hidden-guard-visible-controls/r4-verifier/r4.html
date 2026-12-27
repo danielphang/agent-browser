@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><title>r4</title>
+<style>
+ /* r4-verifier: the fix wave's two changes, probed past check 238/239's fixtures.
+    railsA: Rails' check_box shape (hidden input first in the label), C1.
+    railsU: the same with type=HIDDEN in upper case (HTML matches the type attribute's value without case).
+    mixed: a label holding a hidden input and a real text field: still no label to press (refused as hidden).
+    lockA: a disabled sr-only toggle. lockF: an sr-only toggle disabled by its <fieldset disabled>.
+    plain: the plain sr-only toggle (control). */
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ section{margin:0 0 12px} fieldset{border:0;padding:0;margin:0}
+ .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);
+          white-space:nowrap;border-width:0}
+ .track{display:inline-block;width:44px;height:24px;border-radius:12px;background:#ccc;vertical-align:middle}
+ .sr-only:checked + .track{background:#2563eb}
+</style>
+<body>
+<section><label id=railsAlbl><input type=hidden name=a value=0><input type=checkbox id=railsA name=a value=1
+  class=sr-only><span class=track></span> Rails alerts</label></section>
+<section><label id=railsUlbl><input type=HIDDEN name=u value=0><input type=checkbox id=railsU name=u value=1
+  class=sr-only><span class=track></span> Upper alerts</label></section>
+<section><label id=mixedlbl><input type=hidden name=m value=0><input type=checkbox id=mixed class=sr-only><span
+  class=track></span> Mixed alerts <input id=mixedtxt aria-label="Mixed note"></label></section>
+<section><label id=lockAlbl><input type=checkbox id=lockA class=sr-only disabled><span class=track></span> Locked
+  alerts</label></section>
+<section><fieldset disabled><label id=lockFlbl><input type=checkbox id=lockF class=sr-only><span class=track></span>
+  Fieldset alerts</label></fieldset></section>
+<section><label id=plainlbl><input type=checkbox id=plain class=sr-only><span class=track></span> Plain alerts</label></section>
+<script>
+ const log = [];
+ const show = () => document.title = log.join(' ') || 'r4';
+ addEventListener('mousedown', e => { log.push('down:' + (e.target.closest('[id]')?.id || e.target.localName)); show(); });
+ addEventListener('change', e => { log.push('change:' + e.target.id + ':' + e.isTrusted); show(); });
+</script>
+</body>

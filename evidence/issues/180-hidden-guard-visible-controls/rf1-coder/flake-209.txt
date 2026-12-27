@@ -1,0 +1,31 @@
+# #209 (open, pre-existing on main 8495ad2): t_abx.py's #164 type checks count a keyup the page logs up to 300 ms before the command (keys_in pad_ms=300).
+# Each FAIL below begins its key list with the previous command's last keyup ('u', 'e', <previous field>).
+
+## rf1-coder/mutant-integration.txt: SUMMARY: 138 PASS, 3 FAIL, 5 not exercised, 281 INFO; exit 1
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2')
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164
+
+## rf1-coder/integration-run1.txt: SUMMARY: 140 PASS, 1 FAIL, 5 not exercised, 281 INFO; exit 1
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164
+
+## rf1-coder/integration.txt: SUMMARY: 140 PASS, 1 FAIL, 5 not exercised, 281 INFO; exit 1
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2')
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+
+## r1-coder/integration.txt: SUMMARY: 140 PASS, 0 FAIL, 5 not exercised, 277 INFO; exit 0
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+
+## r1-verifier/integration.txt: SUMMARY: 140 PASS, 0 FAIL, 5 not exercised, 277 INFO; exit 0
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'
+PASS type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+
+$ git diff --stat ded1d44 HEAD -- abx/   (abx code at r1-verifier ca23b67/ded1d44 vs this round: empty = identical)
+
+$ grep -n "check_hidden_guard()\|ALL_CHECKS\[106 + i\]\|ALL_CHECKS\[110 + i\]\|ALL_CHECKS\[112 + i\]" stealth-check/t_abx.py   (the #164 checks run before check_hidden_guard, the only code this round touched)
+787:def check_hidden_guard():
+1229:        check(ALL_CHECKS[106 + i], bool(rf) and r.code == 1 and r.line1 == f"error: cannot type into {rf} ({why})"
+1240:        check(ALL_CHECKS[110 + i], bool(rf) and r.code == 1 and len(cl) == 1 and not ks
+1247:        check(ALL_CHECKS[112 + i], r.code == 0 and typed and bool(ks) and all(k["el"] == field for k in ks),
+1626:    check_hidden_guard()

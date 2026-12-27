@@ -1,0 +1,27 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r1-review2 (#180): zero-area links whose content is clipped away (honeypot shapes), a display:contents link holding
+     bare text, and an opacity:0 checkbox over a shown element nested in a sibling. The title logs what the page saw:
+     down:<id> per mousedown, click:<id>, change:<id>:<isTrusted>, wheel:<n>, hash:<fragment>. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .pill{display:inline-block;padding:4px 10px;border:1px solid #888}
+ p{margin:4px 0}
+</style>
+<body>
+<section><a id=za href="#za" style="display:block;height:0;overflow:hidden">Free round A</a><p>After A, visible text</p></section>
+<section><a id=zb href="#zb" style="display:inline-block;width:0;height:0;overflow:hidden"><span class=pill>Free round B</span></a><p>After B, visible text</p></section>
+<section><div style="height:0;overflow:hidden"><a id=zc href="#zc" style="display:contents"><span class=pill>Free round C</span></a></div><p>After C, visible text</p></section>
+<section><p><a id=zd href="#zd" style="display:contents">Tee times D</a></p></section>
+<section style="position:relative"><div><p style="font-size:28px">Big visible heading E</p></div>
+ <input type=checkbox id=te aria-label="Trap E" style="opacity:0;position:absolute;left:10px;top:6px;width:24px;height:24px;margin:0"></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('change', e => put('change:' + e.target.id + ':' + e.isTrusted), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

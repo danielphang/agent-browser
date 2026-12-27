@@ -1,0 +1,37 @@
+{
+  "stage": "issue-180-verify",
+  "round": 4,
+  "role": "verifier (narrowed: the c2 fix wave's findings, its diff, and the main-vs-branch regression run)",
+  "model": "Claude Opus 5.5",
+  "inputs_read": [
+    "pstack 0.15.51 poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 180 (body, comments)",
+    "../INTENT.md, ../design.md, ../r2-review/verdict.json, ../r3-gatekeeper/verdict.json, ../c2-coder/verdict.json, flakes.txt, repro.py, c2.html, repro-branch.txt, repro-merged-before.txt",
+    "git show 558fe76e (fix: abx/abx/page.py TARGET_JS, DECISIONS.md, DESIGN-abx.md), git show 6d1b902d (tests: t_abx.py checks 238-239, checks.html), git show --remerge-diff 171aef08 -- abx/tests stealth-check/t_abx.py",
+    "abx/abx/page.py:85-133 (STYLE_JS tail, TARGET_JS, BLOCKED_JS, DISABLED_JS), 872-893 (click_node)",
+    "DECISIONS.md #146 test-change ruling (format)"
+  ],
+  "checks": [
+    {"name": "unit suite at 4956018: 911 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 4956018 (lane A, CDP 9335, web 8771): 237 PASS, 0 FAIL, 11 not exercised, exit 0. Load average 4.83 before the run", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "issue Done-when and the fix wave's findings: checks 233-237 (the issue's shapes clicked by their own ref or through their label; the opacity:0 trap and the link-holding label still refused; the guard on what is pressed) PASS at lines 132-136; 238 (r2-review C1, Rails' hidden input in the label: `clicked its label`, mousedown on emaillbl, trusted change, ticked) and 239 (disabled sr-only toggle refused `hidden`, no mousedown, no change) PASS at lines 137-138; `honeypot: opacity-0 link refused` and `off-screen input refused` PASS at lines 21-22", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "main-vs-branch full t_abx.py, same command and ports: no check passes on main and not on the branch; main 229 PASS / 1 FAIL (#164 V1, a known main flake, #209), branch 237 PASS / 0 FAIL; the 7 branch-only checks are #180's and all pass; the 11 NOT-EXERCISED lines are identical on both sides. Load average 3.68 before the main run", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "main-vs-branch run of the fix wave's own reproduction (repro.py on r4.html, same script, throwaway Chrome on 9341, page on 8791): Rails toggle, the same with type=HIDDEN, and the plain toggle: main exit 1 `not clickable (hidden)`, branch `ok` / `clicked its label` with down:<label>, change:<id>:true and the box checked. A label holding a hidden input and a real text field, a disabled toggle, and a toggle disabled by its <fieldset disabled>: refused `not clickable (hidden)` with nothing pressed on both", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "tests-untouched: the branch's own commits since 54bf6e3 add 38 test lines and remove or change none; the merge 171aef0's resolution renumbers check_hidden_guard's ALL_CHECKS[137]-[141] to [233]-[237], moves the call to 10s and its five names to the end of the list, text unchanged (verified by comparing ALL_CHECKS at 14eaf2b, ee5afb3 and HEAD). Ruled accepted by this verifier in DECISIONS.md, '#180 test-change ruling: test lines changed in the merge with main'", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus/frontmost checks of t_abx.py (11 lock-forced NOT-EXERCISED lines on branch and main)", "result": "not-exercised", "evidence": "Screen locked: screen-state.txt shows com.apple.loginwindow frontmost before both runs."}
+  ],
+  "findings": [
+    {
+      "id": "C2",
+      "severity": "nit",
+      "lens": "readability (carried from r2-review, left open by c2-coder)",
+      "location": "abx/abx/page.py click_node `return await self.click_node(...) or target[\"localName\"] == \"label\"`, and its normal path that returns press()'s result; abx/abx/cli.py cmd_click",
+      "claim": "The `clicked its label` flag relies on press() and click_at() returning None. Not changed by the fix wave; no behaviour fails.",
+      "evidence": "../r2-review/verdict.json C2; ../c2-coder/verdict.json C2",
+      "reproduced": true,
+      "fix": "Return False on the normal path in click_node; read the result only on the Ref branch in cmd_click."
+    }
+  ],
+  "summary": "PASS. r2-review C1 is fixed: TARGET_JS's label filter reads input:not([type=hidden]), and a Rails-written sr-only toggle (hidden input first in the label) is clicked through its label in t_abx check 238 and in this round's own repro, including type=HIDDEN in upper case. A label that also holds a real field still gives no label, so that toggle stays refused. The merge-exposed disabled-toggle defect is fixed: TARGET_JS returns null for :disabled, so a disabled sr-only toggle (own attribute or a disabled fieldset) is refused `hidden` with nothing pressed, as on main (check 239, repro). Full integration at 4956018: 237 PASS, 0 FAIL. The main-vs-branch run of the same command finds no check that main passes and the branch fails. Main's one FAIL (#164 V1, the #209 keyup shape) is a problem main already has and passes on the branch. Unit 911 passed. The merge's test-line changes (index renumbering, call moved to 10s, names unchanged) are ruled accepted in DECISIONS.md by this verifier. No new CDP method. Nit C2 stays open. Screen locked, so the focus checks were not exercised."
+}

@@ -1,0 +1,8 @@
+$ git log -p --first-parent --no-merges 54bf6e3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---)" | grep -c "^-"
+0
+$ ... | grep -c "^+"
+27
+$ git log --merges --oneline 54bf6e3..HEAD
+(none above = no merge commits)
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]" | wc -l
+       0

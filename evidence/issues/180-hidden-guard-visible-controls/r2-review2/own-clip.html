@@ -1,0 +1,30 @@
+<!doctype html><meta charset=utf-8><title>start</title>
+<!-- r2-review2 (#180): the clip or clip-path sits on the node TARGET_JS picks, not on an ancestor. TARGET_JS's
+     `shown` cuts only by ancestors, so the verifier's RVV1-1 fix (an ancestor clip cuts to nothing) leaves these.
+     O1 a display:contents link whose span has clip-path:inset(50%) itself; O2 one whose span is position:absolute with
+     clip:rect(0,0,0,0) itself; O3 a sr-only checkbox whose only label has clip-path:inset(50%) itself; controls:
+     T a sr-only toggle with a plain label, K a plain link. Title logs down:<id>, click:<id>, wheel:<n>, hash, change. -->
+<style>
+ body{font-family:-apple-system,sans-serif;margin:12px;font-size:15px}
+ .pill{display:inline-block;padding:4px 10px;border:1px solid #888}
+ .sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+ p{margin:4px 0}
+ section{margin:0 0 8px;position:relative;min-height:40px}
+</style>
+<body>
+<section><a id=o1 href="#o1" style="display:contents"><span class=pill style="clip-path:inset(50%)">Free round O1</span></a><p>After O1, visible text</p></section>
+<section><a id=o2 href="#o2" style="display:contents"><span class=pill style="position:absolute;left:0;top:0;clip:rect(0,0,0,0)">Free round O2</span></a><p style="padding-top:30px">After O2, visible text</p></section>
+<section><input type=checkbox id=o3 class=sr><label for=o3 class=pill style="clip-path:inset(50%)">Clipped alerts O3</label><p>After O3, visible text</p></section>
+<section><input type=checkbox id=t class=sr><label for=t class=pill>Plain toggle T</label></section>
+<section><a id=k href="#k">Normal link K</a></section>
+<script>
+ const log = [];
+ const put = s => { log.push(s); document.title = log.join(' '); };
+ let wheels = 0;
+ addEventListener('mousedown', e => put('down:' + (e.target.id || e.target.localName || e.target.parentNode.id)), true);
+ addEventListener('click', e => put('click:' + (e.target.id || e.target.localName)), true);
+ addEventListener('change', e => put('change:' + e.target.id + '=' + e.target.checked), true);
+ addEventListener('wheel', () => { wheels++; put('wheel:' + wheels); }, {capture: true, passive: true});
+ addEventListener('hashchange', () => put('hash:' + location.hash));
+</script>
+</body>

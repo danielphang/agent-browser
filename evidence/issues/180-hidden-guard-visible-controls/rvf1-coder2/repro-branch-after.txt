@@ -1,0 +1,22 @@
+[excerpt: 20 of 584 lines; full file: issues/180-hidden-guard-visible-controls/rvf1-coder2/repro-branch-after.txt in the raw evidence folder, or that name plus .34a31bb63778 (see slim.py); sha256 34a31bb6377834a42d5130d5321c054ec17b2b6475bb86ff8544f0cacd0074f3]
+$ python3 repro.py <worktree abx with the RV1 fix>  (2026-12-19 05:51:47)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-7whq_7az
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+[… 564 lines cut …]
+- StaticText "After N5, visible text" [e597]
+- checkbox "Dark mode T" [e599]
+- StaticText "Dark mode T" [e600]
+
+RESULT 'Free round A': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Free round B': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Free round C': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Clipped alerts L': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Course photo P1': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p1 · down:img click:img hash:#p1']
+RESULT 'Tee sheet P2': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p2 · down:span click:span hash:#p2']
+RESULT 'Pebble Beach P3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+RESULT 'Dark mode T': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html · down:span click:span click:tb change:tb:true']
+RESULT 'Scrolled list P4': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p4 · wheel:1 wheel:2 down:span click:span hash:#p4']
+RESULT 'Free round N5': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8794/repro.html · start']
+[exit 0]

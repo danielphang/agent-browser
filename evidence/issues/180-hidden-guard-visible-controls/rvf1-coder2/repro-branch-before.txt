@@ -1,0 +1,22 @@
+[excerpt: 20 of 584 lines; full file: issues/180-hidden-guard-visible-controls/rvf1-coder2/repro-branch-before.txt in the raw evidence folder, or that name plus .0192de6792c2 (see slim.py); sha256 0192de6792c294d06088b2a754e667284a3eb5cca6ae47ec484a274851f3d965]
+$ python3 repro.py <branch abx before the fix: a7450d7b (= 57886c0a's abx), exported with git archive>  (2026-12-19 05:50:30)
+# abx project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-180-before/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1c2-707vgb5b
+$ abx open http://127.0.0.1:8794/repro.html
+[exit 0]
+ok
+[… 564 lines cut …]
+- StaticText "After N5, visible text" [e596]
+- checkbox "Dark mode T" [e598]
+- StaticText "Dark mode T" [e599]
+
+RESULT 'Free round A': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8794/repro.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round B': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8794/repro.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Free round C': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8794/repro.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+RESULT 'Clipped alerts L': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8794/repro.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6']
+RESULT 'Course photo P1': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p1 · down:img click:img hash:#p1']
+RESULT 'Tee sheet P2': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p2 · down:span click:span hash:#p2']
+RESULT 'Pebble Beach P3': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p3 · down:span click:span hash:#p3']
+RESULT 'Dark mode T': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html · down:span click:span click:tb change:tb:true']
+RESULT 'Scrolled list P4': exit=0 line1=['ok'] page=['http://127.0.0.1:8794/repro.html#p4 · wheel:1 wheel:2 down:span click:span hash:#p4']
+RESULT 'Free round N5': exit=1 line1=['error: not clickable (covered by p)'] page=['http://127.0.0.1:8794/repro.html · wheel:1 wheel:2 wheel:3 wheel:4']
+[exit 0]
