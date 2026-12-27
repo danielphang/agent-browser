@@ -6173,3 +6173,17 @@ merge `55aec6a6` changed test lines in its conflict resolution (`git show --reme
   main (`rf4-coder/repro-branch-before.txt`, `repro-branch-after.txt` and `repro-main.txt`, "Card link D1"). A
   fade-out mask on a list counts the same way (read from the code, not run).
 - **Undo.** Drop `s.maskImage !== 'none' || s.filter !== 'none'` from `shown` in `TARGET_JS`.
+
+## #180 gatekeeper: PR #255 goes back to draft at the loop cap with one blocking finding (2026-12-26, burn-down loop 6)
+- **What.** PR #255 is not merged and goes back to draft. The checkbox see-through exemption in `STYLE_JS` lets an
+  invisible MUI-shape checkbox in a `filter:opacity(0)` or transparent-mask wrapper be ticked, which main refuses
+  (r5-verifier R5V-1; `evidence/issues/180-hidden-guard-visible-controls/r5-verifier/main-vs-branch.txt`). The finding
+  is blocking under Severity (a) and (b), the Severity side case does not apply, and the loop cap is reached.
+- **Decisions made without you.** The r5 verifier's proposed issue about a page-wide filter (`html{filter:grayscale(1)}`
+  turns the redirect off) is not filed. It describes only this branch's `TARGET_JS`, which is not on main, so it goes
+  into `POSTMORTEM.md` as an input to the next design note. Two proposed issues about main's own mask and filter gap
+  for links with a box were one problem; one issue was filed (#490).
+- **Next.** Burn-down order (2): a tier-high, reviewed negative-case design note before more code
+  (`evidence/issues/180-hidden-guard-visible-controls/POSTMORTEM.md`).
+- **Undo.** File the page-wide filter issue from the r5 verifier's text in `r5-verifier/verdict.json`'s summary and
+  `POSTMORTEM.md`.

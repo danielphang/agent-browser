@@ -1,0 +1,26 @@
+# gatekeeper r5 spot-check (burn-down loop 6) at 5a25734f; abx/ and stealth-check/ unchanged since 3713e471 (git diff --stat 3713e471 HEAD -- abx stealth-check is empty)
+
+## last verifier r5-verifier, finding R5V-1: branch ticks MF1/MM1 that main refuses; branch wheels MC1 5 times
+$ grep -n MF1/MM1/MC1 r5-verifier/main-vs-branch.txt
+55:r5.html      'Veiled row MF1'           main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5.html · start                        | branch: 0 ok                                     /127.0.0.1:8793/r5.html · down:mf1 click:mf1 change:mf1=tr
+57:r5.html      'Masked row MM1'           main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5.html · start                        | branch: 0 ok                                     /127.0.0.1:8793/r5.html · down:mm1 click:mm1 change:mm1=tr
+60:r5.html      'Clipped row MC1'          main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5.html · start                        | branch: 1 error: not clickable (covered by secti 0.0.1:8793/r5.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel
+66:r5gray.html  'Veiled row MF1'           main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5gray.html · start                    | branch: 0 ok                                     .0.0.1:8793/r5gray.html · down:mf1 click:mf1 change:mf1=tr
+68:r5gray.html  'Masked row MM1'           main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5gray.html · start                    | branch: 0 ok                                     .0.0.1:8793/r5gray.html · down:mm1 click:mm1 change:mm1=tr
+71:r5gray.html  'Clipped row MC1'          main: 1 error: not clickable (hidden)          http://127.0.0.1:8793/r5gray.html · start                    | branch: 1 error: not clickable (covered by secti 1:8793/r5gray.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel
+81:# - 'Veiled row MF1' and 'Masked row MM1' (r5.html and r5gray.html): compare.py says branch-better, but r5-branch.png
+82:#   shows nothing drawn above "After MF1" and "After MM1" (a filter:opacity(0) or a transparent mask on the box
+85:# - 'Clipped row MC1' (both pages, compare.py MAIN-BETTER): the branch sends 5 wheel events and refuses
+89:# repeat-branch.txt repeats MF1, MM1 and MC1 on the branch on another Chrome (9344): same results.
+$ grep r5gray rows in r5-verifier/repro-main.txt and repro-branch.txt
+RESULT r5gray.html 'Veiled row MF1': exit=1 out=['error: not clickable (hidden)', 'screenshot: ...'] page=['ok', 'http://127.0.0.1:8793/r5gray.html · start'] after='- checkbox "Veiled row MF1" [e5334]' click_s=0.2
+RESULT r5gray.html 'Masked row MM1': exit=1 out=['error: not clickable (hidden)', 'screenshot: ...'] page=['ok', 'http://127.0.0.1:8793/r5gray.html · start'] after='- checkbox "Masked row MM1" [e5392]' click_s=0.2
+RESULT r5gray.html 'Veiled row MF1': exit=0 out=['ok', 'url=http://127.0.0.1:8793/r5gray.html title=down:mf1 click:mf1 change:mf1=true'] page=['ok', 'http://127.0.0.1:8793/r5gray.html · down:mf1 click:mf1 change:mf1=true'] after='- checkbox "Veiled row MF1" (checked, focused) [e5323]' click_s=2.7
+RESULT r5gray.html 'Masked row MM1': exit=0 out=['ok', 'url=http://127.0.0.1:8793/r5gray.html title=down:mm1 click:mm1 change:mm1=true'] page=['ok', 'http://127.0.0.1:8793/r5gray.html · down:mm1 click:mm1 change:mm1=true'] after='- checkbox "Masked row MM1" (checked, focused) [e5381]' click_s=2.4
+r5-verifier/r5-branch.png opened: nothing drawn above 'After MF1' and 'After MM1'; 'Gray toggle TF1' and 'Plain box link P1' are drawn
+
+## last reviewer r2-review2 (loop 5), finding RV2-1: branch wheels toward clipped O1/O3, main refuses hidden (fixed since by d378da64, check 317)
+r2-review2/repro-main.txt:RESULT 'Free round O1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+r2-review2/repro-main.txt:RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8791/own-clip.html · start']
+r2-review2/repro-branch.txt:RESULT 'Free round O1': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8791/own-clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6 wheel:7']
+r2-review2/repro-branch.txt:RESULT 'Clipped alerts O3': exit=1 line1=['error: not clickable (covered by section)'] page=['http://127.0.0.1:8791/own-clip.html · wheel:1 wheel:2 wheel:3 wheel:4 wheel:5 wheel:6']
