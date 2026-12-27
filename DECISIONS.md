@@ -5999,3 +5999,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `self.lines.append`); the branch is 9.15 s slower, under 10 s. Only speed favours main here. If the gatekeeper reads
   that as main doing better, the side case holds as quoted.
 - **Undo.** Delete this entry; the classification then falls to the gatekeeper.
+
+## #171 gatekeeper: row M is should-fix under the Severity side case, and its fix is in the PR (2026-12-26, burn-down loop 6)
+- **What.** The gatekeeper opened both row M runs the r5 verifier quoted
+  (`evidence/issues/171-back-slow-url/r5-verifier/regress/main.jsonl` and `.../regress/branch.jsonl`, last line of each),
+  the lands transcript and the twice runs. Both runs show `"exits": [0, 0, 0]`, the same `back_url_line` and
+  `tab_after_back`, and `"back_stderr": ""`. Main takes 1.11 s and the branch 10.26 s, 9.15 s slower. The branch's one
+  added stdout line, `back: still on its way to http://127.0.0.1:8786/back.html?nostore&r3=M1; …`, is true:
+  `r5-verifier/lands/branch.transcript.txt` then prints `url=http://127.0.0.1:8786/back.html?nostore&r3=M1 title=Back test`.
+  The page has no fields, `back` presses nothing, and the PR adds no `Input.*` call (its one added CDP call in `cli.py`
+  is `Page.getNavigationHistory`).
+- **Ruling.** Main is faster on row M, so this is a Severity (a) finding, and the side case holds: it is `should-fix`.
+  The PR uses the side case here, once. The fix wave after the r4 verifier (`21ecdf14`, V6-1) is its fix: the line
+  tells the agent the back is still on its way. The 10 s wait stays, because a shorter wait would print the page left
+  in rows F and D, where the branch's back takes 4.7-6.2 s and prints the page gone back to. The last verifier and
+  reviewer rounds (`rvf1-verifier-loop6/`, `review4/`) list no open `should-fix`, so no follow-up issue is filed.
+- **Undo.** Revert the #171 squash commit.

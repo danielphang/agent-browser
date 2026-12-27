@@ -1,10 +1,12 @@
 # #171 report: `abx back` reports the page it went back to, even when the page being left delays the back
 
-**Status: waiting for the verifier round on the loop 6 review fix wave** (`rvf1-coder-loop6/`). Loop 6 ran a coder
-round (`c2-coder-loop6/`), a verifier round (`r4-verifier-loop6/`), a fix wave (`rf4-coder/`), a second verifier round
-(`r5-verifier/`) and a reviewer round (`review3/`). The reviewer found nothing blocking. Its one should-fix finding
-said this report described an older head (RV5-1). The review fix wave rewrote this report for the head below and
-changed no code and no test.
+**Status: meets the merge rule at the loop 6 gatekeeper** (`gatekeeper-loop6/`). Loop 6 ran a coder round
+(`c2-coder-loop6/`), a verifier round (`r4-verifier-loop6/`), a fix wave (`rf4-coder/`), a second verifier round
+(`r5-verifier/`), a reviewer round (`review3/`), a fix wave for this report (`rvf1-coder-loop6/`), its verifier round
+(`rvf1-verifier-loop6/`) and a last reviewer round (`review4/`). The last verifier and reviewer rounds pass with no
+blocking or should-fix finding (`gates.txt`). `origin/main` `6d416c4f` was already merged, so the gatekeeper's
+`git merge origin/main` changed nothing, and the unit suite passed 1219 on that head
+(`gatekeeper-loop6/rebased-tests.txt`).
 
 **Goal.** `abx back` prints the `url=` of the page it went back to. If it prints the page it left, an agent that reads
 `url=` (as SKILL.md says) thinks back did nothing, runs it again and goes back two pages.
@@ -81,11 +83,14 @@ lines"): the two #171 `check()` calls pass the check's name in place of `ALL_CHE
 their conditions and details are unchanged. Commits `87c3fe7a` (17 lines) and `9ee6c57c` (15 lines) add lines to
 `test_back_commit.py` and remove or change none (`r4-verifier-loop6/tests-diff.txt`, `r5-verifier/tests-diff.txt`).
 Earlier changes are ruled ("Ruling: the #171 c2 fix wave changes five test lines"). The review fix wave changes no
-test.
+test. The gatekeeper's diff lists each changed line those rulings cover; against main the PR adds 286 lines to
+`test_back_commit.py` and 40 to `t_abx.py` and removes none (`gatekeeper-loop6/tests-diff.txt`).
 
 **Unproven / not exercised.** The focus checks and the prerender check did not run: the screen was locked
 (`r5-verifier/screen-state.txt`). The diff does not touch `chrome.py` launch or focus code or the `restore_front`
-flow. A dropped back caused by a download was not measured.
+flow. A dropped back caused by a download was not measured. The integration run and the main-vs-branch run are from
+`3c30275e`. Later commits changed only evidence and `DECISIONS.md` (`review4/tests-diff.txt`), and the gatekeeper
+ran the unit suite only.
 
 **Deferred and found along the way.** No finding is deferred. This PR closes the follow-up issue filed in loop 4
 that asks back to say the back is still pending when the 10 s wait runs out (#236). The other loop 4 issue, out of
@@ -97,7 +102,7 @@ main too: an `abx snapshot` right after the row M back exits 3 "page not respond
 **Nits** (from the last review, left open). The fake Chrome in `test_back_commit.py` still models
 `navigation.currentEntry`, which no abx code reads, so its opaque-origin cases run the same as their plain twins;
 removing them changes test lines and needs a ruling (RV5-2, `review3/opaque-flag-dead.txt`). The `cmd_back` docstring
-repeats `DESIGN-abx.md` almost line for line (RV5-3).
+repeats `DESIGN-abx.md` almost line for line (RV5-3). The last reviewer listed both again (RV6-2, RV6-3).
 
 **Decisions made without you.**
 1. The wait stops 10 s after the back. When it runs out with the back still pending, back prints the
@@ -126,8 +131,10 @@ repeats `DESIGN-abx.md` almost line for line (RV5-3).
     4.7-6.2 s and prints the page gone back to.
 13. Loop 6 verifiers: on row M only speed favours main (at `3c30275e`: same exits and `url=`, no false line, 9.15 s
     slower, under 10 s). The r4 verifier classed it should-fix under the Severity side case. After the fix wave the r5
-    verifier classed it a nit and quoted both runs' compared lines in `DECISIONS.md` ("#171 row M at 3c30275e"); the
-    gatekeeper decides whether that counts as main doing better.
+    verifier classed it a nit and quoted both runs' compared lines in `DECISIONS.md` ("#171 row M at 3c30275e").
+14. Gatekeeper, loop 6: the gatekeeper opened both row M runs and counts the speed gap as main doing better. The side
+    case holds, so row M is should-fix, and the still-on-its-way line is its fix. No should-fix is open in the last
+    rounds, so no follow-up issue is filed (`DECISIONS.md`, "#171 gatekeeper: row M is should-fix").
 
 ## Checks
 
@@ -495,3 +502,36 @@ gate: `{"gate": "pass", "stage": "issue-171-code", "round": 8, "role": "coder", 
 
 Nits:
 - **C8-1** The kickoff named rvf1-coder/ for this round; rvf1-coder/ already holds loop 4's review fix wave (its verdict.json, 2026-12-06, has a section in REPORT.md), so this round writes to rvf1-coder-loop6/, as c2-coder-loop6/ and r4-verifier-loop6/ did. — ../rvf1-coder/verdict.json
+
+### rvf1-verifier-loop6 — verifier round 6
+
+gate: `{"gate": "pass", "stage": "issue-171-verify", "round": 6, "role": "verifier", "failed_checks": [], "not_exercised": ["integration t_abx.py and the issue's Done-when proof at this head", "main-vs-branch regression run", "focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at HEAD cb71db55: 1219 passed, exit 0 | pass | `rvf1-verifier-loop6/pytest.txt` |
+| tests-untouched diff for the review fix wave: git diff --stat 9b603574..HEAD outside evidence/ is empty, so abx/tests and stealth-check/t_abx.py are untouched and need no ruling; the last code/doc commit is still 21ecdf14 | pass | `rvf1-verifier-loop6/fix-wave-diff.txt` |
+| integration t_abx.py and the issue's Done-when proof at this head | not-exercised | The fix wave changed only evidence/ (fix-wave-diff.txt), so the kickoff's docs-or-evidence exception applies. The last run, at 3c30275e with the same abx code 21ecdf14, is ../r5-verifier/integration.txt: SUMMARY 306 PASS, 0 FAIL, both #171 checks PASS (report-quotes-spotcheck.txt quotes the lines). |
+| main-vs-branch regression run | not-exercised | No code changed since the r5 verifier's run at 3c30275e (fix-wave-diff.txt); that run is ../r5-verifier/regress/runs-compared.txt. |
+| focus/frontmost checks of t_abx.py | not-exercised | No integration run this round; the last run's screen was locked (../r5-verifier/screen-state.txt: com.apple.loginwindow). |
+
+Nits:
+- **V8-1** RV5-1 is fixed. REPORT.md now names abx code 21ecdf14 (line 12), the last code commit. Lines 17-18 describe the 'back: still on its way to <url>; ...' line. The status line (3) says the review round ran and this verifier round has not. Lines 91-92 say the PR closes #236 and #235 was closed by PR #333; 'Filed in loop 4' and 326d8077 appear 0 times. The prose cites rf4-coder/ 3 times, r4-verifier-loop6/ 4 times and r5-verifier/ 11 times. The tables below '## Checks' match report.py's output at this head line for line (only a leading blank line differs). Every quoted line in Proof matches its raw file: integration.txt lines 242-243 and SUMMARY 306 PASS, 0 FAIL; runs-compared.txt rows F/D/R run 1, F run 1 branch-only line, row M 1.11 s vs 10.26 s and its still-on-its-way line, A 2.87-3.06 s vs 2.87-2.88 s, the largest other gap +0.26 s (row G run 2), 1 'back:' line in 28 runs; lands transcript line 38; twice jsonl (branch ends on P1, main prints the page left twice); spa-guard RESULT replace 1.15-1.16 / 1.14-1.17 / 10.24-10.36 s; unit 1219 in both pytest files. — report-recheck.txt, report-quotes-spotcheck.txt, report-numbers-check.txt
+- **V8-2** The status line says the report waits for this verifier round; the next writer (gatekeeper) has to update it and regenerate the tables so this round's section appears. Also, this round writes to rvf1-verifier-loop6/ because rvf1-verifier/ holds an earlier loop's round, as the other -loop6 folders do. — report-recheck.txt
+
+### review4 — code-reviewer round 6
+
+gate: `{"gate": "pass", "stage": "issue-171-review", "round": 6, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["issue's Done-when proof and integration run at this head", "main-vs-branch regression run", "focus/frontmost checks of t_abx.py"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite (cd abx && uv run pytest -q -n 12) at HEAD 4eedb7e3: 1219 passed, exit 0 | pass | `review4/pytest.txt` |
+| tests-untouched diff: against origin/main the PR adds 286 lines to abx/tests/test_back_commit.py and 40 to stealth-check/t_abx.py and removes or changes none; no non-evidence commit since cc420b84, and abx code, tests and docs are unchanged since 21ecdf14 | pass | `review4/tests-diff.txt` |
+| issue's Done-when proof and integration run at this head | not-exercised | Reviewer round; no code changed since the r5 verifier's run at 3c30275e (tests-diff.txt). Its raw file, re-read here, shows both #171 checks PASS and SUMMARY 306 PASS, 0 FAIL (raw-proof-reread.txt). |
+| main-vs-branch regression run | not-exercised | Reviewer round; no code changed since the r5 verifier's run at 3c30275e, and origin/main has not moved since the merge (raw-proof-reread.txt quotes its rows). |
+| focus/frontmost checks of t_abx.py | not-exercised | No integration run this round; the last run's screen was locked (r5-verifier/screen-state.txt: com.apple.loginwindow, quoted in raw-proof-reread.txt). |
+
+Nits:
+- **RV6-1** The status line still says the report waits for the verifier round on the review fix wave; that round ran (rvf1-verifier-loop6/, gate pass) and this review round follows it. The tables below '## Checks' lack the rvf1-verifier-loop6 section that report.py now generates (and will lack this round's). The prose above the tables is current: the abx code, proof lines and numbers match the raw files I opened. This is V8-2 still open, for the gatekeeper's last edit. — report-tables-diff.txt
+- **RV6-2** RV5-2 still open: the fake's `opaque` flag and entry keys model navigation.currentEntry, which no abx code reads (ENTRY_JS is '[performance.timeOrigin, location.href]', cli.py:27), so the opaque-origin cases run the same as their plain twins. Already listed under Nits in REPORT.md. — ../review3/opaque-flag-dead.txt
+- **RV6-3** RV5-3 still open: the cmd_back docstring (14 lines) restates DESIGN-abx.md's account almost line for line, ahead of 20 lines of code that state it more plainly. Already listed under Nits in REPORT.md. — abx/abx/cli.py:909-922; DESIGN-abx.md:412-427

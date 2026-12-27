@@ -1,0 +1,52 @@
+$ git rev-parse HEAD; git rev-parse origin/main
+3626b46baac31a81206070ce3976e83a7f6880d5
+6d416c4f212d58740feb48b08b45ad6711059244
+
+$ git log --first-parent --no-merges --format='%h' f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py  (removed/changed lines per commit)
+9ee6c57c test(#171): a back still on its way after the 10 s wait says so (V6-1, #236) :: removed/changed lines=0
+87c3fe7a test(#171): back that a single-page app answers by restoring the URL it left is not slowed (RV4-1) :: removed/changed lines=0
+f8632a13 test(#171): back keeps the line for a dialog abx answered while the back waited :: removed/changed lines=0
+201a908d test(#171): back prints no note about the page it left, and gives up 10 s after the back (RV3-1, RV3-2) :: removed/changed lines=0
+5cc7bda2 test(#171): back to a sign-in page that sends the user on to the page left prints it when it commits :: removed/changed lines=0
+9f7e722a test(#171): back without a fragment on an opaque origin, and back that changes nothing the page shows, are not slowed :: removed/changed lines=2
+7b7c5e48 test(#171): back gives up after 10 s when Chrome neither commits nor drops the back :: removed/changed lines=0
+9c7a99b6 tests for #171 V1: back from a page whose cross-site iframe has a slow beforeunload prints the page it went back to :: removed/changed lines=0
+
+$ git show --remerge-diff e33022bd -- abx/tests stealth-check/t_abx.py  (removed lines)
+-<<<<<<< 1c06ebb6 (evidence(#171): gatekeeper: left open on RV2-1; REPORT.md covers r3, rvf1 and r2-review)
+-    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+-    "page it left (#171)",
+-    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+-    "url= of the page it went back to, not the page it left (#171 V1)",
+-=======
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
+-<<<<<<< 1c06ebb6 (evidence(#171): gatekeeper: left open on RV2-1; REPORT.md covers r3, rvf1 and r2-review)
+-    check(ALL_CHECKS[131], o.code == 0 and c.code == 0 and f"url={BASE}/back.html?next title=Back test" in c.out
+-    check(ALL_CHECKS[132], o.code == 0 and f.code == 0 and b.code == 0
+-=======
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
+-<<<<<<< 1c06ebb6 (evidence(#171): gatekeeper: left open on RV2-1; REPORT.md covers r3, rvf1 and r2-review)
+-    check_back_refetched()
+-    check_back_slow_frame()
+-=======
+->>>>>>> 7b34b0c6 (feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44))
+
+$ git show --remerge-diff e0365fc1 -- abx/tests stealth-check/t_abx.py  (removed lines)
+-<<<<<<< e42367df (evidence(#171): loop 5 gatekeeper: left open on RV4-1; REPORT.md covers fix wave 1 and review round 4)
+-    "back: to a no-store page Chrome must fetch again (2 s, not in the back/forward cache) prints its url=, not the "
+-    "page it left (#171)",
+-    "back: from a page whose cross-site iframe's beforeunload holds 1.5 s (the page itself answers meanwhile) prints the "
+-    "url= of the page it went back to, not the page it left (#171 V1)",
+-=======
+->>>>>>> 6d416c4f (test(stealth-check): assert KeyboardEvent.location on modifier keys (C13, #72) (#91))
+-    check(ALL_CHECKS[235], o.code == 0 and c.code == 0 and f"url={BASE}/back.html?next title=Back test" in c.out
+-    check(ALL_CHECKS[236], o.code == 0 and f.code == 0 and b.code == 0
+-<<<<<<< e42367df (evidence(#171): loop 5 gatekeeper: left open on RV4-1; REPORT.md covers fix wave 1 and review round 4)
+-    check_back_refetched()
+-    check_back_slow_frame()
+-=======
+->>>>>>> 6d416c4f (test(stealth-check): assert KeyboardEvent.location on modifier keys (C13, #72) (#91))
+
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+286	0	abx/tests/test_back_commit.py
+40	0	stealth-check/t_abx.py
