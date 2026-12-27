@@ -1,0 +1,19 @@
+$ git diff --stat 9b603574..HEAD
+ evidence/issues/171-back-slow-url/REPORT.md        | 234 ++++++++++++++++-----
+ .../rvf1-coder-loop6/code-since-fix.txt            |  10 +
+ .../171-back-slow-url/rvf1-coder-loop6/gate.txt    |   2 +
+ .../171-back-slow-url/rvf1-coder-loop6/head.txt    |   1 +
+ .../171-back-slow-url/rvf1-coder-loop6/pytest.txt  |  24 +++
+ .../rvf1-coder-loop6/report-fresh.txt              |  47 +++++
+ .../rvf1-coder-loop6/this-round-diff.txt           |   7 +
+ .../rvf1-coder-loop6/verdict.json                  |  52 +++++
+ 8 files changed, 320 insertions(+), 57 deletions(-)
+exit 0
+
+$ git diff --stat 9b603574..HEAD -- . ":(exclude)evidence"
+exit 0 (empty above = only evidence/ changed)
+
+$ git log --oneline 21ecdf14..HEAD -- abx skills DESIGN-abx.md stealth-check TELLS.md DECISIONS.md README.md
+cc420b84 evidence(#171): loop 6 r5 verifier: V6-1 fixed; unit 1219, integration 306 PASS 0 FAIL
+3c30275e evidence(#171): fix wave after the r4 verifier: V6-1 fixed; unit 1219, row M prints that the back is on its way
+exit 0
