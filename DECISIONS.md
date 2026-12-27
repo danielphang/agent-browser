@@ -5962,3 +5962,21 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   the branch is 9.12 s slower, under 10 s. So this is `should-fix`, not `blocking`. #236 tracks the change (say the
   back is still pending when the wait runs out), filed in loop 4.
 - **Undo.** Delete this entry; the classification then falls to the gatekeeper.
+
+## #171 fix wave after the r4 verifier: a back still on its way after 10 s says so (2026-12-26, burn-down loop 6, rf4 coder)
+- **What.** When `back`'s 10 s wait runs out with the back still pending, `cmd_back` adds the line
+  `back: still on its way to <url>; run abx snapshot in a moment before you act (another back now goes one page further back)`.
+  The `url=` line still names the page the tab is on. `skills/browser/SKILL.md` (`abx back`) and `DESIGN-abx.md`
+  describe the line. `test_back_commit.py` gains two tests, added lines only (`9ee6c57c`); the fix is `21ecdf14`.
+- **Why.** The r4 verifier's should-fix finding (V6-1, row M): a cross-site iframe's 12 s `beforeunload` holds the back
+  past the wait, and both trees printed only the `url=` of the page left, main in 1.13 s and the branch in 10.25 s. An
+  agent that reads that line runs back again: the failure this PR fixes (#171). A shorter wait brings that failure
+  back for backs that land within 10 s: in rows F and D the branch's back takes 4.7-6.2 s and prints the page gone
+  back to. The wait stays, and now ends with a line that says the back is still on its way. The open follow-up issue
+  (#236) suggested this line; this fix wave takes it into the PR. Row M no longer prints the same stdout on both
+  trees, so the side-case entry above describes the branch before this fix.
+- **Evidence.** Before the fix: `evidence/issues/171-back-slow-url/rf4-coder/m-main-6d416c4f.jsonl` (1.12 s) and
+  `rf4-coder/m-pre-c3df07f4.jsonl` (10.26 s), the same stdout. After: `rf4-coder/m-fix-21ecdf14-lands.jsonl` prints
+  the line in 10.25 s, and in its transcript `abx wait --text "Same-page link"` then prints the `url=` of the page gone
+  back to. Red run `rf4-coder/red.txt`; unit suite `rf4-coder/pytest.txt`.
+- **Undo.** Revert `21ecdf14` and `9ee6c57c`; the follow-up issue (#236) then stays open as filed.
