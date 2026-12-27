@@ -1,0 +1,14 @@
+# cmd: uv run --project abx python evidence/issues/412-number-spin-click/rvf1-verifier/helper_identity.py (from the worktree root, HEAD ed677ad6)
+thumb_boxes at 1093bc28 renamed (thumb_boxes->shadow_boxes, thumbs->parts, thumb->part, 'thumb'->part_id) == shadow_boxes at HEAD: True
+text_areas at 1093bc28 renamed (text_areas->shadow_boxes, areas->parts, area->part, 'editing-view-port'->part_id) == shadow_boxes at HEAD: True
+SUMMARY: both identical
+exit=0
+# negative control: same script with the 'thumb' literal left unreplaced; must report DIFFERENT
+thumb_boxes at 1093bc28 renamed (thumb_boxes->shadow_boxes, thumbs->parts, thumb->part, 'no-such-literal'->part_id) == shadow_boxes at HEAD: False
+
+
+
+
+text_areas at 1093bc28 renamed (text_areas->shadow_boxes, areas->parts, area->part, 'editing-view-port'->part_id) == shadow_boxes at HEAD: True
+SUMMARY: DIFFERENT
+exit=1

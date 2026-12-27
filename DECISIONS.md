@@ -6251,3 +6251,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   `34d1b37c`, now removed), and the calls in `check_range_thumb` and `check_number_field`. In `test_it_proxy.py`:
   lines 90 and 91. The next verifier rules on them.
 - **Undo.** Revert this round's `test(it)` commit.
+
+## Ruling: the #412 fix wave rvf1 merges `thumb_boxes` and `text_areas` into `shadow_boxes` (2026-12-27, #412, burn-down loop 6, rvf1 verifier)
+- **What.** Commit `48d5fac2` changes these test lines: the definition of `thumb_boxes` in `stealth-check/t_abx.py`
+  (on main since #346) becomes `shadow_boxes(url_part, part_id)`, `text_areas` (added by the tests commit `34d1b37c`)
+  is removed, and the calls in `check_range_thumb` and `check_number_field` pass `"thumb"` and
+  `"editing-view-port"`. In `abx/tests/test_it_proxy.py`, lines 90 and 91 rename the test and call
+  `t.shadow_boxes("probe.html", "thumb")`. The branch has no merge commit, and `test_allowlist.py` matches
+  `origin/main` (`evidence/issues/412-number-spin-click/rvf1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** No check loses a condition. With docstrings removed, `shadow_boxes` has the same syntax tree as
+  each old helper after renaming its locals and replacing its id literal with `part_id`: "SUMMARY: both identical". A
+  negative control that leaves the `"thumb"` literal in place prints "SUMMARY: DIFFERENT"
+  (`rvf1-verifier/helper-identity.txt`). The unit test keeps both assertions, `== {}` and `proxied_chrome ==
+  ["DOM.getDocument"]`. The unit suite passes, 1394 tests (`rvf1-verifier/unit.txt`). The full `t_abx.py` run at
+  `ed677ad6` gives "SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0", including the three #346
+  range checks and the two #412 numberfield.html checks (`rvf1-verifier/integration.txt`, lines 198 to 202).
+- **Undo.** Revert `48d5fac2`.

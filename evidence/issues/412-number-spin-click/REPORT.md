@@ -160,6 +160,21 @@ The fix wave answers the r1 review's two should-fix findings. Evidence is in `rv
   (`rvf1-coder/report-check.txt`).
 - **Not run.** The full `t_abx.py` run and the ruling on the changed test lines are the next verifier's.
 
+## Verifier, round 3
+
+The rvf1 verifier rechecked the r1 review's two findings at `ed677ad6`. Evidence is in `rvf1-verifier/`.
+
+- **RV412-1 fixed.** With docstrings removed, `shadow_boxes` has the same syntax tree as `thumb_boxes` and as
+  `text_areas` after renaming their locals and replacing the id literal with `part_id`: "SUMMARY: both identical". A
+  negative control that keeps the `"thumb"` literal prints "SUMMARY: DIFFERENT" (`rvf1-verifier/helper-identity.txt`).
+- **RV412-2 fixed.** The tables below match `report.py`, the stale not-exercised line is gone, and the PR body links
+  `r2-verifier/integration.txt` (`rvf1-verifier/report-check.txt`, `pr-body-check.txt`).
+- **Unit and integration.** 1394 unit tests pass (`rvf1-verifier/unit.txt`). The full `t_abx.py` run gives "SUMMARY:
+  310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0" (`rvf1-verifier/integration.txt`). The 20 are from the
+  locked screen. The three #346 range checks and the two #412 checks call `shadow_boxes` and pass.
+- **Changed test lines.** `DECISIONS.md` rules them accepted ("Ruling: the #412 fix wave rvf1 merges `thumb_boxes`
+  and `text_areas` into `shadow_boxes`").
+
 ## Decisions made without you
 
 - The integration check reaches the arrows through abx's own random point on 2em fields, and checks that each press
@@ -298,3 +313,18 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder", "failed
 
 Nits:
 - **RVF1-N1** The two checks' inside() helpers differ only in the key they read, r["thumb"] against r["area"]. Merging them changes more existing test lines, so this round leaves them. — t_abx.py: '(x, y, tr), (bx, by, bw, bh) = (r["downs"] or [[None] * 3])[0], r["thumb"] or [0, 0, 0, 0]' in check_range_thumb; the same line with r["area"] in check_number_field
+
+### rvf1-verifier — verifier round 3
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier", "failed_checks": [], "not_exercised": ["integration: focus and frontmost checks in that run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| RV412-1 fixed: shadow_boxes at ed677ad6 has the same syntax tree as thumb_boxes and as text_areas at 1093bc28 after renaming locals and replacing the id literal with part_id (both identical; a negative control that keeps the 'thumb' literal reports DIFFERENT); no reference to thumb_boxes or text_areas is left in abx/, stealth-check/, skills/ or the design docs; both call sites pass their id | pass | `rvf1-verifier/helper-identity.txt` |
+| RV412-2 fixed: REPORT.md tables from '### r1-coder' on equal report.py's output; the stale 'next verifier runs it' line is gone from Not exercised (it survives only inside the quoted RV412-2 finding); REPORT.md has Verifier round 2, Review round 1 and Coder fix wave rvf1 sections | pass | `rvf1-verifier/report-check.txt` |
+| RV412-2 fixed, PR body: PR 491 at ed677ad6, ready (not draft), 40 lines, headings Why/What changed/Scope/Tradeoffs/Blast Radius/Verification; Verification cites the full t_abx.py run at b7321c81 with a link to r2-verifier/integration.txt and links REPORT.md; it no longer cites 1a04ae0c | pass | `rvf1-verifier/pr-body-check.txt` |
+| unit suite at ed677ad6: cd abx && uv run pytest -q -n 12 (1394 passed, exit 0) | pass | `rvf1-verifier/unit.txt` |
+| integration: full stealth-check/t_abx.py at ed677ad6, CDP 9335, web 8771 (310 PASS, 0 FAIL, 20 not exercised, exit 0); the three #346 range checks and the two #412 numberfield.html checks, both calling shadow_boxes, pass (lines 198-202), as does the shop journey (216-219) | pass | `rvf1-verifier/integration.txt` |
+| integration: focus and frontmost checks in that run | not-exercised | screen locked: screen-state.txt shows frontmost com.apple.loginwindow (loadavg.txt 5.31 5.18 5.42); all 20 NOT-EXERCISED lines in integration.txt say screen locked |
+| tests-untouched for the fix wave 1093bc28..ed677ad6: t_abx.py 12 added / 40 removed and test_it_proxy.py lines 90-91 changed, all the helper merge; no merge commits since the tests commit 34d1b37c; test_allowlist.py unchanged against origin/main. Ruled accepted in DECISIONS.md, 'Ruling: the #412 fix wave rvf1 merges thumb_boxes and text_areas into shadow_boxes' | pass | `rvf1-verifier/tests-diff.txt` |
+| main-vs-branch regression run still applies: the fix wave changes no file under abx/abx, skills/, DESIGN-abx.md or TELLS.md since b7321c81, where r2-verifier/repro-main.txt and repro-branch.txt ran it; the branch is 0 behind origin/main | pass | `rvf1-verifier/scope.txt` |

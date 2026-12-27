@@ -1,0 +1,39 @@
+# RV412-2 check at ed677ad6
+## 1. report.py output vs REPORT.md from its first '### r1-coder' line to the end (rvf1-verifier has no verdict.json yet)
+IDENTICAL: REPORT.md tables == report.py output
+## 2. section headings in REPORT.md
+6:## What changed
+27:## Proof
+53:## Verifier, round 1
+83:## Coder fix wave rf1
+109:## Verifier, round 2
+129:## Review, round 1
+141:## Coder fix wave rvf1
+163:## Decisions made without you
+175:## Not exercised
+180:## Nits
+192:## Checks
+194:### r1-coder — coder round 1
+213:### r1-verifier — verifier round 1
+234:### rf1-coder — coder round 2
+251:### r2-verifier — verifier round 2
+269:### r1-review — code-reviewer round 1
+286:### rvf1-coder — coder round 3
+## 3. stale line from REPORT.md:122 at 1093bc28:
+- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.
+## grep for it at HEAD (none = gone):
+280:- **RV412-2** (should-fix) REPORT.md still lists 'The full t_abx.py run at the fix wave's commit d1f142c4: the next verifier runs it' under Not exercised and has no r2 verifier section, and the PR body's Verification cites only the full t_abx.py run at 1a04ae0c, which predates the refusal code in d1f142c4. The r2 verifier ran it at b7321c81 (310 PASS, 0 FAIL, 20 not exercised, both #412 checks and the shop journey PASS). A reader of either sees the shipped code as not integration-tested when it was. — REPORT.md:122 '- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.'; r2-verifier/integration.txt line 1 '# r2 verifier: full t_abx.py at b7321c8155fa…' and 'SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0'
+## 4. Not exercised section at HEAD:
+## Not exercised
+
+- Focus and frontmost checks: the screen was locked during every run (`r1-coder/screen-state.txt`,
+  `com.apple.loginwindow`); `t_abx.py` reports 20 NOT-EXERCISED lines, each `screen locked`.
+
+## Nits
+## 5. r2-verifier/integration.txt (cited by REPORT.md and PR body): line 1 and SUMMARY
+[excerpt: 78 of 1957 lines; full file: issues/412-number-spin-click/r2-verifier/integration.txt in the raw evidence folder, or that name plus .cbbcf05492a8 (see slim.py); sha256 cbbcf05492a8658fb029b2cb5a6ddb629ce9bc141fc004ee84a7164f35e8a097]
+113:SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0
+114:  310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0` (`r2-verifier/integration.txt`); the 20 are the locked
+159:  `r2-verifier/integration.txt`, and its sentence about Chrome moved from What changed to Why
+258:| integration: full stealth-check/t_abx.py at b7321c81, CDP 9335, web 8771 (310 PASS, 0 FAIL, 20 not exercised, exit 0); both #412 numberfield.html checks and the shop journey without --clear pass | pass | `r2-verifier/integration.txt` |
+280:- **RV412-2** (should-fix) REPORT.md still lists 'The full t_abx.py run at the fix wave's commit d1f142c4: the next verifier runs it' under Not exercised and has no r2 verifier section, and the PR body's Verification cites only the full t_abx.py run at 1a04ae0c, which predates the refusal code in d1f142c4. The r2 verifier ran it at b7321c81 (310 PASS, 0 FAIL, 20 not exercised, both #412 checks and the shop journey PASS). A reader of either sees the shipped code as not integration-tested when it was. — REPORT.md:122 '- The full `t_abx.py` run at the fix wave's commit `d1f142c4`: the next verifier runs it.'; r2-verifier/integration.txt line 1 '# r2 verifier: full t_abx.py at b7321c8155fa…' and 'SUMMARY: 310 PASS, 0 FAIL, 20 not exercised, 1621 INFO; exit 0'
