@@ -1,19 +1,23 @@
 # #311 `type` on month and datetime-local fields
 
 The round 1 coder wrote this report at `a25b2849` (tests commit `5959cddf`, base `319c655c`, which is `origin/main`).
-The fix-wave coder added the section on the verifier's findings at `54a0fb8b` (its tests commit `4ace0550`) and
-regenerated the checks tables. The review fix-wave coder added the section on #312 after `deb7a843` and regenerated
-the tables again. The gatekeeper added the status, the second review, the open findings and the decisions at
-`a4f90241`, and regenerated the tables. In loop 6 the c2 coder merged `origin/main` (`aa8e74bc`) at `dd4dee20`, fixed
-R311-r2-1 at `15813bb0` (its tests commit `2ab5436e`), rewrote the status, the #312 section, the open findings and
-the test changes, added the c2 section, and regenerated the tables.
+The fix-wave coders added their sections at `54a0fb8b`, after `deb7a843` and at `15813bb0`. In loop 6 the c2 coder
+merged `origin/main` (`aa8e74bc`) at `dd4dee20` and fixed the 24-hour time regression (R311-r2-1) at `15813bb0`. The
+gatekeeper rewrote the status, the test changes, the nits, the deferred items and the decisions at `0ca3bab7`, added
+the section on the last verifier and review rounds, and regenerated the checks tables.
 
-## Status: c2 fix wave done, for the verifier
+## Status: ready to merge
 
-The second code review's blocking finding R311-r2-1 is fixed at `15813bb0`: `type <time ref> "13:15" --clear` and
-`"00:30" --clear` now print `ok` with 13:15 and 00:30, as main does (`c2-coder/probe/main-vs-branch.txt`). The branch
-has `origin/main` merged. The merge changes three test lines, which the next verifier rules (Test changes). The
-second review's history is in `r2-review/` and the gatekeeper's in `r2-gatekeeper/`.
+The last verifier round (`r4-verifier/verdict.json`) and the last code review (`r1-review2/verdict.json`) both pass,
+with no open blocking or should-fix finding and no failed check (`r4-gatekeeper/gates.txt`). Every test change is
+ruled in `DECISIONS.md`. `origin/main` (`aa8e74bc`) is already merged, and the unit suite passes after
+`git merge origin/main` (`r4-gatekeeper/rebased-tests.txt`):
+
+```
+$ git merge origin/main  -> Already up to date. (origin/main aa8e74bc, HEAD 0ca3bab7)
+1257 passed in 62.69s (0:01:02)
+exit=0
+```
 
 ## What changed
 
@@ -36,8 +40,9 @@ separator, and fails when a part does not show what was typed into it.
 - `skills/browser/SKILL.md` Date fields: separate the parts, with both example texts; `type` exits 1 on a part that does
   not show what was typed or on a text with too many parts. `DECISIONS.md` records the choice of ArrowRight and the
   read-back.
-- Tests: `abx/tests/test_type.py` gets a fake of Chrome's parts (`ChromeParts`) and 5 tests (17 cases);
-  `stealth-check/t_abx.py` gets checks 254 and 255; `stealth-check/www/dates.html` gets a datetime-local field
+- Tests: in round 1, `abx/tests/test_type.py` gets a fake of Chrome's parts (`ChromeParts`) and 5 tests (17 cases),
+  and `stealth-check/t_abx.py` gets checks 254 and 255, which pass their names as text after the merge of main (c2
+  section); `stealth-check/www/dates.html` gets a datetime-local field
   (`Tee when`).
 
 ## Proof
@@ -47,28 +52,12 @@ separator, and fails when a part does not show what was typed into it.
   reproduces main's real-Chrome values: Year `202910`, Hours 3, Minutes 0 for the datetime-local text.
 - **The issue's texts.** On the issue's own page, `"03/2028"`, `"3/2028"` and `"March 2028"` set 2028-03, and
   `"02/16/2029 10:30 AM"`, `"02/16/2029, 10:30 AM"` and `"2/16/2029 10:30 PM"` set the named value, each 3 of 3 with
-  `ok`; main set none of them (`r1-coder/probe/main-vs-branch.txt`). In the integration run, check 254 does the same on
+  `ok`; main set none of them (`r1-coder/probe/main-vs-branch.txt`). In the round 1 integration run, check 254 does the same on
   `dates.html` and check 255 shows `"021620291030AM"` exits 1 with no `ok` (`r1-coder/integration/integration.txt`).
 - **Main vs branch.** Over 20 cases, main is never right more often than the branch. Two cases are wrong on both:
   `Noedit date` (every part hidden, #312) and `Nohour time` (Hours hidden, text `"10:30 PM"`). Main prints `ok` with a
   wrong or unchanged value there; the branch exits 1.
 
-## Unproven or not exercised
-
-- The screen was locked for every run, so the integration run's focus and frontmost checks are not exercised.
-- Check 63 (#34 wait-popup) failed once in the full integration run. It runs no `type`, and it fails at the same rate
-  on main: 1 of 8 repeats on each (`r1-coder/flake34/flakes.txt`). An open issue tracks it (#149), and the flake
-  issue (#340) has this run's data.
-- `type` into one part's own spinbutton ref keeps main's behaviour (`r1-coder/probe/partref-branch.txt`). A
-  follow-up issue tracks it (#408).
-- The read-back knows nothing of the locale's part order. Only en-US Chrome was run.
-
-## Test change for the verifier to rule
-
-The tests commit changes the time case of `test_date_or_time_field_is_pressed_in_its_first_part_then_typed` to type
-`"01:15 PM"` where it typed `"01/15/2028"` (`r1-coder/tests-commit-diff.txt`). In real Chrome that date in a time
-field sets 13:15 and main prints `ok`; the branch exits 1 because AM/PM cannot show "2028"
-(`r1-coder/probe/time-date-main.txt`, `time-date-branch.txt`).
 
 ## Fix wave after the r1 verifier (rf1)
 
@@ -160,36 +149,89 @@ text with no AM/PM keeps the field's AM/PM. Unit suite at `15813bb0`: 1257 passe
 Integration at `15813bb0`, screen locked: 308 PASS, 0 FAIL, 20 not exercised. The two #311 checks pass, and so do
 main's checks for the hidden-parts field (#312) and the mention chip (#228) (`c2-coder/integration/integration.txt`).
 
-## Open findings at the PR head
 
-- Nits still open: `NUMBER_PARTS["Week"]` is set far from the other ranges (R311-4), and the gap after ArrowRight is
-  shorter than a drawn flight, which TELLS.md C6 does not count as a tell (R311-r2-3). Fixing R311-4 would change a
-  test line.
-- Nits from the c2 coder: the hidden-parts test's docstring still says main prints `ok` (R311-c2-1), and a time with
-  no AM/PM keeps the field's AM/PM, so `"12:30"` from 07:05 sets 00:30 with `ok` on both trees (R311-c2-2).
+## Last verifier round and second code review (r4, r1-review2)
+
+The r4 verifier re-checked the 24-hour time fix at `624209da`, whose code equals `15813bb0`, and passed it
+(`r4-verifier/verdict.json`). In a throwaway Chrome, 28 texts with 3 fresh loads each ran against `origin/main`
+`aa8e74bc` (`r4-verifier/probe/main-vs-branch.txt`, in the raw folder):
+
+```
+Vtime  '13:15'                13:15              3/3   3/3    0 ok -> 13:15 || 0 ok -> 13:15
+Vtime  '00:30'                00:30              3/3   3/3    0 ok -> 00:30 || 0 ok -> 00:30
+Vwhen  '02/16/2029 10:30 AM'  2029-02-16T10:30   0/3   3/3    0 ok -> 202910-02-16T03:00 || 0 ok -> 2029-02-16T10:30
+Vmonth '03/2028'              2028-03            0/3   3/3    0 ok -> 2027-03 || 0 ok -> 2028-03
+cases where main is right more often than the branch: []
+```
+
+All 4356 logged key events were trusted on both trees. The integration run at `624209da` ends
+`SUMMARY: 308 PASS, 0 FAIL, 20 not exercised, 1591 INFO; exit 0`, and both #311 checks pass
+(`r4-verifier/integration/integration.txt`, lines 192-193):
+
+```
+PASS type: on dates.html `type <Season ref> "03/2028" --clear` sets the month field to 2028-03 and `type <Tee when ref> "02/16/2029 10:30 AM" --clear` sets the datetime-local field to 2029-02-16T10:30, each printing ok, 3 of 3 fresh loads (#311)
+PASS type: `type <Tee when ref> "021620291030AM" --clear`, with no separator after the year, exits 1 with an `error:` line naming a part and no `ok` (#311)
+```
+
+The second code review read the whole diff at `02266b26` and found no blocking or should-fix finding
+(`r1-review2/verdict.json`). The diff adds no CDP method: `PARTS_JS` and `BAD_INPUT_JS` run through
+`Runtime.callFunctionOn`, and `DOM.describeNode` moves from `first_part` to `date_parts`
+(`r1-review2/cdp-methods.txt`).
+
+## Unproven or not exercised
+
+- The screen was locked for every integration run (`r4-verifier/integration/screen-state.txt`:
+  `com.apple.loginwindow`), so the 20 focus and frontmost checks are not exercised. The diff changes no launch or
+  focus code.
+- `type` into one part's own spinbutton ref keeps main's behaviour (`r1-coder/probe/partref-branch.txt`). An open
+  issue tracks it (#408).
+- The read-back knows nothing of the locale's part order. Only en-US Chrome was run.
+- Check 63 (#34 wait-popup) failed once in the round 1 integration run. It runs no `type`, and it fails at the same
+  rate on main: 1 of 8 repeats on each (`r1-coder/flake34/flakes.txt`). Open issues track it (#149, #340).
 
 ## Test changes
 
-After the tests commit `5959cddf`, the branch's own commits add 125 test lines and remove or change none
-(`c2-coder/tests-untouched.txt`). The merge `dd4dee20` changes three test lines in its conflict resolution, for the
-next verifier to rule in `DECISIONS.md`: `test_field_whose_parts_all_hidden_fails_before_any_key` expects main's
-hidden-parts error (#312), and `check_month_datetime_field` passes its two check names as text where it read
-`ALL_CHECKS[254]` and `[255]`. The tests commit's change to the #283 press test is ruled accepted in `DECISIONS.md`
-by the round 1 verifier.
+After the tests commit `5959cddf`, the branch's own commits add 105 test lines and remove or change none
+(`r4-gatekeeper/tests-untouched.txt`: `removed or changed: 0`, `added: 105`). Two changes are ruled accepted in
+`DECISIONS.md`:
+
+- The tests commit changes the time case of the #283 press test to type `"01:15 PM"` where it typed `"01/15/2028"`.
+  The r1 verifier ruled it.
+- The merge `dd4dee20` changes three test lines in its conflict resolution: the hidden-parts test expects main's #312
+  error, and `check_month_datetime_field` passes its two check names as text where it read `ALL_CHECKS[254]` and
+  `[255]`. The r4 verifier ruled them.
+
+## Nits
+
+- `NUMBER_PARTS["Week"]` is set far from the other ranges in the test fake (R311-4). Fixing it would change a test
+  line.
+- The gap after ArrowRight is shorter than a drawn flight, which TELLS.md C6 does not count as a tell (R311-r2-3).
+- The hidden-parts test's docstring still says main prints `ok` (R311-c2-1).
+- A time with no AM/PM keeps the field's AM/PM, so `"12:30"` from 07:05 sets 00:30 with `ok` on both trees
+  (R311-c2-2).
+- The read-back applies the 12-hour reading to every Hours part, where the docstring says "An Hours part with AM/PM".
+  On a 24-hour Hours part a dropped key could read back as set. Not reproduced: en-US Chrome shows 12-hour time
+  fields (R311-r4-1).
+- A branch-added test asserts the same refusal as main's #312 test and adds no coverage (R311-rv2-1).
+- This report and the PR body still left the merge's test lines for a verifier to rule (R311-rv2-2). This rewrite
+  fixes both.
 
 ## Deferred
 
-The loop cap is not reached, so no finding is deferred yet. Two problems outside this PR's scope are filed:
-typing into a part's own ref (#408) and the AM/PM error message (#409).
+No should-fix finding is open, so no follow-up issue is filed. Two problems outside this PR's scope have their own
+issues: typing into a part's own ref (#408) and the AM/PM error message (#409).
 
 ## Decisions made without you
 
-- ArrowRight moves between parts, because on the last part it leaves focus in the field; Tab would leave it.
+- ArrowRight moves between parts, because on the last part it leaves focus in the field. Tab would leave the field.
 - The issue's fallback, refusing month and datetime-local fields, was considered and not used: the field's ref is
   the one an agent finds by label.
 - `type <ref> "" --clear` skips the value check and prints `ok`, as on main.
 - A 24-hour hour typed into a 12-hour time field reads back from its Hours and AM/PM parts together, so `"00:30"`
   from a PM time, which sets 12:30, exits 1.
+- The merge of main keeps main's #312 refusal of a field whose page hides every part, so this PR no longer closes
+  #312.
+- The gatekeeper merges with the focus checks not exercised, since a locked screen forced them.
 
 ## Checks
 
@@ -346,3 +388,44 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 3, "role": "coder (loop 6 f
 Nits:
 - **R311-c2-1** The docstring still says main and #283 print ok on the Noedit date field. Main has refused that field since #411, and the test now expects main's error. Changing the docstring would change one more test line. — c2-coder/tests-untouched.txt section 2
 - **R311-c2-2** A time with no AM/PM keeps the field's AM/PM for an hour from 1 to 12: "12:30" from 07:05 sets 00:30 and prints ok on both trees. A text with no AM/PM names no AM/PM part to read back. — c2-coder/probe/main-vs-branch.txt row Vtime '12:30'
+
+### r4-verifier — verifier (loop 6, narrowed round after the c2 coder fix wave) round 4
+
+gate: `{"gate": "pass", "stage": "06-verify", "round": 4, "role": "verifier (loop 6, narrowed round after the c2 coder fix wave)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at 624209da (PR head; code equal to 15813bb0): 1257 passed, exit 0 | pass | `r4-verifier/unit.txt` |
+| integration t_abx.py at 624209da (CDP 9344, web 8781-8790), screen locked: 308 PASS, 0 FAIL, 20 not exercised, exit 0; load average 3.70 4.16 5.64 at start | pass | `r4-verifier/integration/integration.txt` |
+| issue proof, the two #311 t_abx.py checks: month 03/2028 and datetime-local 02/16/2029 10:30 AM set with ok 3 of 3; 021620291030AM exits 1 with an error line naming a part and no ok | pass | `r4-verifier/integration/integration.txt` |
+| R311-r2-1 re-check on real Chrome (v311.html, throwaway Chrome CDP 9342): Vtime "13:15" and "00:30" print ok and set 13:15 and 00:30, 3 of 3, as main does; datetime-local "02/16/2029 13:15" and "02/16/2029 00:30" set their value with ok 3 of 3 (main sets 202913-02-16T15:05 and 202900-02-16T03:00); "00:30" from a PM time (Chrome sets 12:30) still exits 1 | pass | `r4-verifier/probe/main-vs-branch.txt` |
+| main-vs-branch regression, 28 texts x 3 fresh loads (the c2 coder's 16 plus 12 on the fix wave's read-back: 12-hour texts across noon and midnight, a time with seconds, fields with no value, the month field); main = git archive origin/main aa8e74bc on CDP 9341, branch = git archive 624209da on CDP 9342: main is right more often on no case; all 4356 logged key events trusted on both trees | pass | `r4-verifier/probe/main-vs-branch.txt` |
+| tests untouched: the branch's own commits after the tests commit 5959cddf add lines only; the merge dd4dee20 changes three test lines (the hidden-parts test's expected error, two t_abx.py check names passed as text), ruled accepted in DECISIONS.md by this verifier; ast check shows the renamed checks equal ALL_CHECKS[254]/[255] at f7c3f146 and unchanged bodies | pass | `r4-verifier/tests-untouched.txt` |
+| focus and frontmost checks in the integration run | not-exercised | screen locked: integration/screen-state.txt is com.apple.loginwindow; t_abx.py records 20 checks as NOT-EXERCISED |
+
+Nits:
+- **R311-r4-1** The docstring says the 12-hour reading applies to "An Hours part with AM/PM", but the code applies `% 12` to every Hours part. On a 24-hour Hours part (no AM/PM part, pm false) a typed 0 matches a part showing 12 and a typed 1 matches 13, so a key Chrome dropped there would read back as set. Not reproduced: en-US Chrome shows 12-hour time fields, and Chrome shows the typed hour on a 24-hour part unless a key is lost. — abx/abx/cli.py at 624209da, the `pm = any(...)` line and the `fits =` expression below it
+
+### r1-review2 — code reviewer (loop 6, round 1 after the c2 fix wave and the r4 verifier; folder r1-review2) round 1
+
+gate: `{"gate": "pass", "stage": "07-review", "round": 1, "role": "code reviewer (loop 6, round 1 after the c2 fix wave and the r4 verifier; folder r1-review2)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite at the PR head 02266b26 (code equal to 624209da): 1257 passed, exit 0 | pass | `r1-review2/unit.txt` |
+| tests untouched: the branch's own commits after the tests commit 5959cddf remove or change no test line (0 removed, 105 added); the merge dd4dee20 changes three test lines, ruled accepted in DECISIONS.md by the r4 verifier | pass | `r1-review2/tests-untouched.txt` |
+| issue proof: the two #311 t_abx.py checks pass in the r4 verifier's integration run at 624209da (code unchanged at the PR head): month 03/2028 -> 2028-03 and datetime-local 02/16/2029 10:30 AM -> 2029-02-16T10:30 with ok 3 of 3; 021620291030AM exits 1 with an error naming a part; main-vs-branch has no case where main is right more often | pass | `r1-review2/proof-excerpt.txt` |
+| focus and frontmost checks in the integration run | not-exercised | this reviewer ran no integration; the r4 run it cites had a locked screen (proof-excerpt.txt: bundleID com.apple.loginwindow) |
+
+Nits:
+- **R311-rv2-1** Since the merge of main's #312, this branch-added test asserts the same refusal as main's test_date_or_time_field_that_shows_no_part_is_refused_before_any_input (abx/tests/test_type.py:387-397), on one of main's four cases (date, --clear), with a weaker second assertion (no typed text, where main's asserts no Input.* event at all) and a docstring that still says main prints ok (R311-c2-1). It adds no coverage. — duplicate-test.txt
+- **R311-rv2-2** REPORT.md's status still reads "c2 fix wave done, for the verifier", its Test changes section and the PR body still leave the merge's three test lines "for the next verifier to rule", and the Checks tables stop at c2-coder. The r4 verifier has since ruled them accepted in DECISIONS.md and passed the round (r4-verifier/verdict.json). — stale-report.txt
+
+### r4-gatekeeper — gatekeeper (loop 6, after the r4 verifier and the r1-review2 code review; folder r4-gatekeeper) round 4
+
+gate: `{"gate": "pass", "stage": "09-gatekeeper", "round": 4, "role": "gatekeeper (loop 6, after the r4 verifier and the r1-review2 code review; folder r4-gatekeeper)", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
+
+| check | result | evidence file |
+|---|---|---|
+| full unit suite after `git merge origin/main` (Already up to date; origin/main aa8e74bc, HEAD 0ca3bab7, code equal to 624209da): 1257 passed, exit 0 | pass | `r4-gatekeeper/rebased-tests.txt` |
+| tests untouched at 0ca3bab7: the branch's own commits after the tests commit 5959cddf remove or change 0 test lines and add 105; the one merge dd4dee20 changes three test lines, ruled accepted in DECISIONS.md by the r4 verifier; the tests commit's change to a #283 test is ruled accepted by the r1 verifier | pass | `r4-gatekeeper/tests-untouched.txt` |
