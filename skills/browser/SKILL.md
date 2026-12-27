@@ -256,6 +256,11 @@ Observe (never paced):
 - `abx text [--max N]` — the visible text of the page (default cap 20000 chars). Good for reading results/tables.
   Text inside web components (open shadow roots) comes after the page's own text; each iframe the snapshot lists
   follows under its `- iframe "<name>" -> <url>` line.
+- `abx text <ref> [--max N]` — the visible text of that one element (`e12`, or `f2e5` in an iframe) and everything
+  inside it, web components included, and no other text of the page. On a long page, read one part this way (a
+  `dialog`, or a `region` that `snapshot --all` lists) instead of raising `--max`. An iframe inside the element is
+  not read, and an element the page has hidden since the snapshot prints no text. If the page loaded a new document
+  or removed the element since the snapshot: `error: stale ref, run snapshot`.
 - `abx screenshot [path]` — PNG of the viewport only (not the whole page); prints the path (default `~/.abx/shots/<time>.png`). Look at it
   with your image-reading tool when the outline is unclear. Image pixels = CSS pixels, so a point you read off the
   image can be used directly with `abx click <x>,<y>`.

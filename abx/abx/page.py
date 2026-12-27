@@ -28,13 +28,14 @@ FRAMES_JS = ("[...document.querySelectorAll('iframe')].map(f => { const r = f.ge
 SETTLE_JS = ("(t => { let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;"
              " return [location.href, document.body ? t.length : -1, document.readyState, h]; })"
              "(document.body ? document.body.innerText : '')")
-# What `text` prints and `wait --text` matches in one document (#167): the body's innerText, then the text of each open
-# shadow root, nested ones too, which innerText leaves out. In a shadow root an element with a box gives its innerText
-# (a block on its own line; an <svg> has none), a display:contents one (a <slot>, a wrapper) its children's text, a text
-# node with a box its text; anything without a box (<style>, a hidden host's content, a filled slot's fallback) gives
-# nothing.
-TEXT_JS = """(() => {
-  const range = document.createRange(), out = [document.body ? document.body.innerText : ''];
+# What `text` prints and `wait --text` matches in one document (#167), called with `this` the document: the body's
+# innerText, then the text of each open shadow root, nested ones too, which innerText leaves out. In a shadow root an
+# element with a box gives its innerText (a block on its own line; an <svg> has none), a display:contents one (a <slot>,
+# a wrapper) its children's text, a text node with a box its text; anything without a box (<style>, a hidden host's
+# content, a filled slot's fallback) gives nothing. Called on an element or a text node (`text <ref>`, #116), it gives
+# that node's own text by the same rule, so a hidden element gives none, then the text of the open shadow roots in it.
+SUBTREE_TEXT_JS = """function () {
+  const range = document.createRange();
   const text = nodes => [...nodes].map(n => {
     if (n.nodeType === 3) {
       range.selectNodeContents(n);
@@ -46,15 +47,17 @@ TEXT_JS = """(() => {
     const t = n.innerText ?? '';
     return display.startsWith('inline') ? t : '\\n' + t + '\\n';
   }).join('');
-  const visit = root => root.querySelectorAll('*').forEach(el => {
+  const out = [this === document ? document.body?.innerText ?? '' : text([this]).trim()];
+  const visit = els => els.forEach(el => {
     if (el.shadowRoot) {
       out.push(text(el.shadowRoot.childNodes).trim());
-      visit(el.shadowRoot);
+      visit(el.shadowRoot.querySelectorAll('*'));
     }
   });
-  visit(document);
+  visit([this, ...(this.querySelectorAll?.('*') ?? [])]);
   return out.filter(Boolean).join('\\n');
-})()"""
+}"""
+TEXT_JS = f"({SUBTREE_TEXT_JS}).call(document)"
 # The elements in one document that may hold a frame (#301): each <iframe>, <frame>, <object> and <embed> in it or an
 # open shadow root. Their AX role does not tell: an ARIA role on one replaces it (region, application, ...), and an
 # <object> or <embed> is PluginObject or EmbeddedObject. One inside a closed shadow root is out of page script's reach.

@@ -174,6 +174,12 @@ Observe (never paced):
   listing, so no AX read, when `FRAMES_SEEN_JS` finds, in the page or its open shadow roots, no rendered element
   holding a frame that may show text (an `<object>` or `<embed>` that shows an image holds no frame, and an SVG frame
   shows no text, #301; TELLS B14).
+- `abx text <ref> [--max N]` → `SUBTREE_TEXT_JS` on the ref's node (#116), through `Tab.call` in the isolated world of
+  the ref's frame (`DOM.resolveNode`, `Runtime.callFunctionOn`): the node's own text by the rule `TEXT_JS` applies
+  inside a shadow root (a hidden element gives none, a text node with a box its text), then the text of each open
+  shadow root in it. `TEXT_JS` is the same function called on the document. No frame inside the node is read. The ref
+  is checked after the read (`check_ref`), so a load before or during the read, or a node gone, gives
+  `stale ref, run snapshot` and no text. Capped by `--max`.
 - `abx screenshot [path]` → `Page.captureScreenshot`, PNG (default `$ABX_HOME/shots/<ts>.png`), prints path.
 Act (paced per domain; each ends with `url=… title=…` plus `new tab: …` / `challenge: …` when relevant, and
 `site notes: <path>` when `skills/browser/sites/<host>.md` exists for the landed host and the agent state's

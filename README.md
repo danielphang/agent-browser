@@ -131,7 +131,7 @@ says so instead of working around it. Open work is tracked in
 
 | | |
 |---|---|
-| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [--max N]`, `screenshot [path]`, `wait --text\|--gone "<s>" [--timeout S]` (until the text shows, until it has gone), `wait --ref eN --state <state> [--timeout S]` (until the element is enabled, disabled, expanded, collapsed, checked or unchecked) |
+| observe (never paced) | `snapshot [--all] [--max N] [--find TEXT]`, `text [eN] [--max N]` (the page, or one element), `screenshot [path]`, `wait --text\|--gone "<s>" [--timeout S]` (until the text shows, until it has gone), `wait --ref eN --state <state> [--timeout S]` (until the element is enabled, disabled, expanded, collapsed, checked or unchecked) |
 | act (paced per site) | `open <url>`, `click <eN \| x,y>`, `hover <eN>`, `drag <eN> --to <eM> \| --by <dx> <dy>` (press, move with the button held, release), `type <eN> "<text>" [--clear] [--settle]`, `select <eN> "<option>"`, `press <key>`, `scroll <down\|up> [px]`, `back` (in a tab a link opened, with no previous page: closes it, back to its opener), `upload <eN> <file>...`; each takes `--dialog accept\|dismiss` (JS dialog it opens; default dismiss) |
 | exit codes | `0` ok · `1` action failed · `2` bad usage (Chrome untouched) · `3` hand-off to the user |
 | environment | `ABX_AGENT` (main) · `ABX_PORT` (9222) · `ABX_PROFILE` (~/.agent-chrome) · `ABX_HOME` (~/.abx: state, pacing, `runs/<date>/actions.jsonl`) · `ABX_PACE=0` (tests only) · `ABX_MAX_WAIT` (540 s: longest pacing wait an act sleeps) |

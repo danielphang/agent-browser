@@ -1,0 +1,8 @@
+$ uv run --project abx python stealth-check/t_abx.py --only check_text_ref  (MUTANT: root read as this.innerText ?? '' instead of text([this]).trim(); restored afterwards)
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+FAIL text <ref>: on region.html `text` of the Results region's ref (from `snapshot --all`) prints its own line and the line its web component renders in an open shadow root, and neither its hidden line nor any text outside it; `text` of that shadow line's StaticText ref prints that line alone (#116) — open exit=0 snapshot exit=0 refs=['e10', 'e14'] outs=[(0, 'ok\n2 tee times found\n7:05 AM Front nine\n'), (0, 'ok\n\n')]  [#116 text <ref>]
+FAIL text <ref>: once Hide results hides the region, `text` of its ref exits 0 and prints no text; after a reload of region.html it exits 1 with `error: stale ref, run snapshot`; on frames.html `text` of the cross-site frame's button ref prints `cross frame button` alone (#116) — click exit=0 hidden=(0, 'ok\n\n  2 tee times found\n  Sold-out tee time\n  \n\n') reload exit=0 stale=(1, 'error: stale ref, run snapshot\nscreenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261227-064832/h') frame ref=f2e3 text=(0, 'ok\ncross frame button\n')  [#116 text <ref>]
+INFO check_text_ref — took 10.0 s
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it/run-20261227-064832
+SUMMARY: 0 PASS, 2 FAIL, 0 not exercised, 1 INFO; exit 1
+exit=1
