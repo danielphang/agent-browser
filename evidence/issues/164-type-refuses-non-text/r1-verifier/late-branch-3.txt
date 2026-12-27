@@ -1,56 +1,10 @@
+[excerpt: 20 of 68 lines; full file: issues/164-type-refuses-non-text/r1-verifier/late-branch-3.txt in the raw evidence folder, or that name plus .de9525110ead (see slim.py); sha256 de9525110ead3ecf63e6ce109a5faf622683b04a1f20779fd0e42354e7fc84a5]
 # BRANCH b8b8557 run 3: abx project /Users/dphang/dev/agent-browser-wt/issue-164/abx; page http://127.0.0.1:8779/v164late.html; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-glagkh0n
 
 ===== CASE: focus in setTimeout 0
 snapshot line before: '- button "Icon timeout 0" [e25]'
 $ abx type e25 cats
-[exit 1] [1.09s]
---- stdout
-error: nothing typed (focus is on body)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-glagkh0n/home/runs/2026-12-05/104436-type.png
---- stderr
-
-page LOG: click(t0)
-page text head: ['ok', 'LOG: click(t0)']
-snapshot after [Field 0]: '- textbox "Field 0" (focused) [e2]'
-
-===== CASE: focus in requestAnimationFrame
-snapshot line before: '- button "Icon raf" [e57]'
-$ abx type e57 cats
-[exit 0] [1.57s]
---- stdout
-ok
-url=http://127.0.0.1:8779/v164late.html title=v164 late focus
---- stderr
-
-page LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)
-page text head: ['ok', 'LOG: click(traf) key(qraf:c) key(qraf:a) key(qraf:t) key(qraf:s)']
-snapshot after [Field raf]: '- textbox "Field raf" = "cats" (focused) [e34]'
-
-===== CASE: focus in setTimeout 30
-snapshot line before: '- button "Icon timeout 30" [e90]'
-$ abx type e90 cats
-[exit 1] [0.83s]
---- stdout
-error: nothing typed (focus is on body)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-glagkh0n/home/runs/2026-12-05/104445-type.png
---- stderr
-
-page LOG: click(t30)
-page text head: ['ok', 'LOG: click(t30)']
-snapshot after [Field 30]: '- textbox "Field 30" (focused) [e67]'
-
-===== CASE: focus in setTimeout 150
-snapshot line before: '- button "Icon timeout 150" [e122]'
-$ abx type e122 cats
-[exit 1] [0.73s]
---- stdout
-error: nothing typed (focus is on body)
-screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/hunt164-glagkh0n/home/runs/2026-12-05/104448-type.png
---- stderr
-
-page LOG: click(t150)
-page text head: ['ok', 'LOG: click(t150)']
-snapshot after [Field 150]: '- textbox "Field 150" (focused) [e99]'
+[… 48 lines cut …]
 
 ===== CASE: focus on mouseup + setTimeout 0
 snapshot line before: '- button "Icon mouseup" [e154]'

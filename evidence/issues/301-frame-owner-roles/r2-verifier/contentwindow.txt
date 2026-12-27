@@ -1,0 +1,20 @@
+# r2 verifier: type, contentWindow and getSVGDocument of each <object>/<embed> in the abx isolated world; headless Chrome 159 on 9343, server.py on 8792
+$ uv run --project abx python r2-verifier/scripts/cw.py _uimgobject.html _imgobject.html _uimgembed.html _usvg.html _uhtml.html
+## _uimgobject.html (abx isolated world)
+object src=_logo.png type="" contentWindow=null getSVGDocument=function
+window.length=0
+## _imgobject.html (abx isolated world)
+object src=_logo.png type="image/png" contentWindow=null getSVGDocument=function
+window.length=0
+## _uimgembed.html (abx isolated world)
+embed src=_logo.png type="" contentWindow=undefined getSVGDocument=function
+window.length=0
+## _usvg.html (abx isolated world)
+object src=_logo.svg type="" contentWindow=window getSVGDocument=function
+embed src=_logo.svg type="" contentWindow=undefined getSVGDocument=function
+window.length=2
+## _uhtml.html (abx isolated world)
+object src=frame.html?name=uobject type="" contentWindow=window getSVGDocument=function
+embed src=frame.html?name=uembed type="" contentWindow=undefined getSVGDocument=function
+window.length=2
+exit=0

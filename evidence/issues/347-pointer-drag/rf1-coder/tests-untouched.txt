@@ -1,0 +1,22 @@
+[excerpt: 20 of 153 lines; full file: issues/347-pointer-drag/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .0c6ef50657b6 (see slim.py); sha256 0c6ef50657b610b996a4877c35f5a8d5c6bdb2179671c519dbf040e1a86b12c5]
+# tests commit db50d57408b673a0d710507fcd50108b1d1bbd84 (r1-coder/tests-commit.txt); no merges on the branch: 0 merge commits
+$ git log -p --first-parent --no-merges db50d57408b673a0d710507fcd50108b1d1bbd84..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---)' | grep -c '^-'
+0
+# removed or changed test lines above (0 = only added lines); added lines per commit:
+a1749e19 test(drag): a drop target under a banner or half hidden by its scroll box (#347 V347-1)
+[… 133 lines cut …]
++        f"runs={[(r['tag'], r['tray_out'], r['tray_seen'], r['after']) for r in loads]}",
++        "abx drag --to: covered target; #347 V347-1")
++
++
+ def check_spinner():
+     """#348: spinner.html's Search button shows a full-page "Searching…" overlay for a random 3 to 8 s, then results;
+     its Sort by price link pushes ?sort=price 4 s after its click. The page logs each step with its Date.now(), which
+@@ -4495,6 +4536,7 @@ def run_checks():
+     check_autocomplete()
+     check_slider()
+     check_drag()
++    check_drop_target()
+     check_spinner()
+     check_table_sort()
+     check_grid_rows()

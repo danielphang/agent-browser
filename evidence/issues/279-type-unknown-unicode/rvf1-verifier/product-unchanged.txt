@@ -1,0 +1,17 @@
+$ git diff --stat 819ca857 HEAD -- . ':!evidence' ':!abx/tests'  (819ca857 = r1-verifier's head, where integration-branch.txt and main-vs-branch.txt ran)
+exit=0 (empty stat = no product, doc or stealth-check file changed)
+$ git diff --stat 819ca857 HEAD
+ abx/tests/test_human.py                            | 10 ++-
+ .../279-type-unknown-unicode/r1-review/gate.txt    |  1 +
+ .../r1-review/mutant-drift.txt                     | 22 ++++++
+ .../r1-review/raw-invisible-chars.txt              | 13 ++++
+ .../279-type-unknown-unicode/r1-review/unit.txt    |  5 ++
+ .../r1-review/verdict.json                         | 65 ++++++++++++++++++
+ .../279-type-unknown-unicode/rvf1-coder/gate.txt   |  2 +
+ .../rvf1-coder/mutant-every-python.txt             | 79 ++++++++++++++++++++++
+ .../rvf1-coder/product-unchanged.txt               |  7 ++
+ .../rvf1-coder/r2-encoding-only.txt                |  8 +++
+ .../rvf1-coder/tests-untouched.txt                 | 55 +++++++++++++++
+ .../279-type-unknown-unicode/rvf1-coder/unit.txt   | 16 +++++
+ .../rvf1-coder/verdict.json                        | 28 ++++++++
+ 13 files changed, 310 insertions(+), 1 deletion(-)

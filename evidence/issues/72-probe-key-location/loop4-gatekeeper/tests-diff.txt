@@ -1,0 +1,22 @@
+[excerpt: 20 of 79 lines; full file: issues/72-probe-key-location/loop4-gatekeeper/tests-diff.txt in the raw evidence folder, or that name plus .a85cbfda3aed (see slim.py); sha256 a85cbfda3aeda2f7619bf2f0745e90b14e8e6aefb4bf7e68ddce7cb43304a7e2]
+$ git log -p --first-parent --no-merges 9181a7c..HEAD -- abx/tests stealth-check/t_abx.py
+exit=0 (empty output above = no branch commit touched tests after the tests commit)
+
+$ git show --remerge-diff 74aaa3c -- abx/tests stealth-check/t_abx.py
+74aaa3c Merge pushed PR head into the rebased #72 branch (no force-push)
+[… 59 lines cut …]
+->>>>>>> b2feab3 (devel-loop: poteto-agent workers, self-repair scan mode, merge-not-rebase (#160))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -1270,7 +1267,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[75], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[104], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 14 focus steal ----------------------------------------------------------------------------------------------------------
+exit=0

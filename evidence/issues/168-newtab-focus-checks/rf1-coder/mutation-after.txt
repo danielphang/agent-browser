@@ -1,146 +1,16 @@
+[excerpt: 24 of 158 lines; full file: issues/168-newtab-focus-checks/rf1-coder/mutation-after.txt in the raw evidence folder, or that name plus .49ad9dd0881c (see slim.py); sha256 49ad9dd0881c7cbf6124c73195c7ebf68c00a68e5b396cccc0cab0922277990c]
 # V168-1 after the fix: HEAD's t_abx.py with the working tree's abx/tests/test_it_focus.py (fix uncommitted at 939014a)
 
 ## unmutated
 $ diff <(git show HEAD:stealth-check/t_abx.py) stealth-check/t_abx.py
 [diff exit 0]
-$ cd abx && uv run pytest -q tests/test_it_focus.py
-.........                                                                [100%]
+[… 2 lines cut …]
 9 passed in 0.05s
-[exit 0]
-
-## delete-record
-$ sed -i '' '/HARNESS_RESTORES.append(time.time())/d' stealth-check/t_abx.py
-$ diff <(git show HEAD:stealth-check/t_abx.py) stealth-check/t_abx.py
-146d145
-<         HARNESS_RESTORES.append(time.time())
-[diff exit 1]
-$ cd abx && uv run pytest -q tests/test_it_focus.py
-.......FF                                                                [100%]
-=================================== FAILURES ===================================
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/after-delete-record/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1074a4c80>
-bundle = 'com.google.Chrome'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
-        monkeypatch.setattr(t.time, "sleep", lambda s: None)
-        before = time.time()
-        t.restore_front_if_chrome()
-        assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
->       [restored_at] = t.HARNESS_RESTORES
-        ^^^^^^^^^^^^^
-E       ValueError: not enough values to unpack (expected 1, got 0)
-
-tests/test_it_focus.py:119: ValueError
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/after-delete-record/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1076b54f0>
-bundle = 'com.mitchellh.ghostty'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
-        monkeypatch.setattr(t.time, "sleep", lambda s: None)
-        before = time.time()
-        t.restore_front_if_chrome()
-        assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
->       [restored_at] = t.HARNESS_RESTORES
-        ^^^^^^^^^^^^^
-E       ValueError: not enough values to unpack (expected 1, got 0)
-
-tests/test_it_focus.py:119: ValueError
-=========================== short test summary info ============================
+[… 70 lines cut …]
 FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome]
 FAILED tests/test_it_focus.py::test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty]
 2 failed, 7 passed in 0.06s
-[exit 1]
-
-## wrong-clock
-$ sed -i '' 's/HARNESS_RESTORES.append(time.time())/HARNESS_RESTORES.append(time.monotonic())/' stealth-check/t_abx.py
-$ diff <(git show HEAD:stealth-check/t_abx.py) stealth-check/t_abx.py
-146c146
-<         HARNESS_RESTORES.append(time.time())
----
->         HARNESS_RESTORES.append(time.monotonic())
-[diff exit 1]
-$ cd abx && uv run pytest -q tests/test_it_focus.py
-.......FF                                                                [100%]
-=================================== FAILURES ===================================
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/after-wrong-clock/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10731cf50>
-bundle = 'com.google.Chrome'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
-        monkeypatch.setattr(t.time, "sleep", lambda s: None)
-        before = time.time()
-        t.restore_front_if_chrome()
-        assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
-        [restored_at] = t.HARNESS_RESTORES
->       assert before <= restored_at <= time.time()
-E       assert 1796547257.777306 <= 878016.117339416
-
-tests/test_it_focus.py:120: AssertionError
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rf1-168/after-wrong-clock/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107515b80>
-bundle = 'com.mitchellh.ghostty'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
+[… 62 lines cut …]
         monkeypatch.setattr(t.time, "sleep", lambda s: None)
         before = time.time()
         t.restore_front_if_chrome()

@@ -1,0 +1,36 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r1-coder/repro.py   (HEAD c6348fb: tests commit, main's abx/abx/page.py; frontmost: [ NULL ]  ASN:0x0-0x1001: (in front)     bundleID="com.apple.loginwindow"    bundle path=[ NULL ]     executable path=[ NULL ]  !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none )
+git HEAD: c6348fb
+open: (0, 'ok')
+
+== lilink (link 'Quarterly report for the golf course boo', ref e6)
+  6x exit=0 'ok'
+  2x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on lilink=6 of 8, press x=[254, 181, 247, 261, 165, 182] wheels 0 -> 15 scrollNoWheel=0
+
+== tdlink (link 'Members list exported from the booking s', ref e11)
+  2x exit=0 'ok'
+  3x exit=1 'error: not clickable (covered by LayoutTableCell "2 MB")'
+  3x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on tdlink=2 of 8, press x=[131, 142] wheels 15 -> 57 scrollNoWheel=0
+
+== edge (button 'Edge', ref e20)
+  2x exit=0 'ok'
+  6x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on edge=2 of 8, press x=[296, 296] wheels 57 -> 97 scrollNoWheel=0
+
+== beyond (button 'Beyond', ref e22)
+  8x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on beyond=0 of 8, press x=[] wheels 97 -> 151 scrollNoWheel=0
+
+== escaped (button 'Escaped', ref e25)
+  8x exit=0 'ok'
+  probe: mousedowns on escaped=8 of 8, press x=[47, 56, 56, 35, 48, 54, 70, 40] wheels 151 -> 151 scrollNoWheel=0
+
+== fixed (button 'Fixed', ref e27)
+  8x exit=0 'ok'
+  probe: mousedowns on fixed=8 of 8, press x=[1122, 1138, 1124, 1144, 1137, 1132, 1130, 1123] wheels 151 -> 151 scrollNoWheel=0
+
+== badge (link 'Badge link', ref e31)
+  8x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on badge=0 of 8, press x=[] wheels 151 -> 191 scrollNoWheel=0
+exit=0

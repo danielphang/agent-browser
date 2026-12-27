@@ -1,0 +1,22 @@
+[excerpt: 20 of 92 lines; full file: issues/456-only-sigterm-ports/rvf1-verifier/double-sigterm.txt in the raw evidence folder, or that name plus .667e60c4bc0c (see slim.py); sha256 667e60c4bc0cbd45782990024b9010a383ec245f85a5a5382d1db1b1660ed96c]
+HEAD d7b763b7; before = git archive b1471d61 (t_abx.py without fbe6986c's SIG_IGN line)
+02:50:25
+=== before harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/before-b1471d61/stealth-check/t_abx.py signals=1 gap=0.3s
+$ GAP=0.3 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-before-1-0.3 ABX_IT_CDP_PORT=9346 ABX_IT_WEB_PORT=8781 uv run --project abx python evidence/issues/456-only-sigterm-ports/rvf1-verifier/double_term_gap.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/before-b1471d61/stealth-check/t_abx.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-before-1-0.3-out 1
+signals=1 cdp listening before: True
+[… 72 lines cut …]
+processes with the scratch folder after: none
+harness output after the signal (read after the stand-in is gone): 'run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-head-2-0.6/run-20261226-025045\n'
+--out files: ['focus-samples.json', 'headers.jsonl', 'probe-abx.jsonl', 'results.json', 'transcript.txt']
+script exit=0
+
+=== head harness=/Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py signals=2 gap=0.9s
+$ GAP=0.9 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-head-2-0.9 ABX_IT_CDP_PORT=9346 ABX_IT_WEB_PORT=8781 uv run --project abx python evidence/issues/456-only-sigterm-ports/rvf1-verifier/double_term_gap.py /Users/dphang/dev/agent-browser-wt/issue-456/stealth-check/t_abx.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-head-2-0.9-out 2
+signals=2 cdp listening before: True
+exit=143
+cdp 9346 listening after: False
+processes with the scratch folder after: none
+harness output after the signal (read after the stand-in is gone): 'run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/dt-head-2-0.9/run-20261226-025048\n'
+--out files: ['focus-samples.json', 'headers.jsonl', 'probe-abx.jsonl', 'results.json', 'transcript.txt']
+script exit=0
+

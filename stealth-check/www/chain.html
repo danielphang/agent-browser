@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><title>Chain</title>
+<body><h1 id=step></h1>
+<p>#361: one page of a five-tab chain; each page opens the next in a new tab.</p>
+<p><a id=next target=_blank>Next tab</a></p>
+<script>
+const n = +new URLSearchParams(location.search).get('n'), next = document.getElementById('next');
+document.title = `Chain ${n}`;
+document.getElementById('step').textContent = `Chain page ${n} of 5`;
+if (n < 5) next.href = `chain.html?n=${n + 1}`; else next.parentElement.remove();
+</script>
+<script src=probe.js></script>
+</body>

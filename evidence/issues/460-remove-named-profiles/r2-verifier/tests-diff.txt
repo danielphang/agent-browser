@@ -1,0 +1,24 @@
+[excerpt: 21 of 67 lines; full file: issues/460-remove-named-profiles/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .205a7b46805e (see slim.py); sha256 205a7b46805e5695b8c49ea39edd4f85e83abcd3b67cbef6057c5dd95af42e02]
+$ git log --merges --oneline df4343d2..HEAD
+(no merge commits above = none)
+
+$ git log -p --first-parent --no-merges fbf5dc35..HEAD -- abx/tests stealth-check/t_abx.py   (this fix wave)
+commit 24fe113472d0a8cf7002a2b37255cd777d684f8d
+[… 10 lines cut …]
+    expects the warning. Red on fbf5dc35: 6 failed, 4 passed (rf1-coder/red.txt).
+[… 36 lines cut …]
+ def test_match_prints_nothing(tmp_path, monkeypatch, actual):
+     (tmp_path / "work").mkdir()
+
+--- removed/changed test lines in the fix wave (lines starting with "-" other than ---):
+count=0
+
+--- whole branch df4343d2..HEAD: commits touching tests, with removed-line counts
+ff00b33f fix(abx): a listener that is not Google Chrome has no known profile, so a tunnel gets no false warning (#460, V460-1) removed=0
+24fe1134 test(abx): a listener that is not Google Chrome and has no --user-data-dir gives no warning (#460, V460-1) removed=0
+fbf5dc35 evidence for #460: round 1 verifier removed=0
+c30e043b evidence for #460: round 1 coder removed=0
+bd465fe5 feat(abx): remove named profiles; ABX_PORT alone keeps the wrong-profile warning (#460) removed=129
+
+$ git status --porcelain -- abx/tests stealth-check/t_abx.py
+(empty = nothing uncommitted)

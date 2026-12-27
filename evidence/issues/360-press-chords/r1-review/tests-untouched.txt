@@ -1,0 +1,17 @@
+$ git log -p --first-parent --no-merges 33361a38..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
+commit 19a1958258715183fb28864c43065a9f60f69bfb
++@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
++def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
++    from abx import cli
++    with pytest.raises(SystemExit) as e:
++        cli.parser().parse_args(["press", spec])
++    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
++@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
++def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
++    assert human.press_key_events(ch) == human.char_key_events(ch)
+commit c460f8c410149de4d22940df92787a75c201a561
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+merges since tests commit: 0
+$ git diff --stat cb540527 HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md
+(empty = no code change after the r2 verifier head)

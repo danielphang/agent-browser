@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+COMMIT 61ca69ea test(stealth-check): a check name read by index and passed as text counts as two call sites
+COMMIT fc72c226 test(stealth-check): #279's check passes its name as text
+-    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+COMMIT 5c27cbca test(type): pin #279 on every Python and escape invisible test characters
+-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+
+$ merges in 0ab79a67..HEAD:
+6fc603a9 Merge origin/main (c47404ed) into issue/279-type-unknown-unicode
+$ git show --remerge-diff 6fc603a9 -- abx/tests stealth-check/t_abx.py (lines starting - or +, excluding conflict markers)
+-<<<<<<< fc72c226 (test(stealth-check): #279's check passes its name as text)
+-    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+-=======
+->>>>>>> c47404ed (feat(abx): remove named profiles; ABX_PORT alone keeps the wrong-profile warning (#460) (#488))
++    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",

@@ -76,21 +76,39 @@ ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column;
 .step h3 { display: flex; gap: 10px; align-items: baseline; }
 .step h3 .n { font: 700 13px/1 var(--mono); color: var(--accent); }
 svg text { font-family: var(--body); }
+details { display: flex; flex-direction: column; }
+summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+nav.jump { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 15px; }
+tr.group th { background: var(--bg); font-size: 14px; }
+[id] { scroll-margin-top: 16px; }
 @media (max-width: 520px) { .bar { grid-template-columns: 110px 1fr 28px; } .story dl { grid-template-columns: 1fr; } }
 </style>
 
 <div class="wrap">
 <header>
-  <span class="eyebrow">Product walkthrough · agent-browser · 2026-12-04</span>
+  <span class="eyebrow">Product walkthrough · agent-browser · 2026-12-22 · after burn-down loop 5</span>
   <h1>abx and the browser skill: what we built and why</h1>
-  <p class="lede">An agent skill that browses in a real, visible Chrome the way a person does, so sites see a person and not a bot. Written BMAD-style: epics, then stories with the story, why, what was built, the proof, and where it stands. Every proof points at a file in the repo.</p>
+  <p class="lede">An agent skill that browses in a real, visible Chrome at a person's pace, with a person's kind of mouse and key input. The page is written BMAD-style: epics, then stories with the reason, what was built, the proof and the status. Proofs point at files in the repo.</p>
   <div class="stats">
-    <div class="stat"><b>1,088</b><span>lines of abx (Python, one dependency)</span></div>
-    <div class="stat"><b>191</b><span>unit tests, green on main</span></div>
-    <div class="stat"><b>18</b><span>CDP methods, enforced by an allowlist test</span></div>
-    <div class="stat"><b>11</b><span>PRs merged after the first build</span></div>
-    <div class="stat"><b>~11 h</b><span>unattended: 1 h 50 build + 9 h burn-down</span></div>
+    <div class="stat"><b>38</b><span>PRs merged in loop 5, from 45 issue attempts</span></div>
+    <div class="stat"><b>106.4 h</b><span>loop 5 wall clock, unattended, 307 agents</span></div>
+    <div class="stat"><b>1,192</b><span>unit tests passing on main (769 at launch)</span></div>
+    <div class="stat"><b>3,097</b><span>lines of abx in Python (2,502 at launch)</span></div>
+    <div class="stat"><b>25</b><span>CDP methods on the allowlist; loop 5 added none</span></div>
   </div>
+  <div class="callout">
+    <h3>Loop 5 in brief</h3>
+    <p>abx can now drag, go forward, list its tabs, and wait for text to leave, the address to change or a control to reach a state. Eight new local test journeys cover shopping, calendars, forms and similar tasks, and 14 fixes stop abx from pressing the wrong thing, reporting success falsely or getting stuck on slow pages.</p>
+    <p>Eight pull requests did not merge. Six are drafts with a blocking finding, one is ready but needs a ruling on a renumbered check, and one was abandoned.</p>
+    <p>The screen was locked in every integration run, so no check that abx gives focus back ran in this loop. That run needs you.</p>
+  </div>
+  <nav class="jump" aria-label="Jump to">
+    <a href="#loop5-built">What loop 5 built</a>
+    <a href="#loop5-stopped">What stopped and why</a>
+    <a href="#loop5-merged">All 38 merged PRs</a>
+    <a href="#needs-you">What needs you</a>
+    <a href="#how-made">How we made the loop</a>
+  </nav>
 </header>
 
 <section>
@@ -138,7 +156,7 @@ svg text { font-family: var(--body); }
 <pre class="mermaid">
 flowchart LR
   A["open url"] --> S["snapshot<br/>(outline with refs e123)"]
-  S --> C["click / type / press / scroll"]
+  S --> C["click / type / press / drag / scroll"]
   C --> V{"verify:<br/>url= / new tab: / snapshot"}
   V -- "not done" --> S
   V -- "done" --> R["report to user"]
@@ -195,12 +213,12 @@ flowchart LR
       </dl>
     </article>
     <article class="story">
-      <div class="top"><h3>Give focus back</h3><span class="chip ok">proven in loop 1</span></div>
+      <div class="top"><h3>Give focus back</h3><span class="chip warn">proven once, in loop 1</span></div>
       <p class="as">As the user, I keep typing in my app while the agent works.</p>
       <dl>
         <dt>Why</dt><dd>Chrome comes to the front on launch and on new tabs; that interrupts you.</dd>
         <dt>Built</dt><dd>Record the frontmost app, re-activate it after each command if Chrome took over.</dd>
-        <dt>Proof</dt><dd>Unlocked run, 44/44: 484 samples, no steal during commands; your app restored after launch and after a new-tab click (<code>evidence/issues/4-prove-focus-restore/r1-coder/integration.txt</code>). Late popups remain a gap (#32).</dd>
+        <dt>Proof</dt><dd>Unlocked run, 44/44: 484 samples, no steal during commands; your app restored after launch and after a new-tab click (<code>evidence/issues/4-prove-focus-restore/r1-coder/integration.txt</code>). The screen was locked for the integration runs of loops 3 and 5, so the proof has not been repeated there. Late popups remain a gap (#32).</dd>
       </dl>
     </article>
     <article class="story">
@@ -234,7 +252,7 @@ flowchart LR
       <p class="as">As a user, <code>/browser what's on baylands tee sheet next monday</code>.</p>
       <dl>
         <dt>Result</dt><dd>20 open times, 12:00–3:50 PM, Dec 7. One pop-up blocked the link; the agent closed it.</dd>
-        <dt>Led to</dt><dd>Issues #2 and #3 (name the covering element; list open dialogs first) and two site notes.</dd>
+        <dt>Led to</dt><dd>Two issues, both merged in loop 3: name the covering element (#2) and list open dialogs first (#3). Also two site notes.</dd>
       </dl>
     </article>
     <article class="story">
@@ -249,11 +267,29 @@ flowchart LR
 
 <section>
   <div class="epic-head">
-    <span class="eyebrow">Epic 3 · burn-down loop 1, 2026-12-04</span>
-    <h2>Twenty issues through the workflow, nine hours unattended</h2>
-    <p class="muted">Each issue: a coder writes failing tests first, a fresh verifier tries to break it and saves the proof, a fresh reviewer reads the diff, a gatekeeper re-runs <code>gate.py</code> on every verdict, spot-checks raw files and merges or parks. 156 agents. The screen was locked for most of the run, so the 3 focus checks were not exercised in most PRs.</p>
+    <span class="eyebrow">Epic 3 · burn-down loops 1 to 4, 2026-12-03 to 2026-12-09</span>
+    <h2>Four earlier loops took main from 109 to 769 unit tests</h2>
+    <p class="muted">Each issue gets a coder who writes failing tests first, a fresh verifier who tries to break the change and saves the proof, a fresh reviewer who reads the diff, and a gatekeeper who re-runs <code>gate.py</code> on every verdict and merges or parks the PR. The numbers below come from <code>docs/build-review.html</code>.</p>
   </div>
-  <div class="bars" role="img" aria-label="Outcomes of 21 issues: 9 merged, 3 ready but merge refused by permissions, 7 drafts at the loop cap, 1 abandoned, 1 not reached.">
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Loop</th><th>What it delivered, and what went wrong</th><th>Dates</th><th>Agents</th><th>Hours</th><th>Merged</th></tr></thead>
+      <tbody>
+        <tr><td>Loop 1</td><td>Focus proof, CI, docs, non-ASCII typing, 429 back-off and named profiles. Seven PRs stopped at the cap on failed checks, and the permission system refused three merges.</td><td>3 to 4 Dec</td><td class="num">156</td><td class="num">~9</td><td class="num">10</td></tr>
+        <tr><td>Loop 2</td><td>Nothing merged. The loop was launched from a turn about something else, and 32 of 33 agents refused to merge as out of scope.</td><td>4 Dec</td><td class="num">33</td><td class="num">5.2</td><td class="num">0</td></tr>
+        <tr><td>Loop 3</td><td>Iframes, JS dialogs, hover, native select, covered-element errors and dialogs listed first in the snapshot. Main reached 474 unit tests. Three force-pushes were refused, so branches now merge main and push plainly.</td><td>4 to 5 Dec</td><td class="num">160</td><td class="num">~14</td><td class="num">24</td></tr>
+        <tr><td>Loop 4</td><td>File upload, reading text inside iframes, sideways strips, date and time fields, download reports, and refs that go stale with their document. Every role ran as a pstack worker, and self-repair scans filed 45 issues. Main reached 769 unit tests.</td><td>5 to 9 Dec</td><td class="num">400</td><td class="num">~103</td><td class="num">40</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout">
+    <h3>What is not recorded for loop 4</h3>
+    <p>The weekly usage limit stopped loop 4 before its wrap-up. The ledger (<code>evidence/INDEX.md</code>) has no section for it, so there is no table of its issues, outcomes and spot checks. Its attempt count is recorded as 49 in one doc and 51 in another. GitHub shows 40 PRs merged in the loop's window, which agrees with the build review. The ledger has no section for loop 2 either.</p>
+  </div>
+  <details>
+    <summary>Loop 1, issue by issue (statuses as they stood on 2026-12-04)</summary>
+    <div style="display:flex;flex-direction:column;gap:14px;padding-top:8px">
+  <div class="bars" role="img" aria-label="Loop 1 outcomes of 21 issues: 9 merged, 3 ready but merge refused by permissions, 7 drafts at the loop cap, 1 abandoned, 1 not reached.">
     <div class="bar"><span>Merged</span><div class="track"><div class="fill" style="width:100%;background:var(--ok)"></div></div><b>9</b></div>
     <div class="bar"><span>Ready, merge refused</span><div class="track"><div class="fill" style="width:33.3%;background:var(--info)"></div></div><b>3</b></div>
     <div class="bar"><span>Draft at loop cap</span><div class="track"><div class="fill" style="width:77.8%;background:var(--warn)"></div></div><b>7</b></div>
@@ -264,13 +300,13 @@ flowchart LR
     <table>
       <thead><tr><th>Issue</th><th>Story</th><th>What was built / why it stopped</th><th>PR</th><th>Status</th></tr></thead>
       <tbody>
-        <tr><td class="num">#4</td><td>Prove focus restore</td><td>No code change needed; 44/44 with the screen unlocked. Docs now say "gives focus back after each command" instead of "never".</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/26">#26</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#4</td><td>Prove focus restore</td><td>No code change needed; 44/44 with the screen unlocked. Docs now say "gives focus back after each command"; they used to say "never".</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/26">#26</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#10</td><td>Type non-ASCII</td><td>Accents, emoji, CJK typed as key events carrying the character. IME composition (#52) and grapheme clusters (#53) filed.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/51">#51</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#13</td><td>Back off after 429/503</td><td>Per-domain escalating hold read from the page's navigation status (no Network domain). Two review fixes deferred → #78.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/56">#56</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#16</td><td>New local probes</td><td>Headless traits (A4), cross-context consistency (A11), evaluate stack signatures (B3) now gate in <code>t_abx.py</code>.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/61">#61</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#19</td><td>Named profiles</td><td><code>abx --profile work</code> from <code>~/.abx/profiles.json</code>; refuses your everyday Chrome dir, case variants included (the verifier found that hole).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/63">#63</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#5</td><td>CI unit tests</td><td>GitHub Actions on every PR.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/25">#25</a></td><td><span class="chip ok">merged</span></td></tr>
-        <tr><td class="num">#79</td><td>CI failure emails</td><td>Not test failures: hosted macOS runners were never acquired, so jobs were cancelled after ~15 min (33 of 167 runs). Now Ubuntu, superseded runs cancelled, evidence-only pushes skipped.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/80">#80</a></td><td><span class="chip ok">merged</span></td></tr>
+        <tr><td class="num">#79</td><td>CI failure emails</td><td>Hosted macOS runners were never acquired, so jobs were cancelled after ~15 min (33 of 167 runs). Now Ubuntu, superseded runs cancelled, evidence-only pushes skipped.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/80">#80</a></td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#18 #23 #24</td><td>Docs</td><td>Looped-run guidance (jitter, no all-night polling); source cited for Chrome 136's default-profile rule; macOS-only stated and enforced.</td><td class="num">#27 #30 #31</td><td><span class="chip ok">merged</span></td></tr>
         <tr><td class="num">#17</td><td>Acceptance pacing check</td><td>Check reworded to the pacing floor, plus a back-to-back integration test.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/44">#44</a></td><td><span class="chip info">ready</span></td></tr>
         <tr><td class="num">#12</td><td>Per-window pacing caps</td><td>10 s / 1 min / 10 min / 1 h / 24 h budgets per site; a cap hit waits and says so.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/57">#57</a></td><td><span class="chip info">ready</span></td></tr>
@@ -283,10 +319,12 @@ flowchart LR
         <tr><td class="num">#14</td><td>Header parity</td><td>Two of three legs measured; the typed-URL leg needs a person (#60).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/59">#59</a></td><td><span class="chip warn">draft</span></td></tr>
         <tr><td class="num">#8</td><td>File upload</td><td>Works; a stacked transparent file input picks the wrong target.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/65">#65</a></td><td><span class="chip warn">draft</span></td></tr>
         <tr><td class="num">#2</td><td>Name the covering element</td><td>Fallback named an unrelated cookie dialog, which would mislead the agent. Post-mortem: no negative-case matrix at design.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/41">#41</a></td><td><span class="chip bad">abandoned</span></td></tr>
-        <tr><td class="num">#9</td><td>iframes</td><td>Not reached; PR cap.</td><td class="num">—</td><td><span class="chip muted">queued</span></td></tr>
+        <tr><td class="num">#9</td><td>iframes</td><td>Not reached; PR cap.</td><td class="num">none</td><td><span class="chip muted">queued</span></td></tr>
       </tbody>
     </table>
   </div>
+    </div>
+  </details>
 </section>
 
 <section>
@@ -310,34 +348,329 @@ flowchart LR
   G -.-> F["File follow-up issues"]
 </pre>
     </div>
-    <figcaption>Every agent writes <code>verdict.json</code>; <code>gate.py</code> rejects any claim without a raw evidence file. Issues are the backlog; out-of-scope findings become new issues instead of scope creep.</figcaption>
+    <figcaption>Every agent writes <code>verdict.json</code>; <code>gate.py</code> rejects any claim without a raw evidence file. Issues are the backlog, and out-of-scope findings become new issues.</figcaption>
   </figure>
   <div class="callout">
-    <h3>Lessons from loop 1, going into the skill</h3>
+    <h3>Lessons from loop 1, now in the skill</h3>
     <ul class="plain">
-      <li>Six of seven drafts stalled on non-blocking findings. Proposed rule: at the cap, merge at the quality bar and file a follow-up issue instead of parking a draft.</li>
-      <li>Permissions, not roles, blocked filing and three merges; the agent with the most context should be able to file.</li>
-      <li>A locked screen is a warning, never a blocker: record the check as not exercised and keep going.</li>
+      <li>Seven drafts stopped at the cap. The rule since then: when only should-fix findings are left at the cap, the PR merges and a follow-up issue records them. A blocking finding or a failed check still stops the merge.</li>
+      <li>The permission system blocked issue filing and three merges. Agents now have narrow permissions to file issues and merge.</li>
+      <li>A locked screen is a warning. The check is recorded as not exercised and the loop keeps going.</li>
       <li>An independent reviewer decides on workflow changes; the decisions go in the ledger (<code>evidence/INDEX.md</code>).</li>
     </ul>
   </div>
 </section>
 
+<section id="loop5-built">
+  <div class="epic-head">
+    <span class="eyebrow">Epic 5 · burn-down loop 5, 2026-12-18 to 2026-12-22</span>
+    <h2>Commands an agent was missing</h2>
+    <p class="muted">abx went from 13 commands to 16, and <code>wait</code>, <code>type</code>, <code>press</code> and <code>snapshot</code> do more. The list of gaps came from a study of the user journeys that Playwright, Stagehand, browser-use and computer-use treat as core. None of it needed a new CDP method.</p>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>Drag with the pointer</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I reorder a list, pan a map or move a slider thumb that takes no keys.</p>
+      <dl>
+        <dt>Why</dt><dd>abx could click and scroll but had no way to hold the button and move (<a href="https://github.com/danielphang/agent-browser/issues/347">#347</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/450">#450</a>).</dd>
+        <dt>Built</dt><dd><code>abx drag &lt;ref&gt; --to &lt;ref&gt;</code> drops one element on another, and <code>--by &lt;dx&gt; &lt;dy&gt;</code> moves by pixels. abx refuses a hidden or covered drop target, and refuses sources that use HTML5 drag-and-drop, which stays out of scope.</dd>
+        <dt>Proof</dt><dd>All nine drag checks pass, and the test list ends in the order 3, 1, 2, 4 in 3 of 3 loads (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/347-pointer-drag/rvf1-verifier/integration.txt"><code>347-pointer-drag/…/integration.txt</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Wait for more than new text</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I wait until "Searching…" goes away or the Continue button turns on.</p>
+      <dl>
+        <dt>Why</dt><dd><code>abx wait</code> could only wait for text to appear, so agents polled with snapshots (<a href="https://github.com/danielphang/agent-browser/issues/348">#348</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/435">#435</a>; <a href="https://github.com/danielphang/agent-browser/issues/349">#349</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/446">#446</a>).</dd>
+        <dt>Built</dt><dd><code>--gone TEXT</code>, <code>--url TEXT</code>, and <code>--ref &lt;ref&gt;</code> with <code>--state</code> (enabled, expanded, checked and their opposites) or <code>--value</code>. A timeout names what the page still shows.</dd>
+        <dt>Proof</dt><dd><code>--gone</code> ended 35 to 45 ms after the overlay left (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/348-wait-gone-url/rvf1-verifier/integration.txt"><code>348-wait-gone-url/…</code></a>). <code>--ref</code> ended 37 to 365 ms after the change, 3 of 3 loads (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/349-wait-state/r2-verifier/integration.txt"><code>349-wait-state/…</code></a>).</dd>
+        <dt>Limit</dt><dd>On a very large page, <code>--ref</code> may end only at its timeout (<a href="https://github.com/danielphang/agent-browser/issues/448">#448</a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Know the tabs, and go forward</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent comparing results, I see which tabs I opened and can undo a wrong <code>back</code>.</p>
+      <dl>
+        <dt>Why</dt><dd>No command showed the chain of tabs, or how many <code>back</code>s lead to the list (<a href="https://github.com/danielphang/agent-browser/issues/350">#350</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/375">#375</a>; <a href="https://github.com/danielphang/agent-browser/issues/351">#351</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/438">#438</a>).</dd>
+        <dt>Built</dt><dd><code>abx tabs</code> lists the agent's own tabs with the current one marked. It never lists your tabs or another agent's. <code>abx forward</code> goes one page forward.</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/350-tabs-list/r2-verifier/it-branch/integration.txt"><code>350-tabs-list/…</code></a>, <a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/351-forward/r1-verifier/proof-branch.txt"><code>351-forward/…</code></a>.</dd>
+        <dt>Limit</dt><dd>abx still cannot switch to a listed tab. That needs a CDP call on the never-use list.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>See suggestions after typing</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I type "San F" and the next snapshot shows the airports.</p>
+      <dl>
+        <dt>Why</dt><dd><code>type</code> returned at its last key, before the page had fetched its suggestions (<a href="https://github.com/danielphang/agent-browser/issues/345">#345</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/369">#369</a>).</dd>
+        <dt>Built</dt><dd><code>abx type … --settle</code>. It is a flag because it adds 1.31 s to the median <code>type</code>, over the 1 s limit set in the issue.</dd>
+        <dt>Proof</dt><dd>An immediate snapshot listed 0 of 3 suggestions on main and all 3 with the flag, 5 of 5 runs each (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/345-type-settle/REPORT.md"><code>345-type-settle/REPORT.md</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Press the site's own shortcuts</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I press <code>/</code> to focus search or <code>Meta+k</code> to open a command palette.</p>
+      <dl>
+        <dt>Why</dt><dd><code>abx press</code> knew only 13 named keys (<a href="https://github.com/danielphang/agent-browser/issues/360">#360</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/400">#400</a>).</dd>
+        <dt>Built</dt><dd>Any printable character, Delete, and chords with modifiers. Eight browser shortcuts, such as <code>Meta+T</code> and <code>Meta+W</code>, are refused before anything is sent.</dd>
+        <dt>Proof</dt><dd>Three press checks pass (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/360-press-chords/rvf1-verifier/integration.txt"><code>360-press-chords/…</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Read sorted and very long tables</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I know which way a column is sorted and that more rows exist.</p>
+      <dl>
+        <dt>Why</dt><dd>The snapshot showed neither the sort direction nor that a grid draws only the rows in view (<a href="https://github.com/danielphang/agent-browser/issues/353">#353</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/440">#440</a>; <a href="https://github.com/danielphang/agent-browser/issues/354">#354</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/444">#444</a>).</dd>
+        <dt>Built</dt><dd>Snapshot lines such as <code>button "Points" (sorted descending)</code> and <code>grid "Players" (rows 1-30 of 500)</code>.</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/353-table-sort-state/r2-verifier/integration.txt"><code>353-table-sort-state/…</code></a>, <a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/354-grid-row-range/r2-verifier/integration.txt"><code>354-grid-row-range/…</code></a>.</dd>
+        <dt>Limit</dt><dd>Tables inside iframes print as before.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
 <section>
-  <h2>Open and next</h2>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 6 · loop 5</span>
+    <h2>Whole tasks as tests</h2>
+    <p class="muted">Earlier checks each tested one mechanism. Loop 5 added local pages that need a full task, and seven of the eight run in the integration suite. The suite's list of checks grew from 217 to 312 over the loop. Four journeys are shown here, and the other four are in the table of merged PRs.</p>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>Find one product in a shop</h3><span class="chip ok">merged</span></div>
+      <p class="as">As a user, I ask for the cheapest 4-star waterproof hiking boot under $150 in size 10.</p>
+      <dl>
+        <dt>Built</dt><dd>A local shop with search, filters, price range, sorting and pages. One of its 60 products fits (<a href="https://github.com/danielphang/agent-browser/issues/359">#359</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/410">#410</a>).</dd>
+        <dt>Proof</dt><dd>The journey ends on that product and sends nothing to the cart before the check's own click (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/359-shop-journey/REPORT.md"><code>359-shop-journey/REPORT.md</code></a>).</dd>
+        <dt>Found</dt><dd>Typing into an empty number field can click its up arrow first: typing 150 left 1150 and printed <code>ok</code>. This bug is open (<a href="https://github.com/danielphang/agent-browser/issues/412">#412</a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Pick a suggestion</h3><span class="chip ok">merged</span></div>
+      <p class="as">As a user, I want the form to hold San Francisco (SFO), and the letters I typed to be replaced.</p>
+      <dl>
+        <dt>Built</dt><dd>Three kinds of airport field, plus steps in the skill for suggestion boxes and custom dropdowns (<a href="https://github.com/danielphang/agent-browser/issues/356">#356</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/418">#418</a>).</dd>
+        <dt>Proof</dt><dd>Mouse and keyboard picks pass on 3 of 3 loads each (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/356-autocomplete-journey/REPORT.md"><code>356-autocomplete-journey/REPORT.md</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Fill a form in steps, stop at review</h3><span class="chip ok">merged</span></div>
+      <p class="as">As a user, I review an application before anything is submitted.</p>
+      <dl>
+        <dt>Built</dt><dd>A three-step form with fields that appear on a choice. The skill now says to click Next, because Enter in step 2 sends the whole form (<a href="https://github.com/danielphang/agent-browser/issues/362">#362</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/405">#405</a>).</dd>
+        <dt>Proof</dt><dd>No request leaves the page before Submit (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/362-wizard-journey/REPORT.md"><code>362-wizard-journey/REPORT.md</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Read a PDF in Chrome</h3><span class="chip info">measured</span></div>
+      <p class="as">As a user, I ask for the total on a PDF statement.</p>
+      <dl>
+        <dt>Result</dt><dd>abx cannot read it. <code>snapshot</code> shows only the viewer's toolbar, <code>text</code> prints nothing, and <code>screenshot</code> shows the page as pixels (<a href="https://github.com/danielphang/agent-browser/issues/364">#364</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/394">#394</a>).</dd>
+        <dt>Next</dt><dd>Reading the text needs abx to attach to a frame it never touches today. That decision is yours (<a href="https://github.com/danielphang/agent-browser/issues/393">#393</a>).</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/364-pdf-viewer-spike/REPORT.md"><code>364-pdf-viewer-spike/REPORT.md</code></a>.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">Epic 7 · loop 5</span>
+    <h2>Fixes: press the right thing, and say what happened</h2>
+    <p class="muted">Fourteen fixes to abx merged. These cards cover the nine that change most for a user, and the table of merged PRs has all of them.</p>
+  </div>
+  <div class="stories">
+    <article class="story">
+      <div class="top"><h3>Never press a different item after a reload</h3><span class="chip ok">merged</span></div>
+      <p class="as">As a user, I cancel the 9:20 tee time and the 8:10 one stays.</p>
+      <dl>
+        <dt>Why</dt><dd>abx checked a ref and then waited for its pacing turn. If the page reloaded during that wait, the old ref could name another button (<a href="https://github.com/danielphang/agent-browser/issues/309">#309</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/422">#422</a>).</dd>
+        <dt>Proof</dt><dd>Main clicked "Cancel 8:10 AM" for "Cancel 9:20 AM" in 3 of 3 runs. With the fix abx refuses the stale ref in 3 of 3 (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/309-ref-check-after-wait/REPORT.md"><code>309-ref-check-after-wait/REPORT.md</code></a>).</dd>
+        <dt>Limit</dt><dd>A redraw in the instant between press and release can still click the wrong row (<a href="https://github.com/danielphang/agent-browser/issues/434">#434</a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Keep a slider's value on click</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I click a price slider to focus it, and the price stays.</p>
+      <dl>
+        <dt>Why</dt><dd>abx pressed a random point on the track, and Chrome moved the thumb there (<a href="https://github.com/danielphang/agent-browser/issues/346">#346</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/373">#373</a>).</dd>
+        <dt>Proof</dt><dd>On main the value changed in 23 of 25 clicks. With the fix it stayed in 25 of 25 (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/346-range-thumb-click/REPORT.md"><code>346-range-thumb-click/REPORT.md</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Click links that are partly cut off</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I click a link shortened by an ellipsis.</p>
+      <dl>
+        <dt>Why</dt><dd>abx aimed anywhere in the full box, often at a hidden spot, and then reported <code>covered by body</code> (<a href="https://github.com/danielphang/agent-browser/issues/181">#181</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/258">#258</a>).</dd>
+        <dt>Proof</dt><dd>Over four test targets main landed 5, 2, 2 and 1 of 8 clicks. The fix landed 8 of 8 on each (<a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/181-clipped-click-point/REPORT.md"><code>181-clipped-click-point/REPORT.md</code></a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Handle slow pages</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I am told a page is still loading and can leave it.</p>
+      <dl>
+        <dt>Why</dt><dd>A site slower than 15 s was handed to you as "not responding" (<a href="https://github.com/danielphang/agent-browser/issues/235">#235</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/333">#333</a>). A slow new tab was reported as an empty <code>about:blank</code> page (<a href="https://github.com/danielphang/agent-browser/issues/336">#336</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/414">#414</a>). <code>back</code> gave up while a page was loading (<a href="https://github.com/danielphang/agent-browser/issues/334">#334</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/417">#417</a>).</dd>
+        <dt>Built</dt><dd>abx says the page is still loading. <code>open</code> and <code>back</code> can leave it.</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/235-slow-page-not-hung/r4-verifier/integration.txt"><code>235-slow-page-not-hung/…</code></a>, <a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/336-newtab-about-blank/REPORT.md"><code>336-newtab-about-blank/REPORT.md</code></a>, <a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/334-back-while-loading/r1-coder/main-vs-branch.txt"><code>334-back-while-loading/…</code></a>.</dd>
+        <dt>Limit</dt><dd><code>back</code> from a loading page still takes about 31 s (<a href="https://github.com/danielphang/agent-browser/issues/335">#335</a>).</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Carry on when a tab closes itself</h3><span class="chip ok">merged</span></div>
+      <p class="as">As an agent, I pick a date in a pop-up that closes, and continue in the page that opened it.</p>
+      <dl>
+        <dt>Why</dt><dd>The closing click took about 26 s, and abx then opened a fresh window (<a href="https://github.com/danielphang/agent-browser/issues/146">#146</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/232">#232</a>).</dd>
+        <dt>Built</dt><dd>abx prints <code>closed tab:</code> and continues in the opener.</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/146-closed-tab-opener/r4-verifier/main-vs-branch.txt"><code>146-closed-tab-opener/…/main-vs-branch.txt</code></a>.</dd>
+      </dl>
+    </article>
+    <article class="story">
+      <div class="top"><h3>Report when typing did nothing</h3><span class="chip ok">merged</span></div>
+      <p class="as">As a user, I can trust <code>ok</code> after <code>type</code>.</p>
+      <dl>
+        <dt>Why</dt><dd><code>type</code> printed <code>ok</code> when a date field hid all its parts (<a href="https://github.com/danielphang/agent-browser/issues/312">#312</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/411">#411</a>) and when the cursor sat inside a mention chip (<a href="https://github.com/danielphang/agent-browser/issues/228">#228</a>, PR <a href="https://github.com/danielphang/agent-browser/pull/419">#419</a>). The field was unchanged in both cases.</dd>
+        <dt>Built</dt><dd>Both cases now exit 1 with the reason.</dd>
+        <dt>Proof</dt><dd><a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/312-date-field-no-part/r1-verifier/main-vs-branch.txt"><code>312-date-field-no-part/…</code></a>, <a href="https://github.com/danielphang/agent-browser/blob/main/evidence/issues/228-chip-type-drop/REPORT.md"><code>228-chip-type-drop/REPORT.md</code></a>.</dd>
+      </dl>
+    </article>
+  </div>
+</section>
+
+<section>
+  <div class="epic-head">
+    <span class="eyebrow">This loop · loop 5</span>
+    <h2>38 merged, 7 left open, 1 abandoned</h2>
+    <p class="muted">The plan held 45 issue attempts under a cap of 50, plus one PR that was ready to merge. All 46 were reached. 19 attempts were new user journeys, of which 18 merged, and 26 came from the backlog, of which 20 merged.</p>
+  </div>
+  <div class="bars" role="img" aria-label="Loop 5 outcomes of 46 pull requests: 33 merged, 5 merged with a follow-up owed, 6 drafts with a blocking finding, 1 ready but left open, 1 abandoned.">
+    <div class="bar"><span>Merged</span><div class="track"><div class="fill" style="width:100.0%;background:var(--ok)"></div></div><b>33</b></div>
+    <div class="bar"><span>Merged, follow-up owed</span><div class="track"><div class="fill" style="width:15.2%;background:var(--info)"></div></div><b>5</b></div>
+    <div class="bar"><span>Draft, blocking finding</span><div class="track"><div class="fill" style="width:18.2%;background:var(--warn)"></div></div><b>6</b></div>
+    <div class="bar"><span>Ready, left open</span><div class="track"><div class="fill" style="width:3.0%;background:var(--info)"></div></div><b>1</b></div>
+    <div class="bar"><span>Abandoned</span><div class="track"><div class="fill" style="width:3.0%;background:var(--bad)"></div></div><b>1</b></div>
+  </div>
+  <p>The gatekeepers recorded five merges as "merged with follow-up". Smaller review notes were filed too, so 30 of the 38 merged PRs have a follow-up issue. The permission system refused no command, and every planned item was attempted.</p>
+</section>
+
+<section id="loop5-stopped">
+  <h2>What stopped, and why</h2>
+  <p>Two PRs stopped only because the integration checks are looked up by position, and main had moved. The other six have a reproduced case in which the branch does worse than main or prints <code>ok</code> after pressing the wrong thing. None of these changes is on main.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What it would do</th><th>Why it stopped</th><th>Next step</th><th>Issue</th><th>PR</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Type emoji newer than Python's Unicode tables.</td><td>Its verifier and reviewer gates all pass. While the PR waited, main took the number its integration check uses (186). Renumbering changes a test line, and a verifier has to rule on that.</td><td>Merge main, have a verifier rule on the new number, merge.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/279">#279</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/302">#302</a></td><td><span class="chip info">ready</span></td></tr>
+        <tr><td>Check that left Shift, Control, Option and Command report the left-hand location.</td><td>The same renumbering problem. Merging main moved this check from 219 to 222, and no verifier has ruled on the move.</td><td>Get the ruling. Looking checks up by name would end these collisions (<a href="https://github.com/danielphang/agent-browser/issues/374">#374</a>).</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/72">#72</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/91">#91</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Click styled checkboxes and radio buttons that main refuses as hidden.</td><td>When CSS clipping hides the target, the branch sends 6 to 8 wheel events and then reports it as covered. Main refuses it as hidden and sends nothing.</td><td>Treat a clip on the target or its ancestors as hiding it.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/180">#180</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/255">#255</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Make <code>back</code> report the page it went back to.</td><td>The fix works in its own case: 8 of 8 runs against 0 of 8 on main. On a single-page app that restores its address from script, <code>back</code> takes about 10.3 s where main takes about 1.2 s.</td><td>Fix <code>back</code> on apps that restore their address from script.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/171">#171</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/234">#234</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Keep a click on a card from pressing a button inside the card.</td><td>The branch compares names by text and misses images. On three image or link cards it pressed the inner button and printed <code>ok</code> in 6, 7 and 7 of 10 clicks. Main does so in 4, 7 and 7.</td><td>Fix the name comparison so it sees images.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/165">#165</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/208">#208</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Type into month and date-with-time fields correctly.</td><td>Typing a 24-hour time such as 13:15 into a 12-hour field sets the right value, but the branch exits 1 with an error in 3 of 3 runs. Main prints <code>ok</code>.</td><td>Fix the 24-hour time case.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/311">#311</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/406">#406</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Refuse an old ref when the page has redrawn that element to show another item.</td><td>The check runs inside the page's press event. On a link holding 3,000 elements it delays the page's own handlers by 67 to 84 ms, against 0.5 to 1.7 ms on main. The reviewer ruled that delay a new sign of automation.</td><td>Remove the delay.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/355">#355</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/433">#433</a></td><td><span class="chip warn">draft</span></td></tr>
+        <tr><td>Scroll the page when a large inner panel sits under the pointer.</td><td>All three verifier rounds found an overlay where the branch scrolled the page behind it and printed <code>ok</code>. The post-mortem blames intake, which classed the issue as small although it changes input behaviour.</td><td>Start again with a reviewed design note that lists the overlay cases.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/327">#327</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/427">#427</a></td><td><span class="chip bad">abandoned</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="loop5-merged">
+  <h2>All 38 merged PRs</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>What changed</th><th>Issue</th><th>PR</th><th>Merged (Pacific)</th><th>Status</th><th>Follow-up</th></tr></thead>
+      <tbody>
+        <tr class="group"><th colspan="6">New commands and options (9)</th></tr>
+        <tr><td>Drag with the button held, onto an element or by a distance.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/347">#347</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/450">#450</a></td><td class="num">22 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/452">#452</a></td></tr>
+        <tr><td>Wait until text leaves the page or the address changes.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/348">#348</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/435">#435</a></td><td class="num">21 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/436">#436</a></td></tr>
+        <tr><td>Wait until a control is enabled, expanded, checked or filled.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/349">#349</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/446">#446</a></td><td class="num">22 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/449">#449</a></td></tr>
+        <tr><td>List the agent's own tabs, current one marked.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/350">#350</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/375">#375</a></td><td class="num">18 Dec</td><td><span class="chip info">merged + follow-up</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/377">#377</a></td></tr>
+        <tr><td>Go forward one page.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/351">#351</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/438">#438</a></td><td class="num">21 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/439">#439</a></td></tr>
+        <tr><td>Let <code>type</code> wait for the page to react, with <code>--settle</code>.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/345">#345</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/369">#369</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/372">#372</a></td></tr>
+        <tr><td>Press printable characters, Delete and chords; refuse browser shortcuts.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/360">#360</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/400">#400</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/401">#401</a></td></tr>
+        <tr><td>Show which way a table column is sorted.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/353">#353</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/440">#440</a></td><td class="num">22 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/443">#443</a></td></tr>
+        <tr><td>Show which rows of a long grid are drawn, and the total.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/354">#354</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/444">#444</a></td><td class="num">22 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/445">#445</a></td></tr>
+        <tr class="group"><th colspan="6">Test journeys on local pages, with steps in the skill where agents needed them (8)</th></tr>
+        <tr><td>Shop: find one product through search, filters, sort and pages.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/359">#359</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/410">#410</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Suggestion lists: pick by mouse, by keyboard and by typing the full value.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/356">#356</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/418">#418</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/421">#421</a></td></tr>
+        <tr><td>Three-step form that stops at the review page.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/362">#362</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/405">#405</a></td><td class="num">19 Dec</td><td><span class="chip info">merged + follow-up</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/407">#407</a></td></tr>
+        <tr><td>Pop-up calendar: pick check-in and check-out dates.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/358">#358</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/403">#403</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/404">#404</a></td></tr>
+        <tr><td>Sliders: set exact values with the keyboard.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/357">#357</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/423">#423</a></td><td class="num">20 Dec</td><td><span class="chip info">merged + follow-up</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/426">#426</a></td></tr>
+        <tr><td>Compare three results in new tabs, and unwind a five-deep chain with <code>back</code>.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/361">#361</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/428">#428</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/429">#429</a></td></tr>
+        <tr><td>Settings: turn on switches, save, and catch a "Saved" message that leaves after 3 s.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/363">#363</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/399">#399</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/437">#437</a></td></tr>
+        <tr><td>PDF spike: measured that abx cannot read text in Chrome's PDF viewer.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/364">#364</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/394">#394</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/397">#397</a></td></tr>
+        <tr class="group"><th colspan="6">Fixes in abx (14)</th></tr>
+        <tr><td>Check a ref again after the pacing wait, so a reload cannot redirect the click.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/309">#309</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/422">#422</a></td><td class="num">20 Dec</td><td><span class="chip info">merged + follow-up</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/424">#424</a></td></tr>
+        <tr><td>Click a native slider on its thumb, so its value stays.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/346">#346</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/373">#373</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Aim at the visible part of clipped links and buttons.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/181">#181</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/258">#258</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/402">#402</a></td></tr>
+        <tr><td>Report a slow site as still loading. Main handed it to you as hung.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/235">#235</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/333">#333</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/378">#378</a></td></tr>
+        <tr><td>Report a new tab whose page has not arrived as still loading.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/336">#336</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/414">#414</a></td><td class="num">20 Dec</td><td><span class="chip info">merged + follow-up</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/416">#416</a></td></tr>
+        <tr><td>Let <code>back</code> leave a tab that is loading or has crashed.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/334">#334</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/417">#417</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Continue in the opener when a tab closes itself.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/146">#146</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/232">#232</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/387">#387</a></td></tr>
+        <tr><td>Exit 1 when keys sent into a mention chip change nothing.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/228">#228</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/419">#419</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/420">#420</a></td></tr>
+        <tr><td>Refuse a date or time field whose parts are all hidden.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/312">#312</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/411">#411</a></td><td class="num">20 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>List iframes that carry an ARIA role, and <code>&lt;object&gt;</code> and <code>&lt;embed&gt;</code> pages.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/301">#301</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/430">#430</a></td><td class="num">21 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/431">#431</a>, <a href="https://github.com/danielphang/agent-browser/issues/432">#432</a></td></tr>
+        <tr><td>Match <code>wait --text</code> across line breaks, table cells and no-break spaces.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/273">#273</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/291">#291</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/385">#385</a></td></tr>
+        <tr><td>Keep a site's 429 back-off streak when the agent leaves its error page.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/175">#175</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/193">#193</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/382">#382</a></td></tr>
+        <tr><td>Keep at least 1 s between acts on a site, and grade the pacing check against that floor.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/17">#17</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/44">#44</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/398">#398</a></td></tr>
+        <tr><td>Look up a date field's parts after the pacing wait; correct the date steps in the skill.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/313">#313</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/368">#368</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/370">#370</a>, <a href="https://github.com/danielphang/agent-browser/issues/371">#371</a></td></tr>
+        <tr class="group"><th colspan="6">Test harness (7)</th></tr>
+        <tr><td>Fail the integration run when a listed check never reports.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/270">#270</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/376">#376</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/380">#380</a></td></tr>
+        <tr><td>Find the test Chrome's own process, never a helper.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/271">#271</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/381">#381</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/383">#383</a></td></tr>
+        <tr><td>Reach the test Chrome directly on a machine with a proxy.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/307">#307</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/386">#386</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Stop counting the previous command's last key: main failed 8 checks in the live repro, the fix 0 of 36.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/209">#209</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/390">#390</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/391">#391</a></td></tr>
+        <tr><td>Make the pacing-cap check independent of random gaps.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/140">#140</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/392">#392</a></td><td class="num">19 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Pin that abx never adopts a lone tab with no recorded opener.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/201">#201</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/366">#366</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+        <tr><td>Check the skill's list of act commands against the parser.</td><td class="num"><a href="https://github.com/danielphang/agent-browser/issues/197">#197</a></td><td class="num"><a href="https://github.com/danielphang/agent-browser/pull/367">#367</a></td><td class="num">18 Dec</td><td><span class="chip ok">merged</span></td><td class="num">none</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="muted">Each PR has a report and raw outputs under <code>evidence/issues/&lt;N&gt;-*/</code>, and one row with the gatekeeper's spot check in <code>evidence/INDEX.md</code>, "Burn-down loop 5".</p>
+</section>
+
+<section>
+  <h2>How the run went</h2>
+  <p>The loop took 106.4 hours, 307 agents and 50.1 million subagent tokens, with no idle gap over 20 minutes. Loop 5 tried a second browser lane, A2, beside lane A. Every issue touching <code>cli.py</code> or <code>page.py</code> stayed in lane A. Lane A ran alone for the last 47 hours.</p>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Lane</th><th>Work</th><th>Issues</th><th>Agents</th><th>Agent-hours</th><th>Finished at hour</th></tr></thead>
+      <tbody>
+        <tr><td>A</td><td>Browser behaviour, including every change to the two main modules</td><td class="num">27</td><td class="num">183</td><td class="num">106.3</td><td class="num">106.3</td></tr>
+        <tr><td>A2 (trial)</td><td>Browser journeys and harness fixes on separate files and ports</td><td class="num">15</td><td class="num">105</td><td class="num">58.9</td><td class="num">58.9</td></tr>
+        <tr><td>B</td><td>Unit tests and docs</td><td class="num">3</td><td class="num">17</td><td class="num">1.7</td><td class="num">1.8</td></tr>
+      </tbody>
+    </table>
+  </div>
   <ul class="plain">
-    <li><b>Loop 2</b> (cap 30): finish the 7 drafts, #9 iframes, then the follow-ups filed in loop 1 (#28–#78).</li>
-    <li><b>Needs you:</b> 1Password secrets (#20), warming up the agent profile (#21), real anti-bot vendor sites (#22), typed-URL header capture (#60), select menu with the screen unlocked (#49).</li>
-    <li><b>Unproven:</b> nothing new has been run on a real site since the acceptance run; focus checks ran unlocked once.</li>
+    <li>One flaky check accounts for most of the flake reports. Agents left 32 comments on the flake issue (<a href="https://github.com/danielphang/agent-browser/issues/340">#340</a>), and 26 name the same check, in which a page opens its pop-up 4 s after the click (<a href="https://github.com/danielphang/agent-browser/issues/149">#149</a>, still open).</li>
+    <li>52 issues were opened after launch and 39 were closed. 174 issues are open now.</li>
+    <li>After the run, the coordinator re-ran the unit suite on main (1,192 passed), re-ran <code>gate.py</code> on the final verdicts of all 38 merged issues (all pass), and opened raw proof files for seven of them.</li>
+    <li>A throwaway test Chrome from the drag work was still listening on port 9335 after the run. The coordinator stopped it.</li>
   </ul>
+</section>
+
+<section id="needs-you">
+  <h2>Open and next</h2>
+  <h3>Needs you</h3>
+  <ul class="plain">
+    <li><b>Run the integration suite once with the screen unlocked</b> (<a href="https://github.com/danielphang/agent-browser/issues/453">#453</a>). It covers the focus checks for all 38 merged PRs and also settles the same request left from loop 3 (<a href="https://github.com/danielphang/agent-browser/issues/158">#158</a>). Five of the PRs touch launch or focus code: slow pages (<a href="https://github.com/danielphang/agent-browser/pull/333">#333</a>), self-closing tabs (<a href="https://github.com/danielphang/agent-browser/pull/232">#232</a>), slow new tabs (<a href="https://github.com/danielphang/agent-browser/pull/414">#414</a>), <code>back</code> while loading (<a href="https://github.com/danielphang/agent-browser/pull/417">#417</a>) and the second ref check (<a href="https://github.com/danielphang/agent-browser/pull/422">#422</a>).</li>
+    <li><b>Decide the merge rule for side cases.</b> Three drafts are blocked by a case outside their own issue: styled checkboxes (<a href="https://github.com/danielphang/agent-browser/pull/255">#255</a>), <code>back</code> on slow pages (<a href="https://github.com/danielphang/agent-browser/pull/234">#234</a>) and month fields (<a href="https://github.com/danielphang/agent-browser/pull/406">#406</a>). May such a PR merge with a follow-up issue?</li>
+    <li><b>Decide whether abx may read PDF text</b> by attaching to the PDF viewer's content frame (<a href="https://github.com/danielphang/agent-browser/issues/393">#393</a>).</li>
+    <li><b>Decide whether abx may reload a page.</b> It needs one more CDP method, <code>Page.reload</code> (<a href="https://github.com/danielphang/agent-browser/issues/352">#352</a>).</li>
+    <li>Older requests are still open: 1Password secrets (<a href="https://github.com/danielphang/agent-browser/issues/20">#20</a>), warming up the agent profile (<a href="https://github.com/danielphang/agent-browser/issues/21">#21</a>), real anti-bot vendor sites (<a href="https://github.com/danielphang/agent-browser/issues/22">#22</a>) and the select menu with the screen unlocked (<a href="https://github.com/danielphang/agent-browser/issues/49">#49</a>).</li>
+  </ul>
+  <h3>Unproven</h3>
+  <ul class="plain">
+    <li>Focus return: no focus check ran in loop 5. The latest integration run on record, from the drag PR, has 308 passes, 0 failures and 23 results not exercised.</li>
+    <li>Real sites: burn-down loops use local test pages only, so loop 5's features have not been tried on a real site.</li>
+  </ul>
+  <h3>Carried into the next loop</h3>
+  <p>The seven open PRs in <a href="#loop5-stopped">What stopped, and why</a> carry over with the next step listed there. The abandoned scroll fix needs a design note first. Two changes come before them: looking checks up by name, then fixing the flaky pop-up check.</p>
   <p class="muted">Repo: <a href="https://github.com/danielphang/agent-browser">github.com/danielphang/agent-browser</a> · Issues are the backlog · Raw evidence under <code>evidence/</code>.</p>
 </section>
 
 <section>
   <div class="epic-head">
     <span class="eyebrow">Recreate it</span>
-    <h2>How we made the loop</h2>
-    <p class="muted">Everything above came from four prompts and a handful of files. Prompts are combined and lightly edited from the real conversation; minor back-and-forth is dropped. You need Claude Code, a git repo with <code>gh</code> logged in, and the two project skills in <code>dev-skills/</code>.</p>
+    <h2 id="how-made">How we made the loop</h2>
+    <p class="muted">These prompts started the project and its first loops. They are combined and lightly edited from the real conversation; minor back-and-forth is dropped. You need Claude Code, a git repo with <code>gh</code> logged in, and the two project skills in <code>dev-skills/</code>.</p>
   </div>
 
   <div class="step">
@@ -373,8 +706,31 @@ At the end of each loop, write a BMAD-style walkthrough of what was built and wh
 
   <div class="step">
     <h3><span class="n">4</span>Or run it as one command</h3>
-    <div class="prompt">/devel-loop-workflow --cap 30</div>
+    <div class="prompt">/devel-loop-workflow --cap 50</div>
     <p class="muted">The loop skill: it reads the backlog, merges what already passes, carries over open PRs, runs each issue through <code>/devel-workflow</code>, has decisions reviewed independently, writes the ledger, and ends with this walkthrough.</p>
+  </div>
+
+  <div class="step">
+    <h3><span class="n">5</span>Loop 5's request</h3>
+    <p>You asked for at most 50 PRs, split evenly between existing issues and new user journeys that other browser agents treat as core, each with local test pages and checks. The planner filed the journeys as issues before launch. One workflow change went in first: the second browser lane, as a trial (PR <a href="https://github.com/danielphang/agent-browser/pull/365">#365</a>).</p>
+  </div>
+
+  <div class="step">
+    <h3>What loop 5's learning step changed</h3>
+    <p>An independent Fable reviewer decided six proposals from the run data and added two of its own. The changes are in PR <a href="https://github.com/danielphang/agent-browser/pull/455">#455</a>, and the full record is in <code>evidence/INDEX.md</code>.</p>
+    <div class="tablewrap"><table>
+      <thead><tr><th>Question</th><th>Decision</th><th>Evidence</th></tr></thead>
+      <tbody>
+        <tr><td>Keep the second browser lane?</td><td>Yes, on trial for loop 6 with new measures. This overrides the rule set before the loop, which said to go back to one lane.</td><td>Three of five targets were missed: 2.36 hours per attempt against about 2.1 in loop 4, 32 flake reports, and one Chrome left running. The reviewer traced none of them to the second lane. The two lanes did 165 agent-hours in 106 hours.</td></tr>
+        <tr><td>Merge a PR over a side-case finding?</td><td>Not applied. You decide. The reviewer suggests yes when the outcome is the same as main's and only the time or the wording of a refusal differs.</td><td>Three drafts are waiting on this: styled checkboxes, <code>back</code> on slow pages, and month fields.</td></tr>
+        <tr><td>Renumbered checks</td><td>Look checks up by name, and merge that change before any lane starts.</td><td>Two PRs stopped only because main had taken the same check number.</td></tr>
+        <tr><td>Known flaky checks</td><td>Keep the three repeats, and report on the check's own issue. Fix the pop-up check first.</td><td>26 of 32 reports name that one check.</td></tr>
+        <tr><td>Slow unit tests</td><td>Run them on 12 workers. A serial rerun decides any failure.</td><td>1,192 tests pass in 58 seconds, against 261 one at a time.</td></tr>
+        <tr><td>Leftover test processes</td><td>Agents stop what they start, and the loop sweeps its ports before and after.</td><td>A Chrome held a port for 4.5 hours, and a server from 5 December was still running.</td></tr>
+        <tr><td>Full browser tests after every fix</td><td>On trial: the coder skips the full run, because the verifier after it does one.</td><td>Coders fixing findings made 38 full runs, 20.7 hours in all.</td></tr>
+        <tr><td>Planning figure</td><td>Plan on 4 agent-hours per browser issue.</td><td>Loop 5 measured 3.93. The old figure was 25 minutes.</td></tr>
+      </tbody>
+    </table></div>
   </div>
 
   <h3 style="margin-top:8px">What happens inside one loop</h3>
@@ -392,7 +748,7 @@ flowchart LR
   G -- "merge rule holds" --> M["Squash-merge,<br/>REPORT.md in the PR"]
   G -- "should-fix left at the cap" --> F["Merge + one<br/>follow-up issue"]
   G -- "blocking left" --> D["Draft PR +<br/>POSTMORTEM.md"]
-  M --> C{"Cap reached?"}
+  M --> C{"Cap or plan end<br/>reached?"}
   F --> C
   D --> C
   W -. "new problem,<br/>out of scope" .-> B
@@ -401,7 +757,7 @@ flowchart LR
   C -- "yes" --> S["Stop at a checkpoint:<br/>report to the user"]
 </pre>
     </div>
-    <figcaption>One issue at a time per lane. Problems found along the way become new issues instead of growing the current PR. The loop ends at the cap, not when the backlog is empty.</figcaption>
+    <figcaption>Each lane works on one issue at a time. Loop 5 ran three lanes: A and A2 for browser work, B for unit tests and docs. Problems found along the way become new issues. The loop ends when the cap or the end of the plan is reached.</figcaption>
   </figure>
   <div class="stories">
     <article class="story">
@@ -426,10 +782,10 @@ flowchart LR
     <article class="story">
       <div class="top"><h3>Caps that stop a runaway</h3><span class="chip warn">limits</span></div>
       <dl>
-        <dt>Loop</dt><dd>At most N issue attempts per loop: 20 in loop 1, 30 in loop 2. Then it stops and reports, even with issues left.</dd>
+        <dt>Loop</dt><dd>At most N issue attempts per loop: 20 in loop 1, 50 in loop 5. Then it stops and reports, even with issues left.</dd>
         <dt>Rounds</dt><dd>3 coder↔verifier rounds and 3 review rounds per issue; carry-overs get at most 2 more. Round 3 uses a fresh coder.</dd>
         <dt>Real sites</dt><dd>At most 2 acceptance runs on a real site per task, none during the burn-down.</dd>
-        <dt>Escalation</dt><dd>Anything needing you (a login, an unlocked screen, an outside site) is labelled and skipped, never waited on. Permission refusals are recorded, not worked around.</dd>
+        <dt>Escalation</dt><dd>Anything needing you (a login, an unlocked screen, an outside site) is labelled and skipped. Permission refusals are recorded, and agents do not work around them.</dd>
         <dt>Brakes</dt><dd>You can pause the run at any time and resume it from its journal. The workflow engine also caps total agents per run.</dd>
       </dl>
     </article>

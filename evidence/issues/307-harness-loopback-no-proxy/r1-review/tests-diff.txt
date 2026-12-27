@@ -1,0 +1,18 @@
+$ git diff --stat 2b79b0a9 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_it_proxy.py | 12 +++++++++
+ stealth-check/t_abx.py     | 62 ++++++++++++++++++++++++----------------------
+ 2 files changed, 44 insertions(+), 30 deletions(-)
+$ git diff 2b79b0a9 HEAD -- abx/tests | grep -c '^-[^-]'   (removed lines under abx/tests)
+0
+$ git log --merges --oneline 2b79b0a9..HEAD | wc -l
+       0
+$ git diff d53625bb HEAD -- stealth-check/t_abx.py | wc -l   (t_abx.py unchanged since the ruled fix commit)
+       0
+$ grep -n 'Ruling: the #307' DECISIONS.md
+3612:## Ruling: the #307 fix's 30 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, r1 verifier)
+$ grep -c DIRECT.open stealth-check/t_abx.py; grep -c proxy=None stealth-check/t_abx.py; grep -c 'urllib.request.urlopen' stealth-check/t_abx.py
+24
+3
+0
+$ grep -c 'DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/' stealth-check/t_abx.py   (sites that spell the Chrome /json URL by hand)
+22

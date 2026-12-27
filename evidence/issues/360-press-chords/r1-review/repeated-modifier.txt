@@ -1,0 +1,13 @@
+$ git rev-parse HEAD; uv run --project abx python evidence/issues/360-press-chords/r1-review/repro.py
+08ed3c5ba9098c3cfce9c4f5425b06cca003bba4
+'Meta+T': ValueError Meta+T is a browser shortcut; abx does not send it
+'Meta+Meta+T': SENT [('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 't', 'KeyT', 4), ('keyUp', 't', 'KeyT', 4), ('keyUp', 'Meta', 'MetaLeft', 0), ('keyUp', 'Meta', 'MetaLeft', 0)]
+'Meta+Meta+t': SENT [('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 't', 'KeyT', 4), ('keyUp', 't', 'KeyT', 4), ('keyUp', 'Meta', 'MetaLeft', 0), ('keyUp', 'Meta', 'MetaLeft', 0)]
+'Shift+Meta+Shift+T': SENT [('rawKeyDown', 'Shift', 'ShiftLeft', 8), ('rawKeyDown', 'Meta', 'MetaLeft', 12), ('rawKeyDown', 'Shift', 'ShiftLeft', 12), ('rawKeyDown', 'T', 'KeyT', 12), ('keyUp', 'T', 'KeyT', 12), ('keyUp', 'Shift', 'ShiftLeft', 4), ('keyUp', 'Meta', 'MetaLeft', 0), ('keyUp', 'Shift', 'ShiftLeft', 0)]
+'Meta+Meta+,': SENT [('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', ',', 'Comma', 4), ('keyUp', ',', 'Comma', 4), ('keyUp', 'Meta', 'MetaLeft', 0), ('keyUp', 'Meta', 'MetaLeft', 0)]
+'Meta+Meta+ArrowUp': SENT [('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 'Meta', 'MetaLeft', 4), ('rawKeyDown', 'ArrowUp', 'ArrowUp', 4), ('keyUp', 'ArrowUp', 'ArrowUp', 4), ('keyUp', 'Meta', 'MetaLeft', 0), ('keyUp', 'Meta', 'MetaLeft', 0)]
+exit 0
+
+$ uv run --project abx abx press Meta+Meta+T --help-free parse check
+Namespace(profile=None, command='press', dialog='dismiss', key='Meta+Meta+T')
+exit 0

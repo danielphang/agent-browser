@@ -1,0 +1,49 @@
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8873 ABX_IT_BASE=$TMPDIR/abx-rvf1v-362 uv run --project abx python evidence/issues/362-wizard-journey/rvf1-verifier/../r1-coder/run_check.py . evidence/issues/362-wizard-journey/rvf1-verifier/submit_paths.py:switched_only   (HEAD f298cadb)
+=== switched
+--- step 1 snapshot before Next:
+ok
+http://127.0.0.1:8873/wizard.html?tag=vswitched · Apply
+- heading "Step 1 of 3: Your details" [e15]
+- StaticText "Full name" [e18]
+- textbox "Full name" = "Ada Lovelace" (required) [e4]
+- StaticText "Email" [e21]
+- textbox "Email" = "ada@example.test" (required) [e5]
+- StaticText "Country" [e24]
+- combobox "Country" = "Canada" (focused) [e6]
+  - option "Choose a country" [e42]
+  - option "Canada" (selected) [e43]
+  - option "United Kingdom" [e44]
+  - option "United States" [e45]
+- button "Next" [e28]
+--- step 2 snapshot before Next:
+ok
+http://127.0.0.1:8873/wizard.html?tag=vswitched · Apply
+- heading "Step 2 of 3: About you" [e54]
+- StaticText "How did you hear about us?" [e58]
+- radio "Search engine" [e9]
+- radio "A friend" (checked, focused) [e10]
+- radio "Other" [e11]
+- switch "Email me updates" [e35]
+- checkbox "I agree to the terms" (invalid) [e12]
+- button "Next" [e28]
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+--- page text after the Submit click:
+ok
+Application sent
+RESULT switched submit exit=0
+RESULT switched new /wizard* requests after Submit: ['/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=Canada&heard=A+friend&updates=No&agree=on']
+RESULT switched expected query: {'fullname': 'Ada Lovelace', 'email': 'ada@example.test', 'updates': 'No', 'agree': 'on', 'country': 'Canada', 'heard': 'A friend'}
+CHECK switched ok=True
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v-362/run-20261219-222843
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rvf1v-362/run-20261219-222843/transcript.txt
+exit=0

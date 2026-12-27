@@ -1,0 +1,104 @@
+{
+  "stage": "issue-17-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 17 --comments (and its body)",
+    "gh pr view 44 (title, body, state, head 24d6d2ed)",
+    "gh pr diff 44 (non-evidence part saved as pr-diff-code.txt)",
+    "abx/abx/pace.py:1-175",
+    "abx/tests/test_pace.py:13-25,52-61,137-155,589-612",
+    "abx/tests/test_it_check_ids.py",
+    "abx/tests/CONTRACT.md:33-38",
+    "stealth-check/t_abx.py:176-245,357,634-640,3006-3041",
+    "ACCEPTANCE.md (diff hunks)",
+    "DESIGN-abx.md:385-395",
+    "DECISIONS.md:1-3,100-106,3920-3936",
+    "TELLS.md:70",
+    "evidence/issues/17-pacing-check/INTENT.md",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/gates.txt",
+    "evidence/issues/17-pacing-check/r1-review2/verdict.json",
+    "evidence/issues/17-pacing-check/r1-review2/trial-merge-pytest.txt",
+    "evidence/issues/17-pacing-check/r1-review2/trial-merge-tree.txt",
+    "evidence/issues/17-pacing-check/rvf1-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r1-verifier/check11-regrade.txt",
+    "evidence/issues/17-pacing-check/r1-verifier/grade_check11.py",
+    "evidence/issues/17-pacing-check/r4-verifier/integration.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/pace-actions.jsonl",
+    "evidence/issues/17-pacing-check/r4-verifier/main-vs-branch.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-main.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-branch.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/screen-state.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/loadavg.txt"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at branch head 24d6d2ed: 916 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "unit suite on a trial merge of the current origin/main 68cbe694 (git merge-tree 18eefac, whole tree except evidence/ archived to scratch; only DECISIONS.md conflicts, both sides append): 919 passed",
+      "result": "pass",
+      "evidence": "trial-merge-pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 8ad7668c (first-parent log plus remerge-diff of f8b91d6c): changed lines are the CONTRACT.md sample_gap row and, in the merge resolution, ALL_CHECKS[43]/[44] -> [233]/[234], 11b -> 11a, 'paced: waited' -> 'paced: waiting', all ruled accepted in DECISIONS.md:3920-3936; test_pace.py floor tests moved unchanged; test_it_check_ids.py and 'from abx import chrome, pace' are additions",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof re-read from the r4 verifier's raw run at 3455b326 (head adds no code since: git diff 3455b326 HEAD outside evidence/ is 18 added DECISIONS.md lines): presses on pace.localhost waited_s 7.77 and 7.87, start gaps 8.948 and 9.806 s >= FLOOR_S, page keydown gap 9.806 s; ALL_CHECKS[233]/[234] are the two pacing names (code-refs.txt)",
+      "result": "pass",
+      "evidence": "../r4-verifier/integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run re-read: 0 shared checks main 7d09915b passes and the branch fails",
+      "result": "pass",
+      "evidence": "../r4-verifier/main-vs-branch.txt"
+    },
+    {
+      "name": "integration re-run by reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer reads the diff; no code or test file changed since the r4 verifier's t_abx.py run at 3455b326 (git diff 3455b326 HEAD outside evidence/ touches only DECISIONS.md)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R3-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #44 body, Blast Radius",
+      "claim": "'Every paced act on a real site waits at least 1 s' restates the misreading #17 fixes. The floor bounds the gap after an act ends (Pacer.after sets next = now + gap); an act whose agent thought longer than the gap waits 0 (Pacer.before returns 0 when slot <= now). Acceptance r1's real log has waited_s > 0 on only 2 of 15 acts.",
+      "evidence": "code-refs.txt (N2: PR body line, pace.py:131-134 and 120-124, r1-verifier/check11-regrade.txt line 2)",
+      "reproduced": true,
+      "fix": "Write: 'Every paced act on a real site starts at least 1 s (x the challenge multiplier) after the previous act there ended.'"
+    },
+    {
+      "id": "R3-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_check_ids.py:1-2",
+      "claim": "The docstring tells the loop-4 story ('this branch and main each reported ...'). After the squash-merge there is no 'this branch' on main, so a reader gets history where the rule should be.",
+      "evidence": "code-refs.txt (N1)",
+      "reproduced": true,
+      "fix": "State the rule: 'Each ALL_CHECKS index is reported from one call site in stealth-check/t_abx.py. The unit suite is the merge gate, so a merge that gives two call sites one index fails here (#17).'"
+    },
+    {
+      "id": "R3-3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "DECISIONS.md:100",
+      "claim": "DECISIONS.md:3 says 'Newest last', but the 'Pacing floor (2026-12-04, #17)' entry sits at line 100, before entries dated 2026-12-03 and 2026-12-04 and far from the file's end, where its own loop-5 ruling (line 3920) is.",
+      "evidence": "code-refs.txt (N3)",
+      "reproduced": true,
+      "fix": "Move the entry to the end of DECISIONS.md, just above the loop-5 ruling."
+    }
+  ],
+  "summary": "Review of PR #44 at head 24d6d2ed, after review fix wave rvf1 (the earlier round-2 review is r1-review2, at a9178688). The abx change is one line: pace.sample_gap floors the log-normal draw at FLOOR_S = 1.0 before the multiplier, and the multiplier is never below 1, so every paced gap is at least 1 s. ACCEPTANCE check 11 now grades start-to-start gaps against that floor, Part A allows skills/browser/sites/, and DESIGN-abx.md and CONTRACT.md name the floor. No new CDP method; no focus, launch or input code. Under the test-behaviour lens the tests hold: the floor tests drive sample_gap and Pacer.after/before through their public interface with a fixed low draw, the existing median tests catch a constant-returning sample_gap, the t_abx.py section asserts waits and gaps from the action log and the page's own keydowns, and test_it_check_ids fails on a duplicate index (c2-coder/red.txt). The four changed test lines match the DECISIONS.md ruling exactly. Unit suite 916 passed at the head; a trial merge with the current origin/main 68cbe694 conflicts only in DECISIONS.md (both sides append) and passes 919. The raw r4 integration, floor-repro and main-vs-branch files say what REPORT.md says. Findings are three nits (PR-body wording on waits, a history-style test docstring, DECISIONS.md entry order). Earlier nits V2, R1, R3, R2-2 and V5-1 stay open as REPORT.md lists them; I re-raise none. I do not rate the floor a new tell: it clamps about 1 % of draws (r4-verifier/floor-repro-main.txt) and DECISIONS.md:100-106 records the possible D1 point mass; that act duration and start-up time blur it on the server side is inferred, not measured. No blocking or should-fix finding."
+}

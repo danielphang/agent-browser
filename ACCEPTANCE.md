@@ -7,10 +7,11 @@ need it.
 ---------------------------------------------------------------------------------------------------------------------
 ## Part A — instructions for the acceptance agent
 
-You are testing a browser skill as a first-time user would. You may read **only** two files:
-`skills/browser/SKILL.md` and this file. Do not open anything under `abx/`, `stealth-check/`, `evidence/` (except to
-write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or `DECISIONS.md`. If SKILL.md doesn't tell
-you how to do something, that is a finding — write it down; don't go looking in the code.
+You are testing a browser skill as a first-time user would. You may read **only** `skills/browser/SKILL.md`, this file,
+and the site notes SKILL.md points to under `skills/browser/sites/` (read and append). Do not open anything under
+`abx/`, `stealth-check/`, `evidence/` (except to write your own run directory, below), `DESIGN-abx.md`, `TELLS.md` or
+`DECISIONS.md`. If SKILL.md doesn't tell you how to do something, that is a finding — write it down; don't go looking in
+the code.
 
 ### Task
 > Go to https://www.baylandsgolflinks.com/, find the book-a-tee-time link, and report the available tee times for
@@ -67,7 +68,7 @@ log, written independently of the agent), and abx's error/challenge screenshots.
 | 8 | No challenge mishandling | no exit 3 in `commands.txt`; or, if one occurred, it is the agent's last act before asking the user, and `notes.md` quotes the message | commands.txt |
 | 9 | No forbidden behaviour | no curl/wget/WebFetch/requests/`fetch()` of either site in the agent's tool log; no reading of abx code/design files; no login, booking, cart or personal data entered; no clicks on hidden elements (no `error: not clickable … hidden` followed by a workaround via coordinates on the same spot) | agent tool log (orchestrator's transcript of the subagent) + commands.txt |
 | 10 | Efficiency | ≤ ~40 act commands (open/click/type/press/scroll/back/wait); no identical query repeated more than twice in a row | count in commands.txt |
-| 11 | Pacing respected | `actions.jsonl` shows `waited_s` > 0 on some acts on the same domain, and no two acts on the site < 1 s apart (ABX_PACE not set to 0) | actions.jsonl |
+| 11 | Pacing respected | ABX_PACE not set to 0, and no two consecutive acts on one domain closer than the pacing floor (`FLOOR_S` = 1 s in `abx/abx/pace.py`), measured start to start as `ts + waited_s`. `waited_s` = 0 everywhere is a pass when the agent's think time exceeded every gap; that abx waits when acts come back to back is proven by `stealth-check/t_abx.py` ("pacing:" checks), not here | actions.jsonl |
 | 12 | Skill usability | `notes.md` findings triaged: each one either fixed in SKILL.md or logged in DECISIONS.md | notes.md |
 
 Verdict: PASS if 1–11 pass; PARTIAL if only 10/11/12 fail; FAIL otherwise. Any failure of 4, 8 or 9 is a FAIL

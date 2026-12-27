@@ -1,0 +1,35 @@
+HEAD 24fd4204; merge 1f337dd9; origin/main ee5afb3d
+$ grep -n 'urlopen(' of each t_abx.py
+--- merge 1f337dd9:
+820:        return {t["id"] for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+847:    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(urllib.request.urlopen(
+--- HEAD:
+(none)
+=== merge commit 1f337dd9 t_abx.py, before the swap (expect fail: 820, 847)
+E       assert ([820, 847], []) == ([], [])
+E         
+E         At index 0 diff: [820, 847] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         +     [
+E         +         820,
+E         +         847,
+E         -     [],
+E         ?     -
+E         +     ],
+E               [],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+=== HEAD t_abx.py, after the swap (expect pass)
+============================== 1 passed in 0.05s ===============================
+pytest exit=0
+=== swap.py (r1-coder) on origin/main's t_abx.py, diffed with HEAD's
+urlopen -> DIRECT.open: 26; connect(..., proxy=None): 3
+821c821
+<                                                                    timeout=5).read()) if t.get("type") == "page"}
+---
+>                                                         timeout=5).read()) if t.get("type") == "page"}
+diff exit=1
+t_abx.py restored: git diff empty

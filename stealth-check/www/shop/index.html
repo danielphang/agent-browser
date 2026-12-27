@@ -1,0 +1,141 @@
+<!doctype html><meta charset=utf-8><title>Example Outfitters</title>
+<style>body{font-family:-apple-system,sans-serif;margin:16px} .cols{display:flex;gap:24px;align-items:flex-start}
+aside{width:220px;max-height:360px;overflow-y:auto;border:1px solid #ccc;padding:0 8px}
+fieldset{border:0;padding:0;margin:12px 0} legend{font-weight:bold} aside label{display:block;margin:4px 0}
+.price input{width:64px} main{flex:1} #results{list-style:none;padding:0;margin:0}
+#results li{border-bottom:1px solid #eee;padding:8px 0} #results p{margin:4px 0}
+nav a{margin-right:12px}</style>
+<body>
+<h1>Example Outfitters</h1>
+<form role=search id=search><input type=search name=q aria-label=Search placeholder="Search"> <button>Search</button></form>
+<div class=cols>
+<aside id=facets>
+  <fieldset><legend>Category</legend>
+    <label><input type=checkbox name=category value="Hiking boots"> Hiking boots</label>
+    <label><input type=checkbox name=category value="Trail runners"> Trail runners</label>
+    <label><input type=checkbox name=category value="Approach shoes"> Approach shoes</label>
+    <label><input type=checkbox name=category value=Sandals> Sandals</label></fieldset>
+  <fieldset><legend>Brand</legend>
+    <label><input type=checkbox name=brand value=Alder> Alder</label>
+    <label><input type=checkbox name=brand value=Basalt> Basalt</label>
+    <label><input type=checkbox name=brand value=Cairn> Cairn</label>
+    <label><input type=checkbox name=brand value=Dunlin> Dunlin</label>
+    <label><input type=checkbox name=brand value=Esker> Esker</label>
+    <label><input type=checkbox name=brand value=Fell> Fell</label>
+    <label><input type=checkbox name=brand value=Gorse> Gorse</label>
+    <label><input type=checkbox name=brand value=Heath> Heath</label></fieldset>
+  <fieldset class=price><legend>Price</legend>
+    $<input type=number name=min min=0 aria-label="Minimum price" placeholder=Min> to
+    $<input type=number name=max min=0 aria-label="Maximum price" placeholder=Max>
+    <button type=button id=go>Go</button></fieldset>
+  <fieldset><legend>Features</legend>
+    <label><input type=checkbox name=feature value=Waterproof> Waterproof</label>
+    <label><input type=checkbox name=feature value=Insulated> Insulated</label>
+    <label><input type=checkbox name=feature value=Vegan> Vegan</label></fieldset>
+  <fieldset><legend>Size</legend>
+    <label><input type=checkbox name=size value=6> 6</label>
+    <label><input type=checkbox name=size value=7> 7</label>
+    <label><input type=checkbox name=size value=8> 8</label>
+    <label><input type=checkbox name=size value=9> 9</label>
+    <div id=more-sizes hidden>
+      <label><input type=checkbox name=size value=10> 10</label>
+      <label><input type=checkbox name=size value=11> 11</label>
+      <label><input type=checkbox name=size value=12> 12</label>
+      <label><input type=checkbox name=size value=13> 13</label></div>
+    <button type=button id=more aria-expanded=false aria-controls=more-sizes>Show more</button></fieldset>
+</aside>
+<main>
+  <p><span id=count role=status></span>
+    <label>Sort by <select id=sort><option value=featured>Featured</option><option value=price-asc>Price: low to high</option>
+      <option value=price-desc>Price: high to low</option><option value=rating>Avg. customer review</option></select></label></p>
+  <ol id=results></ol>
+  <nav aria-label=Pagination id=pages></nav>
+</main>
+</div>
+<script>
+const PER_PAGE = 8, $ = id => document.getElementById(id), search = $('search'), facets = $('facets');
+const ORDER = {featured: (a, b) => a.id - b.id, 'price-asc': (a, b) => a.price - b.price,
+  'price-desc': (a, b) => b.price - a.price, rating: (a, b) => b.rating - a.rating};
+let drawn = 0;
+
+function go(params) {
+  history.pushState(null, '', '?' + params);
+  draw();
+}
+
+function edit(change) {
+  const params = new URLSearchParams(location.search);
+  change(params);
+  params.delete('page');
+  go(params);
+}
+
+function matches(p, params) {
+  const words = (params.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean);
+  const anyOf = (name, has) => !params.getAll(name).length || params.getAll(name).some(has);
+  return words.every(w => `${p.brand} ${p.name} ${p.category}`.toLowerCase().includes(w))
+    && anyOf('category', v => p.category === v) && anyOf('brand', v => p.brand === v)
+    && params.getAll('feature').every(v => p.features.includes(v)) && anyOf('size', v => p.sizes.includes(+v))
+    && !(params.get('min') && p.price < +params.get('min')) && !(params.get('max') && p.price > +params.get('max'));
+}
+
+async function draw() {
+  const params = new URLSearchParams(location.search), sort = params.get('sort') || 'featured', run = ++drawn;
+  search.q.value = params.get('q') || '';
+  for (const box of facets.querySelectorAll('input[type=checkbox]')) {
+    box.checked = params.getAll(box.name).includes(box.value);
+  }
+  for (const name of ['min', 'max']) facets.querySelector(`[name=${name}]`).value = params.get(name) || '';
+  $('sort').value = sort;
+  $('count').textContent = 'Loading results…';
+  const products = await (await fetch('products.json', {cache: 'no-store'})).json();
+  await new Promise(done => setTimeout(done, 300));
+  if (run !== drawn) return;
+  const found = products.filter(p => matches(p, params)).sort(ORDER[sort]);
+  const pages = Math.max(1, Math.ceil(found.length / PER_PAGE)), page = Math.min(+params.get('page') || 1, pages);
+  $('count').textContent = `${found.length} results`;
+  $('results').innerHTML = found.slice((page - 1) * PER_PAGE, page * PER_PAGE).map(p =>
+    `<li><a href="product.html?id=${p.id}">${p.brand} ${p.name}</a>
+     <p>$${p.price}.00 · ${p.rating} out of 5 stars (${p.ratings})</p></li>`).join('');
+  $('pages').innerHTML = Array.from({length: pages}, (_, i) => {
+    const link = new URLSearchParams(params);
+    link.set('page', i + 1);
+    return `<a href="?${link}" aria-label="Page ${i + 1}"${i + 1 === page ? ' aria-current=page' : ''}>${i + 1}</a>`;
+  }).join('');
+}
+
+search.addEventListener('submit', ev => {
+  ev.preventDefault();
+  edit(params => params.set('q', search.q.value));
+});
+facets.addEventListener('change', ev => {
+  if (ev.target.type !== 'checkbox') return;
+  edit(params => {
+    params.delete(ev.target.name);
+    for (const box of facets.querySelectorAll(`input[name=${ev.target.name}]:checked`)) params.append(box.name, box.value);
+  });
+});
+$('go').addEventListener('click', () => edit(params => {
+  for (const name of ['min', 'max']) {
+    const value = facets.querySelector(`[name=${name}]`).value;
+    if (value) params.set(name, value); else params.delete(name);
+  }
+}));
+$('more').addEventListener('click', () => {
+  const open = $('more-sizes').hidden;
+  $('more-sizes').hidden = !open;
+  $('more').ariaExpanded = String(open);
+  $('more').textContent = open ? 'Show less' : 'Show more';
+});
+$('sort').addEventListener('change', () => edit(params => params.set('sort', $('sort').value)));
+$('pages').addEventListener('click', ev => {
+  const link = ev.target.closest('a');
+  if (!link) return;
+  ev.preventDefault();
+  go(new URL(link.href).searchParams);
+});
+addEventListener('popstate', draw);
+draw();
+</script>
+<script src=../probe.js></script>
+</body>

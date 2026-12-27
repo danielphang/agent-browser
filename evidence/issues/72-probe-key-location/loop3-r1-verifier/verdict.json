@@ -1,0 +1,49 @@
+{
+  "stage": "issue-72-verify-loop3",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 72 --comments",
+    "evidence/issues/72-probe-key-location/REPORT.md, gatekeeper/gates.txt, r1-verifier/verdict.json, r1-verifier/compare.txt, r1-verifier/mutation.diff",
+    "git diff origin/main HEAD (stealth-check/t_abx.py, stealth-check/www/probe.js, TELLS.md, DECISIONS.md)",
+    "abx/abx/human.py (_MODS, _ev, char_key_events, press_key_events, clear_key_events)",
+    "stealth-check/t_abx.py (ALL_CHECKS, C13 check, check_caps, PG)",
+    "abx/abx/pace.py (before/caps)"
+  ],
+  "checks": [
+    {"name": "unit suite on the rebased branch (onto origin/main 95cf648): 333 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched after the tests commit 9181a7c (diff empty); the tests commit's only changed line across the rebase is ALL_CHECKS[51] -> [75], ruled in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration run on the rebased branch: 75 PASS; the 3 FAILs are lock-forced NOT EXERCISED focus lines", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: C13 check PASSes - Alt/Control/Meta/Shift keydown and keyup all location 1, every other key 0, 120 key events (index.html typebox 96 + select.html type-ahead 24), bad=[]", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: same harness with main's probe.js (red.diff) FAILs C13 with loc=None; the only non-lock FAIL", "result": "pass", "evidence": "red-run.txt"},
+    {"name": "issue proof: the check can fail on abx - with human._ev's location:1 removed (mutation.diff, scratch copy) C13 FAILs with all modifiers at 0", "result": "pass", "evidence": "mutation-run.txt"},
+    {"name": "main-vs-branch regression: origin/main 95cf648 74 PASS / 3 lock FAIL vs branch 75 PASS / 3 lock FAIL; only difference is the new C13 check; regressions []", "result": "pass", "evidence": "compare.txt"},
+    {"name": "integration focus/frontmost checks", "result": "not-exercised", "evidence": "screen-state.txt: frontmost=com.apple.loginwindow (screen locked) before each of the 4 runs"}
+  ],
+  "findings": [
+    {
+      "id": "L3V-1",
+      "severity": "nit",
+      "lens": "claims",
+      "location": "evidence/issues/72-probe-key-location/REPORT.md; DECISIONS.md '## Probe KeyboardEvent.location check' entry",
+      "claim": "REPORT.md and the loop-2 DECISIONS entry are stale after the rebase: they cite 191 unit tests on 1ec5375 (now 333 on 95cf648), 96 key events (now 120), say the PR was 'Merged by the burn-down gatekeeper' (it was not; push refused) and defer V72-1/R72-1 to #92 (closed by triage). The Done-when proof itself still holds on the new raw files.",
+      "evidence": "unit.txt (333 passed), integration.txt line 80 (key events checked=120), gh issue list: '92 CLOSED'",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md from this folder (report.py) and rewrites the Deferred section; the correction is already recorded in DECISIONS.md by this verifier."
+    },
+    {
+      "id": "L3V-2",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "stealth-check/t_abx.py C13 check (PG = probe pages only)",
+      "claim": "The C13 check covers key events on probe pages only (index.html, select.html). fields.html (snapshot #105 typing) and showmodal/stackedmodal/waitpopup do not load probe.js, so their keys are unchecked. Every abx key path goes through human._ev (key-paths.txt), so no gap in abx today; a future key path used only on non-probe pages would escape. V72-1 (800-event cap) also still applies; now 96 events on the busiest page.",
+      "evidence": "key-paths.txt; grep -l probe.js stealth-check/www/* excludes fields.html, showmodal.html, stackedmodal.html, waitpopup.html",
+      "reproduced": false,
+      "fix": "None needed now; if a new key path is added, type into a probe page with it."
+    }
+  ],
+  "summary": "Committed loop 2's refused gatekeeper evidence, rebased PR #91 onto origin/main 95cf648 (conflicts in t_abx.py, TELLS.md, DECISIONS.md resolved; the C13 check moved from ALL_CHECKS[51] to [75], ruled in DECISIONS.md). Done-when holds end to end on local pages: the probe logs KeyboardEvent.location and t_abx.py's C13 check PASSes on the branch (all four left modifiers, keydown+keyup, loc 1; 120 key events incl. select type-ahead; bad=[]), FAILs with main's probe (loc None) and FAILs with abx's location fix removed (loc 0). Main vs branch: no regression, only the new check differs. Unit 333 passed. No abx code, CDP method or allowlist change, so no new tell. Screen locked: focus checks not exercised. Out of scope: the #12 caps check is flaky when a random act gap is long (seen in the mutation run), proposed as a new issue."
+}

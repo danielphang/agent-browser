@@ -1,73 +1,10 @@
+[excerpt: 20 of 85 lines; full file: issues/182-horizontal-strip-wheel/r2-verifier/hunt-main.txt in the raw evidence folder, or that name plus .eb737c14b602 (see slim.py); sha256 eb737c14b602f2eb2cf75c1a59a536f7619cad7329f0d578c51b6cd13e65d835]
 $ uv run --project abx python evidence/issues/182-horizontal-strip-wheel/r1-verifier/hunt.py <scratch>/r2main/abx main   # abx = git archive origin/main (f69465b), same script and www, Mon Dec  7 13:10:53 PST 2026
 label=main abx=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx sideways wheel in page.py: False
 
 == D. Done-when on strip.html (opened after index.html, so a history entry is behind it): Dec 25, Away button; then Dec 30 and Dec 1, whose last gesture asks the strip to scroll past its end/start
 $ abx open http://127.0.0.1:8783/index.html?tag=v0
-  exit=0 (4.2 s) out='ok | url=http://127.0.0.1:8783/index.html?tag=v0 title=probe' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx open http://127.0.0.1:8783/strip.html?tag=v
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip.html?tag=v · strip | - button "Menu item" [e65]' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; wheel dx=0 dy=0
-$ abx click e115
-  exit=1 (1.5 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131100-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; wheel dx=0 dy=-688
-$ abx click e131
-  exit=1 (1.0 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131101-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; wheel dx=0 dy=-1244
-$ abx click e125
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131103-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; wheel dx=0 dy=-1923
-$ abx click e67
-  exit=0 (2.6 s) out='ok | url=http://127.0.0.1:8783/strip.html?tag=v title=strip' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked 1; wheel dx=0 dy=-1923
-  after Dec 1, page title/url per the last click's output line; text: ['ok', 'Menu item']
-  probe[v]: wheels=20 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=['d1']
-
-== H. strip-hunt.html: Long 40, Long 80, Slide 3, Corner, Blk 9, hover Hov 9
-$ abx open http://127.0.0.1:8783/strip-hunt.html?tag=h
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-hunt.html?tag=h title=strip hunt' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip-hunt.html?tag=h · strip hunt | - StaticText "picked none" [e145]' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx click e229
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131110-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-588
-$ abx click e309
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131111-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-1179
-$ abx click e138
-  exit=1 (1.3 s) out='error: not clickable (covered by body) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131113-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-1709
-$ abx click e319
-  exit=1 (1.9 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131115-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-1028
-$ abx click e338
-  exit=1 (1.2 s) out='error: not clickable (covered by body) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131116-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-1269
-$ abx hover e363
-  exit=1 (1.1 s) out='error: not clickable (covered by body) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131117-hover.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  page: picked none; hovered none; wheel dx=0 dy=-1452
-  probe[h]: wheels=34 scrolls=7 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
-
-== F. strip-frame.html: strip.html in a same-origin iframe, Dec 25 inside it
-$ abx open http://127.0.0.1:8783/strip-frame.html?tag=fo
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame.html?tag=fo title=strip frame' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx snapshot
-  exit=0 (0.1 s) out='ok | http://127.0.0.1:8783/strip-frame.html?tag=fo · strip frame | - StaticText "outer page" [e392]' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  ref of Dec 25 in the frame: f1e445
-$ abx click f1e445
-  exit=1 (1.1 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131121-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  probe[vf]: wheels=2 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
-
-== N. strip-frame-narrow.html: strip.html in a 400 px iframe (strip runs past the frame's edge), Dec 5 and Dec 12 inside it, each from a fresh page
-$ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx click f1e485
-  exit=1 (1.2 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131126-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-  probe[vn]: wheels=2 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
-$ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no
-  exit=0 (1.5 s) out='ok | url=http://127.0.0.1:8783/strip-frame-narrow.html?tag=no title=strip narrow frame' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
-$ abx click f1e579
+[… 65 lines cut …]
   exit=1 (0.7 s) out='error: not clickable (off-screen) | screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-182v-main-wxjbbsqk/home/runs/2026-12-07/131130-click.png' stderr='warning: `VIRTUAL_ENV=abx/.venv` does not match the project environment path `/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2main/abx/.venv` and will be ignored; use `--active` to target the active environment instead'
   probe[vn]: wheels=2 scrolls=0 scrollNoWheel=0 noWheelLog=[] mousedowns=[]
 $ abx open http://127.0.0.1:8783/strip-frame-narrow.html?tag=no

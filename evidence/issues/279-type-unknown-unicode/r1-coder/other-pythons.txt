@@ -1,0 +1,24 @@
+===== --python 3.11 (isolated env; abx/.venv untouched)
+$ uv run --isolated --python 3.11 --with pytest python ../evidence/.../predicate_diff.py
+CPython 3.11.15, unicodedata 14.0.0
+code points checked: 1114112
+  category Cn: 829834 code points, main refuses, branch accepts
+only Cn changed, and only toward accept: True
+exit=0
+$ uv run --isolated --python 3.11 --with pytest pytest -q tests/test_human.py
+........................................................................ [ 56%]
+........................................................                 [100%]
+128 passed in 0.22s
+exit=0
+===== --python 3.14 (isolated env; abx/.venv untouched)
+$ uv run --isolated --python 3.14 --with pytest python ../evidence/.../predicate_diff.py
+CPython 3.14.5, unicodedata 16.0.0
+code points checked: 1114112
+  category Cn: 819533 code points, main refuses, branch accepts
+only Cn changed, and only toward accept: True
+exit=0
+$ uv run --isolated --python 3.14 --with pytest pytest -q tests/test_human.py
+........................................................................ [ 56%]
+........................................................                 [100%]
+128 passed in 0.25s
+exit=0

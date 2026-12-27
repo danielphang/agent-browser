@@ -1,0 +1,8 @@
+$ git log --merges --oneline 910c3b66..HEAD
+$ git diff 910c3b66 HEAD --numstat -- abx/tests stealth-check/t_abx.py
+28	0	abx/tests/test_new_tab_loading.py
+2	0	abx/tests/test_open_url.py
+8	0	abx/tests/test_slow_page.py
+65	0	stealth-check/t_abx.py
+$ git diff 910c3b66 HEAD -- abx/tests stealth-check/t_abx.py | grep "^-[^-]"  (removed lines)
+removed-lines-grep-exit=1

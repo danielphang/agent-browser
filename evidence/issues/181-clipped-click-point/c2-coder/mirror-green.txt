@@ -1,0 +1,35 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/c2-coder/repro.py abx clipped.html --tries 3 mb1:button:Mirror\ one mb2:button:Mirror\ two mb3:button:Mirror\ three pastend:button:Past\ end beyond:button:Beyond edge:button:Edge   (tests commit f6e43c2b plus the uncommitted mirror fix in CLIPS_JS tilted)
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx; page.py sha1: 678301098172475e9f94abe5c33ff013557fde7c; page: clipped.html
+
+== mb1 (button 'Mirror one')
+  try 1: ref=e106 exit=0 'ok' landed on mb1=1 at=[(31, 1185)] page wheels=0
+  try 2: ref=e235 exit=0 'ok' landed on mb1=1 at=[(27, 1175)] page wheels=0
+  try 3: ref=e364 exit=0 'ok' landed on mb1=1 at=[(35, 1177)] page wheels=0
+
+== mb2 (button 'Mirror two')
+  try 1: ref=e496 exit=0 'ok' landed on mb2=1 at=[(38, 1242)] page wheels=0
+  try 2: ref=e625 exit=0 'ok' landed on mb2=1 at=[(32, 1247)] page wheels=0
+  try 3: ref=e754 exit=0 'ok' landed on mb2=1 at=[(33, 1234)] page wheels=0
+
+== mb3 (button 'Mirror three')
+  try 1: ref=e886 exit=0 'ok' landed on mb3=1 at=[(31, 1295)] page wheels=0
+  try 2: ref=e1015 exit=0 'ok' landed on mb3=1 at=[(37, 1296)] page wheels=0
+  try 3: ref=e1144 exit=0 'ok' landed on mb3=1 at=[(32, 1297)] page wheels=0
+
+== pastend (button 'Past end')
+  try 1: ref=e1264 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0
+  try 2: ref=e1393 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0
+  try 3: ref=e1522 exit=1 'error: not clickable (scrolled out of its container)' landed on pastend=0 at=[] page wheels=0
+
+== beyond (button 'Beyond')
+  try 1: ref=e1572 exit=0 'ok' landed on beyond=1 at=[(251, 98)] page wheels=2
+  try 2: ref=e1701 exit=0 'ok' landed on beyond=1 at=[(216, 98)] page wheels=2
+  try 3: ref=e1830 exit=0 'ok' landed on beyond=1 at=[(264, 100)] page wheels=3
+
+== edge (button 'Edge')
+  try 1: ref=e1957 exit=0 'ok' landed on edge=1 at=[(279, 105)] page wheels=0
+  try 2: ref=e2087 exit=0 'ok' landed on edge=1 at=[(284, 102)] page wheels=0
+  try 3: ref=e2215 exit=0 'ok' landed on edge=1 at=[(284, 101)] page wheels=0
+
+SUMMARY landed of 3: {"mb1": 3, "mb2": 3, "mb3": 3, "pastend": 0, "beyond": 3, "edge": 3}
+exit=0

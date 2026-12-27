@@ -1,0 +1,25 @@
+{
+  "stage": "issue-364-review-fix",
+  "round": 1,
+  "role": "coder (review fix wave 1, burn-down loop 5)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json", "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/devel-workflow/scripts/gate.py", "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 364", "gh pr view 394 (title, body, draft state)",
+    "evidence/issues/364-pdf-viewer-spike/INTENT.md", "evidence/issues/364-pdf-viewer-spike/REPORT.md",
+    "r1-coder/verdict.json", "r1-coder/tests-untouched.txt",
+    "r1-verifier/verdict.json", "r1-verifier/gate.txt", "r1-verifier/main-vs-branch.txt",
+    "r1-verifier/direct/direct-transcript.txt", "r1-verifier/direct/run-stdout.txt",
+    "r1-verifier/integration/t_abx.txt (header, SUMMARY and the 11 NOT-EXERCISED lines)",
+    "r1-verifier/integration/screen-state.txt", "r1-verifier/integration/loadavg.txt",
+    "r1-review/verdict.json", "r1-review/gate.txt", "git diff origin/main...HEAD -- DECISIONS.md"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at bef849c3, the code this wave commits on: 915 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched and abx unchanged: git diff origin/main -- abx stealth-check/t_abx.py is empty, origin/main 3e1bed13 is in the branch, and this wave changes only REPORT.md and adds rvf1-coder/", "result": "pass", "evidence": "tests-untouched.txt"}
+  ],
+  "findings": [],
+  "summary": "R1 (should-fix) fixed in REPORT.md and the PR #394 body; no code, test or DECISIONS.md line changed. REPORT.md: the Unproven section now lists the PDF content frame's AX tree (#393) and the 11 integration checks the locked screen left not exercised (ten focus and frontmost, one prerender; r1-verifier/integration/t_abx.txt, screen-state.txt); the stale line saying the integration and main-vs-branch runs were not exercised is gone; one paragraph gives the verifier's direct-open result (abx open of doc.pdf and doc.pdf#page=2: empty title, snapshot lists only the viewer frame, empty text, wait --text exit 1; r1-verifier/direct/direct-transcript.txt); a sentence above the tables says the verifier ran both runs and they passed, and why the coder's and reviewer's tables list them as not-exercised; the tables are regenerated with report.py and hold the r1-coder, r1-verifier, r1-review and rvf1-coder sections. PR body: the Verification section cites r1-verifier/integration/t_abx.txt (230 PASS, 0 FAIL), screen-state.txt, main-vs-branch.txt and direct/direct-transcript.txt, and the unit line cites rvf1-coder/unit.txt; pr-body-before.txt and pr-body-after.txt hold the body before and after, and report-claims.txt greps both files for the stale claim and the new citations. The integration and main-vs-branch runs were not repeated: this wave changes no file outside the evidence folder (tests-untouched.txt), so the verifier's runs at ac362f49 still cover the code. Nits R2 (duplicate AX/DOM dumps) and R3 (make_pdf.py literal string escaping) were not in this wave's brief and are left. Seen along the way: r1-verifier/verdict.json gives the integration run's start load as 4.01 4.69 5.69, while r1-verifier/integration/loadavg.txt holds { 4.96 4.87 5.55 }; no raw file holds 4.01, and no result depends on it."
+}

@@ -1,0 +1,76 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave rvf1, r1 review RV1-1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/scripts/report.py",
+    "gh issue 181 (body, Done when; no comments); gh pr 258 (title, body, state); gh issue 209 (open)",
+    "../r1-review/verdict.json, rvrepro.py, rvrepro-*.txt, pages/rv-transform.html, pages/rv-bodyzoom.html",
+    "../rf1-coder/verdict.json, integration.txt, screen-state.txt, shas.txt; ../r2-verifier/flakes.txt; ../REPORT.md",
+    "abx/abx/page.py (CLIPS_JS, FRAME_BOX_JS, _shown, Tab.box/frame_box/clips/click_node/_wheel_toward)",
+    "abx/tests/test_clipped_click.py (head), stealth-check/t_abx.py (ALL_CHECKS #181 entries, check_clipped, #164 checks 110-114, helpers), stealth-check/www/clipped.html, stealth-check/www/probe.js, stealth-check/server.py",
+    "git diff origin/main...HEAD for DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 235e1b7 adds clipped.html's four boxes (scaled 2x, zoom:2, inside a zoom:1.5 wrapper, a vertical scroller turned -90deg with a 20 px classic scrollbar) and t_abx.py check 145, added lines only. Red: the full t_abx.py at 235e1b7 (git archive, page.py before the fix) fails check 145 with all 12 clicks refused 'scrolled out of its container' (line 119); its only other FAIL is the #209-window check 114. Same targets through the CLI: main 12/12, branch before 0/12 (repro-main.txt, repro-before.txt)",
+      "result": "pass",
+      "evidence": "red-235e1b7.txt"
+    },
+    {
+      "name": "full unit suite at d01c730 (abx/ identical to ababa3f, the fix): cd abx && uv run pytest -q: 675 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration run, full t_abx.py at d01c730 (abx/ and stealth-check/ identical to ababa3f): 145 PASS, 0 FAIL, 5 not exercised (screen locked), exit 0; checks 137-145 pass (lines 106-114). The first run at ababa3f (integration-run1.txt) had 144 PASS and one FAIL, check 114 (#164 RV1), whose key list starts with check 113's last keyup: the #209 window, which main fails the same way (flakes.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost was com.apple.loginwindow before every run (rvf1-coder/screen-state.txt); the diff touches no launch, focus or restore code"
+    },
+    {
+      "name": "issue proof (Done-when) still holds and RV1-1's proof: t_abx.py clipped checks 137-144 pass at the fix (li/td 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline clicked, dropdown 6/6, shell deep link and card frame button wheeled in 3/3 loads), and check 145 lands 3/3 on Scaled, Zoomed, Zoom card and Turned end. The reviewer's scripts, unchanged, land Scaled/Zoomed 3/3 and the body{zoom:1.5} Card 3/3 at the fix",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on clipped.html's four new boxes, same script (repro.py), 3 fresh loads per target: main 12/12 (repro-main.txt), branch before the wave 0/12 (repro-before.txt), branch after 12/12 (repro-after.txt). On pages/rvf1-extra.html (an <svg> link in a zoomed wrapper, a card rotated 3deg, a scaled scroller wheeled to a button below its fold): main 9/9, before 6/9, after 9/9 (extra-main.txt, extra-before.txt, extra-after.txt). Main does better on no target",
+      "result": "pass",
+      "evidence": "repro-after.txt"
+    },
+    {
+      "name": "tests-untouched: this wave (3a3423c..HEAD) adds 14 t_abx.py lines and removes or changes none; no merge of main into the branch; the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF1-C1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py CLIPS_JS (tilted, the bounding-rect fallback)",
+      "claim": "A clipping box that is rotated or skewed, or sits inside one, counts as its bounding rect. That rect holds all the box shows, so no visible part is cut, but a corner it hides can stay in the area the point is drawn from (as on main, which drew from the whole box). A mirrored box (negative scale) is taken as unmirrored, which can misplace its borders and scrollbar by their width (inferred from the formula, not reproduced). Both are recorded under 'Not modelled' in REPORT.md.",
+      "evidence": "measure.txt (tilt: bounding rect vs scaled row; rot: ratio 6 and 0.17); extra-after.txt (Tilted 3/3)",
+      "reproduced": true,
+      "fix": "Only if a real site needs it: map the clip through the ancestor's full transform (DOMMatrix chain) and intersect the element's quad with the turned rect."
+    }
+  ],
+  "summary": "RV1-1 fixed. Root cause: CLIPS_JS gave a clip its rendered position (getBoundingClientRect) but its layout size (clientWidth/clientHeight), so any scale or zoom on the clip or around it shrank the clip (Chrome's numbers in measure.txt: ratio 2, 2, 1.5). The client box is now scaled by the box's rendered over its layout size (r.width/offsetWidth, FRAME_BOX_JS's zoom signal). Under a rotation or skew that ratio is meaningless (6 and 0.17 for a scroller turned -90deg), so a box that is rotated or skewed, or sits in one, and an <svg> (no offsetWidth, which would send NaN/null to Python) give their bounding rect. Decision made without the user, recorded in DECISIONS.md: the bounding rect instead of the reviewer's 'no row', since it never cuts a visible part and keeps a turned scroller's wheel flag as main had it; a mutant without the fallback refuses the turned scroller's button 3/3 (repro-mutant.txt, mutant.diff). Tests first (235e1b7, added lines only), red at 235e1b7 on check 145; fix ababa3f; docs d01c730 (DESIGN-abx.md, DECISIONS.md); REPORT.md 'Not modelled' corrected. Unit 675 passed; integration 145 PASS 0 FAIL at the head; the first run's one FAIL is the #209 key window on check 114, which main shares (flakes.txt)."
+}

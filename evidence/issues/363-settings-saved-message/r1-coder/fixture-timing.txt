@@ -1,0 +1,42 @@
+$ ABX_IT_CDP_PORT=9351 ABX_IT_WEB_PORT=8881 ABX_IT_BASE=$TMPDIR/abx-it-363 uv run --project abx python evidence/issues/363-settings-saved-message/r1-coder/run_check.py . evidence/issues/363-settings-saved-message/r1-coder/fixture_timing.py:timing
+open exit=0
+--- snapshot before
+ok
+http://127.0.0.1:8881/settings.html?tag=timing · Account settings
+- heading "Account settings" [e4]
+- switch "Email me weekly" [e6]
+- switch "Product news" [e8]
+- switch "Security alerts" [e10]
+- StaticText "Security alerts" [e11]
+- button "Save" [e12]
+- StaticText "Stored settings: weekly=off news=off alerts=off" [e16]
+
+click 'Email me weekly': exit=0 2.81s
+click 'Product news': exit=0 2.09s
+click 'Security alerts': exit=1 0.22s
+--- snapshot after the three clicks
+ok
+http://127.0.0.1:8881/settings.html?tag=timing · Account settings
+- heading "Account settings" [e4]
+- switch "Email me weekly" (checked) [e6]
+- switch "Product news" (checked, focused) [e8]
+- switch "Security alerts" [e10]
+- StaticText "Security alerts" [e11]
+- button "Save" [e12]
+- StaticText "Stored settings: weekly=off news=off alerts=off" [e16]
+
+click Save: exit=0 2.28s out='ok\nurl=http://127.0.0.1:8881/settings.html?tag=timing title=Account settings'
+text at +0.15s after click returned: Saved=True 'Stored settings: weekly=on news=on alerts=off'
+text at +0.86s after click returned: Saved=True 'Stored settings: weekly=on news=on alerts=off'
+text at +1.55s after click returned: Saved=True 'Stored settings: weekly=on news=on alerts=off'
+text at +2.24s after click returned: Saved=True 'Stored settings: weekly=on news=on alerts=off'
+text at +2.94s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+text at +3.64s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+text at +4.35s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+text at +5.05s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+text at +5.71s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+text at +6.41s after click returned: Saved=False 'Stored settings: weekly=on news=on alerts=off'
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-363/run-20261219-101617
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-363/run-20261219-101617/transcript.txt
+exit 0

@@ -1,0 +1,75 @@
+{
+  "stage": "05-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 360 (body; no comments)",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "abx/abx/human.py",
+    "abx/abx/cli.py (press parser line 148, type's END_KEY_JS chord line 733, cmd_press line 805)",
+    "abx/tests/test_human.py (diff 33361a38..b8affacf and origin/main...HEAD)",
+    "stealth-check/t_abx.py (check_shortcuts, abx/keys_in/ref helpers)",
+    "stealth-check/www/shortcuts.html",
+    "skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md C19, DECISIONS.md (#360 entry)",
+    "evidence/issues/360-press-chords/REPORT.md",
+    "evidence/issues/360-press-chords/r1-coder/verdict.json, chord-reach.txt, flake34/repeats.txt, integration.txt (FAIL line)"
+  ],
+  "checks": [
+    {"name": "full unit suite at b8affacf: 987 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at b8affacf, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; #360 checks 237-239 pass (lines 176-178)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks (11): screen locked, frontmost com.apple.loginwindow", "result": "not-exercised", "evidence": "screen-state.txt shows com.apple.loginwindow; integration.txt lists the 11 NOT-EXERCISED lines; the diff touches no launch or focus code"},
+    {"name": "tests-untouched diff 33361a38..HEAD: one changed line in test_human.py (c460f8c4), no merge commit; ruled accepted in DECISIONS.md by this verifier", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof: on shortcuts.html the page sees k, ?, /, Meta+k, Delete, Control+Shift+T with the expected key, code, keyCode (trusted); ? wrapped in Shift; keypress for k, none for the Meta and Control chords", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "issue proof: with nothing focused (focus=body before), / focuses the empty search box, Meta+k opens the palette (dialog \"Command palette\" in the snapshot), Delete removes the selected row; ? opens help; Meta+b and Meta+i bold and italicise in the editor", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "issue proof: each of the eight reserved chords (plus Meta+t, Shift+Meta+T) exits 2 with 'is a browser shortcut; abx does not send it' and the page records no keydown; Foo exits 2 with 'unknown key'", "result": "pass", "evidence": "repro-branch.txt"},
+    {"name": "issue proof: unit tests cover every reserved chord (test_press_refuses_browser_shortcuts_as_a_usage_error, 16 cases) and unknown keys (test_cli_refuses_unknown_keys), all passing", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof: SKILL.md's press entry lists Delete, one printable character and chords, and the eight refused chords", "result": "pass", "evidence": "skill-press-entry.txt"},
+    {"name": "main-vs-branch regression run, same reproduction and fixture: main (d5b01e16) exits 2 'unknown key' for every new key and changes nothing on the page; the branch passes every step; the old key Meta+Shift+ArrowLeft exits 0 on both", "result": "pass", "evidence": "repro-main.txt"},
+    {"name": "main-vs-branch event equality: 845 specs main accepts (14 named keys alone and under every ordered selection of distinct modifiers) give identical events; a lone press of each of 94 printable ASCII characters equals type's char_key_events", "result": "pass", "evidence": "edge-cases.txt"}
+  ],
+  "findings": [
+    {
+      "id": "RV1-1",
+      "severity": "should-fix",
+      "lens": "stealth",
+      "location": "abx/abx/human.py:181-182 (press_key_events, letter lowercased after Alt); TELLS.md C19 residual list",
+      "claim": "press now accepts Alt with a character and sends the base key's character as `key` (Alt+a -> key 'a', Alt+e -> key 'e') with no text. On a Mac, Option+letter composes a character: the keydown reports it as `key` (Option+a -> 'å', Option+e -> 'Dead') and a field gets it typed. A page that reads `key` with altKey on a Mac sees a shape no Mac keyboard makes. C19 records only that Option+Space sends no no-break space and that the editing commands of the new chords are unmeasured; it does not record the `key` value of Option+character chords (nor of Meta+Shift+letter). SKILL.md advertises `Alt+…` and says a letter after Alt names its key.",
+      "evidence": "edge-cases.txt lines 24-25 (Alt+a, Alt+e as sent); the Mac Option composition is from macOS keyboard behaviour, not measured here (a real keyboard is #224, needs the user)",
+      "reproduced": false,
+      "fix": "Smallest: add the Option+character `key` value to C19's unmeasured residuals next to #224. Or refuse Alt with a printable character (unknown key / usage error) until #224 measures it."
+    },
+    {
+      "id": "RV1-2",
+      "severity": "should-fix",
+      "lens": "stealth",
+      "location": "abx/abx/human.py:184-190 (press_key_events, key_for_char fallback for characters with no key)",
+      "claim": "A modifier chord on a character that no key types goes out: `press Meta+漢` sends rawKeyDown key '漢', code '', keyCode 0 with metaKey (and Shift+漢 the same with Shift). No keyboard produces a Cmd keydown with an empty code. A lone `press 漢` sends what `type` sends (code '', keyCode 0, as recorded for #10); the chord form is new with #360. It is reachable only when a caller asks for it, so not rated blocking.",
+      "evidence": "edge-cases.txt line 18 (Meta+漢 as sent); line 17 (lone 漢)",
+      "reproduced": true,
+      "fix": "In press_key_events, raise `unknown key` when the chord has a modifier and key_for_char gives code '' (one line); add the case to test_cli_refuses_unknown_keys."
+    },
+    {
+      "id": "RV1-3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/human.py:181 (`name.isascii() and name.isalpha()`)",
+      "claim": "After Meta an ASCII capital names its key (`Meta+E` is Cmd+E), but an accented capital adds Shift (`Meta+É` sends Meta, Shift, key 'É'), which differs from the rule SKILL.md and DESIGN-abx.md state.",
+      "evidence": "edge-cases.txt lines 12-13",
+      "reproduced": true,
+      "fix": "Drop the isascii() test, or leave as is and say the rule holds for A-Z."
+    },
+    {
+      "id": "RV1-4",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/360-press-chords/r1-coder/flake34/repeats.txt",
+      "claim": "The coder's three repeats of the wait-popup (#34) FAIL used run_check.py on that one check, not the full t_abx.py command that failed, which the flake rule names. This round's full run at the same head passes that check (integration.txt), so no defect follows.",
+      "evidence": "r1-coder/flake34/repeats.txt (command line per repeat); integration.txt SUMMARY 0 FAIL",
+      "reproduced": true,
+      "fix": "None needed for this PR."
+    }
+  ],
+  "summary": "The Done-when holds end to end on shortcuts.html at b8affacf: the six keys show the expected key/code/keyCode, ? in Shift, no keypress for Meta/Control chords; with nothing focused / focuses search, Meta+k opens the palette dialog, Delete removes the row; the eight reserved chords and Foo exit 2 with no keydown; SKILL.md lists accepted and refused keys. Main exits 2 on every new key on the same reproduction; 845 old specs send identical events; unit 987 pass; full integration 237 PASS 0 FAIL 11 not-exercised (screen locked). The one changed test line is ruled accepted in DECISIONS.md. Two should-fix stealth findings: Alt+character key value unrecorded as a residual (unmeasured), and modifier chords on characters with no key. Pre-existing on main: duplicate modifiers (Meta+Meta+k) are accepted."
+}

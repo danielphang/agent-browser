@@ -1,0 +1,15 @@
+$ abx --profile x snapshot   # branch, no ABX_* set (argparse stops before any run)
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: argument command: invalid choice: 'x' (choose from snapshot, text, screenshot, open, click, hover, drag, type, select, press, scroll, upload, back, wait)
+exit=2
+
+$ abx snapshot --profile x   # branch
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: --profile x
+exit=2
+
+$ abx --help | grep -c -- --profile   # branch
+0
+exit=1

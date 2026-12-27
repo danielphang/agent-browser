@@ -1,0 +1,27 @@
+# gatekeeper spot check, 2026-12-19 06:22:27, HEAD 37626f5f
+
+## last verifier (rvf1-verifier) cites main-vs-branch.txt: 'checks where the branch fails more often than main: 0'
+main:   SUMMARY: 229 PASS, 1 FAIL, 11 not exercised, 788 INFO; exit 1
+branch: SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0
+checks where the branch fails more often than main: 0
+
+## last verifier cites rvf1-coder/it-branch-proxied-proxy-log.txt as empty
+       0
+
+## last reviewer (r2-review) cites tests-diff.txt: no removed/changed abx/tests line, remerge-diff empty
+$ git show --remerge-diff 1f337dd9 -- abx/tests stealth-check/t_abx.py
+1f337dd9 Merge origin/main into issue/307-harness-loopback-no-proxy
+$ removed/changed lines in abx/tests after tests commit (branch commits only):
+       0
+
+## last reviewer cites report-stale.txt: REPORT.md last written at f6b06369
+$ git log --format="%h %s" -1 -- evidence/issues/307-harness-loopback-no-proxy/REPORT.md
+f6b06369 evidence(#307): rf1 coder, source-level case red on main and on the merge with PR #232, unit 881 passed
+
+## test-change rulings present in DECISIONS.md
+3823:## Ruling: the #307 fix's 30 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, r1 verifier)
+3848:## Ruling: the #307 review fix wave's 3 changed lines in stealth-check/t_abx.py (2026-12-19, #307, burn-down loop 5, rvf1 verifier)
+
+## screen state before the last integration runs
+    bundleID="com.apple.loginwindow"
+    bundleID="com.apple.loginwindow"

@@ -1,0 +1,25 @@
+{
+  "stage": "issue-72-gatekeeper-loop6",
+  "round": 1,
+  "role": "gatekeeper",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments; gh pr view 91 (head 5c11381a, ready, OPEN)",
+    "every verdict.json under evidence/issues/72-probe-key-location (gates.txt)",
+    "spot checks: r4-verifier/name-counts.txt, r4-verifier/compare.txt, r4-verifier/integration.txt (excerpt line 286 and SUMMARY), r4-verifier/main-integration.txt SUMMARY, r4-verifier/screen-state.txt, loop6-review/tests-diff.txt",
+    "DECISIONS.md #72 rulings (lines 3401-3525)",
+    "git diff origin/main HEAD outside evidence/"
+  ],
+  "checks": [
+    {"name": "unit suite after git merge origin/main (already up to date: origin/main 0594742b is in HEAD 5c11381a): 1201 passed, exit 0", "result": "pass", "evidence": "rebased-tests.txt"},
+    {"name": "tests-untouched diff at HEAD 5c11381a: no test file changed since cdc48766, the head the r4 verifier and loop-6 reviewer checked; 112268ae and every merge's changed test line have a verifier ruling in DECISIONS.md", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof (spot-checked): C13 PASS once under its own name at 48268999, all four left modifiers at location 1, bad=[], 1646 key events; the code diff since 48268999 is DECISIONS.md and evidence only", "result": "pass", "evidence": "../r4-verifier/name-counts.txt"},
+    {"name": "integration run at 48268999 (spot-checked): SUMMARY 304 PASS, 0 FAIL, 20 not exercised, exit 0", "result": "pass", "evidence": "../r4-verifier/integration.txt"},
+    {"name": "main-vs-branch regression run against origin/main 0594742b, still main's head (spot-checked): regressions [], no FAIL line on either side", "result": "pass", "evidence": "../r4-verifier/compare.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "../r4-verifier/screen-state.txt: bundleID com.apple.loginwindow (screen locked) before the integration runs; the PR diff touches no abx code, so no launch or focus code"}
+  ],
+  "findings": [],
+  "summary": "Merge rule holds. The last verifier (r4-verifier) and last reviewer (loop6-review) both gate pass, with no blocking finding or failed check. The reviewer read the diff at cdc48766, and only its own evidence was committed after that. Every changed test line since tests commit 9181a7c1 has a verifier ruling in DECISIONS.md. origin/main 0594742b is already in HEAD, and the unit suite passes (1201). The spot-checked raw files say what the verdicts claim. The only not-exercised item is the focus checks, forced by the locked screen, so no follow-up issue is needed. The reviewer's nits L6R-1 (stale status text) is fixed by this REPORT.md and PR body; L6R-2/R4V-1 (C13-only name test becomes redundant once #480 merges) go under Nits."
+}

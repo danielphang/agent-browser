@@ -1,0 +1,72 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number; docs/harness/claude-code.md",
+    "gh issue 456 (body, no comments); PR #482 body; PR #480 state (open)",
+    "git diff origin/main...8fbe7299 (stealth-check/t_abx.py, abx/tests/test_it_run.py, README.md, DECISIONS.md)",
+    "stealth-check/t_abx.py: docstring, guards, check/record/exit_code/summary, port_open, abx(), main, run_only, run_checks start and end, check_429 (detached Popen), every *_PORT server",
+    "abx/abx/chrome.py launch/ensure; abx/abx/cli.py Run.main (ensure before pacing)",
+    "evidence/issues/456-only-sigterm-ports/REPORT.md, r1-coder/verdict.json, MANIFEST.tsv",
+    "evidence/issues/359-shop-journey/r1-coder/run_check.py and 149-wait-popup-flake/r1-verifier/run_check.py (the runner scripts --only replaces)"
+  ],
+  "checks": [
+    {"name": "full unit suite at 8fbe7299, -n 12: 1219 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "abx/tests/test_it_run.py serially, 3 runs: 10 passed each", "result": "pass", "evidence": "unit-it-run-serial.txt"},
+    {"name": "red: the new tests against main's harness (git archive of tests commit 65035faa; its t_abx.py equals origin/main 5aee27ca): 8 failed, 2 passed", "result": "pass", "evidence": "red.txt"},
+    {"name": "integration t_abx.py at 8fbe7299, CDP 9335 / web 8771-8780, screen locked, load 7.81 at start: SUMMARY: 308 PASS, 0 FAIL, 23 not exercised, 1623 INFO; exit 0 (main's last runs: the same counts); all 23 NOT-EXERCISED lines say screen locked; nothing listening on 9335 or 8771-8781 after", "result": "pass", "evidence": "integration.txt"},
+    {"name": "issue proof: --only check_wait_popup at 8fbe7299 (CDP 9341, web 8781): one PASS line, `INFO check_wait_popup — took 13.7 s`, `SUMMARY: 1 PASS, 0 FAIL, 0 not exercised, 1 INFO; exit 0`, 5 abx commands in its transcript, nothing listening after", "result": "pass", "evidence": "only-wait-popup.txt"},
+    {"name": "issue proof: SIGTERM once Chrome listens, to the harness python (sigterm-branch-python.txt) and to uv run (sigterm-branch-uv.txt): uv run exit=143, nothing listening on 9341 or 8781-8791, no process with the scratch folder", "result": "pass", "evidence": "sigterm-branch-python.txt"},
+    {"name": "issue proof: SIGTERM to the whole process group 158 s in, while check_caps' server listened on [::1]:8783: exit 143, nothing listening 2 s and 20 s later", "result": "pass", "evidence": "sigterm-branch-group-checkserver.txt"},
+    {"name": "issue proof: each of the ten web ports 8781-8790 held in turn at 127.0.0.1 and at ::1 (20 runs): each `SETUP ERROR: web ports 8781-8790 must be free; in use: <that port>`, exit 2 within 1 s, CDP 9341 not listening, no Chrome, no transcript", "result": "pass", "evidence": "port-taken-branch.txt"},
+    {"name": "boundary: web+10 (8791) held: the branch run starts (Chrome on 9341), and SIGTERM then leaves only the holder listening", "result": "pass", "evidence": "port-above-range-branch.txt"},
+    {"name": "main-vs-branch, same reproductions on main's harness: --only check_wait_popup is `error: unrecognized arguments` (exit 2); SIGTERM once Chrome listens leaves Chrome on 9341 and the probe server on 8781; with 8790 held main starts Chrome anyway. The branch does better on all three; nothing main does better", "result": "pass", "evidence": "sigterm-main-python.txt"},
+    {"name": "tests-untouched: git diff 65035faa..8fbe7299 -- abx/tests stealth-check/t_abx.py: no abx/tests file changes; 23 removed or changed t_abx.py lines, no merge commit; ruled accepted in DECISIONS.md (Ruling: the #456 changed lines)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before every Chrome run; integration.txt's 23 NOT-EXERCISED lines are lock-forced"}
+  ],
+  "findings": [
+    {
+      "id": "V456-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py main(): `only = args.only.split(\",\") if args.only else []`",
+      "claim": "`--only ''` (an agent passing `--only \"$CHECKS\"` with an empty variable) starts the full run, about 44 min, instead of a SETUP ERROR. An empty name inside a list (`check_wait_popup,`) is already refused.",
+      "evidence": "only-empty.txt: args=[--only ], Chrome listening on 9341 2 s in, the run going through run_checks until the verifier's SIGTERM; only-edge-branch.txt: 'check_wait_popup,' gives SETUP ERROR, exit 2",
+      "reproduced": true,
+      "fix": "Test `args.only is not None`, so \"\" splits to [\"\"] and the existing unknown-name check refuses it."
+    },
+    {
+      "id": "C456-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py run_only",
+      "claim": "Reproduced: `--only check_focus` and `--only check_back_into_hold` end in a TypeError traceback, exit 1, no SUMMARY line; the cleanup runs and nothing is left listening.",
+      "evidence": "only-edge-branch.txt",
+      "reproduced": true,
+      "fix": "Refuse a check_ function that takes parameters in the same SETUP ERROR, or leave it."
+    },
+    {
+      "id": "V456-2",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py abx(): subprocess.run([\"uv\", \"run\", ...])",
+      "claim": "On SIGTERM during an abx command, subprocess.run SIGKILLs uv, and uv's child (the abx python) outlives it, reparented to pid 1. In 3 trials stopped the moment that child existed, nothing listened 30 s later; whether an orphan that reaches chrome.ensure after the cleanup can relaunch Chrome is not shown.",
+      "evidence": "uv-orphan.txt (child pid 74496 has ppid 1 after kill -9 of its uv); sigterm-abxstart.txt (3 of 3: nothing listening 30 s later)",
+      "reproduced": false,
+      "fix": "Start abx with start_new_session=True and killpg it on exit, if a relaunch is ever seen."
+    },
+    {
+      "id": "V456-3",
+      "severity": "nit",
+      "lens": "scope",
+      "location": "stealth-check/t_abx.py run_checks",
+      "claim": "The full run prints no per-check seconds; only --only runs do. The coder deferred it until PR #480 (check by name) lands, recorded in DECISIONS.md. The old runner scripts' `file.py:func` mode (a repro function in an evidence file) has no --only equivalent, so ad hoc repro runners may still be copied.",
+      "evidence": "integration.txt has no `took` lines; evidence/issues/359-shop-journey/r1-coder/run_check.py docstring",
+      "reproduced": true
+    }
+  ],
+  "summary": "The issue's three proofs hold at 8fbe7299 on local pages: --only check_wait_popup runs that check alone with its seconds; SIGTERM to the harness python, to uv run, or to the whole process group mid-check leaves nothing listening (main leaves Chrome and the probe server); each of the ten web ports held at 127.0.0.1 or ::1 gives SETUP ERROR, exit 2, before Chrome (main starts Chrome). Unit suite 1219 passed; new tests red 8/10 on main's harness; full integration 308 PASS, 0 FAIL, 23 lock-forced not-exercised, the same counts as main. The 23 changed t_abx.py lines are ruled accepted in DECISIONS.md, which clears C456-1. One should-fix: --only '' starts the full run. No new CDP method, no abx code change, no new tell."
+}

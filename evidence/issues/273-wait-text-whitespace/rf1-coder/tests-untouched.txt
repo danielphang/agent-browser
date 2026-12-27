@@ -1,59 +1,10 @@
+[excerpt: 20 of 71 lines; full file: issues/273-wait-text-whitespace/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .3cfe511b36f1 (see slim.py); sha256 3cfe511b36f1a1361b75e3f4a8a770576dc21eebd05824850a4bbef0b784a1bb]
 $ git log -p --first-parent --no-merges 67ce3d98..HEAD -- abx/tests stealth-check/t_abx.py   # 67ce3d98 = tests commit; no merge commits on the branch
 commit 9ae44c1cac9eef9f951763e8816e6215ea6741ec
 Author: Daniel Phang <danielphang@users.noreply.github.com>
 Date:   Mon Dec 7 20:56:33 2026 -0800
 
-    test(frames): the fake reads wait's string from `.includes("…"` wherever the call ends (#273)
-    
-    The fake Chrome found the wanted string only when the expression ended in
-    `.includes("<literal>")`. Collapsing the wanted string in JS (V1's fix)
-    adds `.replace(...).trim()` after the literal, the regex then missed, and
-    the fake answered every wait with the whole page text, so six timeout
-    tests failed. One changed test line, for the round's verifier to rule.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_frames.py b/abx/tests/test_frames.py
-index 5fc2245b..3f944d54 100644
---- a/abx/tests/test_frames.py
-+++ b/abx/tests/test_frames.py
-@@ -90,7 +90,7 @@ class FakeChrome:
-                 frames = [{"src": CAPTCHA_URL, "width": 300, "height": 80}] if self.captcha and fid == "FB" else []
-                 return {"result": {"value": ["Frame", frames]}}
-             if "innerText" in expr:  # #167: the page reader; with `.includes("<text>")` only whether it is there
--                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")\)\s*$', expr)
-+                m = re.search(r'\.includes\(("(?:[^"\\]|\\.)*")', expr)
-                 text = self.texts.get(fid, "")
-                 return {"result": {"value": json.loads(m.group(1)) in text if m else text}}
-             if "scroll" in expr:
-
-commit 91a164ae3a2a29827f79c45e2408d84e43b3e977
-Author: Daniel Phang <danielphang@users.noreply.github.com>
-Date:   Mon Dec 7 20:52:57 2026 -0800
-
-    tests for #273: wait --text finds raw page text across U+FEFF and U+001F
-    
-    Verifier r1 (V1): the branch collapsed the page side with JS \s and the
-    wanted string with Python split(); they disagree on U+FEFF and U+001F, so
-    these two waits pass on main and time out on the branch. Added lines only.
-    
-    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
-    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
-
-diff --git a/abx/tests/test_wait_text.py b/abx/tests/test_wait_text.py
-index 086e5b25..012628d5 100644
---- a/abx/tests/test_wait_text.py
-+++ b/abx/tests/test_wait_text.py
-@@ -55,3 +55,14 @@ def test_wait_finds_text_with_other_whitespace_between_the_words(tmp_path, text)
- @pytest.mark.parametrize("text", ["Price: $46", "Booknow", "7:05 AM $45 Book"])
- def test_wait_still_times_out_on_text_not_on_the_page(tmp_path, text):
-     assert wait(tmp_path, text) == (1, f"error: timeout: text {text!r} not on the page after 1 s")
-+
-+
-+# Two paragraphs of evidence/issues/273-wait-text-whitespace/r1-verifier/edges.html as Chrome's innerText gives them
-+# (r1-verifier/repro-main.txt, `text repr:`): U+FEFF is whitespace to JS but not to Python, U+001F the other way round.
-+EDGES = "Gift﻿card\n\nUnit\x1fsep"
+[… 51 lines cut …]
 +
 +
 +@pytest.mark.parametrize("text", ["Gift﻿card", "Unit\x1fsep"])

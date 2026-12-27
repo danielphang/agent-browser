@@ -1,50 +1,10 @@
+[excerpt: 20 of 62 lines; full file: issues/273-wait-text-whitespace/rvf3-verifier/stale-check.txt in the raw evidence folder, or that name plus .157ff9071021 (see slim.py); sha256 157ff9071021e08d304c0fef34d99676ec348321d1c0dbd9aa7425a8009c587e]
 HEAD e4c80db4706dd6530a1d7aad004f87b752c1bc5b
 $ grep -n -E "ruling pending|wait for a ruling|wait for the verifier|need the next verifier|waiting for the re-verify|need.*ruling" REPORT.md
 200:gate: `{"gate": "pass", "stage": "06-code", "round": 4, "role": "coder (fresh, burn-down loop 5 carry-over: RV2-1 fix wave)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run (launch restore, prerender #233, tabs #350, no focus steal, 5 new-tab restores)", "tests-untouched since the tests commit 67ce3d98: b04b7bb4 adds 10 lines only; two changes need a verifier ruling: d8783c10 changes 3 lines of main's #235 fake in test_slow_page.py, and the merge eca30258 moves the #273 name to the end of ALL_CHECKS and changes check_wait_spaces' ALL_CHECKS[176] to [230]"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}`
 209:| tests-untouched since the tests commit 67ce3d98: b04b7bb4 adds 10 lines only; two changes need a verifier ruling: d8783c10 changes 3 lines of main's #235 fake in test_slow_page.py, and the merge eca30258 moves the #273 name to the end of ALL_CHECKS and changes check_wait_spaces' ALL_CHECKS[176] to [230] | not-exercised | the coder may not rule a test change (SKILL.md: that round's verifier rules it in DECISIONS.md). Diffs: tests-untouched.txt. For test_slow_page.py, the old fake fails the wait test at the merge head and the new fake passes all 9 tests on main's code and at the merge head: test-change-slow-page.txt. For t_abx.py, main's checks 176-229 use those indices, so the #273 name had to move: integration.txt reports every check under its own name, 0 FAIL |
 234:- **RV3-1** (should-fix) REPORT.md and the PR body still say the two test changes from loop 5 (d8783c10 in test_slow_page.py, the ALL_CHECKS[230] move in merge eca30258) wait for a verifier ruling, and REPORT.md's status line says it is waiting for the re-verify. The r4 verifier ruled both accepted in DECISIONS.md:2266 and :2276, and REPORT.md has no r4-verifier section in its checks table. A gatekeeper or user reading REPORT.md or the PR would count those test changes as unruled, which the Severity rule makes blocking (e). — stale-status.txt
-exit 0
-
-$ grep -n -E "^## Status|ruled accepted|r4-verifier" REPORT.md (prose above ## Checks)
-8: ## Status: the edge-space fix is verified and every changed test line is ruled
-13:   on main, 0 before the fix (`b04b7bb4`) and 1 at the head (`c2-coder/compare.txt`). The verifier (r4) repeated the
-15: - **The verifier (r4) ruled both loop-5 test changes accepted in DECISIONS.md** (`r4-verifier/tests-untouched.txt`,
-36:   `ALL_CHECKS[176]` to `[229]`, so the #273 name moved to the end of the list as `[230]` (ruled accepted).
-42:   innerText. `2a11bfc2` changes one line of `test_frames.py`'s fake Chrome (ruled accepted). `4543af71` adds two
-45:   `test_slow_page.py`'s fake so it finds wait's string after the merge (ruled accepted).
-72: - `test_frames.py`'s fake Chrome regex lost its end anchor (`2a11bfc2`), ruled accepted by the verifier (r2).
-73:   `test_slow_page.py`'s fake (`d8783c10`) and the `ALL_CHECKS[230]` renumbering (`eca30258`) are ruled accepted by
-74:   the verifier (r4).
-
-$ grep -n "^### " REPORT.md
-91:### r1-coder — coder round 1
-105:### r1-verifier — verifier round 1
-123:### rf1-coder — coder (fix wave after verify r1) round 2
-138:### r2-verifier — verifier round 2
-152:### r1-review — correctness-reviewer round 1
-164:### rvf1-coder — coder (review fix wave 1) round 3
-175:### rvf1-verifier — verifier (re-check after review fix wave 1) round 3
-186:### r2-review — correctness-reviewer round 2
-198:### c2-coder — coder (fresh, burn-down loop 5 carry-over: RV2-1 fix wave) round 4
-211:### r4-verifier — verifier (narrowed: RV2-1 fix wave c2, its diff incl. the merge of origin/main, regression run) round 4
-224:### r3-review — correctness-reviewer (burn-down loop 5, review round 1 of this loop; folder r3-review because r1-review and r2-review exist from loop 4) round 3
-236:### rvf3-coder — coder (review fix wave after review r3, burn-down loop 5; folder rvf3-coder because rvf1-coder holds loop 4's round-3 coder evidence) round 5
-
-$ sed -n 2262,2290p DECISIONS.md
-  regex on main's code passes all 37, so the change alone moves no result, and on the head all 37 pass
-  (`evidence/issues/273-wait-text-whitespace/r2-verifier/test-change.txt`). Only the wait expression has
-  `.includes("`; the other `.includes(` calls in page.py take no string literal. No assertion changed. Undo: revert
-  2a11bfc2 together with 319efa6a.
-- **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `abx/tests/test_slow_page.py`, three
-  changed lines in d8783c10. Main's #235 fake Chrome answered wait's expression only when it starts with
-  `(TEXT_JS).includes(`. The new fake answers any expression that holds `TEXT_JS` and `.includes(`, and reads the
-  JSON string right after the first `.includes(`. Why it is not a weakening: #273's expression starts with `(' ' + `,
-  so with the old fake `test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation` fails at the head; the
-  new fake passes all 9 tests on main's code, so the change alone moves no result; and the fake still decides by the
-  string, since that test fails when it asks for `took 18`, which the page does not have
-  (`evidence/issues/273-wait-text-whitespace/r4-verifier/ruling-mutations.txt`, variants A, B and C). `TEXT_JS` has
-  no `.includes(` of its own, so the first one is wait's. No assertion changed. Undo: revert d8783c10 together with
-  cda09b30.
+[… 42 lines cut …]
 - **Test-line ruling (r4-verifier, burn-down loop 5, 2026-12-18): accepted.** `stealth-check/t_abx.py`, the conflict
   resolution in merge eca30258. The #273 check name moves from `ALL_CHECKS[176]` to the end of the list, and
   `check_wait_spaces` reports it as `ALL_CHECKS[230]`. Why: main added checks that use indices 176 to 229. The name's

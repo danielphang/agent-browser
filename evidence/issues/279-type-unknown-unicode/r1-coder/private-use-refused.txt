@@ -1,0 +1,8 @@
+# branch fde494e8; same on main (Co was refused there too)
+$ uv run python -c "from abx import cli; cli.parser().parse_args([\"type\",\"e4\",\"\uf8ff Store\"])"
+U+F8FF category Co
+usage: abx type [-h] [--dialog {accept,dismiss}] [--clear] ref text
+abx type: error: argument text: cannot type: '\uf8ff' is not a single printable character
+exit=2
+$ grep -n "U+2028\|private" ../skills/browser/SKILL.md
+(no match = SKILL.md does not list these refusals)

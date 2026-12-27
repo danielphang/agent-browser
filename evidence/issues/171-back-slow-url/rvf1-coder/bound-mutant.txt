@@ -1,0 +1,24 @@
+[excerpt: 21 of 73 lines; full file: issues/171-back-slow-url/rvf1-coder/bound-mutant.txt in the raw evidence folder, or that name plus .800d915ba205 (see slim.py); sha256 800d915ba20517f49faae24d63a28db2130e038818b47b9f197615a5912d6da7]
+# rvf1-coder R1: does the new test pin the 10 s bound in cmd_back? Worktree HEAD d261447 plus this wave's uncommitted test edit.
+# Copies of abx/ (rsync of the worktree, .venv excluded) in the session scratchpad; each runs on the worktree's uv env with PYTHONPATH set to the copy.
+#   branch       = the worktree as it stands (bound present, new test, fake-clock cap)
+#   mutant       = branch with 'time.monotonic() < end and' removed from cmd_back's wait loop
+#   mutant-nocap = mutant without the one fake-clock cap line, i.e. exactly the test the reviewer proposed
+[… 30 lines cut …]
+8 passed in 0.04s
+[… 22 lines cut …]
+>       assert now[0] < 60, "abx back still waiting after 60 s"
+E       AssertionError: abx back still waiting after 60 s
+E       assert 60.00499999999983 < 60
+
+tests/test_back_commit.py:89: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left
+1 failed, 7 passed in 0.06s
+
+exit=1 wall=0 s
+
+## mutant-nocap: $ PYTHONPATH=mutant-nocap uv run --project $WT/abx python -m pytest -q -p no:cacheprovider tests/test_back_commit.py
+imported mutant-nocap/abx/cli.py
+.......
+exit=142 wall=30 s (SIGALRM at the 30 s wall timeout: the 8th test, the new one, never returned)

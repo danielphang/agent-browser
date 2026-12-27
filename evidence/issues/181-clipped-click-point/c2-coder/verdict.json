@@ -1,0 +1,81 @@
+{
+  "stage": "06-code",
+  "round": 4,
+  "role": "coder (fresh, burn-down loop 5 round c2: merge origin/main, fix R2-1 = RVF1V-1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/../docs/harness/claude-code.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/../agents/comment-sicko.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "/Users/dphang/dev/agent-browser/dev-skills/crisp-writing/SKILL.md",
+    "gh issue 181 (body and the loop-4 gatekeeper comment); gh pr 258 (draft, body)",
+    "../REPORT.md, ../gates.txt, ../r2-review/verdict.json, ../rvf1-verifier/verdict.json, ../r2-review/mirror-fixprobe.diff, ../r2-review/mirror-fixprobe.txt, ../r2-review/pages/rv2-mirror.html, ../r2-review/repro.py, ../rvf1-verifier/pages/vf-extra.html",
+    "git diff f69465b..origin/main -- abx/abx/page.py (main's #182 strip wheel, #287 wheel point, #346 range thumb, #277 disabled); git diff f69465b..54b0659 (the branch)",
+    "abx/tests/test_strip_click.py, test_wheel_point.py, test_clipped_click.py, test_type.py, test_it_check_ids.py (origin/main)",
+    "stealth-check/t_abx.py check_clipped, check_strip; stealth-check/www/clipped.html, strip.html",
+    "evidence/issues/360-press-chords/r1-coder/run_check.py (branch issue/360-press-chords, copied to run_check.py); gh issue 340 comments"
+  ],
+  "checks": [
+    {
+      "name": "merge of origin/main d5b01e1 (2f0d73d), conflicts in page.py, t_abx.py, test_type.py, DECISIONS.md, DESIGN-abx.md, SKILL.md resolved keeping both sides: main's Tab.clips/strip/SCROLLER_JS wheel path unchanged, the branch's CLIPS_JS rows in a new Tab.cuts, _shown in front of main's loop. Red before the strip exception: main's two narrow-frame strip tests and the new wholly-past-a-scrolling-strip test fail with 'scrolled out of its container' (3 failed, 22 passed); with it the full suite passes 931",
+      "result": "pass",
+      "evidence": "red-merge-strip.txt"
+    },
+    {
+      "name": "full unit suite at HEAD 05a6d35 (abx/ identical to the fix 8e5aeba): cd abx && uv run pytest -q: 931 passed, exit 0. The merge before the strip exception had 2 of main's strip tests failing (unit-merge.txt: 2 failed, 927 passed)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration run, full t_abx.py at 8e5aeba (the fix; HEAD adds docs only): 243 PASS, 1 FAIL, 11 not exercised, exit 1. The FAIL is 'wait: tab the page opened during `wait --text` is adopted by the next command (#34)' (new tab=False), the #149 flake: 0 of 3 repeats of that check fail (flake34/repeats.txt), so it is not a finding. All #181 checks 237-246 pass (lines 132-141), all #182 strip checks (106-110), #287 wheel checks (120-127), #283 date type (178) and #346 range checks (182-184) pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (launch front restored, no focus steal, frontmost restored after new-tab clicks, tabs front kept) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost was com.apple.loginwindow before every run (screen-state.txt); integration.txt reports each NOT-EXERCISED for that reason (lines 203 and the NOT-EXERCISED block); the diff touches no launch, focus, restore or prerender code"
+    },
+    {
+      "name": "issue proof (Done-when) at the fix: t_abx.py check 237 (li/td ellipsis links 6/6 each), 238 (strip button a third shown 6/6), 239 (a button wholly past the end of a strip that does not scroll refused 'scrolled out of its container' with no wheel and no mousedown); existing click-guard checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "R2-1 / RVF1V-1 proof: clipped.html's mirrored cards (scaleX(-1), scale:-1 1, rotateY(180deg), 30 px left border) refused 3/3 each at the tests commit f6e43c2 (mirror-red.txt), land 3/3 each after the fix (mirror-green.txt) and on main (mirror-main.txt); the r2 reviewer's rv2-mirror.html lands One/Two/Three 3/3 (rv2-mirror-fix.txt) and the rvf1 verifier's vf-extra.html lands Half/Iscale/Upside/M 4/4 (vf-extra-fix.txt); t_abx.py check 246 passes (integration.txt line 141)",
+      "result": "pass",
+      "evidence": "mirror-green.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same script (repro.py, fresh load per try) on clipped.html: mirrored cards main 9/9 vs branch 9/9; Past end refused on both (main 'covered by body' after 4-5 wheels, branch 'scrolled out of its container' with 0 wheels); Beyond 3/3 both (sideways wheel); Edge 3/3 both (main wheels in 2 of 3, branch 0); li/td/Badge/Dropdown: main 3/4, 0/4, 0/4, 4/4 vs branch 4/4 each (issue-repro-main.txt, issue-repro-branch.txt). Main does better on no target",
+      "result": "pass",
+      "evidence": "issue-repro-branch.txt"
+    },
+    {
+      "name": "tests-untouched: the branch's own commits since tests commit c6348fb remove 4 test lines in f6e43c2 (check 239's text, its ref name, one docstring line) beside the 7 fake renames ruled in r1; the merge's remerge-diff restores main's text in 4 fakes and renumbers the #181 checks 137-145 to 237-245. Net against main: 349 test lines added, none removed. The changed lines since the last ruling need the c2 verifier's ruling (DECISIONS.md #181, coder round c2)",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C2-N1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py _shown (the strip exception)",
+      "claim": "When the clips show none of the width and a strip scrolls sideways around the element, the whole width is kept, so a clip inside that strip which hides the element is no longer applied: such an element gets main's point and main's hit test ('covered by ...') where the branch before the merge said 'scrolled out of its container'. Both refuse; only the reason differs, as on main. Inferred from the code, not reproduced.",
+      "reproduced": false,
+      "fix": "Only if a page needs it: keep the cut by the clips inside the strip (a per-row sideways flag from CLIPS_JS)."
+    }
+  ],
+  "summary": "Merged origin/main d5b01e1 into the branch (2f0d73d). Main had reworked the same click loop (#182 sideways strip wheel, #287 wheel-point check against SCROLLER_JS, #346 range thumb, #277 disabled), so the merge keeps main's Tab.clips, strip and wheel path unchanged and puts the branch's cut (CLIPS_JS rows via the new Tab.cuts, then _shown) in front of the point; main's four fakes are back to main's text. A width no clip shows stays whole when a strip scrolls sideways around the element, so #182 still wheels it in (main's narrow-frame strip tests were red without it). Fixed the blocking R2-1 (= RVF1V-1) in 8e5aeba: CLIPS_JS's tilted also catches a mirror (m.a < 0, m.d < 0, a negative scale), so a mirrored clip gives its bounding rect; red 0/9 -> green 9/9 on clipped.html's new mirrored cards, as on main, and the reviewer's and verifier's own pages land every try. Check 239 moved from Beyond (now wheeled to by main's #182) to Past end in a strip that does not scroll; that and the merge's test lines need the c2 verifier's ruling. Unit 931 passed; t_abx.py 243 PASS, 1 FAIL (#149 wait-popup flake, 0 of 3 repeats fail), 11 not exercised (screen locked). Comment Sicko was not spawned: this session has no Agent tool; the no-comments lens was applied by hand (the added comments state the JS row contract and the strip exception, in the file's existing style)."
+}

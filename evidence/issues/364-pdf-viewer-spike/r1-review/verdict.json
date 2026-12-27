@@ -1,0 +1,56 @@
+{
+  "stage": "issue-364-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 364", "gh issue view 393", "gh pr view 394", "git diff origin/main...HEAD (stat, DECISIONS.md, stealth-check/)",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "dev-skills/devel-workflow/references/verdict.schema.json",
+    "stealth-check/make_pdf.py", "stealth-check/www/pdflink.html",
+    "evidence/issues/364-pdf-viewer-spike/INTENT.md", "evidence/issues/364-pdf-viewer-spike/REPORT.md",
+    "r1-coder/verdict.json", "r1-coder/spike.py", "r1-coder/run/transcript.txt (lines 1-80)", "r1-coder/run/same-tab-raw.txt", "r1-coder/run/new-tab.png",
+    "r1-coder/fragments.txt", "r1-coder/fixture-check.txt", "r1-coder/run-stdout.txt", "r1-coder/tests-untouched.txt", "r1-coder/screen-state.txt",
+    "r1-verifier/verdict.json", "r1-verifier/main-vs-branch.txt", "r1-verifier/tests-untouched.txt", "r1-verifier/direct/run-stdout.txt", "r1-verifier/integration/t_abx.txt (summary line)",
+    "abx/abx/cli.py:567 (read_frames owner roles)", "abx/abx/page.py:49-65 (TEXT_JS / FRAMES_SEEN_JS shadow roots)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at 03fe66cb: 915 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched and abx unchanged at 03fe66cb: diff of abx, stealth-check/t_abx.py, stealth-check/server.py vs merge-base 3e1bed13 is 0 lines; only DECISIONS.md is modified (17 added, 0 removed)", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when): read in the raw files, not re-run: transcript shows snapshot/text/wait --text after each link with Chrome 159.0.8154.112; same-tab-raw.txt shows the tab AX tree (5 nodes) without the sentences and Target.getTargets listing the viewer iframe and the PDF content iframe behind <embed> EmbeddedObject; REPORT.md opens with the findings note; #393 filed with enhancement, cuj, needs-user; abx/abx diff empty", "result": "pass", "evidence": "../r1-coder/run/same-tab-raw.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "reviewer reads the diff; the r1 verifier ran it at ac362f49 (../r1-verifier/integration/t_abx.txt: 230 PASS, 0 FAIL), and 03fe66cb adds evidence files only"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "reviewer reads the diff; the r1 verifier ran it (../r1-verifier/main-vs-branch.txt: 0 differing lines)"}
+  ],
+  "findings": [
+    {
+      "id": "R1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/364-pdf-viewer-spike/REPORT.md:85, REPORT.md:91-103; PR #394 body, Verification section",
+      "claim": "REPORT.md and the PR body say the integration run and the main-vs-branch run are not-exercised, but the r1 verifier ran both and both passed. REPORT.md also omits the verifier's extra path (abx open straight to doc.pdf and doc.pdf#page=2 gives the same result). A reader of the report or the PR is told two checks are missing that exist.",
+      "evidence": "REPORT.md:85 '- The integration run and the main-vs-branch run are `not-exercised`: the branch runs the same abx code as main.'; ../r1-verifier/integration/t_abx.txt 'SUMMARY: 230 PASS, 0 FAIL, 11 not exercised, 788 INFO; exit 0'; ../r1-verifier/main-vs-branch.txt '0 differing lines after normalizing' for transcript.txt, same-tab-raw.txt, new-tab-raw.txt; ../r1-verifier/direct/direct-transcript.txt",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py so the r1-verifier and r1-review sections appear; in Unproven, replace line 85 with the focus checks being not-exercised (screen locked, ../r1-verifier/integration/screen-state.txt); add one line on the direct-open result; update the PR Verification bullets to cite r1-verifier/integration/t_abx.txt and r1-verifier/main-vs-branch.txt."
+    },
+    {
+      "id": "R2",
+      "severity": "nit",
+      "lens": "deletions",
+      "location": "evidence/issues/364-pdf-viewer-spike/r1-verifier/main-run/*-viewer-{ax,dom}.json, r1-verifier/branch-run/*-viewer-{ax,dom}.json",
+      "claim": "The PR adds 134,900 lines, about 128k of them six copies of the viewer AX and DOM dumps (10,760 + 10,666 lines per leg, in r1-coder/run, r1-verifier/branch-run and r1-verifier/main-run). main-vs-branch.txt compares transcript.txt and the *-raw.txt summaries, not these dumps, so the verifier's two copies prove nothing the coder's copy and the raw.txt files do not.",
+      "evidence": "gh pr view 394: additions 134900; git diff --stat origin/main...HEAD lists each *-viewer-ax.json at 10760 and *-viewer-dom.json at 10666 lines in all three run folders; ../r1-verifier/main-vs-branch.txt names only transcript.txt, same-tab-raw.txt, new-tab-raw.txt",
+      "reproduced": true,
+      "fix": "Optional: drop the verifier's *-viewer-*.json and *-tab-*.json copies (keep raw.txt, transcript.txt, targets.json), or leave as is; raw evidence is cheap to keep and the repo already holds larger files."
+    },
+    {
+      "id": "R3",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "stealth-check/make_pdf.py:22",
+      "claim": "Page text goes into a PDF literal string `({text})` unescaped. A future PAGES entry with an unbalanced parenthesis or a backslash writes a PDF whose content stream does not parse. The current two sentences hold neither, so the committed fixture is correct.",
+      "evidence": "make_pdf.py:22 `stream = f\"BT /F1 18 Tf 72 720 Td ({text}) Tj ET\"`; PDF literal strings end at the first unbalanced ')' and treat '\\' as an escape",
+      "reproduced": false,
+      "fix": "Escape with text.replace('\\\\', '\\\\\\\\').replace('(', '\\\\(').replace(')', '\\\\)'), or say in the docstring that PAGES must not contain parentheses or backslashes."
+    }
+  ],
+  "summary": "The diff matches the issue: a standard-library PDF generator, the two-page fixture, a link page with same-tab and new-tab links, one DECISIONS.md entry, and evidence. No abx code, test or allowlist change (tests-untouched.txt), so no new CDP method and no new tell; the attach to Chrome's chrome-extension:// viewer frame that TELLS.md B13 does not name is pre-existing on main (r1-verifier/main-vs-branch.txt) and carried by #393. I read the raw files behind each Done-when item: the transcript, the tab and viewer AX/DOM summaries, the target list showing the PDF content iframe behind <embed> EmbeddedObject, the screenshot showing both sentences, and #393's labels (enhancement, cuj, needs-user); REPORT.md's claims match them and match cli.py:567 and page.py:49-65. spike.py's allowlist claim covers only its own raw reads, which REPORT.md words correctly. One should-fix: REPORT.md:85 and the PR Verification section still call the integration and main-vs-branch runs not-exercised although the r1 verifier ran both and they passed. Two nits: the verifier's duplicate AX/DOM dumps (about 128k of the 134,900 added lines) and make_pdf.py:22 not escaping PDF string delimiters. Nothing blocking. Unit suite 915 passed at 03fe66cb."
+}

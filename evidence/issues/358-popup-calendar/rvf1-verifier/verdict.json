@@ -1,0 +1,48 @@
+{
+  "stage": "06-verify-after-review-fix",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 358 (body; no comments)",
+    "git show 973c0346 (the fix wave: skills/browser/SKILL.md, 6 added and 2 removed lines); skills/browser/SKILL.md lines 60-100 and 185-200",
+    "stealth-check/www/calendar.html lines 40-100; stealth-check/t_abx.py check, abx, REF/ref",
+    "evidence/issues/358-popup-calendar/r1-coder/run_check.py; r1-verifier/verify_paths.py lines 1-40; rvf1-coder/verdict.json, recipe.py, recipe.txt"
+  ],
+  "checks": [
+    {
+      "name": "R358-1 fixed: the new Popup calendars text holds on calendar.html at 0ceda2ac, lane A2 (CDP 9350, web 8871), 3 fresh loads, my own script (check_r358_1.py). `snapshot --find \"February 15\"` prints the dialog line, then `  - gridcell \"Choose Monday, February 15th, 2027\" [e219]`, then `    - button \"Choose Monday, February 15th, 2027\" [e220]` indented under it (first load gives the exact refs SKILL.md quotes); December 17th prints `- gridcell \"Not available Thursday, December 17th, 2026\" [e93]` with no mark and `- button \"Not available Thursday, December 17th, 2026\" (disabled) [e94]`; a click on December 17th's gridcell ref and on its button ref each print `ok` while the page takes no date (click log disabled:2026-12-17 twice, checkin and checkout empty); clicking the button refs gives checkin 2027-02-15, checkout 2027-02-18 and the field reads back `Feb 15, 2027 – Feb 18, 2027`; all 15 commands exit 0. 4 PASS, 0 FAIL, 1 INFO, exit 0",
+      "result": "pass",
+      "evidence": "r358-1.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 0ceda2ac: 1011 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py is empty, no merge commits since the tests commit, the working tree changes no test file",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py full run at this head",
+      "result": "not-exercised",
+      "evidence": "browser behaviour did not change: git diff d4c01ae7..HEAD outside evidence/ is only skills/browser/SKILL.md (tests-untouched.txt), which t_abx.py does not read (grep SKILL stealth-check/t_abx.py finds nothing). The r1 verifier's full run at d4c01ae7 stands (../r1-verifier/integration.txt); r358-1.txt drives calendar.html through abx at this head"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the fix wave changes no file under abx/ or stealth-check/ (tests-untouched.txt); the r1 verifier's main-vs-branch run at d4c01ae7 stands (../r1-verifier/main-vs-branch.txt)"
+    },
+    {
+      "name": "focus checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; the R358-1 run has no focus check and the wave touches no launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "R358-1 is fixed. The Popup calendars bullet in skills/browser/SKILL.md now quotes the gridcell and button pair that `snapshot --find \"February 15\"` prints, tells the agent to click the button's ref, and says `(disabled)` shows only on the button line, quoting December 17th's button line. It also says a click on such a day can print `ok` while the page ignores it. My own run on calendar.html at 0ceda2ac (3 fresh loads, r358-1.txt) reproduced each quoted line. The first load gave the exact refs the text quotes (e219/e220, e93/e94). A click on December 17th's gridcell ref and on its button ref each printed `ok` and the page took no date, so the sentence holds for both refs. A click on February 15th's gridcell ref also picks the day (INFO line), because the cell's button fills it, so 'Click the button's ref' is safe advice but not the only path that works. SKILL.md line 193 (`- gridcell \"8\" (disabled) [e12]`) is unchanged; it describes roles.html, where the gridcell itself is aria-disabled, and the recipe scopes its sentence with 'On such a calendar', so the two statements do not contradict. Regression: unit suite 1011 passed; tests untouched since 8587327d. The full integration and main-vs-branch runs are not-exercised because the wave changes only SKILL.md, which neither reads. Focus checks are not-exercised because the screen was locked."
+}

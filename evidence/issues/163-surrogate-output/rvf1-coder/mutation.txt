@@ -1,71 +1,13 @@
+[excerpt: 22 of 83 lines; full file: issues/163-surrogate-output/rvf1-coder/mutation.txt in the raw evidence folder, or that name plus .f792b8705538 (see slim.py); sha256 f792b870553873c1a65c0987ce2844c01bf323826f5c5bc6b6e6012a742c857e]
 # mutation: copy of abx (HEAD e12417b + the R1 assert) in a scratch dir; cli.py errors=backslashreplace -> errors=replace, then the unit test
 $ grep -n errors= abx/abx/cli.py
 693:    print("\n".join(out).encode(errors="replace").decode())
 $ cd abx && uv run pytest -q tests/test_output.py
 Using CPython 3.13.13
-Creating virtual environment at: .venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
-Installed 7 packages in 5ms
-F                                                                        [100%]
-=================================== FAILURES ===================================
-_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
-
-fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-739/test_text_ending_in_half_an_em0')
-capsys = <_pytest.capture.CaptureFixture object at 0x109610050>
-
-    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
-        with pytest.raises(SystemExit) as e:
-            cli.main(["text"])
-        out = capsys.readouterr().out.splitlines()
-        assert e.value.code == 0
-        assert out[0] == "ok"
-        assert out[1].startswith("Loved the noodles ")
->       assert out[1] == "Loved the noodles \\ud83d…"
-E       AssertionError: assert 'Loved the noodles ?…' == 'Loved the noodles \\ud83d…'
-E         
-E         - Loved the noodles \ud83d…
-E         ?                   ^^^^^^
-E         + Loved the noodles ?…
-E         ?                   ^
-
-tests/test_output.py:54: AssertionError
-=========================== short test summary info ============================
+[… 28 lines cut …]
 FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
 1 failed in 0.22s
-exit=1
-
-# mutation: copy of abx (HEAD e12417b + the R1 assert) in a scratch dir; cli.py errors=backslashreplace -> errors=ignore, then the unit test
-$ grep -n errors= abx/abx/cli.py
-693:    print("\n".join(out).encode(errors="ignore").decode())
-$ cd abx && uv run pytest -q tests/test_output.py
-Using CPython 3.13.13
-Creating virtual environment at: .venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1-mutation/abx
-Installed 7 packages in 5ms
-F                                                                        [100%]
-=================================== FAILURES ===================================
-_________ test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row _________
-
-fake_chrome = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-740/test_text_ending_in_half_an_em0')
-capsys = <_pytest.capture.CaptureFixture object at 0x10ad94050>
-
-    def test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row(fake_chrome, capsys):
-        with pytest.raises(SystemExit) as e:
-            cli.main(["text"])
-        out = capsys.readouterr().out.splitlines()
-        assert e.value.code == 0
-        assert out[0] == "ok"
-        assert out[1].startswith("Loved the noodles ")
->       assert out[1] == "Loved the noodles \\ud83d…"
-E       AssertionError: assert 'Loved the noodles …' == 'Loved the noodles \\ud83d…'
-E         
-E         - Loved the noodles \ud83d…
-E         ?                   ------
-E         + Loved the noodles …
-
-tests/test_output.py:54: AssertionError
+[… 33 lines cut …]
 =========================== short test summary info ============================
 FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
 1 failed in 0.10s

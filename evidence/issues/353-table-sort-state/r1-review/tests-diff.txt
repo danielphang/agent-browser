@@ -1,0 +1,20 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+01726c88362a9b35d8cdf073179ec7e51affbd1c
+260204a3393216aa5705b4590addb28aa1837b03
+260204a3393216aa5705b4590addb28aa1837b03
+$ git log --merges --oneline 06a01e26..HEAD
+$ git log -p --first-parent --no-merges 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---)' | cut -c1 | sort | uniq -c
+  10 +
+$ git show --numstat --format=%h 06a01e26
+06a01e26
+
+8426	0	abx/tests/ax_table.json
+163	0	abx/tests/test_snapshot.py
+25	0	evidence/issues/353-table-sort-state/INTENT.md
+8426	0	evidence/issues/353-table-sort-state/r1-coder/ax-table-initial.json
+8426	0	evidence/issues/353-table-sort-state/r1-coder/ax-table.json
+74	0	evidence/issues/353-table-sort-state/r1-coder/capture.py
+77	0	evidence/issues/353-table-sort-state/r1-coder/capture.txt
+194	0	evidence/issues/353-table-sort-state/r1-coder/red.txt
+39	0	stealth-check/t_abx.py
+75	0	stealth-check/www/table.html

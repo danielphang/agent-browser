@@ -1,0 +1,52 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 362 (body, no comments)",
+    "evidence/issues/362-wizard-journey: REPORT.md, r1-review/verdict.json, r1-review/canada-branch.txt, r1-review/canada.py, r1-coder/run_check.py, rf1-coder/verdict.json",
+    "stealth-check/www/wizard.html, stealth-check/www/wizard-done.html, stealth-check/t_abx.py check_wizard (lines 1937-1994); git diff origin/main -- DECISIONS.md skills/browser/SKILL.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite with the wizard.html fix: 1011 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871), HEAD 0f4efc45 plus the wizard.html fix, screen locked: 255 PASS, 0 FAIL, 11 not exercised (all lock-forced: lines 4, 214, 218, 269, 278-284), exit 0; B5 (line 229) reads /wizard.html x3 and /wizard-done.html",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff d3addc73 -- abx/tests stealth-check/t_abx.py` is empty on the working tree with the fix; no branch commit after d3addc73 touches them; no merge commits; outside evidence/ this wave changes only stealth-check/www/wizard.html (9 lines added, 5 removed); abx/ has no diff against origin/main",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof, checks 254-257 with the fix (integration.txt lines 194-197): the journey's review step lists exactly the given values in 2 of 2 runs, State and Tell us where appear only after their choice, no wizard-done.html request before Submit and one GET with the reviewed values after it, and the inline email error after press Tab",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue fixture, Submit sends a GET on every path (R1): Canada + A friend; United States + California + A friend; United States + California switched to Canada + Other + A podcast. Each Submit click logs one GET for wizard-done.html carrying exactly the values its review step lists; the switched path's GET has no state. Before the fix (paths-before.txt) the first two logged no request and the third carried state=California",
+      "result": "pass",
+      "evidence": "paths-after.txt"
+    },
+    {
+      "name": "Next still refuses a step with an empty revealed field after the filter's deletion: United States with no State stays on step 1, Other with an empty Tell us where stays on step 2, both with `Complete this step to continue`; no wizard-done.html request",
+      "result": "pass",
+      "evidence": "next-refuses-after.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (11 lines)",
+      "result": "not-exercised",
+      "evidence": "screen locked for every run: frontmost app com.apple.loginwindow (screen-state.txt, screen-state-before.txt, screen-state-after.txt)"
+    }
+  ],
+  "findings": [],
+  "summary": "R1 (should-fix) reproduced at 0f4efc45 on three paths (paths-before.txt): Canada + A friend and United States + California + A friend log no request on Submit, and United States + California switched to Canada + Other sends state=California, which its review step does not list. Fixed in stealth-check/www/wizard.html as the reviewer proposed: the State select and the Tell us where input carry `disabled` in the markup, and each change listener sets `disabled` together with `hidden` on its row. Disabled controls are barred from constraint validation and left out of the GET, so the `.filter(el => !el.closest('[hidden]'))` in the Next handler is deleted. After the fix each path sends one GET with exactly its reviewed values (paths-after.txt), and Next still refuses an empty State or Tell us where (next-refuses-after.txt). No t_abx.py check added: the issue's checks pass unchanged, and a submit-on-another-path check would test the fixture, not abx. no-comments: Comment Sicko could not be spawned (this agent has no Task tool); the diff adds no comments. REPORT.md prose updated and its tables regenerated. Unit 1011 passed; integration 255 PASS, 0 FAIL, 11 lock-forced not exercised; tests untouched since d3addc73."
+}

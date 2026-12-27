@@ -1,0 +1,37 @@
+{
+  "stage": "06-code",
+  "round": 3,
+  "role": "coder (review fix wave 1, finding RV-1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 348 (no comments); gh pr view 435; gh issue view 340 (last two comments)",
+    "evidence/issues/348-wait-gone-url/INTENT.md, r1-review/verdict.json, r2-verifier/url-start.txt, rf1-coder/verdict.json, rf1-coder/url_start.py, r1-coder/verdict.json, r1-coder/repeat-34/one_check.py and tally.txt",
+    "DECISIONS.md (#348 r1 ruling, #361 timer entry)",
+    "stealth-check/www/spinner.html, stealth-check/t_abx.py (header, ALL_CHECKS 287-290, check_spinner), abx/abx/cli.py (wait parser, cmd_click), abx/abx/page.py (Tab.settle)"
+  ],
+  "checks": [
+    {"name": "full unit suite on the tree committed as 465c6062: 1091 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py on the tree committed as 465c6062 (DECISIONS.md aside), lane ports 9341/8781, screen locked, load 3.95: 286 PASS, 1 FAIL, 23 not exercised (lock-forced), exit 1. The one FAIL is the #34 popup-during-wait check (line 225), which this wave's diff does not reach; it passed 3 of 3 repeats (next check), so under the flake rule it is a flake and not a finding", "result": "pass", "evidence": "integration.txt"},
+    {"name": "#34 popup-during-wait check (check_wait_popup) alone, 3 repeats with the same ports via r1-coder/repeat-34/one_check.py, screen locked, load 2.92 / 3.08 / 5.13: 3 PASS, 0 FAIL", "result": "pass", "evidence": "repeat-34/tally.txt"},
+    {"name": "focus and frontmost checks in the integration run", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow)"},
+    {"name": "issue proof, check 288 with the 4 s timer: wait --url was spawned 1824 to 1837 ms after the page's logged click and 2545 to 2573 ms before its logged pushState, and exited 0 with url=...&sort=price 35 to 42 ms after the push, 3 of 3 fresh loads", "result": "pass", "evidence": "url-start.txt"},
+    {"name": "issue proof, checks 287, 289 and 290: wait --gone began 4.4 to 5.6 s before the overlay's logged removal and exited 30 to 48 ms after it; the timeouts exit 1 and the usage errors exit 2; the probe counts no input during either wait, 3 of 3 loads", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: this wave changes stealth-check/t_abx.py (3 lines in, 4 out: check 288's ALL_CHECKS text and check_spinner's docstring), not yet ruled in DECISIONS.md; no merge commit on the branch; see finding RVF1-F1", "result": "fail", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "this wave changes no abx code (code-diff.txt: spinner.html's timer and DECISIONS.md only); ../r2-verifier/main-vs-branch.txt covers the abx code at this head"}
+  ],
+  "findings": [
+    {
+      "id": "RVF1-F1",
+      "severity": "blocking",
+      "lens": "test-change",
+      "location": "stealth-check/t_abx.py ALL_CHECKS[288] (lines 772-773) and check_spinner docstring (line 2431), commit 465c6062",
+      "claim": "Two test lines change after the tests commit. Check 288's text drops '(2.5 s after its logged click when the page's 2 s timer fires on time)' and says the wait starts before the page's logged pushState, which its gate has required since 95c7038a; check_spinner's docstring says the push comes 4 s after the click. The check's code is unchanged. Blocking until this round's verifier rules in DECISIONS.md (Severity e).",
+      "evidence": "tests-diff.txt",
+      "reproduced": true,
+      "fix": "This round's verifier rules the two lines in DECISIONS.md."
+    }
+  ],
+  "summary": "RV-1 is fixed by lengthening the Sort by price link's timer in spinner.html from 2000 to 4000 ms (commit 465c6062). Check 288 requires wait --url to start before the page's logged pushState; click settles for at least 1.5 s, so the harness spawns the wait about 1.83 s after the click (1824 to 1837 ms here, 1825 to 1836 ms in r2-verifier/url-start.txt), and a 2 s timer on time left about 170 ms. With 4 s the wait started 2545 to 2573 ms before the push (url-start.txt; the timer fired 369 to 404 ms late on the locked screen, about 2.16 s of room when on time) and ended 35 to 42 ms after it. The finding was not reproduced as a failing run: the screen stayed locked, where the page's timer fires late. Check 288's text and check_spinner's docstring change with the timer (RVF1-F1, for this round's verifier to rule). DECISIONS.md records the change from the issue's 2 s timer: check 288 still holds the wait to 0 to 500 ms after the push, and the wait now ends about 4 s after the click, so the issue's literal 'within 2.5 s of the click' no longer holds. Unit 1091 passed. Integration 286 PASS, 1 FAIL (the #34 popup-during-wait flake, 0 of 3 repeats failing; flake comment on #340), 23 not exercised. No comment lines added, so no Comment Sicko pass was run."
+}

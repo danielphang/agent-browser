@@ -1,0 +1,30 @@
+[excerpt: 24 of 251 lines; full file: issues/309-ref-check-after-wait/r1-coder/red.txt in the raw evidence folder, or that name plus .77ef907586e7 (see slim.py); sha256 77ef907586e7f9c650d2fc5cd523d480121fcc2d5edd8034fab66e87fec05771]
+$ cd abx && uv run pytest -q tests/test_stale_ref.py -vv  (at main cb1bcdd0 code + the #309 tests, before the tests commit)
+============================= test session starts ==============================
+platform darwin -- Python 3.13.13, pytest-9.2.0, pluggy-1.7.0 -- /Users/dphang/dev/agent-browser-wt/issue-309/abx/.venv/bin/python
+rootdir: /Users/dphang/dev/agent-browser-wt/issue-309/abx
+configfile: pyproject.toml
+[… 176 lines cut …]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click] - AssertionError: assert ('None', 45, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+[… 17 lines cut …]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover] - AssertionError: assert ('None', 34, []) == ('stale ref, run snapshot', 0, [])
+[… 13 lines cut …]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type] - AssertionError: assert ('None', 57, ['Cancel 8:10 AM']) == ('stale ref, run snapshot', 0, [])
+[… 17 lines cut …]
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type] - AssertionError: assert ('None', 41, ['Cancel booking']) == ('stale ref, run snapshot', 0, [])
+[… 4 lines cut …]
+    (
+  -     'stale ref, run snapshot',
+  +     'None',
+  -     0,
+  ?     ^
+  +     41,
+  ?     ^^
+  +     [
+  +         'Cancel booking',
+  -     [],
+  ?     -
+  +     ],
+    )
+========================= 4 failed, 17 passed in 0.22s =========================
+exit: 1

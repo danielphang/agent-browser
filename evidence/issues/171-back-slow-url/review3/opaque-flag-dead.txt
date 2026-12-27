@@ -1,0 +1,26 @@
+$ grep -rn currentEntry abx/abx/   (no abx code reads navigation.currentEntry)
+exit=1
+
+$ grep -n "ENTRY_JS = " abx/abx/cli.py
+27:ENTRY_JS = "[performance.timeOrigin, location.href]"
+
+$ grep -n "opaque\|currentEntry\|entry-l\|entry-s" abx/tests/test_back_commit.py
+25:    with the same URL); only the history entry the page shows changes. `opaque`: both documents have an opaque origin
+26:    (data: URLs), where navigation.currentEntry is null (rf1-coder/entry-probe-opaque.jsonl). Chrome's history lists
+29:    def __init__(self, now, commit_s=None, drop_s=None, same_doc=False, opaque=False):
+30:        self.now, self.commit_s, self.drop_s, self.same_doc, self.opaque = now, commit_s, drop_s, same_doc, opaque
+31:        self.index, self.taken, self.shown = 1, None, (L, "entry-l")
+39:            self.shown, self.taken = ((L, "entry-s") if self.same_doc else (S, "entry-s")), None
+59:        entry = None if self.opaque else key
+60:        identity = [v for k, v in (("timeOrigin", doc["origin"]), ("location.href", href), ("currentEntry", entry))
+121:@pytest.mark.parametrize("commit_s, opaque", [(1.5, False), (3.0, False), (6.0, False), (3.0, True)],
+122:                         ids=["1.5s", "3s", "6s", "3s-opaque-origin"])
+123:def test_back_that_commits_late_prints_the_page_it_went_back_to(back, commit_s, opaque):
+124:    lines, secs = back(commit_s=commit_s, opaque=opaque)
+154:def test_back_to_the_page_without_its_fragment_on_an_opaque_origin_is_not_slowed(back, monkeypatch):
+155:    """RV2-1: on an http page sent with Content-Security-Policy: sandbox (an opaque origin, where
+156:    navigation.currentEntry is null) the agent clicked a same-page link. The back returns to the page without its
+163:    lines, secs = back(commit_s=0, opaque=True)
+170:    URL: an entry an opaque-origin page pushed with its own URL (navigation.currentEntry is null), or an iframe's
+173:    lines, secs = back(commit_s=0, same_doc=True, opaque=True)
+265:            if method == "Page.getNavigationHistory" and self.shown == (L, "entry-l"):

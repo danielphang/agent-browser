@@ -1,0 +1,53 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 360 (body; no comments)",
+    "gh pr view 400; gh pr diff 400 (code, tests and docs; evidence files opened individually)",
+    "abx/abx/human.py (key_for_char, char_key_events, press_key_events, _NAMED, _MAC_COMMANDS, _RESERVED)",
+    "abx/abx/cli.py:107-115 (checked), :148 (press parser), :733, :805 (press_key_events callers)",
+    "abx/tests/test_human.py (the #360 cases)",
+    "stealth-check/t_abx.py (ALL_CHECKS[237..239], check_shortcuts, keys_in)",
+    "stealth-check/www/shortcuts.html",
+    "skills/browser/SKILL.md press entry, DESIGN-abx.md press entry, TELLS.md C19, DECISIONS.md #360 entries",
+    "evidence/issues/360-press-chords/REPORT.md",
+    "evidence/issues/360-press-chords/r2-verifier/{verdict.json,head.txt,unit.txt,integration.txt lines 177-179 and summary,screen-state.txt,loadavg.txt}"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 08ed3c5b (branch head; no code change since the r2 verifier's cb540527): 994 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff 33361a38..HEAD, first-parent, no merges: the only removed or changed test line is c460f8c4's pair, ruled accepted by the r1 verifier in DECISIONS.md; 19a19582 adds lines only; 0 merge commits; no code, test or doc change after cb540527",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RR1-1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/abx/human.py:175 and :194-195",
+      "claim": "A repeated modifier gets a refused browser shortcut past _RESERVED. The chord name is built from `mods` as written, so `Meta+Meta+T` becomes `Meta+Meta+KeyT`, which is not in _RESERVED: `abx press Meta+Meta+T` parses (exit 0) and sends MetaLeft down twice, then KeyT with modifiers 4, which is Cmd+T on the wire. `Meta+Meta+,` and `Shift+Meta+Shift+T` go out the same way. The issue says the eight chords are refused with nothing sent; this spelling sends one. The page also sees two MetaLeft keydowns with no keyup between them, which no keyboard sends; main already sends that shape for named keys (`Meta+Meta+ArrowUp`), so that half predates this PR. Not blocking: a caller has to write the duplicate, and r1-coder/chord-reach.txt measured that raw CDP Cmd+T leaves the tab list alone.",
+      "evidence": "repeated-modifier.txt (Meta+T raises; Meta+Meta+T, Meta+Meta+t, Shift+Meta+Shift+T, Meta+Meta+, are SENT; cli.parser accepts Meta+Meta+T)",
+      "reproduced": true,
+      "fix": "Treat a repeated modifier as an unknown key at line 175: `if len(set(mods)) < len(mods) or any(m not in _MODS for m in mods):`. This closes the bypass and main's double-keydown shape with one condition. Add `Meta+Meta+T` and `Shift+Shift+k` to `test_cli_refuses_unknown_keys`; added lines need no ruling."
+    },
+    {
+      "id": "RR1-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "TELLS.md:63 (C19, Status column)",
+      "claim": "The C19 row now lists the #360 checks and unit tests in its test column. Its status still cites only the #169 run (`evidence/issues/169-mac-editing-commands/r1-coder/integration.txt`), so a reader cannot get from the row to the run where the #360 keys passed.",
+      "evidence": "TELLS.md:63 last cell: 'TESTED locally (`evidence/issues/169-mac-editing-commands/r1-coder/integration.txt`)'",
+      "reproduced": true,
+      "fix": "Add `; #360: evidence/issues/360-press-chords/r2-verifier/integration.txt` to the status cell."
+    }
+  ],
+  "summary": "The change meets the issue. press takes one printable character and Delete, sends chords with Meta, Control or Alt with no text, and refuses the issue's eight chords before anything is sent. The code change is one function plus two tables in human.py, and cli.py is untouched. SKILL.md, DESIGN-abx.md, TELLS C19 and DECISIONS.md describe the new keys. The evidence holds the Done-when. In r2-verifier/integration.txt, checks 237-239 pass at cb540527 (237 PASS, 0 FAIL, 11 not exercised, screen locked), and 845 old specs send the same events as on main. The unit suite passes 994 at the head. The only changed test line is ruled in DECISIONS.md. The diff adds no CDP method. One should-fix: a repeated modifier (`Meta+Meta+T`) gets a refused chord past _RESERVED, and a one-condition fix at human.py:175 closes it. One nit: the TELLS C19 status cell cites no #360 evidence. RV1-3 (Meta+É adds Shift) stays open from the verifier rounds and is not repeated here. Lenses: Minimize Reader Load found no layer to collapse in press_key_events. `name` is rewritten twice and `mods` gains Shift, all within about ten lines of one function. Test Behavior: the new tests assert the CDP events sent and the CLI exit code and message, which is behaviour, and the expected values come from the issue's key table."
+}

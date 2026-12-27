@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Carousel SPA page</title>
-<body><h1>Tee times</h1><p id=slide>Welcome</p><button id=go>Search tee times</button><ul id=r></ul>
-<script>
-// Verifier r2 repro: carousel forever; "Search tee times" renders 8 results in one batch 2.5 s after the click (XHR).
-const slides = ['Welcome', 'Twilight rates after 3 pm every day', 'Book a tee time', 'Junior golf camps now open for summer'];
-let i = 0; setInterval(() => { document.getElementById('slide').textContent = slides[++i % slides.length]; }, 250);
-document.getElementById('go').onclick = () => setTimeout(() => { for (let k = 0; k < 8; k++) { const li = document.createElement('li');
-  li.textContent = 'TEE-READY ' + k; document.getElementById('r').appendChild(li); } }, 2500);
-</script></body>

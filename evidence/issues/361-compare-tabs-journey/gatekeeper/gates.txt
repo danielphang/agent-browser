@@ -1,0 +1,21 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["focus check 280 and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["the journey's focus check (280) and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["the journey's focus check (280)"], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+[exit 10]
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (review fix wave 1)", "failed_checks": [], "not_exercised": ["tests-untouched diff 1860a8c9..HEAD: 5c2e550a changes check 278's description (3 lines out, 4 in) and deal_ok (4 lines out, 3 in), as review R1 asked; no merge commits", "focus check 280 and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier (re-check after review fix wave 1)", "failed_checks": [], "not_exercised": ["focus check 280 and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py r2-review/verdict.json
+{"gate": "pass", "stage": "07-review", "round": 2, "role": "code-reviewer", "failed_checks": [], "not_exercised": ["the journey's focus check (280) and the run's other focus and frontmost checks"], "blocking": 0, "should_fix": 0, "nit": 3, "rejected_deviations": 0}
+[exit 0]
+$ python3 dev-skills/devel-workflow/scripts/gate.py gatekeeper/verdict.json
+{"gate": "pass", "stage": "09-gatekeeper", "round": 1, "role": "gatekeeper", "failed_checks": [], "not_exercised": ["focus check 280 and the run's other focus and frontmost checks on the final code"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+[exit 0]

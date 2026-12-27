@@ -1,0 +1,22 @@
+[excerpt: 20 of 113 lines; full file: issues/181-clipped-click-point/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .05f0b36770cb (see slim.py); sha256 05f0b36770cba0db838a55a1285c38f7d52e3b65cd291fe08bdedfc801c284d9]
+$ git diff c6348fb -- abx/tests stealth-check/t_abx.py   (tests commit c6348fb .. HEAD ee0f292)
+diff --git a/abx/tests/test_click_guard.py b/abx/tests/test_click_guard.py
+index 8d897ff..a732a5a 100644
+--- a/abx/tests/test_click_guard.py
++++ b/abx/tests/test_click_guard.py
+[… 93 lines cut …]
+
+$ git diff --numstat c6348fb -- abx/tests stealth-check/t_abx.py   (added, removed, path)
+1	1	abx/tests/test_click_guard.py
+1	1	abx/tests/test_frames.py
+4	4	abx/tests/test_sticky_click.py
+1	1	abx/tests/test_type.py
+6	0	stealth-check/t_abx.py
+
+$ git log --oneline c6348fb..HEAD -- abx/tests stealth-check/t_abx.py
+717c34b test(clipped): a link in an inline overflow:hidden span is clicked (#181)
+faa1fad fix(click): draw the click point from the part of the element its containers show (#181)
+
+$ git diff --numstat origin/main c6348fb -- abx/tests stealth-check/t_abx.py   (the tests commit itself vs main)
+139	0	abx/tests/test_clipped_click.py
+65	0	stealth-check/t_abx.py

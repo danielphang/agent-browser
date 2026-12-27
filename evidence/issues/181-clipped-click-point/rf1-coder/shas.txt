@@ -1,0 +1,15 @@
+Commits of this wave were rewritten before their first push, to fold the clipped-frame.html/t_abx.py 144 change (no probe.js in the frame) into the tests commit. Old -> new:
+  5ed8b85 -> d886380 (tests), 147a09e -> 86ee4c8 (fix), fd2ceb1 -> b082604 -> a1d21bc (docs; the last amend adds the frame-probe entry to DECISIONS.md only)
+
+$ git diff --stat 147a09e 86ee4c8 -- abx   # abx/ (code and unit tests) identical, so unit.txt, red.txt, mutant.txt and vrepro-*.txt at the old SHAs hold for the new ones
+(empty = identical)
+
+$ git diff --stat 147a09e 86ee4c8   # everything that differs: the frame page and check 144 only
+ stealth-check/t_abx.py               | 21 ++++++++++-----------
+ stealth-check/www/clipped-frame.html | 15 ++++++++++++---
+ stealth-check/www/clipped.html       |  2 +-
+ 3 files changed, 23 insertions(+), 15 deletions(-)
+
+$ git diff --stat b082604 a1d21bc   # the final integration run started at b082604; only DECISIONS.md differs
+ DECISIONS.md | 6 ++++++
+ 1 file changed, 6 insertions(+)

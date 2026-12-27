@@ -1,87 +1,10 @@
+[excerpt: 20 of 99 lines; full file: issues/175-landed-domain-reset/c2-coder/after-merge-main-run1.txt in the raw evidence folder, or that name plus .29c6a0a4de09 (see slim.py); sha256 29c6a0a4de090d5a5cbb0b95dd3facaa0eaedbd02c507afbd4f0cb3007520a29]
 $ python3 e2e_after_merge.py --abx <scratch>/tree-main/abx --cdp 9345 --pa 8785 --pb 8786 --label merge-main   (origin/main 149e4ccf)
 =============== scenario issue-back (merge-main) ===============
 $ abx open http://a.localhost:8785/   [took=4.0s exit=0]
 --- stdout
 ok
-url=http://a.localhost:8785/ title=A
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'a.localhost': 6.3}
-
-$ abx snapshot   [took=0.1s exit=0]
---- stdout
-ok
-http://a.localhost:8785/ · A
-- StaticText "site a" [e4]
-- link "to b" [e5] -> http://[::1]:8786/busy
---- stderr
-
---- pacing.json backoff={} next-minus-t1={'a.localhost': 6.2}
-
-$ abx click e5   [took=8.7s exit=0]
---- stdout
-ok
-url=http://[::1]:8786/busy title=Too Many Requests
-backoff: HTTP 429 from ::1; the next act there waits 129s
---- stderr
-paced: waiting 6.1s
---- pacing.json backoff={'a.localhost': 1, '::1': 1} next-minus-t1={'a.localhost': 129.3, '::1': 122.3}
-
-$ abx back   [took=130.3s exit=0]
---- stdout
-ok
-url=http://a.localhost:8785/ title=A
---- stderr
-paced: waiting 129.1s (backoff after HTTP 429/503 on a.localhost)
---- pacing.json backoff={'a.localhost': 1, '::1': 1} next-minus-t1={'a.localhost': 2.4, '::1': -8.0}
-
-$ abx snapshot   [took=0.1s exit=0]
---- stdout
-ok
-http://a.localhost:8785/ · A
-- StaticText "site a" [e4]
-- link "to b" (focused) [e5] -> http://[::1]:8786/busy
---- stderr
-
---- pacing.json backoff={'a.localhost': 1, '::1': 1} next-minus-t1={'a.localhost': 2.3, '::1': -8.1}
-
-$ abx click e5   [took=4.2s exit=0]
---- stdout
-ok
-url=http://[::1]:8786/busy title=Too Many Requests
-backoff: HTTP 429 from ::1; the next act there waits 275s
---- stderr
-paced: waiting 2.1s (backoff after HTTP 429/503 on a.localhost)
---- pacing.json backoff={'a.localhost': 2, '::1': 2} next-minus-t1={'a.localhost': 275.3, '::1': 270.6}
-
-RESULT issue-back: first 429 wait=129s; backoff after the middle act={'a.localhost': 1, '::1': 1}; second 429 wait=275s; ::1 held 270.6s after exit; streak kept and 240-288 s: FAIL
-
-=============== scenario click-home (merge-main) ===============
-$ abx open http://[::1]:8786/busy   [took=3.8s exit=0]
---- stdout
-ok
-url=http://[::1]:8786/busy title=Too Many Requests
-backoff: HTTP 429 from ::1; the next act there waits 125s
---- stderr
-
---- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 125.2}
-
-$ abx snapshot   [took=0.1s exit=0]
---- stdout
-ok
-http://[::1]:8786/busy · Too Many Requests
-- StaticText "slow down" [e4]
-- link "Home" [e5] -> http://a.localhost:8785/
---- stderr
-
---- pacing.json backoff={'::1': 1} next-minus-t1={'::1': 125.0}
-
-$ abx click e5   [took=127.7s exit=0]
---- stdout
-ok
-url=http://a.localhost:8785/ title=A
---- stderr
-paced: waiting 124.9s (backoff after HTTP 429/503 on ::1)
+[… 79 lines cut …]
 --- pacing.json backoff={} next-minus-t1={'::1': 2.8, 'a.localhost': 2.8}
 
 $ abx open http://[::1]:8786/busy   [took=3.8s exit=0]

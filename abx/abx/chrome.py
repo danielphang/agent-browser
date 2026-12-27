@@ -45,9 +45,12 @@ def chrome_pid(port):
 
 
 def parse_user_data_dir(cmdline):
-    """The --user-data-dir in a Chrome command line (may contain spaces); none means the default data dir."""
-    m = re.search(r"--user-data-dir=(.+?)(?= --|$)", cmdline.strip())
-    return Path(m.group(1)) if m else DEFAULT_DATA_DIR
+    """The --user-data-dir in a command line (may contain spaces). Without one, Google Chrome runs the default data
+    dir; any other program, such as a tunnel or port forward to a Chrome elsewhere or another Chrome build, gives None
+    (dir unknown)."""
+    if m := re.search(r"--user-data-dir=(.+?)(?= --|$)", cmdline.strip()):
+        return Path(m.group(1))
+    return DEFAULT_DATA_DIR if cmdline.split(" -")[0].endswith("/Contents/MacOS/Google Chrome") else None
 
 
 def command_line(pid):
@@ -55,11 +58,9 @@ def command_line(pid):
 
 
 def user_data_dir(port):
-    """Profile dir of the Chrome listening on `port`, read from its command line with `ps` (not CDP); None if no pid."""
-    if not (pid := chrome_pid(port)):
-        return None
-    cmdline = command_line(pid)
-    return parse_user_data_dir(cmdline) if cmdline else None
+    """Profile dir of the Chrome listening on `port`, read from its command line with `ps` (not CDP); None if no pid
+    or the dir is unknown."""
+    return parse_user_data_dir(command_line(pid)) if (pid := chrome_pid(port)) else None
 
 
 def profile_pid(profile):
@@ -67,7 +68,7 @@ def profile_pid(profile):
     this --user-data-dir. Chrome leaves the lock behind when it crashes, and the pid may since be another program."""
     with suppress(OSError, ValueError):
         pid = int(os.readlink(Path(profile) / "SingletonLock").rpartition("-")[2])
-        if (cmdline := command_line(pid)) and parse_user_data_dir(cmdline).resolve() == Path(profile).resolve():
+        if (found := parse_user_data_dir(command_line(pid))) and found.resolve() == Path(profile).resolve():
             return pid
     return None
 

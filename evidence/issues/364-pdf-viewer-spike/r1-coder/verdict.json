@@ -1,0 +1,35 @@
+{
+  "stage": "issue-364-coder",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": [
+    "gh issue view 364",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "abx/abx/cli.py",
+    "abx/abx/cdp.py",
+    "abx/abx/chrome.py",
+    "abx/abx/page.py",
+    "abx/tests/test_allowlist.py",
+    "stealth-check/server.py",
+    "stealth-check/t_abx.py",
+    "TELLS.md",
+    "DECISIONS.md",
+    "gh issue view 301"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q): 915 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched: git diff origin/main -- abx/tests stealth-check/t_abx.py is empty, and abx/abx is unchanged", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "fixture: macOS PDFKit reads doc.pdf as 2 pages with both sentences and the title; make_pdf.py writes the same bytes twice", "result": "pass", "evidence": "fixture-check.txt"},
+    {"name": "issue proof 1: abx snapshot, text and wait --text after each link click, saved with the Chrome version (159.0.8154.112)", "result": "pass", "evidence": "run/transcript.txt"},
+    {"name": "issue proof 2: Accessibility.getFullAXTree on the tab's session holds none of the PDF's text (same tab and new tab)", "result": "pass", "evidence": "run/same-tab-raw.txt"},
+    {"name": "issue proof 3: Target.getTargets lists the viewer frame and the PDF content frame; reading the text needs an attach to the content frame, which abx does not make today", "result": "pass", "evidence": "run/new-tab-raw.txt"},
+    {"name": "spike raw reads sent only allowlisted CDP methods", "result": "pass", "evidence": "run-stdout.txt"},
+    {"name": "integration run (stealth-check/t_abx.py)", "result": "not-exercised", "evidence": "no change to abx/abx or stealth-check/t_abx.py (tests-untouched.txt), so browser behaviour is unchanged; the spike ran its own throwaway Chrome (run/transcript.txt)"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "abx/abx on the branch equals origin/main (tests-untouched.txt), so both runs would execute the same code"}
+  ],
+  "findings": [],
+  "summary": "Spike only, no abx code. On Chrome 159.0.8154.112 a PDF tab has three frames: the tab, the viewer's chrome-extension:// frame (which abx snapshot already attaches to and lists as an iframe with toolbar refs) and the PDF content frame behind the viewer's <embed> (AX role EmbeddedObject, never attached). abx snapshot, text and wait --text see none of the PDF's text after either link; no allowlisted read on the tab or viewer session returns it; abx screenshot shows both sentences as pixels. Reading the text needs a new attach to the PDF content frame, so the spike stopped there and filed follow-up #393 (enhancement, cuj, needs-user). Fixture: stealth-check/make_pdf.py, www/doc.pdf, www/pdflink.html."
+}

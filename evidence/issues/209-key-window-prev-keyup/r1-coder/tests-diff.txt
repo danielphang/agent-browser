@@ -1,0 +1,19 @@
+$ git diff 31cadfe5 -- abx/tests stealth-check/t_abx.py   (tests commit 31cadfe5, HEAD 9dff0a91)
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index 5073a8dd..5b25fb5d 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -220,7 +220,7 @@ def latest_per_page():
+ 
+ 
+ def in_window(items, r, pad_ms=300):
+-    return [i for i in items if r.t0 * 1000 - pad_ms <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
++    return [i for i in items if r.t0 * 1000 <= i.get("wall", 0) <= r.t1 * 1000 + pad_ms]
+ 
+ 
+ def clicks_in(r):
+[exit 0]
+
+$ git diff --stat 31cadfe5 -- abx/tests stealth-check/t_abx.py
+ stealth-check/t_abx.py | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)

@@ -1,0 +1,55 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "correctness-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-minimize-reader-load/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 181 (body, Done when; no comments); gh pr 258 (title, body 38 lines, commits, files, head 45e82f2, not draft)",
+    "git diff origin/main...HEAD (f69465b...45e82f2): abx/abx/page.py, abx/tests/*, stealth-check/t_abx.py, stealth-check/www/clipped.html, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md",
+    "abx/abx/page.py:96-136 (CLIPS_JS, FRAME_BOX_JS), 445-455 (_shown), 621-731 (box, frame_box, clips, click_node), 772-797 (_wheel_toward)",
+    "abx/tests/test_clipped_click.py (whole file)",
+    "../REPORT.md (What changed, Proof, Unproven / not-exercised), ../r1-review/verdict.json, ../rvf1-verifier/verdict.json, repro.py, pages/vf-extra.html, extra-head.txt, extra-main.txt, mirror-fixprobe.diff, integration.txt (clipped lines 106-114, SUMMARY line 475)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 45e82f2 (cd abx && uv run pytest -q): 675 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit c6348fb: no merge commits; 7 removed/changed lines, all the SCROLLER_JS->CLIPS_JS fake renames ruled accepted by the r1 verifier in DECISIONS.md (#181 'Test-change ruling'); every other test line added; no code or test change after rvf1 coder 48ff539",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when) read from raw output at the final code (48ff539; 45e82f2 adds evidence only): t_abx.py check 137 li/td 6/6, 138 Edge 6/6, 139 Beyond refused with 0 wheels and no mousedown, 140-145 pass; SUMMARY 145 PASS, 0 FAIL, 5 not exercised (screen locked)",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "integration run (t_abx.py) by this reviewer",
+      "result": "not-exercised",
+      "evidence": "reviewer does not run lane A's t_abx.py; the rvf1 verifier ran it at the final code (../rvf1-verifier/integration.txt)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:110 (CLIPS_JS `tilted`: `if (t.rotate !== 'none' || m.b || m.c) return true;`) feeding page.py:122 (`r.x + c.clientLeft * kx, ...`)",
+      "claim": "Confirms and widens the rvf1 verifier's RVF1V-1. A mirrored clipping box is not caught by `tilted` (b = c = 0, rotate none) and kx = r.width / offsetWidth stays positive, so its row is placed unmirrored: [r.x + clientLeft, clientWidth]. Rendered, the left border sits on the right, so the row is shifted by the border width and a button wholly shown at the mirrored edge is cut to nothing: abx refuses it `not clickable (scrolled out of its container)` with no pointer input. All three ways to mirror do it: transform:scaleX(-1), the individual property `scale: -1 1` (never in `transform`, so the DOMMatrix test cannot see it), and transform:rotateY(180deg). Main clicks each 3/3; the branch refuses each 3/3. Severity (a): main does better than the branch on the same reproduction. REPORT.md 'Not modelled' (line 80-81) calls this a misplacement 'inferred from the formula, not measured'; measured, it is a refusal of a visible element. FRAME_BOX_JS (page.py:135) already treats `t.scale !== 'none'` and `m.a !== 1 || m.d !== 1` as unmappable, so the guard this needs has a precedent in the same file.",
+      "evidence": "pages/rv2-mirror.html (#m1 scaleX(-1), #m2 scale:-1 1, #m3 rotateY(180deg); each an overflow:hidden card, 30 px left border, 24 px button at layout 176..200). mirror-main.txt (origin/main f69465b via git archive): One/Two/Three 3/3 each 'ok'. mirror-head.txt (HEAD 45e82f2): 0/3 each, 'error: not clickable (scrolled out of its container)', 0 wheels. Script repro.py (copy of ../rvf1-verifier/repro.py on ports 9361/8827). Earlier: ../rvf1-verifier/extra-head.txt mbtn 0/4 vs extra-main.txt 4/4. Screen locked (screen-state.txt); no focus check involved.",
+      "reproduced": true,
+      "fix": "Apply the rvf1 verifier's one-line change to `tilted`: `if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;` so a mirrored box, or one inside a mirrored box, gives its bounding rect. Measured on a scratch copy of HEAD with only that line changed: One/Two/Three land 3/3 each (mirror-fixprobe.diff, mirror-fixprobe.txt). Add a mirrored card (at least scaleX(-1) and `scale:-1 1`, each with a border) to stealth-check/www/clipped.html with a t_abx.py check, added lines only, red before the fix. Then say 'rotated, skewed or mirrored' in the CLIPS_JS comment (page.py:100-101), DESIGN-abx.md:190, REPORT.md 'Not modelled' and the PR's Scope/Tradeoffs, and drop REPORT.md's 'inferred from the formula, not measured' sentence."
+    }
+  ],
+  "summary": "Round 2 review of PR #258 (#181) at 45e82f2, the whole diff against origin/main f69465b. The design holds: CLIPS_JS lists each clipping ancestor on the containing-block chain as a rendered [x, y, w, h, wheel] row, _shown cuts the width by every clip and the height only inside the innermost wheel, click_node draws its point from what is left and refuses an element shown nowhere before any pointer input; the cover path wheels the innermost wheel row exactly as clips[0] did on main. RV1-1 (scale and zoom) is fixed. Docs (SKILL.md refusal, DESIGN-abx.md, TELLS.md D9, DECISIONS.md) match the behaviour; no CDP method added, test_allowlist.py untouched; the 7 changed fake lines are ruled and every later test line is added. Through the two lenses: the new unit tests drive click_node through its public path with concrete boxes and assert the press lands on the hit-testable part, so they fail on a wrong point and survive internal changes; the code adds one 9-line comment block and two short helpers and removes SCROLLER_JS, with no one-caller wrapper to collapse. Done-when holds in raw output (t_abx.py 137-139 pass, 145 PASS 0 FAIL). Unit 675 passed here. One blocking finding remains, R2-1 = RVF1V-1 confirmed and widened: any mirrored clipping box with a border (scaleX(-1), scale:-1 1, rotateY(180deg)) makes abx refuse a wholly shown button 3/3 where main clicks it 3/3. The verifier's one-line guard fixes all three 3/3 on a scratch copy. The PR is ready, not draft, while this blocking finding is open."
+}

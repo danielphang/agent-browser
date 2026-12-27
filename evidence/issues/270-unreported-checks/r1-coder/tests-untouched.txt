@@ -1,54 +1,10 @@
+[excerpt: 20 of 66 lines; full file: issues/270-unreported-checks/r1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .2ebff49ff429 (see slim.py); sha256 2ebff49ff429d9e1b819b3b58ef17e80d06e4aea9ddad1527a299f70b5182db8]
 $ git diff 69d1b061 -- abx/tests stealth-check/t_abx.py   # tests commit 69d1b061 vs branch head aad04018
 diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
 index 2400ef9d..a43e75f4 100644
 --- a/stealth-check/t_abx.py
 +++ b/stealth-check/t_abx.py
-@@ -17,6 +17,8 @@ DESIGN-abx.md v2.1 "Tests -> Integration". Run from the project root:
- - Prints one `PASS|FAIL|NOT-EXERCISED|INFO <check> — detail` line per check, then a SUMMARY line with the counts;
-   exit 1 if any gating check fails, 2 on setup error. NOT-EXERCISED (focus/front-app checks on a locked screen, where
-   Chrome cannot come forward) never counts as a pass and does not by itself set exit 1.
-+- Each ALL_CHECKS name that no line reported (the run never reached its check) gets a FAIL line at the end, also on a
-+  locked screen.
- - B6 (focus/blur at command boundaries) is printed as INFO, never gating (DESIGN: "measured and reported").
- - Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
- """
-@@ -90,9 +92,20 @@ def check(name, ok, detail="", design="", gating=True, locked_out=False):
-         ok, status, detail = False, "NOT-EXERCISED", f"screen locked (frontmost=loginwindow); {detail}"
-     else:
-         status = ("PASS" if ok else "FAIL") if gating else "INFO"
-+    record(status, name, detail, design)
-+    return ok
-+
-+
-+def record(status, name, detail, design):
-     RESULTS.append((status, name, str(detail), design))
-     print(f"{status} {name} — {detail}" + (f"  [{design}]" if design else ""), flush=True)
--    return ok
-+
-+
-+def fail_unreported():
-+    reported = {name for _, name, *_ in RESULTS}
-+    for name in ALL_CHECKS:
-+        if name not in reported:
-+            record("FAIL", name, "not reported: nothing in the run checked it", "#270")
- 
- 
- def exit_code(results):
-@@ -2543,10 +2556,10 @@ def run_checks():
-         note = next((i for i, ln in enumerate(dl) if "rest of the page is behind" in ln), -1)
-         drawer = next((i for i, ln in enumerate(dl) if '"Menu drawer"' in ln), -1)
-         books = sum('button "Book row' in ln for ln in dl)
--        check(ALL_CHECKS[70] + f" --max {cap}",
-+        check(ALL_CHECKS[70],
-               o.code == 0 and d.code == 0 and len(dl) > 2 and '- dialog "Sign up for offers"' in dl[2]
-               and ref(d.out, "button", "Close modal") is not None and 2 < note < 6 and drawer > note,
--              f"open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
-+              f"--max {cap} open exit={o.code} snapshot exit={d.code} line2={dl[2] if len(dl) > 2 else None!r} note at={note} "
-               f"drawer at={drawer} book rows={books} last={dl[-1] if dl else None!r}", "issue #3, #40")
- 
-     o = abx("open", BASE + "/headlessmodal.html?tag=headlessmodal")
-@@ -2856,6 +2869,7 @@ def run_checks():
-               if c.t0 * 1000 - 100 <= e["wall"] <= c.t1 * 1000 + 300]
+[… 46 lines cut …]
          check(f"B6 focus/blur during `abx {' '.join(c.argv)[:50]}`", True, ", ".join(ev) or "none", "B6 (non-gating)",
                gating=False)
 +    fail_unreported()

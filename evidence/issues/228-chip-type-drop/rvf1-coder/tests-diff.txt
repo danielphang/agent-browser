@@ -1,0 +1,17 @@
+$ git diff --stat HEAD   (working tree of this wave vs HEAD d4aff52f; untracked files listed by git status)
+ evidence/issues/228-chip-type-drop/REPORT.md | 14 ++++++++------
+ 1 file changed, 8 insertions(+), 6 deletions(-)
+ M evidence/issues/228-chip-type-drop/REPORT.md
+?? evidence/issues/228-chip-type-drop/rvf1-coder/
+exit 0
+
+$ git diff --stat HEAD -- abx stealth-check skills DESIGN-abx.md README.md TELLS.md DECISIONS.md   (this wave: empty = no code, test, fixture or doc change)
+exit 0
+
+$ git diff --stat 14b4cbf1 HEAD -- abx stealth-check skills DESIGN-abx.md   (empty = code under test is rf1's 14b4cbf1, as in rf1-coder/integration.txt and r2-verifier/integration.txt)
+exit 0
+
+$ git log --first-parent --no-merges --format='%h %s' 9d3947b0..HEAD -- abx/tests stealth-check/t_abx.py   (branch commits touching tests since the tests commit; merges: 0)
+14b4cbf1 test(frames): the fake page answers None to CHIP_CARET_JS, as a page with no chip caret does (#228)
+952ec866 test(type): a chip editor whose page inserts the keys itself, and keys sent before a refusal (#228)
+exit 0

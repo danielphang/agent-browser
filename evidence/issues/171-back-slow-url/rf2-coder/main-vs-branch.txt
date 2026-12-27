@@ -1,0 +1,22 @@
+$ python3 ../r2-verifier/summarize_r2.py repro-main.jsonl repro-branch.jsonl   # main 826c34a vs branch da14a2e, verifier r2's repro_r2.py, 3 runs per scenario (M: 1)
+| scenario | main right url=/runs | main back s | main GETs of start | main exits | branch right url=/runs | branch back s | branch GETs of start | branch exits |
+|---|---|---|---|---|---|---|---|---|
+| F: V1 as shipped, backframe.html (iframe beforeunload 1.5 s), slow no-store S | 0/3 | 1.16-1.16 | [2] | [(0, 0, 0)] | 3/3 | 4.71-4.72 | [2] | [(0, 0, 0)] |
+| D: V1 as r1 found it, bunextfr.html?bu=3000, slow no-store S | 0/3 | 1.14-1.18 | [2] | [(0, 0, 0)] | 3/3 | 6.21-6.22 | [2] | [(0, 0, 0)] |
+| A: issue route, slow no-store S, Next page sets a cookie | 3/3 | 3.19-3.22 | [2] | [(0, 0, 0)] | 3/3 | 3.2-3.21 | [2] | [(0, 0, 0)] |
+| G: "Leave site?" dismissed, Chrome drops the back | 3/3 | 2.27-2.4 | [1] | [(0, 0, 0, 0)] | 3/3 | 2.02-2.5 | [1] | [(0, 0, 0, 0)] |
+| H: same document, entry pushed with the same URL | 3/3 | 1.18-1.2 | [1] | [(0, 0, 0, 0)] | 3/3 | 1.17-1.19 | [1] | [(0, 0, 0, 0)] |
+| I: same document, #hash | 3/3 | 1.17-1.2 | [1] | [(0, 0, 0)] | 3/3 | 1.18-1.19 | [1] | [(0, 0, 0)] |
+| J: back/forward cache, fast page | 3/3 | 1.48-1.5 | [1] | [(0, 0, 0)] | 3/3 | 1.19-1.19 | [1] | [(0, 0, 0)] |
+| K: previous entry now answers 204 (back never commits; tab stays on the page left) | 3/3 | 1.18-1.19 | [2] | [(0, 0, 0)] | 3/3 | 1.19-1.19 | [2] | [(0, 0, 0)] |
+| L: back from an opaque-origin page (data: URL) | 3/3 | 1.45-1.5 | [1] | [(0, 0, 0)] | 3/3 | 1.19-1.2 | [1] | [(0, 0, 0)] |
+| M: bound, bunextfr.html?bu=12000 (iframe beforeunload 12 s > 10 s wait), slow no-store S | 0/1 | 1.15-1.15 | [2] | [(0, 0, 0)] | 0/1 | 11.29-11.29 | [2] | [(0, 0, 0)] |
+main F: run 1: 'url=http://127.0.0.1:8786/backframe.html title=Back frame' after back: ['ok']
+main F: run 2: 'url=http://127.0.0.1:8786/backframe.html title=Back frame' after back: ['ok']
+main F: run 3: 'url=http://127.0.0.1:8786/backframe.html title=Back frame' after back: ['ok']
+main D: run 1: 'url=http://127.0.0.1:8786/bunextfr.html?bu=3000&r2=1 title=BU frame next' after back: ['ok']
+main D: run 2: 'url=http://127.0.0.1:8786/bunextfr.html?bu=3000&r2=2 title=BU frame next' after back: ['ok']
+main D: run 3: 'url=http://127.0.0.1:8786/bunextfr.html?bu=3000&r2=3 title=BU frame next' after back: ['ok']
+main M: run 1: 'url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r2=1 title=BU frame next' after back: ['ok']
+branch M: run 1: 'url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r2=1 title=BU frame next' after back: ['ok']
+[exit 0]

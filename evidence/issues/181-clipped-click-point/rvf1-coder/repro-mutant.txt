@@ -1,0 +1,26 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-coder/repro.py <scratchpad>/rvf1-181/mutant/abx clipped.html sbtn:button:Scaled zbtn:button:Zoomed zcbtn:button:Zoom card rbtn:button:Turned end (mutant = the fix without the tilted() fallback, mutant.diff)
+abx project: <scratchpad>/rvf1-181/mutant/abx; page.py sha1: 99d84618571e44787d7ba3365f92fb16930cf1b9; page: clipped.html
+
+== sbtn (button 'Scaled')
+  try 1: ref=e74 exit=0 'ok' landed on sbtn=1 at=[(340, 811)] page wheels=0
+  try 2: ref=e185 exit=0 'ok' landed on sbtn=1 at=[(323, 836)] page wheels=0
+  try 3: ref=e296 exit=0 'ok' landed on sbtn=1 at=[(381, 830)] page wheels=0
+
+== zbtn (button 'Zoomed')
+  try 1: ref=e409 exit=0 'ok' landed on zbtn=1 at=[(352, 889)] page wheels=0
+  try 2: ref=e520 exit=0 'ok' landed on zbtn=1 at=[(352, 882)] page wheels=0
+  try 3: ref=e631 exit=0 'ok' landed on zbtn=1 at=[(338, 876)] page wheels=0
+
+== zcbtn (button 'Zoom card')
+  try 1: ref=e744 exit=0 'ok' landed on zcbtn=1 at=[(280, 972)] page wheels=0
+  try 2: ref=e855 exit=0 'ok' landed on zcbtn=1 at=[(249, 959)] page wheels=0
+  try 3: ref=e966 exit=0 'ok' landed on zcbtn=1 at=[(284, 960)] page wheels=0
+
+== rbtn (button 'Turned end')
+  try 1: ref=e1091 exit=1 'error: not clickable (scrolled out of its container)' landed on rbtn=0 at=[] page wheels=0
+  try 2: ref=e1202 exit=1 'error: not clickable (scrolled out of its container)' landed on rbtn=0 at=[] page wheels=0
+  try 3: ref=e1313 exit=1 'error: not clickable (scrolled out of its container)' landed on rbtn=0 at=[] page wheels=0
+
+SUMMARY landed of 3: {"sbtn": 3, "zbtn": 3, "zcbtn": 3, "rbtn": 0}
+exit=0
+note: the exit= line above is the status of sed, the last command of the pipeline that rewrote the scratchpad path; the SUMMARY line shows repro.py ran to its end.

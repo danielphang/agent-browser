@@ -1,0 +1,72 @@
+{
+  "stage": "issue-140-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 140 (body, no comments)",
+    "stealth-check/t_abx.py (header, setup, check/record, R, abx(), check_probe_controls, check_caps and Ok, check_429, check_challenge_once, check_429_challenge, check_cached_429, run_checks order)",
+    "abx/abx/pace.py (whole file)",
+    "abx/abx/cli.py (act, response handling, log_row)",
+    "abx/tests/test_pace.py (FakeTime, mk, cap tests, test_caps_skipped_where_pacing_is)",
+    "abx/tests/test_it_key_window.py (harness-loading fixture)",
+    "issue/72-probe-key-location at 330d30a8: evidence/issues/72-probe-key-location/loop3-r1-verifier/mutation-run.txt lines 55-72, mutation.diff",
+    "evidence/issues/12-pacing-window-caps/r1-coder/integration-flaky-20s-window.txt",
+    "evidence/issues/209-key-window-prev-keyup/INTENT.md, REPORT.md, r1-coder/verdict.json",
+    "DECISIONS.md (#307 and #209 entries)",
+    "gh pr view 390 (PR body layout)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 0c754754 adds abx/tests/test_it_caps.py alone. On main's harness the 26 s gap case fails for the reason the issue names: the first caps check prints FAIL with log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)] while the server-side check passes (first->third 54.0 s). The 5 s case and the no-pacing control behave on main as on the branch",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "main vs branch on the new tests: main's harness 1 failed, 2 passed (red.txt); the branch's harness 3 passed, with cap2 waiting 0 s and cap3 waiting 28.0 s under cap 2/30s at both 5 s and 26 s gaps, and the no-pacing control failing both caps checks",
+      "result": "pass",
+      "evidence": "green.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the fix: 915 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, live: integration t_abx.py at 9d44d9fa on lane A2 (CDP 9350, web 8871), screen locked, load 3.96 6.87 6.28: both caps checks PASS. cap2 waited 0 s with no cap, cap3 waited 27.698 s with cap 2/30s (stderr 'paced: waiting 27.7s (cap 2 per 30s on ::1)'), and the server saw /cap3 30.03 s after /cap1",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at 9d44d9fa on lane A2: 230 PASS, 0 FAIL, 11 not exercised (all screen-lock), 788 INFO, exit 0. integration-run/ keeps the transcript, results, header log and focus samples; the 9.8 MB probe log is left out of the commit (the caps checks do not read it)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run (11 lines)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; t_abx.py reports these 11 checks NOT-EXERCISED. The diff touches no launch or focus code"
+    },
+    {
+      "name": "tests diff after the tests commit 0c754754 (git diff 0c754754 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py: the line that runs the three opens becomes a 5-line loop that drops ::1's next slot before each open, and 3 comment lines change (check_caps header comment, 10c section line)",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt shows the changed lines; they await the r1 verifier's ruling (the coder may not rule). Reason: DECISIONS.md #140 entry"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C140-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_it_caps.py:19",
+      "claim": "The harness-loading fixture is now in five test files (test_it_caps, test_it_focus, test_it_key_window, test_it_proxy, test_it_status), each a copy of the same few lines. A shared conftest fixture would hold one copy; moving the other four is outside this issue.",
+      "fix": "A conftest.py fixture that loads stealth-check/t_abx.py, used by all five files, in an issue of its own."
+    }
+  ],
+  "summary": "Before each of its three opens on [::1], check_caps in stealth-check/t_abx.py now drops ::1's next slot from pacing.json, so the open gap is zero and only the 2/30s cap can make an open wait. The act history the cap counts stays, and neither caps check changes its conditions. Root cause: Pacer.before waits for the later of the previous act's open gap and the cap's free slot, and the check assumed the gaps always end first; a 26 s gap in the #72 loop-3 mutation run (and a 2/20s window during #12) broke that. The issue's ABX_PACE=0 suggestion would switch the cap off too (pace_skipped). New harness unit tests are red on main at 26 s gaps and green here; a no-pacing control still fails both checks. Full unit suite 915 passed; integration 230 PASS 0 FAIL on lane A2, with cap2 waiting 0 s and cap3 27.7 s under the cap (focus checks not exercised, screen locked). The changed t_abx.py lines need the verifier's ruling. Recorded caps lines on main: recorded-caps.txt. Skipped: the no-comments Comment Sicko spawn and /deslop, since this session has no agent tool; the diff adds no code comments and rewrites one comment block whose premise was false."
+}

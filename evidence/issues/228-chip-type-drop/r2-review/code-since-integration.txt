@@ -1,0 +1,6 @@
+$ git diff --stat e625306f HEAD -- abx stealth-check skills DESIGN-abx.md TELLS.md README.md
+exit=0 (empty: the code, tests, fixture and docs at HEAD are those r2-verifier/integration.txt ran at e625306f)
+$ git diff af9ed17a HEAD -- abx/tests/test_allowlist.py TELLS.md | wc -l
+       0
+$ git diff af9ed17a HEAD -- abx/abx | grep -E "^\+.*(send\(|\"[A-Z][a-zA-Z]+\.[a-z][a-zA-Z]+\")"
+exit=1 (1 = no added CDP call or method name)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 306 lines; full file: issues/171-back-slow-url/rf1-coder/repro-iframe-before.transcript.txt in the raw evidence folder, or that name plus .d756cc433288 (see slim.py); sha256 d756cc4332884325f39abb0fb43211caa684e6f9a34f073c8a2b188195543056]
+$ abx open http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=1
+[exit 0] [6.46s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&fr=0&vrun=1 title=Back test
+[… 286 lines cut …]
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=3000&vrun=3 title=BU frame next
+--- stderr
+
+$ abx text
+[exit 0] [2.03s]
+--- stdout
+ok
+BU frame next
+
+#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free.
+- iframe "" -> http://localhost:8786/bufr.html?bu=3000
+frame
+--- stderr
+

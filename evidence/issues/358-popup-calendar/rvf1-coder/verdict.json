@@ -1,0 +1,47 @@
+{
+  "stage": "06-fix-wave",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 358 --comments (printed nothing); gh pr view 403",
+    "skills/browser/SKILL.md lines 55-100 and 180-205; git blame and git log -S for the date-picker gridcell sentence (53960dac, #178); stealth-check/www/calendar.html, stealth-check/www/roles.html line 8; stealth-check/t_abx.py ALL_CHECKS 250-252, check_calendar, REF/refs/ref; abx/abx/page.py click_node and DISABLED_JS",
+    "evidence/issues/358-popup-calendar/REPORT.md, r1-verifier/verdict.json, r1-verifier/verify_paths.py, r1-verifier/paths-branch.txt, r1-verifier/paths-branch-transcript.txt lines 2825-2826 and 2935, r1-verifier/it/transcript.txt lines 1957, 16000-16020 and 16270-16295, r1-verifier/skill-recipe.txt, r1-review/verdict.json, r1-coder/run_check.py"
+  ],
+  "checks": [
+    {
+      "name": "issue proof, the SKILL.md Popup calendars recipe as it now reads, lane A2 (CDP 9350, web 8871) at 4a7f053a plus the SKILL.md edit, 3 fresh loads: `snapshot --find \"February 15\"` lists `  - gridcell \"Choose Monday, February 15th, 2027\" [e219]` then `    - button \"…\" [e220]` (the refs the recipe quotes), and the same pair for February 18th; December 17th's gridcell line has no mark and its button line reads `- button \"Not available Thursday, December 17th, 2026\" (disabled) [e94]`; a click on that button ref prints `ok` while the page takes no date (click log field,disabled:2026-12-17); clicking the button refs --find gave picks 2027-02-15 to 2027-02-18 and the field reads back `Feb 15, 2027 – Feb 18, 2027`, all 14 commands exit 0. 4 PASS, 0 FAIL, exit 0",
+      "result": "pass",
+      "evidence": "recipe.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the SKILL.md edit: 1011 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py is empty, the working tree changes no test file, no merge commits; the wave's only change is 6 added and 2 removed lines in skills/browser/SKILL.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "integration t_abx.py full run at this head",
+      "result": "not-exercised",
+      "evidence": "the wave changes only skills/browser/SKILL.md, which t_abx.py does not read; abx/, stealth-check/t_abx.py and stealth-check/www/ are unchanged since the r1 verifier's full run at d4c01ae7 (251 PASS, 0 FAIL, ../r1-verifier/integration.txt). The recipe run above drives the calendar page at this head"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the wave changes no file under abx/ or stealth-check/; the r1 verifier's main-vs-branch run at d4c01ae7 stands (../r1-verifier/main-vs-branch.txt)"
+    },
+    {
+      "name": "focus checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; the recipe run has no focus check and the wave touches no launch or focus code"
+    }
+  ],
+  "findings": [],
+  "summary": "Review finding R358-1 (should-fix) is fixed in skills/browser/SKILL.md, Popup calendars bullet: it now quotes the gridcell and button pair that `snapshot --find \"February 15\"` prints, tells the agent to click the button's ref, says `(disabled)` shows only on the button line (quoting December 17th's button line) with no mark on its gridcell line, and says a click on such a day can still print `ok` while the page ignores it. The recipe run at this head confirms each quoted line and ref, and the disabled-day click (recipe.txt; its transcript is recipe-transcript.txt). Correction to the finding's evidence: the r1 verifier's disabled path clicked the button ref e3517, not the gridcell (paths-branch-transcript.txt lines 2826 and 2935), so the `ok`-and-ignored result is for the button; the new text says so for the day, without naming the gridcell. SKILL.md line 193 (`- gridcell \"8\" (disabled) [e12]`) is left as is: on roles.html the gridcell is itself aria-disabled and the snapshot marks it (../r1-verifier/it/transcript.txt line 1957), so both statements hold, and the recipe scopes its sentence with \"On such a calendar\". No code changed, so no Comment Sicko pass ran; recipe.py carries a usage docstring like the r1 verifier's verify_paths.py. Unit 1011 passed; tests untouched. Full integration and main-vs-branch runs not re-run: the wave changes no file either reads."
+}

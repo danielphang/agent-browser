@@ -1,0 +1,11 @@
+--- abx/abx/page.py	2026-12-07 09:29:57
++++ <scratchpad>/rvf1-181/mutant/abx/abx/page.py	2026-12-07 09:30:23
+@@ -118,7 +118,7 @@
+     pos = s.position;
+     if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
+     const r = c.getBoundingClientRect(), kx = r.width / c.offsetWidth, ky = r.height / c.offsetHeight;
+-    const [x, y, w, h] = kx && ky && !tilted(c)
++    const [x, y, w, h] = kx && ky
+       ? [r.x + c.clientLeft * kx, r.y + c.clientTop * ky, c.clientWidth * kx, c.clientHeight * ky]
+       : [r.x, r.y, r.width, r.height];
+     const clipX = s.overflowX !== 'visible', clipY = s.overflowY !== 'visible';

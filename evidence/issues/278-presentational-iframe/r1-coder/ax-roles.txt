@@ -1,58 +1,10 @@
+[excerpt: 20 of 70 lines; full file: issues/278-presentational-iframe/r1-coder/ax-roles.txt in the raw evidence folder, or that name plus .8922eaec9a06 (see slim.py); sha256 8922eaec9a0668148f8d72525e303b5ee1e0f01df277e212e5878ec71f4d9622]
 # Chrome 158.0.8127.108 headless, throwaway profile, port 9347; page stealth-check/www/_r278-roles.html (scratch, not committed) served on 127.0.0.1:8783
 # $ uv run --project abx python -I axroles.py 9347 http://127.0.0.1:8783/_r278-roles.html
 # one line per frame-owner element: its role attribute, the AX role Chrome reports, the frame it hosts
 {"tag": "IFRAME", "id": "plain", "role_attr": null, "ax_role": "Iframe", "ignored": false, "name": "", "be": 49, "frameId": "746060A305BC93534C5A13D0606BB65A"}
 {"tag": "IFRAME", "id": "pres", "role_attr": "presentation", "ax_role": "IframePresentational", "ignored": false, "name": "", "be": 57, "frameId": "E349C220A54EAB268D7B09EDAF5AADDF"}
-{"tag": "IFRAME", "id": "none", "role_attr": "none", "ax_role": "IframePresentational", "ignored": false, "name": "", "be": 65, "frameId": "FD833F16F02A6127BE7018C6D8ED440F"}
-{"tag": "IFRAME", "id": "titled", "role_attr": "presentation", "ax_role": "IframePresentational", "ignored": false, "name": "Titled pres", "be": 73, "frameId": "0A5145470C9969ECBE2E947C184146B5"}
-{"tag": "IFRAME", "id": "region", "role_attr": "region", "ax_role": "region", "ignored": false, "name": "Region frame", "be": 81, "frameId": "8AFC8C3D279B8A5DBB9887A320A129EF"}
-{"tag": "IFRAME", "id": "app", "role_attr": "application", "ax_role": "application", "ignored": false, "name": "App frame", "be": 89, "frameId": "63372F7FDA27C2FD57EF5022CFE6C237"}
-{"tag": "IFRAME", "id": "doc", "role_attr": "document", "ax_role": "document", "ignored": false, "name": "", "be": 97, "frameId": "CA955D6E25F1EAD736EE9F66BCD397C5"}
-{"tag": "IFRAME", "id": "group", "role_attr": "group", "ax_role": "group", "ignored": false, "name": "", "be": 105, "frameId": "21C5756458F0F3705543636B1AA74DEC"}
-{"tag": "IFRAME", "id": "btn", "role_attr": "button", "ax_role": "button", "ignored": false, "name": "", "be": 113, "frameId": "D855E38F893B135AEEED0D28D689EAEA"}
-{"tag": "IFRAME", "id": "img", "role_attr": "img", "ax_role": "image", "ignored": false, "name": "Img frame", "be": 121, "frameId": "7B03D29169EE6D6635D9ECB0E0527AC3"}
-{"tag": "OBJECT", "id": "obj", "role_attr": null, "ax_role": "PluginObject", "ignored": false, "name": "", "be": 130, "frameId": "4E0186275A4E36057AC0D3E81C58D6B1"}
-{"tag": "EMBED", "id": "emb", "role_attr": null, "ax_role": "EmbeddedObject", "ignored": false, "name": "", "be": 131, "frameId": "B0C2DCBF927E3A42861DDC8D4C8CF536"}
-# aria-hidden=true iframe (id=hidden): no line above, so no AX node with a backend id; abx never listed it and still does not
-# --- page source ---
-<!doctype html><meta charset=utf-8><title>Roles</title>
-<body>
-<h1>Roles</h1>
-<iframe id=plain src="frame.html?name=plain"></iframe>
-<iframe id=pres role=presentation src="frame.html?name=pres"></iframe>
-<iframe id=none role=none src="frame.html?name=none"></iframe>
-<iframe id=titled role=presentation title="Titled pres" src="frame.html?name=titled"></iframe>
-<iframe id=region role=region aria-label="Region frame" src="frame.html?name=region"></iframe>
-<iframe id=app role=application aria-label="App frame" src="frame.html?name=app"></iframe>
-<iframe id=doc role=document src="frame.html?name=doc"></iframe>
-<iframe id=group role=group src="frame.html?name=group"></iframe>
-<iframe id=btn role=button src="frame.html?name=btn"></iframe>
-<iframe id=img role=img aria-label="Img frame" src="frame.html?name=img"></iframe>
-<iframe id=hidden aria-hidden=true src="frame.html?name=hidden"></iframe>
-<object id=obj data="frame.html?name=object" type="text/html" width=300 height=100></object>
-<embed id=emb src="frame.html?name=embed" type="text/html" width=300 height=100>
-</body>
-# --- script ---
-"""Dump the AX role Chrome gives each frame-owner element on a local page: id attr, role, ignored, backend id, frameId."""
-import asyncio
-import json
-import sys
-import urllib.request
-
-from abx.cdp import CDP
-
-port, url = int(sys.argv[1]), sys.argv[2]
-
-
-async def main():
-    targets = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list"))
-    ws = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/version"))["webSocketDebuggerUrl"]
-    cdp = await CDP.connect(ws)
-    tid = next(t["id"] for t in targets if t["type"] == "page")
-    sid = (await cdp.send("Target.attachToTarget", {"targetId": tid, "flatten": True}))["sessionId"]
-    await cdp.send("Page.navigate", {"url": url}, session_id=sid)
-    await asyncio.sleep(3)
-    nodes = (await cdp.send("Accessibility.getFullAXTree", session_id=sid))["nodes"]
+[… 50 lines cut …]
     for nd in nodes:
         if "backendDOMNodeId" not in nd:
             continue

@@ -1,0 +1,66 @@
+{
+  "stage": "issue-17-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 17 --comments",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/gates.txt",
+    "evidence/issues/17-pacing-check/loop4-gatekeeper/verdict.json",
+    "evidence/issues/17-pacing-check/loop4-gatekeeper/merge-conflicts.txt",
+    "evidence/issues/17-pacing-check/r1-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r1-review/verdict.json",
+    "origin/main:abx/abx/pace.py",
+    "abx/tests/test_pace.py",
+    "abx/tests/test_it_coverage.py",
+    "abx/tests/test_it_status.py",
+    "abx/tests/CONTRACT.md",
+    "stealth-check/t_abx.py",
+    "ACCEPTANCE.md",
+    "DESIGN-abx.md",
+    "DECISIONS.md"
+  ],
+  "checks": [
+    {
+      "name": "unit suite on the branch after git merge origin/main 7d09915 (916 passed)",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "red: new test_it_check_ids fails with the pacing checks left at loop-4 indices ALL_CHECKS[43]/[44] ({43: 2, 44: 2})",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "integration at merged head 51c3d8c: 232 PASS, 0 FAIL, 11 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof: pacing checks [233]/[234] pass (waited_s 10.758 and 2.391 s, `paced: waiting` on stderr, log start gaps 11.9 and 4.383 s, page keydown gap 4.398 s >= FLOOR_S 1.0); raw rows in pace-actions.jsonl, stderr in pace-transcript.txt",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration focus/frontmost checks (launch restore, focus steal, new-tab restore, tabs frontmost, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt frontmost=com.apple.loginwindow; integration.txt lines 4, 191, 195, 246, 255-261"
+    },
+    {
+      "name": "tests-untouched diff since tests commit 8ad7668 (first-parent log plus merge remerge-diff)",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt shows changed test lines that a verifier must rule in DECISIONS.md (the coder never rules): t_abx.py conflict resolution `paced: waited` -> `paced: waiting`, ALL_CHECKS[43]/[44] -> [233]/[234], section label 11b -> 11a; abx/tests/CONTRACT.md sample_gap row gains the floor. Everything else is added lines."
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not run by the coder; the branch run at the merged head has 0 FAIL (integration.txt), so no harness check shows main doing better"
+    }
+  ],
+  "findings": [],
+  "summary": "Fixed G4-1: merged origin/main 7d09915 (merge f8b91d6, no rebase), keeping both sides of every conflict. pace.py keeps FLOOR_S beside main's constants; test_pace.py appends the floor tests after main's; ACCEPTANCE Part A keeps main's PLAN.md removal and the branch's skills/browser/sites/ access; DESIGN-abx.md keeps main's pacing text plus the floor and drops the stale no-caps line; t_abx.py appends the two pacing checks as ALL_CHECKS[233]/[234], runs the section as 11a right after the challenge section (multiplier 2) and before check_wait_popup, and matches main's `paced: waiting`. Commit 51c3d8c adds test_it_check_ids.py (red on the loop-4 indices), names the floor in CONTRACT.md's sample_gap row, and fixes check 11's path to abx/abx/pace.py (nits V1/R2). Unit 916 passed; integration exit 0 with both pacing checks passing. Changed test lines need a verifier ruling in DECISIONS.md. Nits V2, R1, R3 stay open."
+}

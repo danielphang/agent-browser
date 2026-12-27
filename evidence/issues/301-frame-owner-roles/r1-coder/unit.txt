@@ -1,0 +1,29 @@
+# f25f2a3c (fix and docstring reflow committed)
+$ cd abx && uv run pytest -q
+........................................................................ [ 94%]
+.......................................................                  [100%]
+1063 passed in 191.97s (0:03:11)
+exit=0
+
+$ git diff 553e48b8 HEAD -- abx/abx  (what changed since the integration run's head)
+ abx/abx/cli.py | 8 ++++----
+ 1 file changed, 4 insertions(+), 4 deletions(-)
+diff --git a/abx/abx/cli.py b/abx/abx/cli.py
+index c8ca0ce0..a90abf92 100644
+--- a/abx/abx/cli.py
++++ b/abx/abx/cli.py
+@@ -572,10 +572,10 @@ class Run:
+         [(its `- iframe` line, its Tab)]). A frame's owner is an element `Tab.frame_owners` finds holding it, whatever
+         its AX role (#301), or one the AX tree calls an iframe that page script cannot reach (in a closed shadow root).
+         `doc` is an out-of-process frame's identity, read before its AX tree as the page's is (cmd_snapshot): a load
+-        can move such a frame to a process that numbers nodes afresh. In process it is
+-        None: the parent's process numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so
+-        no script runs in it first. Captcha/vendor frames are left out, so never listed, read or acted on
+-        (third-party ones are out of process and not even attached to). A frame that vanishes meanwhile is skipped.
++        can move such a frame to a process that numbers nodes afresh. In process it is None: the parent's process
++        numbers the frame's nodes, and a vendor's frame there shows only in its AX tree, so no script runs in it first.
++        Captcha/vendor frames are left out, so never listed, read or acted on (third-party ones are out of process and
++        not even attached to). A frame that vanishes meanwhile is skipped.
+         A frame listed earlier in this command keeps its Tab, so `wait` attaches and makes its isolated world once."""
+         frames, trees, tabs, targets, queue = [], {}, [], None, [(0, self.tab, nodes)]
+         for key, tab, ns in queue:

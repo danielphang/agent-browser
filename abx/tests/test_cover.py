@@ -8,6 +8,7 @@ import asyncio
 import pytest
 
 from abx import page
+from abx.cdp import CDPError
 from abx.page import Tab
 
 
@@ -376,3 +377,16 @@ def test_on_screen_seen_judges_the_element_it_measured():
     assert asyncio.run(Tab(Fake(MODAL, seen="hidden"), "T", "S").on_screen({40: [41]}, seen=True)) == set()
     ran.clear()
     assert asyncio.run(Tab(Fake(MODAL, seen="hidden"), "T", "S").on_screen({40: [41]})) == {40} and ran == []
+
+
+def test_tab_cover_keeps_mains_message_when_the_cover_cannot_be_read():
+    """#151: a CDP call that fails while `name_cover` reads the cover (one that left the page after the hit test, as a
+    toast does) keeps main's `covered by <tag>`. A CDPError out of `cover` reaches the agent as `stale ref`, blaming
+    its valid ref."""
+    class Gone(FakeCDP):
+        async def send(self, method, params=None, session_id=None, **kw):
+            if method == "Accessibility.getFullAXTree":
+                raise CDPError("Accessibility.getFullAXTree failed")
+            return await super().send(method, params, session_id, **kw)
+
+    assert asyncio.run(Tab(Gone(MODAL), "T", "S").cover(10, 50, 50)) == "covered by div"

@@ -1,0 +1,53 @@
+$ git diff 8587327d -- abx/tests stealth-check/t_abx.py   (tests commit 8587327d -> HEAD 2365307d)
+[exit 0] (empty diff above = no test line changed after the tests commit)
+
+$ git show --numstat --format='%H %s' 8587327d   (the tests commit: lines added, lines removed, file)
+8587327d46695a1c5e9b67dcffc2bd92e211f4fd test(calendar): tests for #358 popup calendar journey
+
+70	0	stealth-check/t_abx.py
+$ git log --merges --oneline origin/main..HEAD   (merge commits on the branch)
+[none above = no merges]
+
+# The branch was rebased once before its first push: origin/main moved from d7a31a78 to 6d55cbdd (#181), whose ten
+# clipped: checks took ALL_CHECKS[240..249]. The tests commit was bd18e951 (indices 240-243) and is now 8587327d (250-253).
+$ git range-diff d7a31a78..bd18e951 6d55cbdd..8587327d
+1:  bd18e951 ! 1:  8587327d test(calendar): tests for #358 popup calendar journey
+    @@ Commit message
+     
+      ## stealth-check/t_abx.py ##
+     @@ stealth-check/t_abx.py: ALL_CHECKS = [
+    -     "selected in the editor (#360)",
+    -     "press: the eight browser shortcuts (Meta+T, Meta+W, Meta+L, Meta+N, Meta+Q, Meta+R, Meta+Shift+T, Meta+,), their "
+    -     "lowercase forms and the unknown key `Foo` each exit 2 and send nothing: the page sees no keydown (#360)",
+    +     "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+    +     "clipped: 3 clicks each on a button wholly shown at the mirrored end of an overflow:hidden box with a left border, "
+    +     "mirrored by transform:scaleX(-1), by scale:-1 1 and by transform:rotateY(180deg), all land on it (#181)",
+     +    "calendar: on calendar.html, `click` the read-only `Check-in – Check-out` field, `snapshot`, `click` Next month, "
+     +    "`snapshot`, then `click` the refs that snapshot gave `Choose Monday, February 15th, 2027` and `Choose Thursday, "
+     +    "February 18th, 2027`: the page shows checkin=2027-02-15 checkout=2027-02-18 and the field reads back "
+    @@ stealth-check/t_abx.py: def check_shortcuts():
+     +                     "field": value and value[1], "past": [p for p in past if p in s1.out],
+     +                     "found": [(ro, na, rf) for ro, na, rf, _ in refs(found.out) if ro == "button"],
+     +                     "ref": ref(s2.out, "button", d15)})
+    -+    check(ALL_CHECKS[240], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+    ++    check(ALL_CHECKS[250], all(r["exits"] == [0] * 11 and r["page"][:2] == ["2027-02-15", "2027-02-18"]
+     +                               and r["field"] == "Feb 15, 2027 – Feb 18, 2027" for r in runs),
+     +          f"runs={runs}", "#358 popup calendar journey")
+    -+    check(ALL_CHECKS[241], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+    ++    check(ALL_CHECKS[251], all(r["page"][2:] == ["field,next,day:2027-02-15,day:2027-02-18", "2026-12,2027-01:next"]
+     +                               for r in runs),
+     +          f"[clicks, views]={[r['page'][2:] for r in runs]}", "#358 popup calendar journey")
+    -+    check(ALL_CHECKS[242], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+    ++    check(ALL_CHECKS[252], all(r["past"] == past and r["ref"] and r["found"] == [("button", d15, r["ref"])]
+     +                               for r in runs),
+     +          f"[past lines, find buttons, full-snapshot ref]={[(r['past'], r['found'], r['ref']) for r in runs]}",
+     +          "#358 popup calendar journey")
+    @@ stealth-check/t_abx.py: def check_shortcuts():
+     +        b = abx("type", ref(s.out, "textbox", "Check-out") or "e0", "02/18/2027")
+     +        t = abx("text")
+     +        typed.append({"exits": [x.code for x in (o, s, a, b, t)], "page": page(t.out)[:2]})
+    -+    check(ALL_CHECKS[243], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+    ++    check(ALL_CHECKS[253], all(r["exits"] == [0] * 5 and r["page"] == ["2027-02-15", "2027-02-18"] for r in typed),
+     +          f"runs={typed}", "#358 typed date variant")
+     +
+     +

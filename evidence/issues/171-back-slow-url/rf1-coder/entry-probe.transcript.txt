@@ -1,0 +1,22 @@
+[excerpt: 20 of 70 lines; full file: issues/171-back-slow-url/rf1-coder/entry-probe.transcript.txt in the raw evidence folder, or that name plus .a84a739e04b5 (see slim.py); sha256 a84a739e04b53bc5ddcbaa365aebd3c3eab9c86179e882318865c78956fedb30]
+$ abx open http://127.0.0.1:8786/back.html?nostore&ep=plain
+[exit 0] [6.36s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&ep=plain title=Back test
+[… 50 lines cut …]
+
+$ abx open http://127.0.0.1:8786/back.html?ep=leave
+[exit 0] [1.53s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?ep=leave title=Back test
+--- stderr
+
+$ abx open http://127.0.0.1:8786/leaveguard.html?ep
+[exit 0] [1.50s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/leaveguard.html?ep title=Leave guard
+--- stderr
+

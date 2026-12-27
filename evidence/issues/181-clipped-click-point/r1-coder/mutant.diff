@@ -1,0 +1,19 @@
+MUTANT (not committed): CLIPS_JS without the containing-block rule (no 'fixed' stop, no absolute skip) and without the no-client-area skip:
+diff --git a/abx/abx/page.py b/abx/abx/page.py
+index a7cebd8..7e63ca5 100644
+--- a/abx/abx/page.py
++++ b/abx/abx/page.py
+@@ -101,11 +101,10 @@ BLOCKED_JS = """function () {
+ CLIPS_JS = """function () {
+   const up = n => n.assignedSlot || n.parentElement || n.getRootNode().host, out = [];
+   let pos = this.nodeType === 1 ? getComputedStyle(this).position : 'static';
+-  for (let c = up(this); c && pos !== 'fixed' && c !== document.body && c !== document.documentElement; c = up(c)) {
++  for (let c = up(this); c && c !== document.body && c !== document.documentElement; c = up(c)) {
+     const s = getComputedStyle(c);
+-    if (pos === 'absolute' && s.position === 'static') continue;
+     pos = s.position;
+-    if (s.overflowX === 'visible' && s.overflowY === 'visible' || !c.clientWidth && !c.clientHeight) continue;
++    if (s.overflowX === 'visible' && s.overflowY === 'visible') continue;
+     const r = c.getBoundingClientRect();
+     out.push([r.x + c.clientLeft, r.y + c.clientTop, c.clientWidth, c.clientHeight,
+               /auto|scroll/.test(s.overflowY) && c.scrollHeight > c.clientHeight]);

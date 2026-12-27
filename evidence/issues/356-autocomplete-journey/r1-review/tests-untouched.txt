@@ -1,0 +1,10 @@
+$ git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0]
+$ git show --stat 279d5de5 -- abx/tests stealth-check/t_abx.py
+279d5de56a909bfec78ad4b899814f3bb2ef6147
+
+ stealth-check/t_abx.py | 108 +++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 108 insertions(+)
+$ git log --merges --oneline origin/main..HEAD
+$ git diff --stat 401d9d0d HEAD -- abx/
+[exit 0]

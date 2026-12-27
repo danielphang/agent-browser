@@ -1,0 +1,17 @@
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py | grep '^[-+]' | grep -v '^[-+][-+]'
+-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
++@pytest.mark.parametrize("ch", ["\u2028", "\u2029", "\ud83d", "\ue000"])
++@pytest.mark.parametrize("ch", ["\uffff", "\U0010ffff"])
++def test_noncharacter_claims_no_key_on_every_python(ch):
++    from abx import cli
++    k = human.key_for_char(ch)
++    assert (k["key"], k["code"], k["windowsVirtualKeyCode"], k["text"], k["shift"]) == (ch, "", 0, ch, False)
++    assert cli.parser().parse_args(["type", "e30", f"a{ch}b"]).text == f"a{ch}b"
++
++
+
+$ git rev-list --merges 0ab79a67..HEAD | wc -l
+       0
+$ git merge-base HEAD origin/main; git rev-parse origin/main
+a36d9e707cb4833a566405b8e36904a7bf991721
+a36d9e707cb4833a566405b8e36904a7bf991721

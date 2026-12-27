@@ -1,0 +1,41 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/r1-coder/repro.py   (HEAD ee0f292 with abx/abx/page.py from c6348fb = origin/main f69465b's page.py)
+git HEAD: ee0f292
+open: (0, 'ok')
+
+== lilink (link 'Quarterly report for the golf course boo', ref e6)
+  5x exit=0 'ok'
+  3x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on lilink=5 of 8, press x=[221, 271, 182, 147, 165] wheels 0 -> 21 scrollNoWheel=0
+
+== tdlink (link 'Members list exported from the booking s', ref e11)
+  2x exit=0 'ok'
+  1x exit=1 'error: not clickable (covered by LayoutTableCell "2 MB")'
+  5x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on tdlink=2 of 8, press x=[127, 162] wheels 21 -> 63 scrollNoWheel=0
+
+== edge (button 'Edge', ref e20)
+  2x exit=0 'ok'
+  6x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on edge=2 of 8, press x=[296, 298] wheels 63 -> 102 scrollNoWheel=0
+
+== beyond (button 'Beyond', ref e22)
+  8x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on beyond=0 of 8, press x=[] wheels 102 -> 157 scrollNoWheel=0
+
+== escaped (button 'Escaped', ref e25)
+  8x exit=0 'ok'
+  probe: mousedowns on escaped=8 of 8, press x=[44, 40, 60, 52, 63, 41, 34, 43] wheels 157 -> 157 scrollNoWheel=0
+
+== fixed (button 'Fixed', ref e27)
+  8x exit=0 'ok'
+  probe: mousedowns on fixed=8 of 8, press x=[1130, 1123, 1131, 1146, 1140, 1139, 1130, 1149] wheels 157 -> 157 scrollNoWheel=0
+
+== badge (link 'Badge link', ref e31)
+  1x exit=0 'ok'
+  7x exit=1 'error: not clickable (covered by body)'
+  probe: mousedowns on badge=1 of 8, press x=[213] wheels 157 -> 192 scrollNoWheel=0
+
+== inlink (link 'Inline wrapped link', ref e35)
+  8x exit=0 'ok'
+  probe: mousedowns on inlink=8 of 8, press x=[155, 117, 138, 130, 157, 124, 99, 133] wheels 192 -> 192 scrollNoWheel=0
+exit=0

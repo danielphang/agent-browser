@@ -1,0 +1,52 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md, principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json, scripts/gate.py",
+    "gh issue view 301 (JSON: title, body, comments)",
+    "evidence/issues/301-frame-owner-roles/INTENT.md",
+    "evidence/issues/301-frame-owner-roles/r2-verifier/verdict.json, contentwindow.txt, stall.txt, proof-branch.txt, scripts/proof.sh, drive.sh, stall.py",
+    "evidence/issues/301-frame-owner-roles/rf2-coder/verdict.json, tests-untouched.txt, unchanged-since-r2.txt, scripts/mutate.py, mutations.sh",
+    "evidence/issues/301-frame-owner-roles/rf1-coder/seen-cost.txt",
+    "git show ad5511fa (the rf2 fix wave's only non-evidence commit) and git show --stat ef76a62d",
+    "abx/abx/page.py FRAMES_SEEN_JS; abx/tests/test_frames.py lines 680-760",
+    "DECISIONS.md #301 entry and the r2 verifier's ruling"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at ef76a62d: 1072 passed, exit 0 (verifier re-run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff since the tests commit cbad2941: 63 test lines added in abx/tests/test_frames.py, no tests-commit line removed or changed, no merge commit; the rf2 fix wave's ad5511fa changes one line added after the tests commit (IMAGE_OBJECT type \"image/png\" -> \"\"), ruled accepted in DECISIONS.md ('Ruling: the #301 rf2 fix wave's changed line'); abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when end to end on roleframes.html and its ?only=object / ?only=embed pages (headless Chrome 159.0.8154.112 on 9343, server.py on 8792): snapshot lists the region, application, none, <object> and <embed> frames' buttons with f<k>e<id> refs, text prints each frame's text, wait --text finds each, and 7 of 7 clicks leave `<name> clicked trusted=true`; 26 of 26 commands exit 0",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, Done-when reproduction on main 995b2111 (origin/main has not moved; abx/ via git archive): only the role=none frame is listed, wait --text times out for region, app, object and embed, 1 click of 7 lands, 14 commands exit 0. Main does no better than the branch on any command",
+      "result": "pass",
+      "evidence": "proof-main.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, V1's stall reproduction (7 16 000-element pages, 5 interleaved rounds, rule written before the run: a branch gap above 100 ms reopens V1): `abx text` exits 0 in 70 of 70 runs; the page's longest gap is 11-13 ms in all 35 main runs and in 32 of 35 branch runs, and 21, 34 and 35 ms in 3 branch runs, all in round 2. Two follow-up runs on the four pages involved, 5 rounds each, one with the order reversed (stall-reversed.txt) and one in stall.py's own order (stall-again.txt), show 0 of 80 runs above 13 ms on either side, so the round-2 outliers did not repeat (inferred: noise, not the branch's code; FRAMES_SEEN_JS itself costs about 1 ms, rf1-coder/seen-cost.txt)",
+      "result": "pass",
+      "evidence": "stall.txt"
+    },
+    {
+      "name": "integration t_abx.py at ef76a62d",
+      "result": "not-exercised",
+      "evidence": "not rerun: the rf2 fix wave changes one stub line in abx/tests/test_frames.py, which t_abx.py does not run, and abx/abx, stealth-check, skills, DESIGN-abx.md and TELLS.md are byte-identical to 08f47c56 (tests-untouched.txt), where the r2 verifier's run passed 282, failed 0 (../r2-verifier/integration/integration.txt). The screen is also locked (screen-state.txt: com.apple.loginwindow), so its focus checks would be not-exercised in any case"
+    }
+  ],
+  "findings": [],
+  "summary": "Narrowed round 3 for the rf2 fix wave. R2-1 (should-fix) is closed. With IMAGE_OBJECT's type now \"\" (Chrome's value for an untyped image <object>, r2-verifier/contentwindow.txt), replacing FRAMES_SEEN_JS's `? f.contentWindow` with `? true` fails 2 tests in test_frames.py ([object], [object and embed]); with the f754dd40 stub the same mutation failed none (mutation-g.txt). The fix wave unpins nothing else: dropping the image-type clause still fails the 2 cross-site SVG cases (mutation-e.txt). I ruled the changed test line accepted in DECISIONS.md. Unit: 1072 passed. The issue's Done-when holds end to end on the branch (proof-branch.txt: 26 of 26 commands exit 0, 7 of 7 clicks land) and fails on main (proof-main.txt: only the role=none frame listed, wait --text times out for region, app, object and embed, 1 of 7 clicks lands). V1's stall reproduction stays under the 100 ms rule on every run (stall.txt; follow-ups stall-reversed.txt and stall-again.txt show no outliers in 80 runs). Integration was not rerun: the production code and fixtures are byte-identical to where r2's run passed 282, failed 0. Screen locked during this round (screen-state.txt, loadavg.txt). No new CDP method, no findings."
+}

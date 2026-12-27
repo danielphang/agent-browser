@@ -1,0 +1,25 @@
+{
+  "stage": "05-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave 1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/360-press-chords/r1-review/repeated-modifier.txt, r1-review/repro.py",
+    "evidence/issues/360-press-chords/rvf1-coder/verdict.json, rvf1-coder/tests-untouched.txt",
+    "git show 94f747b6 9af4ec9b (abx/tests/test_human.py, abx/abx/human.py, DESIGN-abx.md); DECISIONS.md diff e1d8b061..f4affc09; REPORT.md diff e1d8b061..f4affc09",
+    "abx/abx/human.py press_key_events and tables; abx/abx/cli.py press parser, main(), callers at :733 and :805; abx/abx/page.py END_KEY_JS; skills/browser/SKILL.md press entry"
+  ],
+  "checks": [
+    {"name": "RR1-1 fixed at f4affc09: Meta+Meta+T, Meta+Meta+t, Meta+Meta+,, Shift+Meta+Shift+T, Meta+Shift+Meta+T, Meta+Meta+Meta+T, Control+Meta+Meta+w, Shift+Shift+k, Meta+Meta+ArrowUp, Shift+Shift+Tab, Alt+Alt+a each raise 'unknown key' in press_key_events, and the real `abx press <spec>` exits 2 with 'unknown key' (refused in argparse, before main() touches Chrome); Meta+T, Meta+t, Shift+Meta+T, Meta+, still raise 'browser shortcut'", "result": "pass", "evidence": "rr1-1-check.txt"},
+    {"name": "RR1-1 exhaustive on the events sent: 37169 specs (0-4 modifiers with repeats, any order, over every named key, printable ASCII character and uppercase letter); the branch accepts 7068; 0 of them send a main-key down whose modifier bits plus code form a _RESERVED chord; 0 send a modifier keydown twice; 30084 repeated-modifier specs refused", "result": "pass", "evidence": "rr1-1-check.txt"},
+    {"name": "main-vs-branch regression run on the same 37169 specs: origin/main d5b01e16 accepts 4433; the branch sends identical events for all 845 with distinct modifiers; the 3588 that differ all name a modifier twice (e.g. Meta+Meta+ArrowUp), which main sent as two modifier keydowns with no keyup between and the branch refuses with exit 2, the behaviour change recorded in DECISIONS.md '#360 review fix wave 1'", "result": "pass", "evidence": "main-vs-branch-classified.txt"},
+    {"name": "full unit suite at f4affc09: 999 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff of the fix wave e1d8b061..f4affc09: no merge commit; 94f747b6 adds 9 lines to abx/tests/test_human.py and removes or changes none (grep for removed lines finds nothing), so no ruling is needed", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at f4affc09, screen locked: 237 PASS, 0 FAIL, 11 not exercised, exit 0; the issue's proof, checks at lines 177-179 (shortcuts.html key/code/keyCode, page shortcuts work, eight reserved chords and Foo exit 2 with no keydown), pass", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration focus/frontmost checks and the prerender check (11 lines)", "result": "not-exercised", "evidence": "screen-state.txt shows com.apple.loginwindow (screen locked); integration.txt lines 4, 196, 200, 251, 260-266 are the lock-forced NOT-EXERCISED lines; the fix wave touches no launch, focus or prerender code"}
+  ],
+  "findings": [],
+  "summary": "RR1-1 is fixed. At f4affc09 press_key_events refuses any chord that names a modifier twice (human.py:175, `len(set(mods)) < len(mods)`), so Meta+Meta+T and every other repeated-modifier spelling of the eight browser shortcuts exits 2 with `unknown key` through the real CLI, and nothing is sent. Measured on the events, not the chord name: across 37169 specs, no accepted spec sends a main key whose modifier bits and code form a _RESERVED chord, and none sends a modifier keydown twice. Regression: unit 999 passed; integration 237 PASS, 0 FAIL, 11 not exercised (screen locked, load 5.11 at start, 3.30 at end); the 845 distinct-modifier specs main accepts send identical events. The only change against main is that the 3588 repeated-modifier specs main sent as two modifier keydowns are now refused, as the reviewer proposed and DECISIONS.md records. The fix wave's tests commit adds lines only. Internal press_key_events callers (END_KEY_JS) pass one modifier, so they are unaffected. No new findings."
+}

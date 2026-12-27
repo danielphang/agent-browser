@@ -1,0 +1,67 @@
+[excerpt: 66 of 66 lines; full file: issues/301-frame-owner-roles/r1-coder/prototype-suites.txt in the raw evidence folder, or that name plus .100ea242ef18 (see slim.py); sha256 100ea242ef18deacae6ea3613793f288d6405214a7ab292b3e46647551ce486b]
+# Prototype 1 (not shipped): Tab.frame_owners read the whole OWNERS_JS array with one Runtime.evaluate without returnByValue, then each element with Runtime.callFunctionOn("function (i) { return this[i]; }"). Full unit suite on main 995b2111 + that prototype, before the #301 tests existed:
+$ cd abx && uv run pytest -q | grep -E "^FAILED|passed|failed"
+FAILED tests/test_challenge_count.py::test_looking_again_at_the_same_challenge_does_not_count_it_again
+FAILED tests/test_challenge_count.py::test_a_new_challenge_document_counts_again
+FAILED tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[127.0.0.1]
+FAILED tests/test_challenge_count.py::test_a_challenge_where_pacing_is_off_leaves_the_multiplier_alone[ABX_PACE=0]
+FAILED tests/test_challenge_count.py::test_a_challenge_that_clears_and_returns_in_the_same_document_counts_again
+FAILED tests/test_challenge_count.py::test_a_frame_challenge_counts_once_across_an_act_that_cannot_see_it
+FAILED tests/test_frames.py::test_snapshot_lists_in_process_and_out_of_process_frames
+FAILED tests/test_frames.py::test_snapshot_records_frames_for_later_acts - Ke...
+FAILED tests/test_frames.py::test_out_of_process_frame_read_on_its_own_session
+FAILED tests/test_frames.py::test_captcha_frame_never_listed_and_hands_off - ...
+FAILED tests/test_frames.py::test_find_keeps_the_iframe_line_above_a_frame_match
+FAILED tests/test_frames.py::test_text_prints_each_frames_text_under_its_iframe_line
+FAILED tests/test_frames.py::test_text_gives_no_line_to_a_frame_with_no_text
+FAILED tests/test_frames.py::test_text_max_caps_the_frames_text_too - KeyErro...
+FAILED tests/test_frames.py::test_text_never_reads_a_captcha_frame - KeyError...
+FAILED tests/test_frames.py::test_wait_finds_text_only_in_a_frame[same frame text]
+FAILED tests/test_frames.py::test_wait_finds_text_only_in_a_frame[cross frame text]
+FAILED tests/test_frames.py::test_wait_finds_a_frame_the_page_adds_late - Key...
+FAILED tests/test_frames.py::test_wait_lists_frames_about_once_a_second_then_times_out
+FAILED tests/test_frames.py::test_wait_spends_at_most_about_a_tenth_of_its_time_on_slow_listings
+FAILED tests/test_frames.py::test_wait_lists_frames_again_as_soon_as_the_page_shows_a_new_one
+FAILED tests/test_frames.py::test_wait_attaches_to_a_frame_and_makes_its_world_once_however_often_it_lists
+FAILED tests/test_frames.py::test_presentational_iframe_is_listed_read_and_waited_on
+FAILED tests/test_frames.py::test_a_frame_that_stops_answering_while_the_page_draws_is_handed_off_not_called_loading
+FAILED tests/test_new_tab_loading.py::test_the_page_is_read_once_it_arrives
+FAILED tests/test_new_tab_loading.py::test_a_window_on_about_blank_is_still_read_as_about_blank
+FAILED tests/test_output.py::test_text_ending_in_half_an_emoji_prints_ok_and_logs_one_row
+FAILED tests/test_prerender.py::test_snapshot_heads_with_the_shown_pages_url_and_title
+FAILED tests/test_prerender.py::test_click_on_a_ref_of_the_shown_page_presses_it
+FAILED tests/test_prerender.py::test_the_click_that_shows_a_prerendered_page_reports_that_page
+FAILED tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state
+FAILED tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[click]
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[hover]
+FAILED tests/test_stale_ref.py::test_old_page_ref_is_refused_once_the_same_url_loads_in_a_new_process[type]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[click]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[hover]
+FAILED tests/test_stale_ref.py::test_old_frame_ref_is_refused_once_the_frame_loads_its_next_step_in_a_new_process[type]
+FAILED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[page]
+FAILED tests/test_stale_ref.py::test_refs_of_a_document_replaced_while_snapshot_read_it_are_refused[frame]
+FAILED tests/test_stale_ref.py::test_ref_still_clicks_after_a_click_that_only_replaced_the_url
+FAILED tests/test_stale_ref.py::test_page_ref_still_clicks_when_only_a_frame_loaded_a_new_document
+FAILED tests/test_stale_ref.py::test_refs_are_refused_while_the_page_identity_cannot_be_read
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover]
+FAILED tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type]
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[click]
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[hover]
+FAILED tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Top button-type]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-click]
+FAILED tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-type]
+FAILED tests/test_tab_closes.py::test_type_cut_off_by_its_tab_closing_ends_in_an_error_not_ok
+54 failed, 993 passed in 171.19s (0:02:51)
+
+[exited with code 0]
+# every failure: KeyError 'objectId' (the fakes answer every Runtime.evaluate by value)
+
+# Prototype 2 (shipped shape): one Runtime.evaluate of OWNERS_JS[i] per index, stopping at the first answer with no objectId. Same suite:
+FAILED tests/test_snapshot.py::test_cli_snapshot_find_filters_and_saves_snapshot_state
+FAILED tests/test_snapshot.py::test_cli_snapshot_moves_only_modals_on_screen
+2 failed, 1045 passed in 184.67s (0:03:04)
+# both: duck-typed FakeTabs in test_snapshot.py have no frame_owners (AttributeError); the tests commit adds it

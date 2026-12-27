@@ -1,0 +1,22 @@
+[excerpt: 20 of 166 lines; full file: issues/301-frame-owner-roles/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .88647e7c97b6 (see slim.py); sha256 88647e7c97b6daddcc601e2347570880672e05cacce617dd3fbd3df6b78a1966]
+# rf1 coder: test lines changed since the tests commit cbad2941, at 257e8c71; the branch has no merge commits
+# Against the tests commit the branch only adds test lines (63 added, 0 removed). The 8 '-' lines in commit 946ab2f1 below change lines that commit f89b9ec3 added earlier in this same fix wave (the section heading, the element constants, the node stub and the parametrize list); no test line from cbad2941 or before is removed or changed.
+$ git log --merges --oneline cbad2941..HEAD
+$ git diff --stat cbad2941 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_frames.py | 63 ++++++++++++++++++++++++++++++++++++++++++++++++
+[… 146 lines cut …]
++
++
++@pytest.mark.parametrize("owners, elements, child_frames, out", [
++    ([16, 14, 15], [IMAGE_OBJECT, FRAME_OBJECT, EMBED], 2, ROLE_TEXT_OUT),
++    ([15], [EMBED], 1, ROLE_TEXT_OUT[:2] + ROLE_TEXT_OUT[4:])], ids=["object and embed beside an image", "embed alone"])
++def test_text_and_wait_read_the_frames_objects_and_embeds_hold(tmp_path, owners, elements, child_frames, out):
++    fake = SeenChrome({"T": owners}, elements, child_frames, roles=("PluginObject", "EmbeddedObject"))
++    assert observe(tmp_path, ["text"], fake) == (0, out)
++    assert observe(tmp_path, ["wait", "--text", "cross frame text", "--timeout", "2"], fake) == (
++        0, [f"url={MAIN_URL} title=Frames"])
++
++
+ # ---- only the page's own calls can be held for a pending navigation (#235) --------------------------------------------
+ class HeldFrame(FakeChrome):
+     """The page "T" on session "S", whose renderer still draws, so Chrome sends its screenshot; a script keeps the

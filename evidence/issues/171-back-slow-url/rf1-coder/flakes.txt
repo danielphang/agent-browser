@@ -1,0 +1,17 @@
+$ grep "^SUMMARY\|^FAIL" integration.txt integration-run2.txt | cut -c1-160
+integration-run2.txt:SUMMARY: 132 PASS, 0 FAIL, 5 not exercised, 249 INFO; exit 0
+integration.txt:FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield
+integration.txt:SUMMARY: 131 PASS, 1 FAIL, 5 not exercised, 249 INFO; exit 1
+
+# the run-1 FAIL in run 2 (the #209 flake: run 1's key list starts with the previous command's keyup in latefield):
+$ grep -c "^PASS type: a focusable icon that focuses its field 100 ms after the click" integration-run2.txt
+1
+$ grep "^FAIL" integration.txt | grep -o "keys=\[([^)]*)"
+keys=[('u', 'e', 'latefield')
+
+# both #171 checks in both runs:
+$ grep -c "^PASS back: .*(#171" integration.txt integration-run2.txt
+integration.txt:2
+integration-run2.txt:2
+
+# #209 is open: gh issue view 209 -> "t_abx.py: #164 V1 check 'a focusable icon that focuses its field 100 ms after the click' is flaky: its key window catches the previous command's last keyup" (OPEN)

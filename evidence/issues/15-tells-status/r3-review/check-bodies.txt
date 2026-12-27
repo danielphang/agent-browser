@@ -1,97 +1,10 @@
+[excerpt: 20 of 109 lines; full file: issues/15-tells-status/r3-review/check-bodies.txt in the raw evidence folder, or that name plus .14671a1c59fd (see slim.py); sha256 14671a1c59fdebe03f471625140c9a3781a5a1bfda6c7fb5ffbe93f029015b82]
 $ sed -n 436,447p stealth-check/t_abx.py
 
     # 3 click ------------------------------------------------------------------------------------------------------
     r = abx("click", ref(s.out, "button", "Click me") or "e0")
     cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "btn" and c["hold"] is not None])
-    c = cl[-1] if cl else {}
-    check(ALL_CHECKS[5], r.code == 0 and c.get("moves", 0) >= 10, f"exit={r.code} click={c}", "Integration; C2")
-    check(ALL_CHECKS[6], c.get("buttons") == 1 and c.get("upButtons") == 0 and (c.get("hold") or 0) >= 30,
-          f"buttons={c.get('buttons')} up={c.get('upButtons')} hold={c.get('hold')}ms", "abx click; C4")
-    last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
-    check(ALL_CHECKS[7], r.line1 == "ok" and "url=" in last and "title=" in last, f"last line={last!r}",
-          "Commands: act ends with url=… title=…")
-    check("click: offset from centre (C3)", True, f"dx={c.get('dx')} dy={c.get('dy')}", "C3", gating=False)
-
-$ sed -n 476,490p stealth-check/t_abx.py
-                flight.append(k["t"] - prev_up)
-        elif k["code"] in downs:
-            dwell.append(k["t"] - downs.pop(k["code"]))
-            prev_up = k["t"]
-    sd_d = statistics.pstdev(dwell) if len(dwell) > 2 else 0
-    sd_f = statistics.pstdev(flight) if len(flight) > 2 else 0
-    check(ALL_CHECKS[11], sd_d > 5 and sd_f > 5, f"dwell sd={sd_d:.1f} flight sd={sd_f:.1f} n={len(dwell)}/{len(flight)}",
-          "abx type; C6 beh.key.uniform")
-    tcl = [c for c in clicks_in(r) if c["el"] == "typebox"]
-    pl = page_line("index.html", "it") or {"x": {"progFocus": -1}}
-    check(ALL_CHECKS[12], bool(tcl) and tcl[0]["moves"] >= 10 and pl["x"]["progFocus"] == 0,
-          f"field clicks={len(tcl)} progFocus={pl['x']['progFocus']} log={pl['x'].get('progFocusLog')}",
-          "abx type: click the field; C12")
-
-    r = abx("type", tb, "Abc", "--clear")
-
-$ sed -n 515,533p stealth-check/t_abx.py
-          f"exit={r.code} enter={ent[:1]}", "abx press")
-
-    # 5 honeypots ---------------------------------------------------------------------------------------------------
-    r = abx("click", ref(s.out, "link", "Special offers") or "e0")
-    time.sleep(1.2)
-    pl = page_line("index.html", "it") or {"x": {"hp": {}}}
-    check(ALL_CHECKS[15], r.code == 1 and r.line1.startswith("error: not clickable") and "hidden" in r.line1
-          and pl["x"]["hp"].get("link") == 0 and page_line("trap.html") is None,
-          f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}", "abx click guard; D9")
-    r = abx("type", ref(s.out, "textbox", "Email confirm") or "e0", "x@y.z")
-    time.sleep(1.2)
-    pl = page_line("index.html", "it") or {"x": {"hp": {}}}
-    check(ALL_CHECKS[16], r.code == 1 and r.line1.startswith("error:") and pl["x"]["hp"].get("input") == 0
-          and pl["x"]["hp"].get("inputKeys") == 0, f"exit={r.code} line1={r.line1!r} hp={pl['x']['hp']}",
-          "abx click guard; D9")
-    r = abx("click", ref(s.out, "button", "Covered button") or "e0")
-    time.sleep(1.2)
-    pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[17], r.code == 1 and r.line1.startswith("error: not clickable") and "covered by" in r.line1
-
-$ sed -n 536,563p stealth-check/t_abx.py
-
-    # 6 scrolling ---------------------------------------------------------------------------------------------------
-    r = abx("click", ref(s.out, "button", "Inner button") or "e0")
-    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "innerbtn"])
-    time.sleep(1.2)
-    pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[18], r.code == 0 and bool(cl) and (pl.get("sdivTop") or 0) > 0 and pl["x"].get("wheels", 0) > 0
-          and pl["x"].get("scrollNoWheel") == 0,
-          f"exit={r.code} line1={r.line1!r} clicks={cl[-1:] if cl else None} sdivTop={pl.get('sdivTop')} "
-          f"wheels={pl['x'].get('wheels')} scrollNoWheel={pl['x'].get('scrollNoWheel')}",
-          "Integration: target inside a scrollable div; C7/C11")
-    r = abx("click", ref(s.out, "button", "Far button") or "e0")
-    cl = wait_for(lambda: [c for c in clicks_in(r) if c["el"] == "farbtn"])
-    time.sleep(1.2)
-    pl = page_line("index.html", "it") or {"x": {}}
-    check(ALL_CHECKS[19], r.code == 0 and bool(cl) and (pl.get("scrollY") or 0) > 0 and pl["x"].get("scrollNoWheel") == 0,
-          f"exit={r.code} line1={r.line1!r} scrollY={pl.get('scrollY')} noWheel={pl['x'].get('scrollNoWheel')} "
-          f"log={pl['x'].get('noWheelLog')}", "abx click: wheel toward target; C7/C11")
-    y0 = pl.get("scrollY") or 0
-    w0 = pl["x"].get("wheels", 0)
-    r = abx("scroll", "up", "400")
-    time.sleep(1.5)
-    pl = page_line("index.html", "it") or {"x": {}}
-    dy = y0 - (pl.get("scrollY") or 0)
-    check(ALL_CHECKS[20], r.code == 0 and 200 <= dy <= 600 and pl["x"].get("wheels", 0) > w0
-          and pl["x"].get("scrollNoWheel") == 0,
-          f"exit={r.code} scrolled up {dy}px wheels {w0}->{pl['x'].get('wheels')}", "abx scroll; C7")
-
-
-$ sed -n 616,628p stealth-check/t_abx.py
-    check_probe_controls()
-
-    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
-    r = abx("open", BASE + "/challenge.html?tag=chal")
-    check(ALL_CHECKS[31], r.code == 3 and "challenge:" in r.out and f'"{AGENT}" window' in r.out,
-          f"exit={r.code} out={r.out.strip()[:200]!r}", "Challenge / block detection")
-    m = subprocess.run(["uv", "run", "--project", str(ABX), "python", "-c",
-                        f"from abx import pace; print(pace.Pacer({str(HOME / 'pacing.json')!r}).multiplier())"],
-                       capture_output=True, text=True, env=ENV)
-    pngs = list((HOME / "runs").glob("*/*.png")) + list((HOME / "runs").glob("*/*/*.png"))
-    check(ALL_CHECKS[32], m.stdout.strip() == "2.0" and len(pngs) >= 1,
+[… 89 lines cut …]
           f"multiplier={m.stdout.strip() or m.stderr.strip()[-200:]} run-dir pngs={len(pngs)}",
           "Challenge: bump multiplier, screenshot to the run dir")
 

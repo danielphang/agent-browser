@@ -1,0 +1,43 @@
+$ git show origin/main:abx/abx/human.py > <scratch>/main-abx/human.py  (origin/main d5b01e16)
+$ uv run --project abx python evidence/issues/360-press-chords/r1-verifier/edge_cases.py <scratch>/main-abx
+1. old specs compared: 845; differing between main and branch: 0 []
+2. odd specs
+   'Meta+Shift+,'       -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'<':Comma:188:m12 | keyUp:'<':Comma:188:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+<'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'<':Comma:188:m12 | keyUp:'<':Comma:188:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+['             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'[':BracketLeft:219:m4 | keyUp:'[':BracketLeft:219:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+]'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:']':BracketRight:221:m4 | keyUp:']':BracketRight:221:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+1'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'1':Digit1:49:m4 | keyUp:'1':Digit1:49:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+Alt+T'         -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Alt':AltLeft:18:m5 | rawKeyDown:'t':KeyT:84:m5 | keyUp:'t':KeyT:84:m5 | keyUp:'Alt':AltLeft:18:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Control+T'          -> rawKeyDown:'Control':ControlLeft:17:m2 | rawKeyDown:'t':KeyT:84:m2 | keyUp:'t':KeyT:84:m2 | keyUp:'Control':ControlLeft:17:m0
+   'Meta+ţ'             -> ValueError: Meta+ţ is a browser shortcut; abx does not send it
+   'Meta+Ţ'             -> ValueError: Meta+Ţ is a browser shortcut; abx does not send it
+   'Meta+É'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'É':KeyE:69:m12 | keyUp:'É':KeyE:69:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+é'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'é':KeyE:69:m4 | keyUp:'é':KeyE:69:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'é'                  -> keyDown:'é':KeyE:69:m0:text='é' | keyUp:'é':KeyE:69:m0
+   'É'                  -> rawKeyDown:'Shift':ShiftLeft:16:m8 | keyDown:'É':KeyE:69:m8:text='É' | keyUp:'É':KeyE:69:m8 | keyUp:'Shift':ShiftLeft:16:m0
+   'Shift+é'            -> rawKeyDown:'Shift':ShiftLeft:16:m8 | keyDown:'É':KeyE:69:m8:text='É' | keyUp:'É':KeyE:69:m8 | keyUp:'Shift':ShiftLeft:16:m0
+   '漢'                  -> keyDown:'漢'::0:m0:text='漢' | keyUp:'漢'::0:m0
+   'Meta+漢'             -> ValueError: unknown key 'Meta+漢'
+   '\xa0'               -> keyDown:'\xa0'::0:m0:text='\xa0' | keyUp:'\xa0'::0:m0
+   ' '                  -> keyDown:' ':Space:32:m0:text=' ' | keyUp:' ':Space:32:m0
+   'Meta+ '             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:' ':Space:32:m4 | keyUp:' ':Space:32:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Shift+ß'            -> ValueError: unknown key 'Shift+ß'
+   'Meta+Meta+k'        -> ValueError: unknown key 'Meta+Meta+k'
+   'Alt+a'              -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'a':KeyA:65:m1 | keyUp:'a':KeyA:65:m1 | keyUp:'Alt':AltLeft:18:m0
+   'Alt+e'              -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'e':KeyE:69:m1 | keyUp:'e':KeyE:69:m1 | keyUp:'Alt':AltLeft:18:m0
+   'Alt+Shift+a'        -> rawKeyDown:'Alt':AltLeft:18:m1 | rawKeyDown:'Shift':ShiftLeft:16:m9 | rawKeyDown:'A':KeyA:65:m9 | keyUp:'A':KeyA:65:m9 | keyUp:'Shift':ShiftLeft:16:m1 | keyUp:'Alt':AltLeft:18:m0
+   'Shift+Meta+,'       -> rawKeyDown:'Shift':ShiftLeft:16:m8 | rawKeyDown:'Meta':MetaLeft:91:m12 | rawKeyDown:'<':Comma:188:m12 | keyUp:'<':Comma:188:m12 | keyUp:'Meta':MetaLeft:91:m8 | keyUp:'Shift':ShiftLeft:16:m0
+   'Meta+Shift+/'       -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'?':Slash:191:m12 | keyUp:'?':Slash:191:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+?'             -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'?':Slash:191:m12 | keyUp:'?':Slash:191:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   'Meta+Shift+?'       -> rawKeyDown:'Meta':MetaLeft:91:m4 | rawKeyDown:'Shift':ShiftLeft:16:m12 | rawKeyDown:'?':Slash:191:m12 | keyUp:'?':Slash:191:m12 | keyUp:'Shift':ShiftLeft:16:m4 | keyUp:'Meta':MetaLeft:91:m0
+   '++'                 -> ValueError: unknown key '++'
+   '+k'                 -> ValueError: unknown key '+k'
+   'k+'                 -> ValueError: unknown key 'k+'
+   'Shift+Shift+k'      -> ValueError: unknown key 'Shift+Shift+k'
+   '\t'                 -> ValueError: unknown key '\t'
+   '\n'                 -> ValueError: unknown key '\n'
+   'Delete'             -> rawKeyDown:'Delete':Delete:46:m0 | keyUp:'Delete':Delete:46:m0
+   'Shift+K'            -> rawKeyDown:'Shift':ShiftLeft:16:m8 | keyDown:'K':KeyK:75:m8:text='K' | keyUp:'K':KeyK:75:m8 | keyUp:'Shift':ShiftLeft:16:m0
+3. lone printable ASCII character: press vs type's char_key_events
+   94 characters compared; differing: 0 []
+exit 0

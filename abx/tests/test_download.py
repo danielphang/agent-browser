@@ -101,10 +101,11 @@ def browser_for(monkeypatch, tmp_path, download):
     monkeypatch.setattr(cli.CDP, "connect", staticmethod(connect))
     monkeypatch.setattr(cli, "Tab", Tab)
     monkeypatch.setattr(chrome, "ensure", lambda *a: "ws://127.0.0.1:1/devtools/browser/fake")
+    monkeypatch.setattr(chrome, "user_data_dir", lambda port: None)
     monkeypatch.setattr(chrome, "frontmost", lambda: (1, "com.example.terminal"))
     monkeypatch.setattr(chrome, "restore_front", lambda before, port: None)
     monkeypatch.setattr(cli.sys, "platform", "darwin")
-    for name in ("ABX_PROFILE", "ABX_PROFILE_NAME"):
+    for name in ("ABX_PROFILE",):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("ABX_HOME", str(tmp_path))
     monkeypatch.setenv("ABX_PORT", "9")

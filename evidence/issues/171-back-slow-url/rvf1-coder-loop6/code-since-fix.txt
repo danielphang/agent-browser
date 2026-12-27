@@ -1,0 +1,10 @@
+$ git diff --stat 21ecdf14 HEAD -- abx skills stealth-check DESIGN-abx.md README.md   (21ecdf14 = the V6-1 fix, the last code commit)
+exit=0 (empty: no code, test or doc change since 21ecdf14)
+
+$ git log --oneline 21ecdf14..HEAD
+9b603574 evidence(#171): loop 6 review round: pass-with-fixes; REPORT.md stale for the current head (RV5-1), two nits
+cc420b84 evidence(#171): loop 6 r5 verifier: V6-1 fixed; unit 1219, integration 306 PASS 0 FAIL
+3c30275e evidence(#171): fix wave after the r4 verifier: V6-1 fixed; unit 1219, row M prints that the back is on its way
+
+$ git log --oneline 21ecdf14..3c30275e -- abx skills stealth-check DESIGN-abx.md README.md   (r5 verifier head 3c30275e)
+exit=0 (empty: the r5 verifier ran 21ecdf14's code)

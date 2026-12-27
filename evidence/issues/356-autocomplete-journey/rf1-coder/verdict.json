@@ -1,0 +1,48 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 356 (body and comments); gh pr view 418",
+    "evidence/issues/356-autocomplete-journey: INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/finding-readback.txt, r1-verifier/verify.py, r1-verifier/run_check.py, r1-verifier/it/transcript.txt.gz (the autocomplete section)",
+    "skills/browser/SKILL.md (Suggestion boxes and custom dropdowns; snapshot states line 203); stealth-check/www/autocomplete.html; stealth-check/t_abx.py check_autocomplete, REF/ref/refs, abx; abx/abx/page.py STATES; abx/tests/test_snapshot.py (expanded); abx/abx/cli.py cmd_wait (--timeout default 15)",
+    "git diff origin/main...HEAD -- skills/browser/SKILL.md DECISIONS.md stealth-check/t_abx.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 3bde1079: 1027 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 3bde1079, screen locked (screen-state.txt, loadavg.txt): 266 PASS, 0 FAIL, 12 not exercised, exit 0. The four autocomplete checks pass (lines 203-206) and the #34 wait-popup check passes this run (line 207); the probe-wide checks pass (lines 237-248)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof: checks 265 to 268 (click journeys on From and To, keyboard on From, full value on Stopover, trusted input and no early pick), 3 of 3 fresh loads each, at 3bde1079 (integration.txt lines 203-206)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: git log -p --first-parent --no-merges 279d5de5..HEAD -- abx/tests stealth-check/t_abx.py is empty at 3bde1079 and the branch has no merge commit; this wave changes only skills/browser/SKILL.md outside evidence/ (fix-wave-diff.txt), so DECISIONS.md needs no ruling",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "this wave changes only skills/browser/SKILL.md, and no file under abx/ differs from the merge base 401d9d0d (fix-wave-diff.txt), so main and the branch run the same abx; the r1 verifier's main-vs-branch run gave identical rows (r1-verifier/compare-main-branch.txt)"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED (lines 4, 223, 227, 280, 290-297). The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "Fix wave for V356-1 (should-fix). Reproduced first at c95c70b6 (repro-readback.txt, readback.py): six ways of filling an autocomplete.html field, each read back from the next snapshot and compared with the page's own `abx text`. SKILL.md's old read-back (the field holds the whole name) agreed with the page in 4 of 6: it passed From and To with the full name typed and nothing picked, whose lines read `= \"San Francisco, CA (SFO)\" (expanded, focused)` with one suggestion still listed while the page showed `none`. Fix (3bde1079, SKILL.md only, 8 lines in for 6 out): the read-back also requires the list to be gone (no suggestion line left, no `expanded` on the field's line) and says to pick when the list is still open; the datalist advice now applies when the snapshot lists nothing and `wait --text` times out, and asks for a read-back of the field. The new read-back agrees with the page in 6 of 6. The datalist sentence drops its unproven reason (Chrome draws the list outside the page), which also answers the V356-2 nit by wording. Not changed: V356-3 (main has the #34 wait-popup failure too; it passed in this run). No test line, no abx code, no CDP method changed. Unit 1027 passed; integration 266 PASS, 0 FAIL, 12 not exercised (screen locked)."
+}

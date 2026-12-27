@@ -1,61 +1,10 @@
+[excerpt: 20 of 73 lines; full file: issues/172-port-profile-boundary/r2-verifier/repro-branch.txt in the raw evidence folder, or that name plus .93c9c2ce5663 (see slim.py); sha256 93c9c2ce56632562c5251cd833714817ca261a22fcb202c5db4aa1e85dd5902a]
 $ uv run --project <branch tree>/abx python repro.py <branch tree>   # main=826c34a branch=b3561c1
 tree=<scratch>/branch
 ABX_PORT='92x2' (no name)
     cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=92x2 is not a port number
 ABX_PORT='' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT= is not a port number
-ABX_PORT='9²22' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=9²22 is not a port number
-ABX_PORT=' 9222' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT= 9222 is not a port number
-ABX_PORT='9222\n' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=9222
- is not a port number
-ABX_PORT='+9222' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=+9222 is not a port number
-ABX_PORT='9_222' (no name)
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=9_222 is not a port number
-ABX_PORT='٩٢٢٢' (no name)
-    cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=<scratch cwd>/p
-    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
-ABX_PORT='0' (no name)
-    cwd=<scratch cwd> -> guard passed; port=0 agent=main; argv --user-data-dir=<scratch cwd>/p
-    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
-ABX_PORT='99999' (no name)
-    cwd=<scratch cwd> -> guard passed; port=99999 agent=main; argv --user-data-dir=<scratch cwd>/p
-    dir Chrome opens (from cwd /): <scratch cwd>/p; everyday data dir: False
-ABX_PORT='92x2' with --profile work
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=92x2 is not a port number
-ABX_PORT='9²22' with --profile work
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT=9²22 is not a port number
-ABX_PORT='9336' with --profile work
-    cwd=<scratch cwd> -> guard passed; port=9336 agent=work; argv --user-data-dir=<scratch cwd>/rel
-    dir Chrome opens (from cwd /): <scratch cwd>/rel; everyday data dir: False
-ABX_PORT=' 9336' with --profile work
-    cwd=<scratch cwd> -> Fail(code 2): ABX_PORT= 9336 is not a port number
-ABX_PROFILE='rel'
-    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=<scratch cwd>/rel
-    dir Chrome opens (from cwd /): <scratch cwd>/rel; everyday data dir: False
-profiles.json work.dir='rel'
-    cwd=<scratch cwd> -> guard passed; port=9336 agent=work; argv --user-data-dir=<scratch cwd>/rel
-    dir Chrome opens (from cwd /): <scratch cwd>/rel; everyday data dir: False
-ABX_PROFILE=<default data dir relative to />, cwd scratch
-    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=<scratch cwd>/Users/<user>/Library/Application Support/Google/Chrome
-    dir Chrome opens (from cwd /): <scratch cwd>/Users/<user>/Library/Application Support/Google/Chrome; everyday data dir: False
-ABX_PROFILE=<default data dir relative to />, cwd /
-    cwd=/ -> Fail(code 2): /Users/<user>/Library/Application Support/Google/Chrome is the default Chrome data dir (your everyday Chrome); abx needs its own profile dir
-ABX_PROFILE='../x'
-    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=<scratch cwd>/../x
-    dir Chrome opens (from cwd /): /private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/x; everyday data dir: False
-ABX_PROFILE=''
-    cwd=<scratch cwd> -> Fail(code 2): the profile dir is empty; set ABX_PROFILE or the profiles.json "dir" to a path
-ABX_PROFILE='~/.agent-chrome-x' (home-relative, unchanged)
-    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=/Users/<user>/.agent-chrome-x
-    dir Chrome opens (from cwd /): /Users/<user>/.agent-chrome-x; everyday data dir: False
-ABX_PROFILE=absolute with '..' (must reach Chrome byte for byte)
-    cwd=<scratch cwd> -> guard passed; port=9399 agent=main; argv --user-data-dir=<scratch cwd>/a/../b
-    dir Chrome opens (from cwd /): <scratch cwd>/b; everyday data dir: False
-defaults (no env)
+[… 53 lines cut …]
     cwd=<scratch cwd> -> guard passed; port=9222 agent=main; argv --user-data-dir=/Users/<user>/.agent-chrome
     dir Chrome opens (from cwd /): /Users/<user>/.agent-chrome; everyday data dir: False
 profiles.json blank.dir='' (--profile blank)

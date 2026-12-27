@@ -1,0 +1,47 @@
+[excerpt: 41 of 82 lines; full file: issues/279-type-unknown-unicode/rvf1-verifier/r1-mutant-check.txt in the raw evidence folder, or that name plus .a01e57058c10 (see slim.py); sha256 a01e57058c103978234d953911c982c22ed6101c39d3a16c63651de4497ede6a]
+# rvf1 verifier: independent mutation check for R1. Tree = git archive of HEAD 7ab6784d; mutant = key_for_char predicate replaced by main a36d9e70 human.py:131
+$ diff branch/abx/abx/human.py mutant/abx/abx/human.py
+132c132
+<     if len(ch) != 1 or unicodedata.category(ch) in ("Cc", "Cf", "Cs", "Co", "Zl", "Zp"):
+---
+[… 6 lines cut …]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+7 failed, 123 deselected in 0.17s
+[… 13 lines cut …]
+7 passed, 123 deselected in 0.11s
+[… 4 lines cut …]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+FAILED tests/test_human.py::test_cli_accepts_emoji_newer_than_python - System...
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+7 failed, 123 deselected in 0.20s
+[… 11 lines cut …]
+7 passed, 123 deselected in 0.12s
+[… 7 lines cut …]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+FAILED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
+FAILED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+4 failed, 3 passed, 123 deselected in 0.24s
+exit= (blank: zsh has no PIPESTATUS; the pytest count line above is the result)
+===== branch, python 3.14
+3.14.5 unicodedata 16.0.0 {'0x1fae9': 'So', '0x1fadf': 'So', '0x1faea': 'Cn', '0x20c1': 'Cn', '0xffff': 'Cn', '0x10ffff': 'Cn'}
+$ uv run --isolated --python 3.14 --with pytest pytest -q -p no:cacheprovider tests/test_human.py -k 'noncharacter or newer_than_python' -rA
+PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fae9]
+PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001fadf]
+PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\U0001faea]
+PASSED tests/test_human.py::test_char_newer_than_python_unicode_claims_no_key[\u20c1]
+PASSED tests/test_human.py::test_cli_accepts_emoji_newer_than_python
+PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\uffff]
+PASSED tests/test_human.py::test_noncharacter_claims_no_key_on_every_python[\U0010ffff]
+7 passed, 123 deselected in 0.12s
+exit= (blank: zsh has no PIPESTATUS; the pytest count line above is the result)

@@ -1,0 +1,22 @@
+[excerpt: 20 of 84 lines; full file: issues/334-back-while-loading/r1-coder/red.txt in the raw evidence folder, or that name plus .6f08f75e1fa1 (see slim.py); sha256 6f08f75e1fa178b4abdabe745b19037a5d5dae3c9e40d83ed69d94308ba85db8]
+$ cd abx && uv run pytest -q   (HEAD 2f200b32 + the new tests, before the fix)
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 20%]
+........................................................................ [ 27%]
+[… 64 lines cut …]
+        code, out = run_abx(["back"], capsys)
+>       assert (code, out[0]) == (0, "ok"), out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert (1, 'error: t... in a moment') == (0, 'ok')
+E         
+E         At index 0 diff: 1 != 0
+E         Use -v to get more diff
+
+tests/test_slow_page.py:271: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hung_page.py::test_back_goes_back_in_a_crashed_tab - Assert...
+FAILED tests/test_slow_page.py::test_back_leaves_a_page_whose_site_never_answers_for_the_entry_before_the_one_chrome_shows
+FAILED tests/test_slow_page.py::test_back_turns_focus_emulation_on_right_after_going_back_from_a_page_still_on_its_way
+3 failed, 1027 passed in 176.96s (0:02:56)
+exit 1

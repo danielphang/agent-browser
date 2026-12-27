@@ -1,0 +1,33 @@
+$ git rev-parse HEAD origin/main
+bf98e47cbd45dfe3b7f59341528f3f1a0cdb686d
+7b34b0c61e66e3d3d153a9f858d2baa6a76143cd
+$ git log --oneline HEAD..origin/main
+7b34b0c6 feat(pace): pacing floor and gradable acceptance check 11 (#17) (#44)
+$ git merge-tree --write-tree --name-only origin/main HEAD
+9248887173acc139f251600235dc767e6c0f2b56
+DECISIONS.md
+stealth-check/t_abx.py
+
+Auto-merging DECISIONS.md
+CONFLICT (content): Merge conflict in DECISIONS.md
+Auto-merging stealth-check/t_abx.py
+CONFLICT (content): Merge conflict in stealth-check/t_abx.py
+exit 1
+$ git show 9248887173acc139f251600235dc767e6c0f2b56:stealth-check/t_abx.py, conflict hunks
+<<<<<<< origin/main
+    "pacing: back-to-back acts on one site wait (waited_s > 0)",
+    "pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)",
+=======
+    "settings: on settings.html, `click` a switch (a checkbox input, a button and a div, each role=switch), then "
+    "`snapshot` marks it (checked); `click` Save, then `wait --text \"Saved\"` prints ok within 1 s and `text` shows the "
+    "change in #saved, 3 of 3 fresh loads per switch (#363)",
+    "settings: after a `click` on a switch and none on Save, `wait --text \"Saved\" --timeout 3` exits 1 (#363)",
+>>>>>>> HEAD
+$ grep -n "ALL_CHECKS\[23[0-9]\]" in the merged tree
+846:    check(ALL_CHECKS[231], r.code == 0 and r.secs < 5 and f"closed tab: {popup}" in r.out
+861:    check(ALL_CHECKS[232], c.code == 0 and "closed tab:" not in c.out and gone and n.code == 0
+1758:    check(ALL_CHECKS[233], all(r["exits"] == [0] * 7 and r["before"] is not None and "checked" not in r["before"]
+1766:    check(ALL_CHECKS[234], [o.code, s.code, c.code, w.code] == [0, 0, 0, 1] and w.line1.startswith("error: timeout"),
+2002:    check(ALL_CHECKS[230], o.code == 0 and all(f'"{t_}" [' in s.out for t_ in names)
+3077:    check(ALL_CHECKS[233], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
+3084:    check(ALL_CHECKS[234], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S

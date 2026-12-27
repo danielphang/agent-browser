@@ -1,0 +1,18 @@
+# trial merge of origin/main (7b34b0c6) into HEAD (bf98e47c): git merge-tree tree extracted to a scratch dir, the one t_abx.py conflict (ALL_CHECKS entries) resolved by keeping both sides, no renumbering
+$ cd <scratch>/abx && uv run pytest -q tests/test_it_check_ids.py
+    def test_no_two_call_sites_report_the_same_check():
+        used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
+                       if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
+                       and isinstance(node.slice, ast.Constant))
+>       assert {i: n for i, n in used.items() if n > 1} == {}
+E       assert {233: 2, 234: 2} == {}
+E         
+E         Left contains 2 more items:
+E         {233: 2, 234: 2}
+E         Use -v to get more diff
+
+tests/test_it_check_ids.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+1 failed in 0.05s
+exit 1

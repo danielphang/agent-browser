@@ -1,0 +1,22 @@
+[excerpt: 20 of 161 lines; full file: issues/360-press-chords/r1-coder/chord-reach.txt in the raw evidence folder, or that name plus .75761ef03560 (see slim.py); sha256 75761ef035603babf8ef1780e1982155820cdbd2cb50f172b8b0b8b6a7d091fb]
+$ uv run --project abx python evidence/issues/360-press-chords/r1-coder/chord_reach.py .   (at c460f8c4 + uncommitted human.py)
+== 1. Delete in a text field: type `abc` into the search box, ArrowLeft twice, Delete
+$ abx open http://127.0.0.1:8881/shortcuts.html?tag=m-delete  [exit 0]
+ok
+url=http://127.0.0.1:8881/shortcuts.html?tag=m-delete title=Shortcuts
+[… 141 lines cut …]
+-- Meta+w (close tab); pages before: [('58C6450180C75CB0A0E76B4224014405', 'http://127.0.0.1:8881/shortcuts.html?tag=m-KeyW'), ('7D35945855FA7142A11E9AEE3D894179', 'chrome://newtab/')]
+   pages after 2 s: [('58C6450180C75CB0A0E76B4224014405', 'http://127.0.0.1:8881/shortcuts.html?tag=m-KeyW'), ('7D35945855FA7142A11E9AEE3D894179', 'chrome://newtab/')]
+$ abx text  [exit 0]
+ok
+Shortcuts page
+
+chord=keydown:Meta:MetaLeft:91@1+meta,keydown:w:KeyW:87+meta,keyup:w:KeyW:87+meta,keyup:Meta:MetaLeft:91@1 focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+
+Search 
+
+Inbox
+Drafts
+Sent
+   page status: chord=keydown:Meta:MetaLeft:91@1+meta,keydown:w:KeyW:87+meta,keyup:w:KeyW:87+meta,keyup:Meta:MetaLeft:91@1 focus=body search= palette=closed help=closed rows=Inbox|Drafts|Sent bold= italic= end
+exit 0

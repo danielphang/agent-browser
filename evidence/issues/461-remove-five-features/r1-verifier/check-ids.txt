@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/461-remove-five-features/r1-verifier/check-ids.txt in the raw evidence folder, or that name plus .ffdf7a382be8 (see slim.py); sha256 ffdf7a382be818725546ca021173573e1ceca9327a6bf4c187822b64111af20e]
+$ python3 vcheckids.py <t_abx.py at the tests commit ddbb02dc> <t_abx.py at HEAD 274d706c>
+check_forward: 3 call sites before, 0 after
+   before L1122 [291] forward: open hist-a.html, click to hist-b.html, click to hist-c.html, `back`, `forward`: `back` prints url= o
+   before L1136 [292] forward: at the newest entry (hist-c) `forward` exits 1 `error: no next page in this tab`, Chrome requests no 
+   before L1149 [293] forward: on leaveguard.html after a click on it, with page2.html after it in the tab's history, `forward` exit
+[… 42 lines cut …]
+  - table sort: on each of those loads the 10 Points values `text` prints after the first click rise, and after the second click fall from a value at least the larg
+  - table sort: on table.html sorted by Points on load, with the table in a <form> holding two hidden inputs named shadowRoot, and on another load one named parentN
+  - wait --ref: on waitstate.html, `wait --ref <From> --value SFO`, `wait --ref <Continue> --state enabled` and, after `click` Fare details, `wait --ref <Fare detai
+  - wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded Fare details the click focused, `--value LAX` on t
+names only after (7):
+  + tabs journey: four `click`s on Next tab (target=_blank) from chain.html?n=1 each print `new tab:` and then url= of the next chain page, and four `back`s from ch
+  + wait --gone: text that stays on the page times out with exit 1, naming the text; `wait` with no option, or with two, exits 2 (#348)
+  + wait --gone: the probe counts no click, key, mouse move or wheel during the wait (#348)
+  + table sort: on 3 of 3 fresh loads of table.html the 10 Points values `text` prints after one click on the Points header's button rise, and after a second click 
+  + grid rows: on table.html with its Season scoring table in a <form> holding two hidden inputs named shadowRoot, and on another load one named parentNode (the tab
+  + wait --ref: on waitstate.html, `wait --ref <Continue> --state enabled` and, after `click` Fare details, `wait --ref <Fare details> --state expanded` each start 
+  + wait --ref: a wait that times out exits 1 naming the state the ref is in (`--state collapsed` on the expanded Fare details the click focused); `wait --ref` with
+
+SUMMARY: 312 names before, 303 after; paired call sites reading the same text 283, a different text 3
+exit=0

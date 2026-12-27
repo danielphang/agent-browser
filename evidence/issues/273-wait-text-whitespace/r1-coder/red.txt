@@ -1,84 +1,10 @@
+[excerpt: 20 of 96 lines; full file: issues/273-wait-text-whitespace/r1-coder/red.txt in the raw evidence folder, or that name plus .a6727ad87e4f (see slim.py); sha256 a6727ad87e4fc1f7353bb7a166a541c259a8510eafaae8db351ab40f7e079c64]
 $ cd abx && uv run pytest -q tests/test_wait_text.py   # at tests commit 67ce3d98, code = main
 FFFFF...F...                                                             [100%]
 =================================== FAILURES ===================================
 _________ test_wait_finds_text_as_snapshot_prints_it[Tee times Monday] _________
 
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_as_snapsh0')
-text = 'Tee times Monday'
-
-    @pytest.mark.parametrize("text", ["Tee times Monday", "Price: $45 · 4 spots", "Price: $45", "Book now", "7:05 AM $45"])
-    def test_wait_finds_text_as_snapshot_prints_it(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
-E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-
-tests/test_wait_text.py:47: AssertionError
-_____ test_wait_finds_text_as_snapshot_prints_it[Price: $45 \xb7 4 spots] ______
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_as_snapsh1')
-text = 'Price: $45 · 4 spots'
-
-    @pytest.mark.parametrize("text", ["Tee times Monday", "Price: $45 · 4 spots", "Price: $45", "Book now", "7:05 AM $45"])
-    def test_wait_finds_text_as_snapshot_prints_it(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
-E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-
-tests/test_wait_text.py:47: AssertionError
-____________ test_wait_finds_text_as_snapshot_prints_it[Price: $45] ____________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_as_snapsh2')
-text = 'Price: $45'
-
-    @pytest.mark.parametrize("text", ["Tee times Monday", "Price: $45 · 4 spots", "Price: $45", "Book now", "7:05 AM $45"])
-    def test_wait_finds_text_as_snapshot_prints_it(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
-E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-
-tests/test_wait_text.py:47: AssertionError
-_____________ test_wait_finds_text_as_snapshot_prints_it[Book now] _____________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_as_snapsh3')
-text = 'Book now'
-
-    @pytest.mark.parametrize("text", ["Tee times Monday", "Price: $45 · 4 spots", "Price: $45", "Book now", "7:05 AM $45"])
-    def test_wait_finds_text_as_snapshot_prints_it(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
-E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-
-tests/test_wait_text.py:47: AssertionError
-___________ test_wait_finds_text_as_snapshot_prints_it[7:05 AM $45] ____________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_as_snapsh4')
-text = '7:05 AM $45'
-
-    @pytest.mark.parametrize("text", ["Tee times Monday", "Price: $45 · 4 spots", "Price: $45", "Book now", "7:05 AM $45"])
-    def test_wait_finds_text_as_snapshot_prints_it(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
-E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-
-tests/test_wait_text.py:47: AssertionError
-__ test_wait_finds_text_with_other_whitespace_between_the_words[Book  \n now] __
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-1566/test_wait_finds_text_with_othe3')
-text = 'Book  \n now'
-
-    @pytest.mark.parametrize("text", ["Price: $45", "7:05 AM\t$45", "Book\nnow", "Book  \n now"])
-    def test_wait_finds_text_with_other_whitespace_between_the_words(tmp_path, text):
->       assert wait(tmp_path, text) == (0, f"url={URL} title=Spaces")
+[… 76 lines cut …]
 E       AssertionError: assert (1, 'error: t...ge after 1 s') == (0, 'url=http...title=Spaces')
 E         
 E         At index 0 diff: 1 != 0

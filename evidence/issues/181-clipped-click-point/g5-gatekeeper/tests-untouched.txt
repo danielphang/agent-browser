@@ -1,0 +1,22 @@
+[excerpt: 20 of 164 lines; full file: issues/181-clipped-click-point/g5-gatekeeper/tests-untouched.txt in the raw evidence folder, or that name plus .d8afa2b5e59c (see slim.py); sha256 d8afa2b5e59ce01f19e380c616167442ff73a5b0b522f4ff72bfa37f0e36f056]
+$ git log -p --first-parent --no-merges c6348fbc..HEAD -- abx/tests stealth-check/t_abx.py  (removed/changed lines per commit)
+== f6e43c2b test(clipped): mirrored clip boxes, a strip that does not scroll, and a strip that scrolls sideways (#181)
+-    "clipped: a button wholly past the end of that scroller is refused (`scrolled out of its container`) with no wheel "
+-    "and no mousedown (#181)",
+-    the strip's Edge button and none of Beyond, and holds, inside an overflow:hidden box, buttons it does not cut
+[… 144 lines cut …]
+-          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
+-          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
+-=======
+->>>>>>> d5b01e16 (test(stealth-check): add a settings journey whose Saved message goes away after 3 s (#363) (#399))
+-<<<<<<< 54b0659e (evidence(#181): gatekeeper loop 4: left open, R2-1 mirrored clip still blocking; report, gates)
+-    # 10i click points drawn from what clipping containers show (#181) -------------------------------------------------
+-    check_clipped()
+-=======
+->>>>>>> d5b01e16 (test(stealth-check): add a settings journey whose Saved message goes away after 3 s (#363) (#399))
+
+$ git diff origin/main...HEAD --numstat -- abx/tests stealth-check/t_abx.py
+216	0	abx/tests/test_clipped_click.py
+133	0	stealth-check/t_abx.py
+$ git diff -- test_allowlist.py vs origin/main
+(empty = untouched)

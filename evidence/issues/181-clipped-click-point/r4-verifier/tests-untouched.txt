@@ -1,0 +1,22 @@
+[excerpt: 20 of 225 lines; full file: issues/181-clipped-click-point/r4-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .3aa32848edd2 (see slim.py); sha256 3aa32848edd23aa1a5956d625aee443ef7aae1196470b9af9b1f4e5234d43b49]
+## Branch's own commits since tests commit c6348fb (first-parent, no merges), removed/changed lines only:
+$ git log -p --first-parent --no-merges c6348fb..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^(commit|-[^-])"
+commit f6e43c2bccc4b40a26b50ef75067837c92b0e229
+-    "clipped: a button wholly past the end of that scroller is refused (`scrolled out of its container`) with no wheel "
+-    "and no mousedown (#181)",
+[… 205 lines cut …]
+def body(c):
+    s = src(c); a = s.index("def check_clipped"); return s[a:s.index("\ndef ", a + 1)]
+import difflib, re
+for c in ("54b0659", "2f0d73d", "f6e43c2", "HEAD"):
+    L = checks(c); i = [k for k, t in enumerate(L) if t.startswith("clipped:")]
+    print(f"{c}: {len(L)} checks; clipped indices {i}")
+a, b = checks("54b0659"), checks("2f0d73d")
+print("\n#181 check texts identical 54b0659 -> 2f0d73d:", [t for t in a if t.startswith("clipped:")] == [t for t in b if t.startswith("clipped:")])
+print("non-#181 checks of 2f0d73d equal origin/main's:", [t for t in b if not t.startswith("clipped:")] == checks("origin/main"))
+norm = lambda s: re.sub(r"ALL_CHECKS\[(\d+)\]", lambda m: f"ALL_CHECKS[{int(m[1]) % 100}]", s)
+d = list(difflib.unified_diff(norm(body("54b0659")).splitlines(), norm(body("2f0d73d")).splitlines(), lineterm=""))
+print("check_clipped 54b0659 -> 2f0d73d with ALL_CHECKS[n] taken mod 100: diff lines =", len(d))
+print("\n".join(d))
+print("\nraw diff of check_clipped 54b0659 -> 2f0d73d (index lines only):")
+print("\n".join(l for l in difflib.unified_diff(body("54b0659").splitlines(), body("2f0d73d").splitlines(), lineterm="", n=0) if l[:1] in "+-" and l[:3] not in ("+++", "---")))

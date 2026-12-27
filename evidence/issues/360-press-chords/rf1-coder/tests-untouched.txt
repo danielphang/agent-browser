@@ -1,0 +1,53 @@
+$ git log --first-parent --no-merges --format='%h %s' --numstat 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
+19a19582 test(human): press refuses a modifier on a character no key types (#360)
+
+13	0	abx/tests/test_human.py
+c460f8c4 test(human): the letter-case pair for Meta+Shift uses K, a key no browser shortcut takes (#360)
+
+1	1	abx/tests/test_human.py
+
+$ git log --merges --oneline 33361a38..HEAD   (merge commits on the branch)
+(none listed above means no merge commit)
+
+$ git show 19a19582 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed test lines in this fix wave's tests commit)
+0
+
+$ git show 19a19582 -- abx/tests
+commit 19a1958258715183fb28864c43065a9f60f69bfb
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 14:01:43 2026 -0800
+
+    test(human): press refuses a modifier on a character no key types (#360)
+    
+    A chord such as Meta+漢 sends a keydown with a modifier, code "" and
+    keyCode 0, which no keyboard produces (r1 verifier finding RV1-2).
+    The new cases fail at this commit: the parser accepts all four chords.
+    A lone 漢, 😀 or no-break space still sends what `type` sends.
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index af935d72..3c232706 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -502,6 +502,19 @@ def test_cli_refuses_unknown_keys(bad, capsys):
+     assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
+ 
+ 
++@pytest.mark.parametrize("spec", ["Meta+漢", "Shift+漢", "Control+😀", "Alt+\xa0"])
++def test_cli_refuses_a_modifier_on_a_character_no_key_types(spec, capsys):
++    from abx import cli
++    with pytest.raises(SystemExit) as e:
++        cli.parser().parse_args(["press", spec])
++    assert e.value.code == 2 and "unknown key" in capsys.readouterr().err
++
++
++@pytest.mark.parametrize("ch", ["漢", "😀", "\xa0"])
++def test_press_sends_a_lone_character_no_key_types_as_type_does(ch):
++    assert human.press_key_events(ch) == human.char_key_events(ch)
++
++
+ def test_clear_sequence_select_all_without_text():
+     ev = human.clear_key_events()
+     assert ev[0]["code"] == "MetaLeft" and ev[0]["type"] in ("keyDown", "rawKeyDown") and ev[0].get("modifiers") == 4

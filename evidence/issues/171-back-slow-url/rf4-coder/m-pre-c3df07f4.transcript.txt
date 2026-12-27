@@ -1,0 +1,37 @@
+$ abx open http://127.0.0.1:8786/back.html?nostore&r3=M1
+[exit 0] [6.13s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/back.html?nostore&r3=M1 title=Back test
+--- stderr
+Using CPython 3.13.13
+Creating virtual environment at: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/pre-c3df07f4/abx/.venv
+   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/pre-c3df07f4/abx
+      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/pre-c3df07f4/abx
+Installed 9 packages in 8ms
+
+$ abx open http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1
+[exit 0] [1.20s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next
+--- stderr
+
+$ abx back
+[exit 0] [10.26s]
+--- stdout
+ok
+url=http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 title=BU frame next
+--- stderr
+
+$ abx snapshot
+[exit 3] [19.03s]
+--- stdout
+error: page not responding (JS dialog open, or page hung) — ask the user to check the "v171" window, then continue
+http://127.0.0.1:8786/bunextfr.html?bu=12000&r3=1 · BU frame next
+- heading "BU frame next" [e24]
+- StaticText "#171 verifier: the page being left. Sets a cookie and embeds a cross-site iframe (localhost vs 127.0.0.1) whose beforeunload holds that frame's main thread ?bu=N ms; this page's own thread stays free." [e27]
+- iframe "" -> http://localhost:8786/bufr.html?bu=12000
+  - StaticText "frame" [f1e3]
+--- stderr
+

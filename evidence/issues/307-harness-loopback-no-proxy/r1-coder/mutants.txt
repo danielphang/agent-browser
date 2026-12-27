@@ -1,0 +1,28 @@
+$ uv run --project abx python evidence/issues/307-harness-loopback-no-proxy/r1-coder/mutants.py
+## mutant: every DIRECT.open back to urllib.request.urlopen  (exit 1)
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing]
+4 failed, 2 passed in 3.78s
+## mutant: every proxy=None dropped  (exit 1)
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing]
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing]
+6 failed in 1.64s
+## mutant: proxy=None dropped in cdp_main_world_eval only  (exit 1)
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_main_world_eval_reaches_the_test_chrome[refusing]
+2 failed, 4 passed in 3.76s
+## mutant: proxy=None dropped in thumb_boxes only  (exit 1)
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_thumb_boxes_reaches_the_test_chrome[refusing]
+2 failed, 4 passed in 3.74s
+## mutant: proxy=None dropped in crash_renderer only  (exit 1)
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[closed]
+FAILED tests/test_it_proxy.py::test_crash_renderer_reaches_the_test_chrome[refusing]
+2 failed, 4 passed in 1.84s
+exit=0

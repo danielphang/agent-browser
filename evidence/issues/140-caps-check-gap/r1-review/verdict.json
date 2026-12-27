@@ -1,0 +1,46 @@
+{
+  "stage": "issue-140-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 140 (body; no comments)",
+    "gh pr view 392 (body), gh pr diff 392 (code part read in full; evidence part by file)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "stealth-check/t_abx.py (check_caps at 900-953, run_checks order: check_caps before check_challenge_once and check_429)",
+    "abx/abx/pace.py (Pacer.before/after/_record)",
+    "abx/abx/cli.py:903 (action-log row fields waited_s, cap)",
+    "abx/tests/test_it_caps.py, abx/tests/test_it_focus.py (harness-loading fixture precedent)",
+    "DECISIONS.md (#140 entry and r1 verifier ruling)",
+    "TELLS.md D1 row",
+    "evidence/issues/140-caps-check-gap/INTENT.md, REPORT.md",
+    "r1-coder/red.txt, r1-coder/integration.txt (caps lines 80-81), r1-coder/recorded-caps.txt, r1-coder/screen-state.txt, r1-coder/loadavg.txt",
+    "r1-verifier/verdict.json, repro-main.txt, repro-branch.txt, mutation-unit.txt, integration.txt (caps lines, summary)"
+  ],
+  "checks": [
+    {"name": "full unit suite at HEAD aeeeaf9b (cd abx && uv run pytest -q): 915 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits): abx/tests untouched after the tests commit, which only adds test_it_caps.py; the changed t_abx.py lines (check_caps loop, header comment, 10c banner) are ruled accepted in DECISIONS.md by the r1 verifier", "result": "pass", "evidence": "tests-diff.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1-1",
+      "severity": "should-fix",
+      "lens": "correctness (evidence report)",
+      "location": "evidence/issues/140-caps-check-gap/REPORT.md:35 and :52; PR #392 body, Verification, line 28",
+      "claim": "REPORT.md and the PR body still say the changed t_abx.py lines 'await the verifier's ruling', and REPORT.md's Rounds section stops at r1-coder. At aeeeaf9b DECISIONS.md holds the r1 verifier's ruling (accepted) and r1-verifier/ holds the live main-vs-branch repro and mutation runs, which the report does not cite. If it merges as is, the report a cold reader opens lists a ruled test change as open and omits the strongest proof.",
+      "evidence": "REPORT.md:35 '- The changed `t_abx.py` lines after the tests commit (`r1-coder/tests-diff.txt`) await the r1 verifier's ruling.'; PR body line 28 '- The changed `t_abx.py` lines after the tests commit await the verifier's ruling in `DECISIONS.md`.'; DECISIONS.md '## Ruling: the #140 fix's changed lines in stealth-check/t_abx.py ... Ruling: accepted.'",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py (adds r1-verifier and r1-review rounds), replace REPORT.md:35 and the PR body line with the ruling and its DECISIONS.md entry, and add the r1-verifier/repro-main.txt vs repro-branch.txt row to the Proof table."
+    },
+    {
+      "id": "R1-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "abx/tests/test_it_caps.py:18-27",
+      "claim": "The `t` fixture that loads a fresh copy of the harness is the fifth copy of the same 5 lines (test_it_focus.py:35-41, test_it_key_window.py:21, test_it_status.py:21, test_it_proxy.py:25). The base already has this duplication; the new file follows the precedent. A shared fixture in abx/tests/conftest.py would remove it, outside this issue's scope.",
+      "evidence": "grep -n spec_from_file_location abx/tests/*.py: test_it_focus.py:39, test_it_key_window.py:21, test_it_status.py:21, test_it_caps.py:23, test_it_proxy.py:25",
+      "reproduced": true
+    }
+  ],
+  "summary": "The fix is correct and minimal. Pacer.before waits for max(next[domain], cap-free time); popping next['::1'] before each open leaves the cap as the only wait source while hist['::1'], which the cap counts, stays, so cap3's slot is cap1's slot + 30 s whatever gap cap1 or cap2 drew (pace.py before/after). Nothing else on ::1 runs before check_caps, so no backoff hold or earlier history is lost, and the dropped 'before the challenge doubles the gaps' banner is right because the multiplier now only scales gaps the check discards. The new test drives the harness's check_caps through the real Pacer on a fake clock and asserts the check's PASS/FAIL lines: it fails on main's harness at a 26 s gap (r1-coder/red.txt), fails when the harness also clears hist or pops the wrong domain (r1-verifier/mutation-unit.txt), and has a no-pacing negative control, so it catches a broken check and survives a different fix. The live main-vs-branch repro with the issue's 26 s gap (r1-verifier/repro-main.txt FAIL, repro-branch.txt PASS, cap3 27.657 s under 2/30s, span 30.0 s) and the lane A2 integration runs (230 PASS, 0 FAIL, exit 0) prove the Done-when. abx, the allowlist, TELLS.md and the skill are unchanged, so no new tell; the test-file change is ruled. One should-fix: REPORT.md and the PR body still call that ruling pending. One nit: the harness-loading fixture is duplicated across five test files (base already has it)."
+}

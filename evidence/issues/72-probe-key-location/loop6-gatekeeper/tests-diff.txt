@@ -1,0 +1,32 @@
+# head=5c11381a; reviewer read cdc48766; tests commit 9181a7c1
+$ git log --oneline --first-parent --no-merges 9181a7c1..HEAD -- abx/tests stealth-check/t_abx.py
+112268ae test(stealth-check): C13's check() passes its own name, not ALL_CHECKS[222] (#72)
+$ git log --oneline cdc48766..HEAD -- abx/tests stealth-check/t_abx.py   (empty = no test change since the reviewer and verifier rounds)
+$ git diff --stat cdc48766 HEAD
+ evidence/issues/72-probe-key-location/MANIFEST.tsv |  1 +
+ .../72-probe-key-location/loop6-review/gate.txt    |  2 +
+ .../loop6-review/tests-diff.txt                    | 22 +++++++++++
+ .../72-probe-key-location/loop6-review/unit.txt    |  8 ++++
+ .../loop6-review/verdict.json                      | 44 ++++++++++++++++++++++
+ 5 files changed, 77 insertions(+)
+$ git log --merges --first-parent --oneline 9181a7c1..HEAD
+d6b1eb6b Merge origin/main (0594742b) into issue/72-probe-key-location
+5e361888 Merge origin/main (dd3b3f3b) into issue/72-probe-key-location
+838bb354 Merge origin/main (3ca93db) into issue/72-probe-key-location
+7004f078 Merge origin/main (2c4ac47) into issue/72-probe-key-location
+dcd5722f Merge origin/main (41c5f95) into issue/72-probe-key-location
+05e7715b Merge origin/main (b2feab3) into issue/72-probe-key-location
+74aaa3cd Merge pushed PR head into the rebased #72 branch (no force-push)
+# every merge above and 112268ae has a verifier ruling in DECISIONS.md:
+711:- **Ruled: accepted.** `abx/tests/test_back_close.py`: `test_opener_left_hidden_after_the_close_is_an_error_not_ok`
+754:- **Ruled: accepted.** Fix-wave tests diff `a62926b..79b3835` (`r2-verifier/tests-diff-fixwave.txt`):
+1003:- **Ruled: accepted.** The c2 rebase onto main 9260b74 changed lines of the #14 tests commit (original ac6d5e2,
+1028:- **Ruled: accepted.** Fix wave e457b0b (finding V3-1, orchestrator triage "drop the hand-written PNG decoder")
+1043:- **Ruled: accepted.** Fix wave bcf42dd (finding R1-1) changed two lines that the #73 tests commit added to
+2176:- **Ruled: accepted.** After the tests commit `b9314fc4`, `abx/tests` and `stealth-check/t_abx.py` have added lines
+3409:  `check(ALL_CHECKS[51], ...)` -> `check(ALL_CHECKS[75], ...)`. Ruled: accepted. The check text, condition and the
+3441:## #72 test-line rulings for the loop-4 and loop-5 merges of main (2026-12-18, loop-5 verifier, without the user)
+3442:- **Ruled: accepted, both.** Merge 05e7715 (main b2feab3) changed C13's `check(ALL_CHECKS[75], ...)` to
+3467:- **Ruled: accepted.** Merge 838bb354 (main 3ca93db0, #345) changed C13's `check(ALL_CHECKS[217], ...)` to
+3509:## #72 test-line rulings for merge 5e361888, commit 112268ae and merge d6b1eb6b (2026-12-26, loop-6 r4 verifier, without the user)
+3510:- **Ruled: accepted, all three.**

@@ -1,0 +1,22 @@
+[excerpt: 20 of 9622 lines; full file: issues/461-remove-five-features/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .164297695eeb (see slim.py); sha256 164297695eebdd48af8d055a14fe0c9f4e81f4fcd7bcd33e100451dfd8a62122]
+$ git log -p --first-parent --no-merges ddbb02dc..HEAD -- abx/tests stealth-check/t_abx.py   # HEAD 274d706c; the branch has no merge commit
+commit e45bd79584869005aa8151efaa579791867a31df
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 04:07:03 2026 -0800
+
+[… 9602 lines cut …]
+     check_leave_site_stays()
+-    # 12e2 `forward` through history, at its newest entry, and on a page that asks "Leave site?" (#351): own agent
+-    check_forward()
+     # 12f a page Chrome shows again from its cache is no answer from the site (#285): own agent and ABX_HOME, pacing on
+     check_cached_429()
+     # 12g a crashed tab: `open` loads the URL in it again and other commands say it crashed; a JS alert the page left
+@@ -4616,8 +4446,6 @@ def run_checks():
+     check_download()
+     # 12i a page Chrome prerendered and then showed in the agent tab is read and acted on (#233): own agent and ABX_HOME
+     check_prerender()
+-    # 12j `abx tabs` lists the agent's own tab chain (#350): own agent and ABX_HOME, after the action-log check
+-    check_tabs()
+     # 12j2 three deals compared in new tabs and a five-deep tab chain unwound with back (#361): own agent and ABX_HOME
+     check_tabs_journey()
+     # 12k a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check

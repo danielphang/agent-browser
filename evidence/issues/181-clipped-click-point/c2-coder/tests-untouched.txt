@@ -1,0 +1,22 @@
+[excerpt: 20 of 417 lines; full file: issues/181-clipped-click-point/c2-coder/tests-untouched.txt in the raw evidence folder, or that name plus .e56671f346c9 (see slim.py); sha256 e56671f346c9fe7f0960713ddeed0e06232956cedf2f710d8752171eef86e669]
+$ git log -p --first-parent --no-merges c6348fbc71d1ec9e77ffffc6f31061dfe519a7b0..8e5aeba5 -- abx/tests stealth-check/t_abx.py | grep -E '^(commit|[-+][^-+])' (the branch's own commits since the tests commit: removed/changed and added test lines)
+commit f6e43c2bccc4b40a26b50ef75067837c92b0e229
+-    "clipped: a button wholly past the end of that scroller is refused (`scrolled out of its container`) with no wheel "
+-    "and no mousedown (#181)",
+-    the strip's Edge button and none of Beyond, and holds, inside an overflow:hidden box, buttons it does not cut
+[… 397 lines cut …]
+     # 10r `scroll` after `click` on a result, then `hover` on another, still scrolls the pane (#288 V288-2)
+     check_scroll_after_click()
+->>>>>>> d5b01e16 (test(stealth-check): add a settings journey whose Saved message goes away after 3 s (#363) (#399))
++    # 10s click points drawn from what clipping containers show (#181) -------------------------------------------------
++    check_clipped()
+ 
+     # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+     r = abx("open", BASE + "/challenge.html?tag=chal")
+exit=0
+
+$ git diff d5b01e16 8e5aeba5 --stat -- abx/tests stealth-check/t_abx.py   (net change against main)
+ abx/tests/test_clipped_click.py | 216 ++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py          | 133 +++++++++++++++++++++++++
+ 2 files changed, 349 insertions(+)
+$ git diff d5b01e16 8e5aeba5 -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'  (removed lines against main; the grep printed none)

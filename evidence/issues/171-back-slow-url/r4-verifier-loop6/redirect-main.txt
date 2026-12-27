@@ -1,0 +1,22 @@
+[excerpt: 20 of 122 lines; full file: issues/171-back-slow-url/r4-verifier-loop6/redirect-main.txt in the raw evidence folder, or that name plus .a2e462e7e776 (see slim.py); sha256 a2e462e7e776443244a8ee57fba8b9b91595f1abfcbaa19d27ef87079ff6ca8a]
+# tree /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-6d416c4f/abx (main); Chrome CDP 9342, web 8795, run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v4-171-main-0ico707v
+$ abx open http://127.0.0.1:8795/s?t=main1
+[exit 0] [3.73s]
+--- stdout
+ok
+[… 102 lines cut …]
+ok
+url=http://127.0.0.1:8795/s2?t=main3 title=Start two
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.19s]
+--- stdout
+ok
+http://127.0.0.1:8795/s2?t=main3 · Start two
+- heading "Start two" [e59]
+- StaticText "after the redirect" [e62]
+--- stderr
+
+RESULT redirect run 3: exit 0, back 2.87s, 'url=http://127.0.0.1:8795/s2?t=main3 title=Start two', tab after 3 s: 'http://127.0.0.1:8795/s2?t=main3 · Start two'
+HITS [(1798333117.54, '/s?t=main1'), (1798333117.55, '/favicon.ico'), (1798333119.85, '/l?t=main1'), (1798333121.62, '/s?t=main1'), (1798333121.62, '/s2?t=main1'), (1798333127.65, '/s?t=main2'), (1798333129.47, '/l?t=main2'), (1798333131.24, '/s?t=main2'), (1798333131.24, '/s2?t=main2'), (1798333137.29, '/s?t=main3'), (1798333138.97, '/l?t=main3'), (1798333140.73, '/s?t=main3'), (1798333140.73, '/s2?t=main3')]

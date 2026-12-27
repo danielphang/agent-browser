@@ -1,0 +1,21 @@
+# HEAD f233ad82223aef522271d391639d901b26f41b78; tests commit 0ab79a67; merge 6fc603a9
+$ git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py | grep removed/changed lines
+commit 61ca69eaf08602c989ec99e7bf6d3d110bf7fd70
+commit fc72c2261afb55f1c3fef310838b59119c9e384a
+-    check(ALL_CHECKS[186], r.code == 0 and pl is not None and [k["key"] for k in ks] == list(new)
+commit 5c27cbca8e70b9d6e568eaae7de4a204168d359a
+-@pytest.mark.parametrize("ch", [" ", " ", "\ud83d", ""])
+$ git show --remerge-diff 6fc603a9 -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
+-<<<<<<< fc72c226 (test(stealth-check): #279's check passes its name as text)
+-    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+-=======
+->>>>>>> c47404ed (feat(abx): remove named profiles; ABX_PORT alone keeps the wrong-profile warning (#460) (#488))
++    "type: emoji and symbols newer than Python's Unicode tables land as trusted insertText, keydowns with no key (#279)",
+
+# rulings in DECISIONS.md:
+2493:## Test-change ruling: abx/tests/CONTRACT.md:51 in #280 fix wave rf1 (2026-12-08, burn-down loop 4, r2 verifier)
+5550:## Test-change ruling: `test_separators_surrogates_and_private_use_raise` escapes only (2026-12-08, #279, burn-down loop 4, rvf1 verifier)
+5596:## Test-change ruling: the type-unicode check passes its name as text, and its list entry moves to the end (2026-12-26, #279, burn-down loop 6, r4 verifier)
+$ git diff origin/main...HEAD --stat -- abx/abx
+ abx/abx/human.py | 9 +++++----
+ 1 file changed, 5 insertions(+), 4 deletions(-)

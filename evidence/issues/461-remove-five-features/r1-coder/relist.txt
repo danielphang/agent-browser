@@ -1,0 +1,8 @@
+$ python3 relist.py t_abx.before-relist.py   (t_abx.py after the function edits, before the list move; then: cmp with t_abx.py at e45bd795)
+312 names -> 303; removed [222, 223, 224, 225, 288, 291, 292, 293, 294]; moved {303: 222, 304: 223, 305: 224, 306: 225, 307: 288, 308: 291, 309: 292, 310: 293, 311: 294}; renamed [279, 289, 290, 295, 296, 299, 300]; 275 literal-index call sites each read the same name (or its new one)
+exit=0
+identical to stealth-check/t_abx.py at e45bd795
+
+$ uv run pytest -q tests/test_it_check_ids.py tests/test_it_coverage.py tests/test_it_status.py   (at e45bd795)
+.................                                                        [100%]
+17 passed in 0.22s

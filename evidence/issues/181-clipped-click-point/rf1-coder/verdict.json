@@ -1,0 +1,80 @@
+{
+ "stage": "06-code",
+ "round": 2,
+ "role": "coder (fix wave rf1, r1 verifier F1-F3)",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "gh issue 181 (body; no comments), gh issue 209",
+  "../INTENT.md", "../REPORT.md",
+  "../r1-verifier/verdict.json", "../r1-verifier/vrepro.py", "../r1-verifier/vrepro-main.txt", "../r1-verifier/vrepro-branch.txt",
+  "../r1-verifier/pages/v-shell.html", "../r1-verifier/pages/v-frame.html", "../r1-verifier/issue-repro-main.txt",
+  "abx/abx/page.py (CLIPS_JS, _shown, Tab.box, frame_box, clips, click_node, hit_cover, _wheel_toward)",
+  "abx/abx/human.py (click_point)",
+  "abx/tests/test_clipped_click.py", "abx/tests/test_frames.py (FakeChrome)",
+  "stealth-check/t_abx.py (helpers, ALL_CHECKS, check_clipped, check_frames, fref, probe-wide checks B5/C7)",
+  "stealth-check/www/clipped.html", "stealth-check/www/frame.html", "stealth-check/www/probe.js",
+  "DECISIONS.md (#181)", "DESIGN-abx.md (click point)", "skills/browser/SKILL.md (click refusals)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: d886380 adds two unit cases (test_clipped_click.py: a link 100 px below a vertical pane's fold, inside an overflow:hidden shell as wide as the pane and one narrower) and t_abx.py checks 142-144 with their pages (clipped.html shell/card/dropdown, clipped-frame.html), added lines only. Red at c47b8ba's page.py: both unit cases fail NotClickable 'scrolled out of its container'; the other 8 pass",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite at the final code (cd abx && uv run pytest -q): 675 passed (673 + 2 new), exit 0",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration run, full t_abx.py at the final code: 144 PASS, 0 FAIL, 5 focus checks not exercised (screen locked), exit 0. Two earlier runs this wave are kept: integration-147a09e.txt failed B5 only because the first frame page carried probe.js (see frame-focus-main-vs-branch.txt; fixed by reporting in the frame's own text), and integration-run1.txt failed only the #209 key-window flake that main already has (line 36: the first key is the previous command's keyup)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost was com.apple.loginwindow before every run (rf1-coder/screen-state.txt); the diff touches no launch, focus or restore code"
+  },
+  {
+   "name": "issue proof (Done-when) plus the findings' proof, real Chrome: t_abx.py clipped checks 137-144 pass (integration.txt lines 106-113): li/td links 6/6, Edge 6/6, Beyond refused with no wheel or mousedown, Escaped/Fixed/Badge/inline link clicked, dropdown below an overflow-x:clip header 6/6 (F3), shell's deep link wheeled in and clicked 3/3 loads (F1), card frame's deep button wheeled in and clicked trusted 3/3 loads (F2)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run on the verifier's page, same script (r1-verifier/vrepro.py), 3 fresh loads per target: main lands near/deep/ftop/fdeep/ddlink 3/3 each; the branch before this wave refused deep, fdeep and ddlink 3/3 (vrepro-branch-before.txt); after it lands all five 3/3 with the same 6 wheels per deep target as main (vrepro-branch.txt). And the issue's repro on clipped.html, 8 clicks per target: branch li/td/Edge/Escaped/Fixed/Badge/inline 8/8 with 0 wheels, Beyond refused 'scrolled out of its container' (issue-repro-branch.txt) vs main li 1/8, td 2/8, Edge 2/8, Badge 5/8 with 205 wheels (r1-verifier/issue-repro-main.txt, same main f69465b). Main does better on no target",
+   "result": "pass",
+   "evidence": "vrepro-branch.txt"
+  },
+  {
+   "name": "tests-untouched: this wave's commits c47b8ba..HEAD add test lines only (0 removed or changed; +24 test_clipped_click.py, +33 t_abx.py); the 7 fake lines changed since tests commit c6348fb are the ones the r1 verifier ruled accepted in DECISIONS.md",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "test infrastructure",
+   "location": "stealth-check/www/probe.js:17 (inputUnfocused) with t_abx.py B5 check",
+   "claim": "The probe counts the first mousedown of a click into an iframe as unfocused input, because Chrome moves focus into the frame only after that mousedown. A person's click does the same and main does the same (3 inputs, 1 unfocused per frame load on main and branch), so it is not a tell, but any frame page that carries probe.js fails B5. clipped-frame.html therefore reports in its own text instead.",
+   "evidence": "frame-focus-main-vs-branch.txt; integration-147a09e.txt line 146",
+   "reproduced": true,
+   "fix": "If frames ever need the probe, count unfocused input from mouseup/click/keydown only, or skip a mousedown whose frame is not yet focused when the next click lands there."
+  }
+ ],
+ "summary": "F1-F3 reproduced at c47b8ba (vrepro-branch-before.txt) and instrumented (instrument-before.txt): the clip rows were [pane(wheel), shell] and [frame viewport(wheel), card], and the shell/card cut the height; the overflow-x:clip header produced a row that cut y to 30 px. Root cause, one fault in two places: _shown cut the height by every non-scrolling clip, including clips outside a scroller or frame whose wheel moves the element past them, and CLIPS_JS clipped both axes when only one did. Fix (page.py, net +2 lines): _shown cuts the width by every clip and the height only by the clips before the first wheel row (takewhile); CLIPS_JS gives an axis whose overflow stays visible the extent -1e9..1e9, so the [x, y, w, h, wheel] row shape, every caller and every fake are unchanged. Result: all five verifier targets 3/3 as on main, the issue's targets still 8/8, unit 675 passed, integration 144 PASS 0 FAIL. Test lines added only. Comment Sicko (no-comments) could not be spawned: this agent has no Task/Agent tool; the lens was applied by hand to the wave's comments."
+}

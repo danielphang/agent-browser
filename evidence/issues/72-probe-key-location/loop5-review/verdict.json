@@ -1,0 +1,49 @@
+{
+  "stage": "issue-72-review-loop5",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses)",
+    "gh issue view 72 --comments; gh pr view 91 (head 336a4d99, draft); gh pr diff 91",
+    "git diff origin/main...HEAD outside evidence/: DECISIONS.md, TELLS.md, stealth-check/t_abx.py, stealth-check/www/probe.js (pr-code-diff.txt)",
+    "stealth-check/t_abx.py: check() (line 85), ALL_CHECKS (218 entries, [217] is the C13 name and the only C13 entry), the press step (2156-2158), PG (2722), the C13 check (2740-2745)",
+    "abx/abx/human.py _ev (location 1 at line 150)",
+    "git diff HEAD...origin/main -- stealth-check/t_abx.py (main's #345 check_type_settle); git merge-tree --write-tree HEAD origin/main",
+    "evidence/issues/72-probe-key-location/REPORT.md, loop5-r1-verifier/verdict.json, rf1-coder/verdict.json, r2-verifier/{verdict.json, integration.txt, mutation-run.txt, compare.txt, screen-state.txt}, review2/verdict.json",
+    "gh issue list --state all --limit 200 (dedup for a by-name ALL_CHECKS issue: none; related #270)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD 336a4d99: 771 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; the remerge-diffs of 05e7715b and dcd5722f each change only C13's ALL_CHECKS index (75->104, 104->217), 7004f078 is empty, and 74aaa3cd's resolution is the loop-3 [51]->[75] change; all are ruled accepted in DECISIONS.md (loop-3 and loop-5 r1 verifiers)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "no code, test or doc change since the r2 verifier's head 589b447a, and no abx code, CDP method, allowlist or skill change against main, so the r2 verifier's runs apply to this head and there is no new tell", "result": "pass", "evidence": "code-since-verifier.txt"},
+    {"name": "issue proof (raw files opened, not re-run): C13 PASSes under its own name at 589b447a, Alt/Control/Meta/Shift keydown and keyup location 1, 258 key events, bad=[] (line 198); with human._ev's location:1 removed it FAILs with every modifier at 0 (mutation-run.txt line 203)", "result": "pass", "evidence": "../r2-verifier/integration.txt"},
+    {"name": "main-vs-branch regression run (opened, not re-run): origin/main 2c4ac47 215 PASS / 0 FAIL, branch 589b447a 216 PASS / 0 FAIL, the only difference the new C13 PASS, regressions []", "result": "pass", "evidence": "../r2-verifier/compare.txt"},
+    {"name": "integration run by the reviewer at HEAD", "result": "not-exercised", "evidence": "reviewer role; the r2 verifier ran t_abx.py at 589b447a and code-since-verifier.txt shows no non-evidence change since"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "../r2-verifier/screen-state.txt: frontmost=com.apple.loginwindow before all 6 runs; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "R5-1",
+      "severity": "should-fix",
+      "lens": "correctness (pending merge of main)",
+      "location": "stealth-check/t_abx.py:2744 check(ALL_CHECKS[217], ...) against origin/main 3ca93db0 check_type_settle check(ALL_CHECKS[217]) / [218]",
+      "claim": "origin/main moved to 3ca93db0 (#345) after the r2 verifier, so the planned 'merge origin/main again' is not a no-op. #345 appends two ALL_CHECKS names and uses [217] and [218]. A trial merge conflicts in ALL_CHECKS, but the C13 call auto-merges with no conflict and still reads [217] (trial tree line 2778), the same index as #345's first check (line 1443). A resolution that keeps both list entries and touches nothing else makes C13 report its result under #345's 'type --settle: ...' name; the C13 name is never reported, #345's name is reported twice, and t_abx.py still exits 0 (#270). The correct resolution changes C13 to [219] (or to a by-name lookup), which is a changed test line in a conflict resolution: Severity (e) until a verifier rules it in DECISIONS.md. This loop's plan (merge, reviewer, gatekeeper) has no verifier after that merge, so the gatekeeper would hold an unruled test change.",
+      "evidence": "tests-diff.txt, last section (git merge-tree --write-tree HEAD origin/main: exit 1, conflicts DECISIONS.md and t_abx.py; trial-tree lines 590-597 conflict, 1443 and 1445 main's [217]/[218], 2778 C13's [217]); code-since-verifier.txt (HEAD..origin/main = 3ca93db0)",
+      "reproduced": true,
+      "fix": "Whoever merges origin/main sets C13 to ALL_CHECKS[219] (C13 stays the last entry, after #345's two), then a narrowed verifier round rules that one line in DECISIONS.md and confirms with loop5-r1-verifier/compare.py that the C13 name and both #345 names are each reported exactly once, before the gatekeeper merges. A by-name lookup ends the churn but also needs that one ruling."
+    },
+    {
+      "id": "R5-2",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/72-probe-key-location/REPORT.md:5-8,17-30; PR #91 body (Verification)",
+      "claim": "REPORT.md and the PR body still say G4-1 is unruled and blocking, cite unit 474 and the proof at main 95cf648. The loop-5 verifiers ruled G4-1 and re-proved C13 at 589b447a (258 key events, mutation FAIL 4 of 4, regressions []). Merge rule (4) reads REPORT.md, so it must be regenerated before merging.",
+      "evidence": "REPORT.md lines 5-8 quoted in this review; ../r2-verifier/integration.txt:198; unit.txt (771 passed)",
+      "reproduced": true,
+      "fix": "Gatekeeper regenerates REPORT.md with report.py after the final merge and replaces the PR body's Verification section."
+    }
+  ],
+  "summary": "Reviewed the whole PR diff at HEAD 336a4d99 (merge-base 2c4ac47). It is test harness and docs only: probe.js logs KeyboardEvent.location as `loc`; t_abx.py adds one ALL_CHECKS name, a `press Control+Alt+Meta+Shift+End` step and a five-line probe-wide C13 check (left modifiers 1, every other key 0, all four seen); TELLS C13 moves to TESTED locally; DECISIONS.md records the #72 entries and the index rulings. No abx code, CDP method, allowlist or skill change, so no new tell and no doc update owed. The check asserts what the page observes and fails when abx's location:1 is removed, so it tests behaviour; it is short and readable, with nothing to delete. The evidence proves the Done-when at 589b447a, and the code has not changed since. Unit 771 passed here. Every test-line change so far is ruled. One should-fix: main moved to 3ca93db0, whose #345 checks take [217] and [218], so the next merge must move C13 to [219] and needs a verifier ruling before the gatekeeper; a careless resolution would silently report C13 under #345's name. One nit: REPORT.md and the PR body are stale. Proposed a by-name ALL_CHECKS lookup as a separate issue (none exists; #270 is related)."
+}

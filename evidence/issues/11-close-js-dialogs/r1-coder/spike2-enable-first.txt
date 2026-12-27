@@ -1,69 +1,10 @@
+[excerpt: 20 of 81 lines; full file: issues/11-close-js-dialogs/r1-coder/spike2-enable-first.txt in the raw evidence folder, or that name plus .c193a006a28a (see slim.py); sha256 c193a006a28afb0a24ddf229465d4f5dc0ffbd42e8a0ff306ad8d69a625b9ba4]
 
 === alert with Page.enable first, auto={'accept': True} ===
    Emulation.setFocusEmulationEnabled: {}
    Page.enable: {}
    dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
-   event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Alert from the probe", "type": "alert", "hasBrowserHandler": true, "defaultPrompt": ""}
-   -> fire-and-forget Page.handleJavaScriptDialog {'accept': True}
-   event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": true, "userInput": ""}
-   (other response) {"id": 8, "result": {}, "sessionId": "47105316181526B43729F397860260E4"}
-   dispatchMouseEvent mouseReleased: {}
-   result: alert closed
-
-=== confirm with Page.enable first, auto={'accept': False} ===
-   Emulation.setFocusEmulationEnabled: {}
-   Page.enable: {}
-   dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
-   event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Delete the probe item?", "type": "confirm", "hasBrowserHandler": true, "defaultPrompt": ""}
-   -> fire-and-forget Page.handleJavaScriptDialog {'accept': False}
-   event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": false, "userInput": ""}
-   (other response) {"id": 8, "result": {}, "sessionId": "0ECAC31B79745E0B9FDE47A2166D59F1"}
-   dispatchMouseEvent mouseReleased: {}
-   result: confirm false
-
-=== confirm with Page.enable first, auto={'accept': True} ===
-   Emulation.setFocusEmulationEnabled: {}
-   Page.enable: {}
-   dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
-   event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Delete the probe item?", "type": "confirm", "hasBrowserHandler": true, "defaultPrompt": ""}
-   -> fire-and-forget Page.handleJavaScriptDialog {'accept': True}
-   event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": true, "userInput": ""}
-   (other response) {"id": 8, "result": {}, "sessionId": "26D59C74E8371675BEACF9FB9B70AC67"}
-   dispatchMouseEvent mouseReleased: {}
-   result: confirm true
-
-=== prompt with Page.enable first, auto={'accept': True} ===
-   Emulation.setFocusEmulationEnabled: {}
-   Page.enable: {}
-   dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
-   event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Your name?", "type": "prompt", "hasBrowserHandler": true, "defaultPrompt": "probe default"}
-   -> fire-and-forget Page.handleJavaScriptDialog {'accept': True}
-   event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": true, "userInput": ""}
-   (other response) {"id": 8, "result": {}, "sessionId": "1E76EE17DAB09674C9AEE624FA298FDC"}
-   dispatchMouseEvent mouseReleased: {}
-   result: prompt ""
-
-=== prompt with Page.enable first, auto={'accept': False} ===
-   Emulation.setFocusEmulationEnabled: {}
-   Page.enable: {}
-   dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
-   event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Your name?", "type": "prompt", "hasBrowserHandler": true, "defaultPrompt": "probe default"}
-   -> fire-and-forget Page.handleJavaScriptDialog {'accept': False}
-   event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": false, "userInput": ""}
-   (other response) {"id": 8, "result": {}, "sessionId": "E3584EFC1F3A3F1995A0FEA538EA2A12"}
-   dispatchMouseEvent mouseReleased: {}
-   result: prompt null
-
-=== prompt with Page.enable first, auto={'accept': True, 'promptText': 'abx typed'} ===
-   Emulation.setFocusEmulationEnabled: {}
-   Page.enable: {}
-   dispatchMouseEvent mouseMoved: {}
-   dispatchMouseEvent mousePressed: {}
+[… 61 lines cut …]
    event: Page.javascriptDialogOpening {"url": "http://127.0.0.1:8781/dialog.html?tag=spike2", "frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "message": "Your name?", "type": "prompt", "hasBrowserHandler": true, "defaultPrompt": "probe default"}
    -> fire-and-forget Page.handleJavaScriptDialog {'accept': True, 'promptText': 'abx typed'}
    event: Page.javascriptDialogClosed {"frameId": "FAAEB8693092322E25AE7E8D338C0C9F", "result": true, "userInput": "abx typed"}

@@ -1,51 +1,10 @@
+[excerpt: 20 of 63 lines; full file: issues/235-slow-page-not-hung/r4-verifier/tests-diff.txt in the raw evidence folder, or that name plus .a25701ccb4e0 (see slim.py); sha256 a25701ccb4e0f6ffb7997845fe847002764cfb6425dab9bef6cb5e7ae208312e]
 $ git log -p --first-parent --no-merges b6c6578e~1..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+]" | grep -vE "^(\+\+\+|---) " | cut -c1 | sort | uniq -c
  398 +
 $ git log --first-parent --merges --format="%h %s" b6c6578e~1..HEAD
 483e43fe Merge origin/main into issue/235-slow-page-not-hung (burn-down loop 5)
 $ git show --remerge-diff 483e43fe -- abx/tests stealth-check/t_abx.py   (removed/changed lines only, i.e. '-' lines that are not conflict markers)
--    "slow page: `click` on a link to a page whose site answers after 17 s (past abx's 15 s call timeout) exits 0 with "
--    "a url= or url=? line, not the exit-3 `page not responding` hand-off (#235)",
--    "slow page: then `click` the next page (it sets a cookie, so Chrome must fetch the slow page again) and `back`: back "
--    "exits 0 with `url=<slow page>` or `settle: timeout` after more than 15 s, and the server sees the slow page twice "
--    "(#235)",
--    "slow page: `abx open` of a page whose site answers after 33 s (past open's 30 s) exits 1 with `the page is still "
--    "loading`, not 3; then `wait --text` for its text exits 0, and the server sees the page once (#235)",
--    "slow page: while a page whose site never answers is still on its way (`abx open` of it exits 1 `the page is still "
--    "loading`), `abx open` of another page leaves it: exit 0 with that page's url= line (#235)",
--        check(ALL_CHECKS[216], o.code == 0 and c.code == 0 and c.line1 == "ok"
--        check(ALL_CHECKS[217], t.code == 0 and b.code == 0 and b.line1 == "ok" and b.secs > 15
--        check(ALL_CHECKS[218], r.code == 1 and r.line1.startswith("error: the page is still loading")
--        check(ALL_CHECKS[219], n.code == 1 and n.line1.startswith("error: the page is still loading")
--def check_prerender():
--    """#233: Chrome shows a page it prerendered (speculation rules) in the agent tab. The tab keeps its target id, and its
--    main frame keeps the prerendered page's id. Chrome prerenders only for a tab with no DevTools session, so the start
--    page goes to the results 4 s after the click, between commands. Nor does it for a hidden window: with the screen
--    locked it starts no prerender, and the check is not exercised (`evidence/issues/233-prerender-frame-id/r1-coder/
--    repro/spike_headful_*.txt`). Own agent and ABX_HOME, after the action-log check; its window is closed afterwards."""
--    home = RUN / "home-pre"
--    env = dict(ENV, ABX_AGENT="pre", ABX_HOME=str(home))
--    detail = BASE + "/prerender-detail.html"
--    abx("open", BASE + "/prerender.html", env=env)
--    abx("click", ref(abx("snapshot", env=env).out, "button", "Search") or "e0", env=env)
--    time.sleep(8)  # the page goes to the results 4 s after the click, while no abx command runs
--    s = abx("snapshot", env=env)
--    c = abx("click", ref(s.out, "link", "First result") or "e0", env=env)
--    t = abx("text", env=env)
--    s2 = abx("snapshot", env=env)
--    k = abx("click", ref(s2.out, "button", "Save") or "e0", env=env)
--    t2 = abx("text", env=env)
--    tid = json.loads((home / "agents" / "pre.json").read_text())["targetId"]
--    head = s2.out.splitlines()[1:2]
--    purpose = hget(doc_request("/prerender-detail.html"), "Sec-Purpose") or ""
--    check(ALL_CHECKS[216], s.code == 0 and "/prerender-list.html · Prerender results" in s.out and c.code == 0
--          and f"url={detail} title=Prerender detail" in c.out.splitlines() and "settle:" not in c.out
--          and t.code == 0 and "prerendered: true, activated" in t.out and "Fare 210 EUR" in t.out
--          and s2.code == 0 and head == [f"{detail} · Prerender detail"] and k.code == 0 and k.line1 == "ok"
--          and "Saved (trusted)" in t2.out,
--          f"results snapshot exit={s.code}; click exit={c.code} ({c.secs:.1f}s) out={c.out.strip()[:200]!r}; "
--          f"text exit={t.code} out={t.out.strip()[:160]!r}; snapshot exit={s2.code} head={head}; Save click "
--          f"exit={k.code} line1={k.line1!r}; text after it={t2.out.strip()[-60:]!r}; detail GET Sec-Purpose="
--          f"{purpose!r}", "#233", locked_out="prerender" not in purpose)
+[… 43 lines cut …]
 -    with suppress(OSError):  # test cleanup only
 -        urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/close/{tid}", timeout=5).read()
 -    # 12i a page whose site answers slowly is no hung page (#235): own agent and ABX_HOME, after the action-log check

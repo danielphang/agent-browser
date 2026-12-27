@@ -1,0 +1,22 @@
+[excerpt: 20 of 63 lines; full file: issues/72-probe-key-location/rvf1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .1937c78b5564 (see slim.py); sha256 1937c78b55644d0a95f1cf4ef37ff36ff64e2128af49b8535c853e1408d18af9]
+## HEAD
+cc5d051acc51423ede1d42cf3256fb0ceda76a87
+## origin/main
+3ca93db0eb0a5965ee18211753776a611ed46297
+## git merge origin/main
+[… 43 lines cut …]
+     "during the settle (#345)",
+->>>>>>> 3ca93db0 (feat(type): --settle waits for the page after the last key (#345) (#369))
++    "probe: left Shift/Meta/Control/Alt report location 1, every other key 0 (C13)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ FRAME_PAGE = "/frame.html"
+@@ -2775,7 +2772,7 @@ def run_checks():
+     every = [k for l in PG for k in l["x"]["keys"]]
+     bad_loc = [(k["ty"], k["key"], k.get("loc")) for k in every if k.get("loc") != (1 if k["key"] in mod_names else 0)]
+     seen = sorted({(k["ty"], k["key"], k.get("loc")) for k in every if k["key"] in mod_names})
+-    check(ALL_CHECKS[217], {k for _, k, _ in seen} == mod_names and not bad_loc,
++    check(ALL_CHECKS[219], {k for _, k, _ in seen} == mod_names and not bad_loc,
+           f"modifier (type, key, location) seen={seen} bad={bad_loc[:5]} key events checked={len(every)}", "C13")
+ 
+     # 13b upload (#8, #161): after the probe-wide checks, before the focus checks so they cover it ------------------------

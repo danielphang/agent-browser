@@ -1,0 +1,22 @@
+[excerpt: 20 of 216 lines; full file: issues/460-remove-named-profiles/rf1-coder/red.txt in the raw evidence folder, or that name plus .da82f8d57fc5 (see slim.py); sha256 da82f8d57fc5b96c578e54bf5582fbb1d728ea33ea446d31def671b0957e30e1]
+$ cd abx && uv run pytest -q tests/test_profiles.py -k only_google_chrome   # fbf5dc35's code with the new test (red run)
+FFFFFF....                                                               [100%]
+=================================== FAILURES ===================================
+_ test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[ssh -N -L 9343:127.0.0.1:9222 build-box-False-None] _
+
+[… 196 lines cut …]
+E           AssertionError: assert ['warning: th... ABX_PROFILE'] == []
+E             
+E             Left contains one more item: 'warning: the Chrome on port 9343 runs profile /Users/dphang/Library/Application Support/Google/Chrome, not /private/v...-of-dphang/pytest-3440/test_only_google_chrome_withou5/work; commands go to that Chrome — check ABX_PORT / ABX_PROFILE'
+E             Use -v to get more diff
+
+tests/test_profiles.py:172: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[ssh -N -L 9343:127.0.0.1:9222 build-box-False-None]
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[ssh -N -L 9343:127.0.0.1:9222 build-box-False-work]
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222-False-None]
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[socat TCP-LISTEN:9343,fork,reuseaddr TCP:127.0.0.1:9222-False-work]
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[listener2-False-None]
+FAILED tests/test_profiles.py::test_only_google_chrome_without_a_user_data_dir_runs_the_everyday_profile[listener2-False-work]
+6 failed, 4 passed, 27 deselected in 0.07s
+exit=1

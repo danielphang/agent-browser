@@ -1,0 +1,56 @@
+# main 995b2111 (git archive of abx); same Chrome, server and page
+$ abx open http://127.0.0.1:8790/roleframes.html
+ok
+url=http://127.0.0.1:8790/roleframes.html title=Role frames
+exit=0
+$ abx snapshot
+ok
+http://127.0.0.1:8790/roleframes.html · Role frames
+- heading "Role frames" [e79]
+- iframe "" -> http://localhost:8790/frame.html?name=none
+  - button "none frame button" [f1e127]
+  - textbox "none frame field" [f1e118]
+  - StaticText "not clicked" [f1e131]
+  - StaticText "nothing typed" [f1e133]
+exit=0
+$ abx text
+ok
+Role frames
+- iframe "" -> http://localhost:8790/frame.html?name=none
+none frame button 
+
+not clicked
+
+nothing typed
+exit=0
+$ abx wait --text region frame button --timeout 4
+error: timeout: text 'region frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v301/home-main/runs/2026-12-20/222822-wait.png
+exit=1
+$ abx wait --text app frame button --timeout 4
+error: timeout: text 'app frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v301/home-main/runs/2026-12-20/222827-wait.png
+exit=1
+$ abx wait --text none frame button --timeout 4
+ok
+url=http://127.0.0.1:8790/roleframes.html title=Role frames
+exit=0
+$ abx wait --text object frame button --timeout 4
+error: timeout: text 'object frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v301/home-main/runs/2026-12-20/222831-wait.png
+exit=1
+$ abx wait --text embed frame button --timeout 4
+error: timeout: text 'embed frame button' not on the page after 4 s
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v301/home-main/runs/2026-12-20/222836-wait.png
+exit=1
+# region: no frame ref in snapshot, click skipped
+# app: no frame ref in snapshot, click skipped
+$ abx click f1e127
+ok
+url=http://127.0.0.1:8790/roleframes.html title=Role frames
+exit=0
+# object: no frame ref in snapshot, click skipped
+# embed: no frame ref in snapshot, click skipped
+# after clicks: text
+none clicked trusted=true
+exit=0

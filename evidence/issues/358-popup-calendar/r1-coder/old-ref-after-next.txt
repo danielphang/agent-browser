@@ -1,0 +1,22 @@
+[excerpt: 20 of 77 lines; full file: issues/358-popup-calendar/r1-coder/old-ref-after-next.txt in the raw evidence folder, or that name plus .67ff90ac5d07 (see slim.py); sha256 67ff90ac5d0786ab4f3a88bcc891c77e8e8972db2206d618834d620cfa05ec44]
+# Run on the uncommitted fixture before the rebase, abx at d7a31a78 (main then). old-ref-head.txt repeats it at the branch head.
+# Ad hoc run on the uncommitted fixture: throwaway Chrome ABX_PORT=9352, ABX_PROFILE/ABX_HOME in the scratchpad, ABX_PACE=0,
+# server stealth-check/server.py on 127.0.0.1:8872. The first 'click e3' used a ref from another load (operator slip): stale ref.
+$ abx open http://127.0.0.1:8872/calendar.html?tag=proto3
+ok
+[… 57 lines cut …]
+10	11	12	13	14	15	16
+17	18	19	20	21	22	23
+24	25	26	27	28	29	30
+31						
+February 2027
+	1	2	3	4	5	6
+7	8	9	10	11	12	13
+14	15	16	17	18	19	20
+21	22	23	24	25	26	27
+28						
+
+checkin=2027-02-22 checkout=
+
+clicks=field,next,day:2027-02-22 views=2026-12,2027-01:next end
+[exit 0]

@@ -1,0 +1,64 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md, SKILL.md; principle-minimize-reader-load/SKILL.md, principle-test-behavior-not-implementation/SKILL.md",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 301 (JSON: title, body, comments); gh pr view 430 (body, 39 lines); gh pr diff 430",
+    "git diff 995b2111..8e1cc038 without evidence/: DECISIONS.md, DESIGN-abx.md, TELLS.md, abx/abx/cli.py, abx/abx/page.py, abx/tests/test_frames.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, stealth-check/t_abx.py, stealth-check/www/roleframes.html",
+    "abx/abx/cli.py read_frames, listed_frames, cmd_snapshot, wait loop; abx/abx/page.py OWNERS_JS, FRAMES_SEEN_JS, Tab.send, _world, frame_owners; abx/tests/test_allowlist.py ALLOW",
+    "evidence/issues/301-frame-owner-roles/REPORT.md; r1-review/verdict.json; rvf1-coder/verdict.json, proto-probe.sh; rvf1-verifier/verdict.json, integration.txt (lines 160-175 and the summary); r3-verifier/scripts/drive.sh, proof.sh; r1-verifier/scripts/drive.sh, edge-branch.txt (head)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 8e1cc038: 1072 passed, exit 0 (reviewer re-run)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit cbad2941: cbad2941..HEAD adds 87 test lines and removes none; the lines 946ab2f1 and ad5511fa remove were all added after cbad2941 (in f89b9ec3) and both changes are ruled accepted in DECISIONS.md; 12de61fa only adds lines; no merge commit",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue's Done-when proof: read, not rerun. rvf1-verifier's full t_abx.py run at 82a8078c passes checks 282-285 (wait --text, snapshot f<k>e<id> refs, text sections and trusted clicks for the region, application, none, <object> and <embed> frames, plus the ?only=object / ?only=embed pages) and the PDF check 286; summary 283 PASS, 0 FAIL, 23 not exercised. Since 12de61fa only DECISIONS.md and evidence changed, and abx/abx is byte-identical to 08f47c56",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on a same-site, cross-origin (in-process) iframe, a case no earlier round ran: FRAMES_SEEN_JS now calls getSVGDocument() on each owner; main and branch both list the frame in snapshot, print its text and find it with wait --text (exit 0 for all 8 commands)",
+      "result": "pass",
+      "evidence": "samesite-main-vs-branch.txt"
+    },
+    {
+      "name": "integration t_abx.py at 8e1cc038",
+      "result": "not-exercised",
+      "evidence": "not rerun by the reviewer: the code t_abx.py runs is unchanged since 12de61fa (unchanged-since-proof.txt), where rvf1-verifier's run at 82a8078c passed 283, failed 0 (../rvf1-verifier/integration.txt). Screen locked now (screen-state.txt: com.apple.loginwindow), so its focus checks would be not-exercised anyway"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "abx/abx/page.py:685",
+      "claim": "Carried over from r1 nit RV2, which the rvf1 fix wave did not take up. The frame_owners docstring says the owners are read one index at a time, but not why. A reader sees the whole-document walk run once per owner plus once and finds the reason (the evaluate-by-value fakes in 8 test files, and the measured cost) only in DECISIONS.md #301 choice (2). The OwnersChrome fake at abx/tests/test_frames.py:626 matches the exact expression `OWNERS_JS[i]`, so a single-walk rewrite with the same observable result would fail the 15 OWNER_ROLES tests: those tests pin the implementation's call shape.",
+      "evidence": "abx/abx/page.py:685-698; abx/tests/test_frames.py:626 (re.fullmatch(re.escape(js) + r\"\\[(\\d+)\\]\", ...)); DECISIONS.md '#301: frame owners found in the DOM', choice (2)",
+      "reproduced": true,
+      "fix": "Add one clause to the docstring naming the reason and pointing at DECISIONS.md #301. Leave the single-walk rewrite and a fake that answers by DOM rather than by expression text to a follow-up."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/301-frame-owner-roles/REPORT.md:84",
+      "claim": "Carried over in part from r1 nit RV3. The PR body is now 39 lines, so that half is fixed. REPORT.md's 'Unproven or not exercised' list still says a full t_abx.py run on main 'is left to the verifier', while the r3 verifier ran the Done-when reproduction on main (r3-verifier/proof-main.txt) and the rvf1 verifier ran the PDF check against main's code (rvf1-verifier/pdf-check-trimmed-main.txt). The checks tables end at rvf1-coder (line 192); the rvf1-verifier round has no table.",
+      "evidence": "REPORT.md line 84 and the '### ' headings (last: line 192, rvf1-coder)",
+      "reproduced": true,
+      "fix": "Regenerate the tables with report.py so they include rvf1-verifier and r2-review, and reword line 84 to say what was run on main: the Done-when reproduction and the PDF check, not a full t_abx.py run."
+    }
+  ],
+  "summary": "Round 2 review of PR #430 at 8e1cc038. No blocking or should-fix finding. Since round 1 the branch added one t_abx.py check (check_pdf_frames, ALL_CHECKS[286], index checked) and DECISIONS.md text, and no abx code. That check closes r1's should-fix RV1: the rvf1 verifier's mutation shows it fails with the PDF <embed> exclusion deleted and passes on main's code. The whole diff does what #301 asks. read_frames lists a frame whose owner element Tab.frame_owners finds, whatever its AX role, and keeps the AX Iframe path for owners page script cannot reach. frame_owners runs only on the page and on queued non-vendor frames, so no script runs in a vendor frame. No new CDP method: Runtime.evaluate and DOM.describeNode are on ALLOW. DESIGN-abx.md, TELLS.md B13/B14 and SKILL.md match the behaviour. The rvf1 verifier's full integration run proves the Done-when (checks 282-285 pass). I re-ran the unit suite (1072 passed) and the tests-untouched diff (only added lines since cbad2941 apart from ruled changes to post-tests-commit lines). I also ran a case no earlier round tried, a same-site cross-origin iframe, to check whether the new getSVGDocument() call in FRAMES_SEEN_JS throws and hides frames from text and wait --text. It does not: main and branch behave the same (samesite-main-vs-branch.txt). Two nits carry over from r1: the per-index walk's reason is missing from the frame_owners docstring and the fake pins that call shape (R2-1), and REPORT.md still has a stale unproven line and no rvf1-verifier table (R2-2)."
+}

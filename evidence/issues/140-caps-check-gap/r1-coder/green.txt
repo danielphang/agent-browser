@@ -1,0 +1,21 @@
+$ cd abx && uv run pytest -q -rA tests/test_it_caps.py   (HEAD 9d44d9fa: tests commit 0c754754 + fix 9d44d9fa)
+...                                                                      [100%]
+==================================== PASSES ====================================
+_____________ test_caps_checks_pass_whatever_gap_pacing_draws[5.0] _____________
+----------------------------- Captured stdout call -----------------------------
+PASS caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 28.0s (cap 2 per 30s on ::1)' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 28.0, '2/30s')]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 30.0)] first->third 30.0s  [Issue #12; TELLS D1]
+____________ test_caps_checks_pass_whatever_gap_pacing_draws[26.0] _____________
+----------------------------- Captured stdout call -----------------------------
+PASS caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='paced: waiting 28.0s (cap 2 per 30s on ::1)' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 28.0, '2/30s')]  [Issue #12; TELLS D1]
+PASS caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 30.0)] first->third 30.0s  [Issue #12; TELLS D1]
+_________________ test_caps_checks_fail_when_abx_paces_nothing _________________
+----------------------------- Captured stdout call -----------------------------
+FAIL caps: third open under a 2/30s cap waits (announced on stderr), logged with waited_s and cap — exits=[0, 0, 0] stderr3='' log=[('cap1', 0, None), ('cap2', 0, None), ('cap3', 0, None)]  [Issue #12; TELLS D1]
+FAIL caps: the server sees the third request >= 30 s after the first — server hits=[('/cap1', 0.0), ('/cap2', 1.0), ('/cap3', 2.0)] first->third 2.0s  [Issue #12; TELLS D1]
+=========================== short test summary info ============================
+PASSED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[5.0]
+PASSED tests/test_it_caps.py::test_caps_checks_pass_whatever_gap_pacing_draws[26.0]
+PASSED tests/test_it_caps.py::test_caps_checks_fail_when_abx_paces_nothing
+3 passed in 0.04s
+exit=0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 119 lines; full file: issues/181-clipped-click-point/rf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .2a9a3e31d2dd (see slim.py); sha256 2a9a3e31d2dd6f6be2b4c032b21714146655bab8f28239fd7e5f1df63acfb24a]
+$ git log -p --first-parent --no-merges c47b8ba..HEAD -- abx/tests stealth-check/t_abx.py   # this fix wave, per commit (HEAD b082604)
+commit d886380ff49d9ac2d457e950ebed466c4cccd2f3
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Mon Dec 7 07:54:42 2026 -0800
+
+[… 99 lines cut …]
+
+$ git diff --numstat c6348fb..HEAD -- abx/tests stealth-check/t_abx.py   # since the tests commit; the 7 changed fake lines below were ruled accepted by the r1 verifier (DECISIONS.md #181)
+1	1	abx/tests/test_click_guard.py
+24	0	abx/tests/test_clipped_click.py
+1	1	abx/tests/test_frames.py
+4	4	abx/tests/test_sticky_click.py
+1	1	abx/tests/test_type.py
+39	0	stealth-check/t_abx.py
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}

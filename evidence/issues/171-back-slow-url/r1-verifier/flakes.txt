@@ -1,0 +1,19 @@
+$ grep "^FAIL" integration.txt integration-run2.txt | cut -c1-140
+integration-run2.txt:FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=
+integration.txt:FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — ex
+
+# each run-1 FAIL in run 2, and each run-2 FAIL in run 1:
+$ grep -c "^PASS type: a <button role=combobox> (custom select)" integration-run2.txt
+1
+$ grep -c "^PASS wait: tab the page opened during \`wait --text\`" integration.txt
+1
+$ grep -c "^PASS back: to a no-store page" integration.txt integration-run2.txt
+integration.txt:1
+integration-run2.txt:1
+
+# #149 signature in run 2: the popup URL never requested
+$ grep -o "\"path\": \"/waitpopup.html[^\"]*\"" integration-run2/headers.jsonl; grep -o ... integration/headers.jsonl
+"path": "/waitpopup.html"
+-- run 1:
+"path": "/waitpopup.html"
+"path": "/waitpopup.html?popup=1"

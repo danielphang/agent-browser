@@ -1,0 +1,25 @@
+# trees exported from b5b6ec71 (git archive) into <scratch>/rvf1v-149/{mut,red}
+# mut: rvf1-coder/mutant.diff applied (abx click by script, no user activation)
+--- abx/abx/cli.py	2026-12-25 16:24:53
++++ mut/abx/abx/cli.py	2026-12-25 18:50:10
+@@ -770,7 +770,7 @@
+             raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
+ 
+         async def go():
+-            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
++            await ((await self.ref_tab(t)).call(t.node, "function () { this.click(); }") if isinstance(t, Ref) else self.tab.click_at(*t))
+             await self.settle(nav_s=1.5)
+         await self.act("act", go)
+ 
+# red: popup exception moved back to BASE (127.0.0.1) while check_wait_popup still opens the page on POPUP_BASE (localhost)
+--- stealth-check/t_abx.py	2026-12-25 18:35:34
++++ red/stealth-check/t_abx.py	2026-12-25 18:50:10
+@@ -79,7 +79,7 @@
+     d.mkdir(parents=True, exist_ok=True)
+ (PROFILE / "Default" / "Preferences").write_text(json.dumps(
+     {"download": {"default_directory": str(DOWNLOADS), "prompt_for_download": False},
+-     "profile": {"content_settings": {"exceptions": {"popups": {f"{POPUP_BASE},*": {"setting": 1}}}}}}))
++     "profile": {"content_settings": {"exceptions": {"popups": {f"{BASE},*": {"setting": 1}}}}}}))
+ LOG.touch()
+ HDRLOG.touch()
+ 

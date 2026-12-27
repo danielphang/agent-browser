@@ -1,0 +1,22 @@
+# the hidden-field test (added after d010a2b2) at three trees; cmd: uv run pytest -q tests/test_type.py -k 'hidden_date_field_is_refused_as_hidden or shows_no_part'
+## main 72bf2f988d281864a52f2c0aff69db4c38d6d677 (git archive), with the branch's test_type.py
+
+tests/test_type.py:383: Failed
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear0-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear0-time-parts1]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear1-date-parts0]
+FAILED tests/test_type.py::test_date_or_time_field_that_shows_no_part_is_refused_before_any_input[clear1-time-parts1]
+4 failed, 1 passed, 38 deselected in 0.16s
+## branch d010a2b2 (before the hidden-input check)
+E         
+E         - not clickable (hidden)
+E         + cannot type into e7 (date or time field shows no part)
+
+tests/test_type.py:395: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_type.py::test_hidden_date_field_is_refused_as_hidden - Asse...
+1 failed, 4 passed, 38 deselected in 0.06s
+## branch d010a2b2 + the hidden-input check (uncommitted)
+.....                                                                    [100%]
+5 passed, 38 deselected in 0.14s

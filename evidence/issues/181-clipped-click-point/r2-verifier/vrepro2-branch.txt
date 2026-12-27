@@ -1,0 +1,15 @@
+branch abx = worktree HEAD 1d5241e; script r2-verifier/vrepro2.py; page r2-verifier/pages/v2-extra.html
+abx project: /Users/dphang/dev/agent-browser-wt/issue-181/abx (git HEAD there: 1d5241e); page.py sha1: 07b5e4ae166614e2abfb9790164e9d06cb377013
+
+== flyout (link 'Flyout item', probe tag v2x)
+  try 1: ref=e5 exit=0 'ok' mousedowns on flyout after the click=1 wheels on tag v2x page=0
+  try 2: ref=e52 exit=0 'ok' mousedowns on flyout after the click=1 wheels on tag v2x page=0
+  try 3: ref=e99 exit=0 'ok' mousedowns on flyout after the click=1 wheels on tag v2x page=0
+
+== ndeep (link 'Nested deep', probe tag v2x)
+  try 1: ref=e181 exit=1 'error: not clickable (off-screen)' mousedowns on ndeep after the click=0 wheels on tag v2x page=3
+  try 2: ref=e228 exit=1 'error: not clickable (off-screen)' mousedowns on ndeep after the click=0 wheels on tag v2x page=3
+  try 3: ref=e275 exit=1 'error: not clickable (off-screen)' mousedowns on ndeep after the click=0 wheels on tag v2x page=3
+
+SUMMARY landed of 3: {"flyout": 3, "ndeep": 0}
+exit=0

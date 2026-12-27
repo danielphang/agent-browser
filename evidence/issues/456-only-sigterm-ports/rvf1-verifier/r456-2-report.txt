@@ -1,0 +1,31 @@
+$ report.py evidence/issues/456-only-sigterm-ports (rvf1-verifier folder held aside so the regen matches the committed state) vs REPORT.md from '### r1-coder' on
+diff exit=0: tables identical
+
+$ grep stale phrases in REPORT.md
+  175:gate: `{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": ["tests-untouched: `git diff 65035faa -- abx/tests stealth-check/t_abx.py` changes no file under abx/tests; the fix commit changes 23 lines of t_abx.py, not yet ruled in DECISIONS.md (finding C456-1)"], "not_exercised": ["focus and frontmost checks"], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}`
+  179:| full unit suite on the fix's code (2bf56117): 1219 passed | pass | `r1-coder/unit.txt` |
+  188:| tests-untouched: `git diff 65035faa -- abx/tests stealth-check/t_abx.py` changes no file under abx/tests; the fix commit changes 23 lines of t_abx.py, not yet ruled in DECISIONS.md (finding C456-1) | fail | `r1-coder/tests-diff.txt` |
+  192:- **C456-1** (blocking) Changed test lines awaiting the verifier's ruling (Severity e). The issue's work is in t_abx.py itself, so the fix commit changes 23 of its lines: docstring lines (six -> nine above; SIGTERM), the CDP-port assert (WEB_PORT + 6 -> WEB_PORTS), port_open (connects to ::1 too), main's single-port guard and its last line, the three frontmost-app lines moved from run_checks to main, the PRE_FRONT comment, and `*_PORT = WEB_PORT + n` -> `WEB_PORTS[n]` for n = 1..9. No check() call or check condition changed. — tests-diff.txt
+  204:| full unit suite at 8fbe7299, -n 12: 1219 passed | pass | `r1-verifier/unit.txt` |
+  231:| full unit suite at 2392cfa4's tree (test commit a3f6ccc8 + the t_abx.py fix), -n 12: 1220 passed (r1: 1219, plus the new test) | pass | `rf1-coder/unit.txt` |
+  246:| full unit suite at 1fffd083, -n 12: 1220 passed, exit 0 | pass | `r2-verifier/unit.txt` |
+  271:- **R456-2** (should-fix) REPORT.md and the PR body still describe the r1 coder's state. They say the 23 changed t_abx.py lines 'need the r1 verifier's ruling (finding C456-1)', which DECISIONS.md now records as accepted; they give 1219 unit tests where the head gives 1220; they omit the fix wave for `--only ''` (V456-1) and the r1 and r2 verifier rows. A reader of the PR sees an open blocking finding that is closed. — REPORT.md:84 `They need the r1\nverifier's ruling (finding C456-1).`; REPORT.md:97 the only `###` round is `r1-coder`; r2-verifier/verdict.json `full unit suite at 1fffd083, -n 12: 1220 passed`
+  (lines >= 171 are report.py round tables quoting each round's own verdict)
+
+$ grep -n '^### ' REPORT.md
+28:### One check by name
+52:### Cleanup on SIGTERM
+99:### Taken web ports
+119:### Unit and integration tests
+173:### r1-coder — coder round 1
+198:### r1-verifier — verifier round 1
+225:### rf1-coder — coder (fix wave after r1-verifier; folder rf1-coder) round 2
+240:### r2-verifier — verifier round 2
+260:### r1-review — code-reviewer round 1
+273:### rvf1-coder — coder (review fix wave 1; folder rvf1-coder) round 1
+
+$ DECISIONS.md #456 rulings
+5260:## #456: `t_abx.py` runs named checks alone, cleans up on SIGTERM and checks its ten web ports first (2026-12-25, burn-down loop 6, r1 coder)
+5287:## Ruling: the #456 changed lines in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r1 verifier)
+5305:## Ruling: the #456 fix wave's changed line in stealth-check/t_abx.py (2026-12-26, #456, burn-down loop 6, r2 verifier)
+5319:## #456 review fix wave: a second SIGTERM no longer cuts `t_abx.py`'s cleanup short (2026-12-26, #456, burn-down loop 6, rvf1 coder)

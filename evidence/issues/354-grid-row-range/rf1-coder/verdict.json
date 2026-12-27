@@ -1,0 +1,64 @@
+{
+  "stage": "06-code-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "gh issue view 354 (no comments); gh pr view 444 (body)",
+    "evidence/issues/354-grid-row-range/INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/www/nested.html, r1-verifier/proof-branch/results.jsonl, r1-verifier/proof.py, r1-coder/flake34/run_check.py",
+    "git show aa362ae1 (abx/abx); abx/abx/page.py (_attrs, _parts, Tab._world, Tab._holder, Tab.sorts, Tab.rows); abx/tests/test_snapshot.py (#353 and #354 Tab read tests)",
+    "DESIGN-abx.md (snapshot, #354 paragraph), DECISIONS.md (#354 entry), stealth-check/t_abx.py (ports, abx, ref, cdp_main_world_eval)"
+  ],
+  "checks": [
+    {
+      "name": "red first: the new unit test test_a_grid_in_a_cell_of_another_grid_keeps_its_row_indexes_to_itself, committed alone at d30f774f, fails before the fix for the reported reason: the outer grid reads ['1', '2', '3', '900', '901', '902', ...] where it should read ['1', '2', '3', '4', '5']",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite at 1c138461 (the fix commit): 1118 passed (1117 before plus the new test)",
+      "result": "pass",
+      "evidence": "unit-head.txt"
+    },
+    {
+      "name": "integration t_abx.py at 1c138461, lane ports CDP 9344 / web 8781, screen locked (screen-state.txt, loadavg.txt): 295 PASS, 0 FAIL, 23 not exercised (all 23 say screen locked), exit 0. The #354 grid checks pass (lines 228-229: rows 1-30 of 500 on 3 of 3 fresh loads, then rows 1, 64-92 of 500 after hover and scroll down 1500, as the page reports); probe-wide B3 passes (line 278)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "fix proof for V354-1 with the real abx CLI on a throwaway Chrome (CDP 9344, the verifier's www served on 8790): on nested.html the outer grid reads `rows 1-5 of 100` (before the fix `rows 1-5, 900-902 of 100`) and the inner one `rows 900-902 of 1000`, the rows the page's own DOM gives each grid (read by the harness in the main world); kinds.html and framed.html print the same as before the fix (0 differing lines, refs aside); every command exits 0",
+      "result": "pass",
+      "evidence": "nested-vs-r1.txt"
+    },
+    {
+      "name": "tests untouched: git diff bfb36eec HEAD -- abx/tests stealth-check/t_abx.py adds 23 lines in test_snapshot.py and removes or changes none; no merge commits, so no test line needs a ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "no CDP method added: the quoted CDP method names in abx/abx/*.py are the same 29 on main 70db86eb and HEAD 1c138461",
+      "result": "pass",
+      "evidence": "cdp-methods.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run",
+      "result": "not-exercised",
+      "evidence": "screen locked (screen-state.txt: com.apple.loginwindow); 23 checks reported NOT-EXERCISED by t_abx.py, each citing the lock. The diff touches no launch or focus code."
+    }
+  ],
+  "findings": [
+    {
+      "id": "C354-4",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py Tab.rows",
+      "claim": "A grid nested in another grid's cell that sets no aria-rowcount of its own still lends its aria-rowindex values to the outer grid's range: the outer grid of 100 reads ['1', '3', '900', '901', '4']. Telling those rows apart needs each element's role, which DOM.describeNode gives only when the page sets the role attribute. Recorded as choice (6) in the #354 entry of DECISIONS.md.",
+      "evidence": "nested-no-count.txt",
+      "reproduced": true,
+      "fix": "Also stop the walk at an element whose role attribute is grid, treegrid or table, or whose nodeName is TABLE, if a page that needs it turns up."
+    }
+  ],
+  "summary": "done. V354-1 fixed: _attrs takes a `stop` attribute and skips an element below the node that has it, with everything below it; Tab.rows stops at aria-rowcount, so a detail grid's rows count only on its own line. The fix is 3 changed lines in page.py plus docstrings; DESIGN-abx.md and the #354 entry in DECISIONS.md say so. The new unit test failed first (red.txt, committed alone at d30f774f) and passes at 1c138461 with the full suite (1118 passed). With the real CLI on the verifier's nested.html, the outer grid now reads `rows 1-5 of 100` and the inner `rows 900-902 of 1000`, matching the page's DOM; kinds.html and framed.html print as before. Integration: 295 PASS, 0 FAIL, 23 lock-forced not exercised. One nit (C354-4): a nested grid without its own aria-rowcount still lends its rows. Comment Sicko was not spawned: the diff adds no # comments, only docstring text that states behaviour, which this repo keeps."
+}

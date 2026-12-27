@@ -1,0 +1,23 @@
+$ git rev-parse HEAD origin/main
+bf98e47cbd45dfe3b7f59341528f3f1a0cdb686d
+7b34b0c61e66e3d3d153a9f858d2baa6a76143cd
+$ git log --oneline origin/main..HEAD
+bf98e47c test(stealth-check): r1 coder evidence for the settings journey (#363)
+731b4e3b test(stealth-check): add a settings page whose Saved message disappears after 3 s (#363)
+25ff6544 tests for #363
+$ git merge-base origin/main HEAD  (the branch base; origin/main has moved one commit, #44)
+68cbe694def48826b65980f693501d096c0e8b57
+$ git show --stat --format=%H%n%s 25ff6544  (the tests commit)
+25ff6544b4355c73eba9f7d92b538853cb8b1a30
+tests for #363
+
+ stealth-check/t_abx.py | 42 ++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 42 insertions(+)
+$ git show 25ff6544 -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"  (lines the tests commit removes or changes)
+0
+$ git log -p --first-parent --no-merges 25ff6544..HEAD -- abx/tests stealth-check/t_abx.py | wc -l  (test lines touched after the tests commit)
+       0
+$ git log --merges --oneline 25ff6544..HEAD  (merge commits: none, so no remerge-diff to rule)
+[end]
+$ git diff --stat origin/main...HEAD -- abx  (the branch's own change under abx/)
+[end: empty]

@@ -1,66 +1,10 @@
+[excerpt: 20 of 78 lines; full file: issues/6-native-select/r2-coder/red.txt in the raw evidence folder, or that name plus .5781528f199b (see slim.py); sha256 5781528f199bfb630d167765f990e94ae7ed7d82cac5261bfd671379a6d40ae8]
 $ cd abx && uv run pytest -q tests/test_select.py   (new Chrome type-ahead tests, before the fix)
 ............FF...F..F.....                                               [100%]
 =================================== FAILURES ===================================
 __ test_select_repeated_or_lone_character_options_on_chrome_type_ahead[0-11] ___
 
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107548e50>
-selected = 0, want = '11'
-
-    @pytest.mark.parametrize("selected, want", [(0, "11"), (0, "22"), (0, "2"), (0, "12"), (0, "31"), (10, "2"), (10, "11"),
-                                                (31, "2"), (2, "1")])
-    def test_select_repeated_or_lone_character_options_on_chrome_type_ahead(monkeypatch, selected, want):
-        """Typing "11" selects 1 then 10 (a repeated character cycles), and "2" with 10 selected selects 20 (a lone
-        character searches after the selected option): after the type-ahead forgets (1 s), pressing the first character
-        again walks the options starting with it until the wanted one is selected, at most once per such option."""
-        tab = ChromeTab(DAYS, selected)
-        lines, err = run_select(monkeypatch, tab, want)
->       assert err is None and DAYS[tab.sel] == want and f'selected: "{want}"' in lines
-E       assert (Fail("could not select '11' by typing (selected: '10')") is None)
-
-tests/test_select.py:208: AssertionError
-__ test_select_repeated_or_lone_character_options_on_chrome_type_ahead[0-22] ___
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107506300>
-selected = 0, want = '22'
-
-    @pytest.mark.parametrize("selected, want", [(0, "11"), (0, "22"), (0, "2"), (0, "12"), (0, "31"), (10, "2"), (10, "11"),
-                                                (31, "2"), (2, "1")])
-    def test_select_repeated_or_lone_character_options_on_chrome_type_ahead(monkeypatch, selected, want):
-        """Typing "11" selects 1 then 10 (a repeated character cycles), and "2" with 10 selected selects 20 (a lone
-        character searches after the selected option): after the type-ahead forgets (1 s), pressing the first character
-        again walks the options starting with it until the wanted one is selected, at most once per such option."""
-        tab = ChromeTab(DAYS, selected)
-        lines, err = run_select(monkeypatch, tab, want)
->       assert err is None and DAYS[tab.sel] == want and f'selected: "{want}"' in lines
-E       assert (Fail("could not select '22' by typing (selected: '20')") is None)
-
-tests/test_select.py:208: AssertionError
-__ test_select_repeated_or_lone_character_options_on_chrome_type_ahead[10-2] ___
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1074b71e0>
-selected = 10, want = '2'
-
-    @pytest.mark.parametrize("selected, want", [(0, "11"), (0, "22"), (0, "2"), (0, "12"), (0, "31"), (10, "2"), (10, "11"),
-                                                (31, "2"), (2, "1")])
-    def test_select_repeated_or_lone_character_options_on_chrome_type_ahead(monkeypatch, selected, want):
-        """Typing "11" selects 1 then 10 (a repeated character cycles), and "2" with 10 selected selects 20 (a lone
-        character searches after the selected option): after the type-ahead forgets (1 s), pressing the first character
-        again walks the options starting with it until the wanted one is selected, at most once per such option."""
-        tab = ChromeTab(DAYS, selected)
-        lines, err = run_select(monkeypatch, tab, want)
->       assert err is None and DAYS[tab.sel] == want and f'selected: "{want}"' in lines
-E       assert (Fail("could not select '2' by typing (selected: '20')") is None)
-
-tests/test_select.py:208: AssertionError
-___ test_select_repeated_or_lone_character_options_on_chrome_type_ahead[2-1] ___
-
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10757cec0>
-selected = 2, want = '1'
-
-    @pytest.mark.parametrize("selected, want", [(0, "11"), (0, "22"), (0, "2"), (0, "12"), (0, "31"), (10, "2"), (10, "11"),
-                                                (31, "2"), (2, "1")])
-    def test_select_repeated_or_lone_character_options_on_chrome_type_ahead(monkeypatch, selected, want):
-        """Typing "11" selects 1 then 10 (a repeated character cycles), and "2" with 10 selected selects 20 (a lone
+[… 58 lines cut …]
         character searches after the selected option): after the type-ahead forgets (1 s), pressing the first character
         again walks the options starting with it until the wanted one is selected, at most once per such option."""
         tab = ChromeTab(DAYS, selected)

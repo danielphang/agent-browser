@@ -1,0 +1,93 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 356 (body and the coordinator comment); gh issue view 345 (closed, merged as `type --settle` in 3ca93db0); gh issue view 206; gh pr list --state open (files, check indices of #417 and #302)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "stealth-check/t_abx.py (header, helpers, REF/ref/refs, ALL_CHECKS tail, check_type_settle, check_calendar, check_wizard, check_shop, check_type_appends, run_checks, probe-wide section), www/typesettle.html, www/fields.html, www/calendar.html, www/settings.html, www/probe.js",
+    "skills/browser/SKILL.md (the loop, page patterns, Commands: snapshot, type, select, press), DESIGN-abx.md (type, NO_TEXT_JS), DECISIONS.md (format, last entries), TELLS.md (B5, B6)",
+    "abx/abx/cli.py cmd_type, cmd_select, ready_tab; abx/abx/page.py SELECT_JS, NO_TEXT_JS; abx/abx/human.py clear_key_events; abx/tests/test_select.py (the `not a <select>` refusal), test_it_coverage.py, test_it_check_ids.py",
+    "evidence/issues/358-popup-calendar (INTENT.md, REPORT.md, r1-coder/verdict.json, run_check.py); evidence/issues/164-type-refuses-non-text/r1-review/button-combobox.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d0f89103: 1027 passed; abx/ has no diff against the merge base 401d9d0d",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at d0f89103, screen locked: 266 PASS, 0 FAIL, 12 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, click journeys (check 265, integration.txt line 204): on From (ARIA combobox, listbox in a portal at the end of <body>) and To (react-select style, options with no role), `type` San F, `wait --text \"San Francisco\"`, `snapshot`, `click` the San Francisco line (an option, a StaticText): all 7 commands exit 0, the page shows `SFO / San Francisco, CA`, the next snapshot shows the field holding `San Francisco, CA (SFO)` and no other suggestion, 3 of 3 fresh loads each",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, keyboard (check 266, line 205): on From, `type` San F --settle, `snapshot` lists the three San F airports, `press ArrowDown`, `snapshot` marks only `San Francisco, CA (SFO)` (selected), `press Enter`: the page shows `SFO / San Francisco, CA` and From holds `San Francisco, CA (SFO)`, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, datalist (check 267, line 206): on Stopover, the snapshot after `type` San F --settle lists no listbox, option or airport line (recorded: listed=[] in each load); `type` of `San Francisco, CA (SFO)` with --clear makes the page show `SFO / San Francisco, CA`, 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe log (check 268, line 207): in all 12 loads untrustedInput is false and every click and input event is trusted; the keydowns other than Shift are exactly S,a,n,space,F (click journeys), plus ArrowDown,Enter (keyboard), or plus Meta,a,Backspace and the full value (datalist); the page's pick log reads `none` in the snapshot before the click, the Enter or the full value, and exactly one pick at the end",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11 and B3 pass (lines 237-248); B5 lists 12 /autocomplete.html rows with 0 hidden and 0 unfocused inputs, and A11 and B3 list all 12 autocomplete tags",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md: `abx select` is for a native <select> only and names `error: cannot select (not a <select>)` for any other combobox; the Suggestion boxes and custom dropdowns pattern says to type with --settle, snapshot, wait --text when the one wanted is missing, click its line or ArrowDown until (selected) then Enter, read the field back, and type the full value into a datalist field",
+      "result": "pass",
+      "evidence": "fixture-and-docs-diff.txt"
+    },
+    {
+      "name": "tests-untouched: `git diff 279d5de5 -- abx/tests stealth-check/t_abx.py` is empty at d0f89103; the tests commit adds 108 lines and removes none; no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "the branch changes no file under abx/ (abx-vs-main.txt), so main and the branch run the same abx; the branch's full integration run runs every check main has, and the 4 new checks need the new fixture"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 8 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 12 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C356-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md, Suggestion boxes and custom dropdowns: `A dropdown that opens on a click: abx click it, abx snapshot, then click the option's line.`",
+      "claim": "This sentence answers #206's suggested fix, and no check exercises it: the fixture's custom dropdown (To) opens on typing, and no field opens its list on a click. The other recipe lines are backed by checks 265-267.",
+      "evidence": "fixture-and-docs-diff.txt; stealth-check/www/autocomplete.html (To opens only on input)",
+      "reproduced": false,
+      "fix": "Add a button-opened dropdown to autocomplete.html with a check, or drop the sentence."
+    },
+    {
+      "id": "C356-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. no-comments was applied by hand: the diff adds one docstring (check_autocomplete, in t_abx.py's style) and one inline comment (`# the last load's probe post`, the wording check_range_thumb uses for the same sleep); autocomplete.html has none."
+    }
+  ],
+  "summary": "Tests first (279d5de5, 108 added lines in t_abx.py, none removed): checks 265-268 drive stealth-check/www/autocomplete.html and fail with no fixture in the tree (red.txt). The fixture (d0f89103) has three airport fields: From, an ARIA 1.2 combobox whose listbox shows 700 ms after the last key in a portal at the end of <body> and closes on blur; To, a react-select style combobox whose options have no role; Stopover, an <input list> with a <datalist>. #result shows each field's id and city and a pick log. #345 is merged as `type --settle`: the click journeys run the issue's plain `type` and `wait --text`, the keyboard journey runs `type --settle` (DECISIONS.md). The snapshot lists no datalist suggestion, so check 267 asserts that typing the full value commits it and SKILL.md says so. No abx code changes. Proof: full run 266 PASS, 0 FAIL, 12 not exercised on a locked screen, exit 0, with checks 265-268 green and the probe-wide checks reading all 12 autocomplete loads. Two mutants (mutation.txt): one that commits the first suggestion as soon as the list shows keeps checks 265-267 green and fails 268 (picks before the click read from:SFO); one whose listbox lets mousedown blur the field fails 265 and 268 for From, where `click` prints ok and the field reads back `San F`. SKILL.md: `select` is for native <select> only (closes #206); the suggestion-box pattern now covers custom dropdowns, picking by click or ArrowDown and Enter, the read-back, and datalist fields. Draft runs before the tests commit (draft-run.txt, draft-run2.txt) fixed the To read-back pattern, which first expected the airport after the combobox line. Unit suite 1027 passed."
+}

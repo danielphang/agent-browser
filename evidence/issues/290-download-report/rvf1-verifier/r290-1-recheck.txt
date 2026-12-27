@@ -1,53 +1,10 @@
+[excerpt: 20 of 65 lines; full file: issues/290-download-report/rvf1-verifier/r290-1-recheck.txt in the raw evidence folder, or that name plus .6cfd9e197c30 (see slim.py); sha256 6cfd9e197c304d7bd21ca9f8e00e9c37e62596cf42fbd39d6842bd8e02dc3bd1]
 ## R290-1 re-check at 01d4e88b
 
 $ git diff origin/main...HEAD -- DECISIONS.md TELLS.md DESIGN-abx.md skills | grep -ci deprecat   (review saw 0)
 2
 
-$ git diff origin/main...HEAD -- DECISIONS.md TELLS.md | grep -i -n deprecat
-21:+- **The events read are the Page ones, which Chrome 158 marks deprecated** ("Deprecated. Use
-79:+| B15 | Download events (#290): when an act's navigation turns into a download (a link to an attachment, or `open` of its URL), abx reads the `Page.downloadWillBegin` and `Page.downloadProgress` events Chrome sends a
-
-$ gh pr view 329 --json body --jq .body | grep -ci deprecat   (review saw 0)
-2
-$ gh pr view 329 ... | grep -n -A0 deprecat
-18:- The two Page events are marked deprecated in Chrome 158. The Browser events that replace them come only after `Browser.setDownloadBehavior` with `eventsEnabled`, a command abx never sends. If Chrome stops sending the Page events, a click prints a plain `ok` as on main, and `open` exits 0 with no `download:` line. `t_abx.py` checks 214/215 would then fail (`rvf1-coder/repro/protocol_download.txt`).
-33:Recorded in DECISIONS.md (#290): `open` reads `isDownload` instead of matching ERR_ABORTED to any download event; download events are recorded by a handler, because 33 existing unit-test fakes have no `CDP.events`; the act waits up to 15 s; the deprecated Page events are read rather than adding `Browser.setDownloadBehavior`.
-
-$ grep -n -i deprecat evidence/issues/290-download-report/REPORT.md
-30:- abx reads the Page download events, which Chrome 158 marks deprecated. The Browser ones would need
-
-## Reviewer's unverified point: the Browser events need Browser.setDownloadBehavior(eventsEnabled)
-$ grep -n 'eventsEnabled\|^Browser.setDownloadBehavior\|Deprecated. Use' evidence/issues/290-download-report/rvf1-coder/repro/protocol_download.txt
-2:Browser: Chrome/158.0.8127.108 Protocol-Version: 1.3
-5:  description: 'Fired when page is about to start a download.\nDeprecated. Use Browser.downloadWillBegin instead.'
-12:  description: 'Fired when download makes progress. Last call has |done| == true.\nDeprecated. Use Browser.downloadProgress instead.'
-38:Browser.setDownloadBehavior (command): deprecated=False experimental=True
-43:  param eventsEnabled: optional=True deprecated=False description='Whether to emit download events (defaults to false).'
-
-## DECISIONS cites spike line 92 as 'browser-level connection got no Browser download event'
-$ grep -n webSocketDebuggerUrl evidence/issues/290-download-report/r1-coder/repro/spike_download.py   (connects to /json/version = the browser target)
-88:    ws = json.load(urllib.request.urlopen(f"http://127.0.0.1:{PORT}/json/version"))["webSocketDebuggerUrl"]
-$ sed -n 92p evidence/issues/290-download-report/r1-coder/repro/spike_download.txt
-  all event methods: ['Page.downloadProgress', 'Page.downloadWillBegin', 'Page.frameStartedLoading', 'Page.frameStartedNavigating', 'Page.frameStoppedLoading', 'Target.attachedToTarget']
-
-## Consequence claims vs code
-$ sed -n 352,359p abx/abx/cli.py   (no downloadWillBegin -> self.downloads empty -> no line; no terminal downloadProgress -> event() None after timeout -> inProgress)
-    async def report_downloads(self):
-        """`download: <name> (<state>)` for each file Chrome began to save during this act (a link to an attachment, or
-        `open` of one: the tab keeps its page). The state is the one it ended in, `completed` or `canceled`, or
-        `inProgress` if it has not ended within the CDP timeout (15 s). The name is the one the site suggested."""
-        for d, session_id in self.downloads:
-            end = await self.cdp.event("Page.downloadProgress", session_id=session_id,
-                                       where=lambda p: p["guid"] == d["guid"] and p["state"] != "inProgress")
-            self.lines.append(f"download: {d['suggestedFilename']} ({end['state'] if end else 'inProgress'})")
-$ sed -n 64,72p abx/abx/cdp.py
-    async def event(self, method, *, session_id=None, timeout=None, where=lambda params: True):
-        """Params of the first `method` event for the session whose params pass `where` (one already read, or the next
-        to arrive); None after `timeout`."""
-        def match(r):
-            return r.get("method") == method and r.get("sessionId") == session_id and where(r["params"])
-        if not any(map(match, self.events)):
-            with suppress(TimeoutError):
+[… 45 lines cut …]
                 await self._read_until(match, timeout)
         return next((r["params"] for r in self.events if match(r)), None)
 $ grep -n 'timeout.*default=15' abx/abx/cli.py

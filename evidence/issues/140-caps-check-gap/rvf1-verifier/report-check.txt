@@ -1,0 +1,51 @@
+# REPORT.md at 4dab50da, checked against finding R1-1
+$ python3 dev-skills/devel-workflow/scripts/report.py evidence/issues/140-caps-check-gap (run before rvf1-verifier/verdict.json existed) vs REPORT.md from '## Rounds' on, blank lines ignored
+exit=0 (0 = Rounds section equals report.py output: r1-coder, r1-verifier, r1-review, rvf1-coder)
+
+$ grep -n '^### ' evidence/issues/140-caps-check-gap/REPORT.md
+42:### r1-coder — coder round 1
+56:### r1-verifier — verifier round 1
+71:### r1-review — code-reviewer round 1
+83:### rvf1-coder — coder (review fix wave 1) round 1
+
+$ sed -n '24,38p' evidence/issues/140-caps-check-gap/REPORT.md  # Proof table and Unproven section
+## Proof (Done-when: both caps checks pass whatever open gaps pacing draws)
+| claim | evidence |
+|---|---|
+| On main's harness the 26 s case fails: the first caps check prints `log=[('cap1', 0, None), ('cap2', 26.0, None), ('cap3', 26.0, None)]` while the server-side check passes, as in the key-location mutation run (#72) | `r1-coder/red.txt` |
+| On the branch all three cases pass: at 5 s and 26 s gaps cap2 waits 0 s and cap3 waits 28.0 s under cap `2/30s`; with no pacing both checks fail | `r1-coder/green.txt` |
+| Live on a throwaway Chrome, with the 26 s gap from the key-location mutation run (#72) written to `pacing.json` after cap1, main's harness fails the first caps check (cap2 waited 25.858 s and cap3 6.377 s, neither under a cap) while the server-side check passes. The branch's harness passes both: cap2 waited 0 s, cap3 waited 27.657 s under cap `2/30s`, and the server saw `/cap3` 30.0 s after `/cap1` | `r1-verifier/repro-main.txt`, `r1-verifier/repro-branch.txt` |
+| The full unit suite passes (915) | `r1-coder/unit.txt` |
+| Live on lane A2: cap2 waited 0 s with no cap, cap3 waited 27.698 s with cap `2/30s`, and the server saw `/cap3` 30.03 s after `/cap1`. The run: 230 PASS, 0 FAIL, 11 not exercised (screen lock), exit 0 | `r1-coder/integration.txt` |
+| Among 429 caps lines recorded on main, cap2's wait has median 5.03 s, p99 12.39 s and max 19.81 s. The one line where the cap did not set cap3's wait comes from the 2/20s run while the check was built (#12) | `r1-coder/recorded-caps.txt`, `r1-coder/recorded_caps.py` |
+
+## Unproven or not exercised
+- Focus and frontmost checks: the screen was locked (`r1-coder/screen-state.txt`). The diff touches no launch or
+  focus code.
+- The integration run keeps its transcript, results, header log and focus samples. Its 9.8 MB probe log stays out of
+  the commit, since neither caps check reads it.
+
+$ sed -n '11,12p' evidence/issues/140-caps-check-gap/REPORT.md
+- `DECISIONS.md`: the #140 entry, and the verifier's ruling that accepts the changed `t_abx.py` lines after the tests
+  commit (r1, `r1-verifier/tests-diff.txt`). abx, `README.md`, `skills/browser/SKILL.md`, `TELLS.md` and the CDP
+
+$ grep -n 'await' evidence/issues/140-caps-check-gap/REPORT.md  # only hit expected inside the generated r1-coder table (that verdict's own text, written before the ruling)
+54:| tests diff after the tests commit 0c754754 (git diff 0c754754 -- abx/tests 
+81:- **R1-1** (should-fix) REPORT.md and the PR body still say the changed t_abx
+
+$ sed -n '3931,3945p' DECISIONS.md
+## Ruling: the #140 fix's changed lines in stealth-check/t_abx.py (2026-12-19, #140, burn-down loop 5, r1 verifier)
+- **What.** After tests commit 0c754754, fix commit 9d44d9fa removes 4 lines of `stealth-check/t_abx.py` and adds 9.
+  The line that ran `check_caps`'s three opens becomes a loop that removes `::1` from `pacing.json`'s `next` before
+  each open. Two lines of the check's header comment and the `10c` section line change. `abx/tests` is untouched after
+  the tests commit, the tests commit only adds lines, and the branch has no merge commits
+  (`evidence/issues/140-caps-check-gap/r1-verifier/tests-diff.txt`).
+- **Ruling: accepted.** Both caps checks keep their conditions, expectations and names, and so do the cap, the act
+  history and the three opens. The change removes the open gap pacing draws, which the check does not test and which
+  could outlast the cap. The check still fails for an abx that ignores the cap: the no-pacing control fails both caps
+  checks, and a harness that also clears `hist["::1"]` fails the new tests (`r1-verifier/green-branch.txt`,
+  `mutation-unit.txt`). Live, with the 26 s gap that the #72 mutation run drew written after cap1, main's harness
+  fails the first caps check (cap2 waits 25.9 s and cap3 6.4 s, neither under the cap) and the branch's harness
+  passes both (cap3 waits 27.7 s under cap `2/30s`, server span 30.0 s) (`r1-verifier/repro-main.txt`,
+  `repro-branch.txt`). Nothing is loosened.
+- **Undo.** Revert the #140 squash commit.

@@ -1,0 +1,33 @@
+$ grep -rhoE "(Page|Target|Runtime|DOM|Input|Emulation|Accessibility)\.[a-z][A-Za-z]*" abx/abx/*.py | sort -u   (branch)
+Accessibility.getFullAXTree
+DOM.describeNode
+DOM.getContentQuads
+DOM.getNodeForLocation
+DOM.resolveNode
+DOM.setFileInputFiles
+Emulation.setFocusEmulationEnabled
+Input.dispatchKeyEvent
+Input.dispatchMouseEvent
+Page.captureScreenshot
+Page.close
+Page.createIsolatedWorld
+Page.downloadProgress
+Page.downloadWillBegin
+Page.enable
+Page.fileChooserOpened
+Page.getFrameTree
+Page.getLayoutMetrics
+Page.getNavigationHistory
+Page.handleJavaScriptDialog
+Page.javascriptDialogOpening
+Page.navigate
+Page.navigateToHistoryEntry
+Page.setInterceptFileChooserDialog
+Runtime.callFunctionOn
+Runtime.evaluate
+Target.attachToTarget
+Target.createTarget
+Target.getTargets
+
+$ diff <methods at 102a57a0 (origin/main)> <methods at branch HEAD>
+diff exit=0 (0: same CDP methods as main)

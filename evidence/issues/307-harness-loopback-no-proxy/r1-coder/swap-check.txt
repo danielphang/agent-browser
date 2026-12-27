@@ -1,0 +1,12 @@
+$ git show b99fa780:stealth-check/t_abx.py > <scratch>/t_abx.main.py
+$ python3 evidence/issues/307-harness-loopback-no-proxy/r1-coder/swap.py <scratch>/t_abx.main.py
+urlopen -> DIRECT.open: 24; connect(..., proxy=None): 3
+exit=0
+$ diff <scratch>/t_abx.main.py stealth-check/t_abx.py   # at HEAD d53625bb
+exit=0 (0 = identical)
+$ grep -c 'urllib.request.urlopen' stealth-check/t_abx.py
+0
+$ grep -n 'connect(' stealth-check/t_abx.py
+713:    with connect(ws, max_size=None, proxy=None) as c:
+733:    with connect(ws, max_size=None, proxy=None) as c:
+1092:    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None, proxy=None) as c:

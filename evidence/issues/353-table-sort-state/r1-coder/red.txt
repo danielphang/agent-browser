@@ -1,0 +1,22 @@
+[excerpt: 20 of 194 lines; full file: issues/353-table-sort-state/r1-coder/red.txt in the raw evidence folder, or that name plus .74962c1138d7 (see slim.py); sha256 74962c1138d7f914a7f80cd55850ee0836d71f08132fb6f1ec1636d8acd2cbdb]
+$ cd abx && uv run pytest -q   # at the tests commit, before any implementation
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+[… 174 lines cut …]
+E         - - button "Points" (sorted descending) [e27]
+E         + - button "Points" [e27]
+
+tests/test_snapshot.py:1087: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_snapshot.py::test_the_sorted_columns_button_line_says_which_way
+FAILED tests/test_snapshot.py::test_ascending_and_other_print_as_set - TypeEr...
+FAILED tests/test_snapshot.py::test_a_header_with_no_direction_prints_as_on_main
+FAILED tests/test_snapshot.py::test_with_all_the_header_line_carries_the_sort
+FAILED tests/test_snapshot.py::test_the_sort_comes_after_the_other_states - T...
+FAILED tests/test_snapshot.py::test_a_header_with_no_button_carries_the_sort_on_its_first_line_only
+FAILED tests/test_snapshot.py::test_tab_reads_aria_sort_with_one_isolated_world_call_and_one_describe
+FAILED tests/test_snapshot.py::test_cli_snapshot_reads_sorts_once_and_only_when_the_page_has_a_header
+8 failed, 1099 passed in 211.16s (0:03:31)
+[exit 1]

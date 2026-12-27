@@ -1,0 +1,33 @@
+# tree 9982fca3
+# merge commits in 65035faa..HEAD (none expected):
+# git diff --stat 65035faa HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_it_run.py | 44 +++++++++++++++++++++++++++++
+ stealth-check/t_abx.py   | 73 +++++++++++++++++++++++++++++++++---------------
+ 2 files changed, 94 insertions(+), 23 deletions(-)
+# removed lines under abx/tests since 65035faa: 0
+# removed or changed lines in t_abx.py since 65035faa (23; the r1 ruling in DECISIONS.md accepts this set of 23):
+-    uv run --project abx python stealth-check/t_abx.py [--out DIR]
+-  ports (the run uses it and up to six above it); ABX_IT_BASE [$TMPDIR/abx-it] is the scratch folder for runs.
+-- Kills the Chrome it caused (matched by the throwaway profile path) and the server on exit.
+-assert CDP_PORT not in FORBIDDEN_PORTS and not WEB_PORT <= CDP_PORT <= WEB_PORT + 6, f"refusing CDP port {CDP_PORT}"
+-    with socket.socket() as s:
+-        s.settimeout(0.3)
+-        return s.connect_ex(("127.0.0.1", port)) == 0
+-PRE_FRONT = {"pid": None, "bundle": None}  # app that was frontmost before launch (set in run_checks)
+-    if port_open(WEB_PORT):
+-        print(f"SETUP ERROR: web port {WEB_PORT} already in use", flush=True)
+-        return run_checks()
+-BUSY_PORT = WEB_PORT + 1
+-OK_PORT = WEB_PORT + 2
+-CHAL_PORT = WEB_PORT + 3
+-CHAL429_PORT = WEB_PORT + 4
+-SO_PORT = WEB_PORT + 5
+-CACHED_PORT = WEB_PORT + 6
+-SLOW_PORT = WEB_PORT + 7
+-NEVER_PORT = WEB_PORT + 8
+-NEWTAB_PORT = WEB_PORT + 9
+-    pre_pid, pre_bid = chrome.frontmost()
+-    PRE_FRONT.update(pid=pre_pid, bundle=pre_bid)
+-    print(f"INFO frontmost before launch: pid={pre_pid} bundle={pre_bid}", flush=True)
+# removed lines in abx/tests and t_abx.py since the r1 review head b1471d61 (the rvf1 fix wave): 0
+# added lines since b1471d61: 38

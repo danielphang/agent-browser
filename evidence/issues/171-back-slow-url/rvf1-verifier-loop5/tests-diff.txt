@@ -1,0 +1,22 @@
+[excerpt: 20 of 128 lines; full file: issues/171-back-slow-url/rvf1-verifier-loop5/tests-diff.txt in the raw evidence folder, or that name plus .85f541e54e90 (see slim.py); sha256 85f541e54e90043ff2d26374f3025c3fabb32a6f4426b8f1e9aa6cab307dc88b]
+# fix wave 1 range f53456bb (r3 review evidence commit)..HEAD bf3fd794
+## merge commits in range:
+## commits touching tests:
+f8632a13 test(#171): back keeps the line for a dialog abx answered while the back waited
+201a908d test(#171): back prints no note about the page it left, and gives up 10 s after the back (RV3-1, RV3-2)
+[… 108 lines cut …]
++    drops. The 10 s bound counts from the back, so back ends there with one timeout note, as main does
++    (r3-review/never-calm.txt: main 10.3 s and one 'settle: timeout'; the branch at 51d0b06 20.6 s and two)."""
++    polls = itertools.count(500)
++
++    class NeverCalm(Chrome):
++        def value(self, expr):
++            if expr == page.SETTLE_JS:
++                n = next(polls)
++                return [L, n, "complete", n]
++            return super().value(expr)
++    monkeypatch.setattr(sys.modules[__name__], "Chrome", NeverCalm)
++    lines, secs = back()
++    assert f"url={L} title=Page L" in lines, lines
++    assert lines.count("settle: timeout") == 1, lines
++    assert 10 <= secs < 11

@@ -1,0 +1,35 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/c2-coder/repro.py <scratchpad>/main-d5b01e1/abx clipped.html --tries 3 mb1:button:Mirror\ one mb2:button:Mirror\ two mb3:button:Mirror\ three pastend:button:Past\ end beyond:button:Beyond edge:button:Edge   (origin/main d5b01e1 abx via git archive; pages from this branch's stealth-check/www)
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-d5b01e1/abx; page.py sha1: 4e9e24f47fc79cd7eda84c0bd30ca32d981adfd5; page: clipped.html
+
+== mb1 (button 'Mirror one')
+  try 1: ref=e106 exit=0 'ok' landed on mb1=1 at=[(29, 1180)] page wheels=0
+  try 2: ref=e235 exit=0 'ok' landed on mb1=1 at=[(37, 1182)] page wheels=0
+  try 3: ref=e364 exit=0 'ok' landed on mb1=1 at=[(30, 1179)] page wheels=0
+
+== mb2 (button 'Mirror two')
+  try 1: ref=e496 exit=0 'ok' landed on mb2=1 at=[(28, 1233)] page wheels=0
+  try 2: ref=e625 exit=0 'ok' landed on mb2=1 at=[(39, 1234)] page wheels=0
+  try 3: ref=e754 exit=0 'ok' landed on mb2=1 at=[(36, 1232)] page wheels=0
+
+== mb3 (button 'Mirror three')
+  try 1: ref=e886 exit=0 'ok' landed on mb3=1 at=[(29, 1294)] page wheels=0
+  try 2: ref=e1015 exit=0 'ok' landed on mb3=1 at=[(33, 1300)] page wheels=0
+  try 3: ref=e1144 exit=0 'ok' landed on mb3=1 at=[(27, 1297)] page wheels=0
+
+== pastend (button 'Past end')
+  try 1: ref=e1264 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=4
+  try 2: ref=e1393 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=5
+  try 3: ref=e1522 exit=1 'error: not clickable (covered by body)' landed on pastend=0 at=[] page wheels=5
+
+== beyond (button 'Beyond')
+  try 1: ref=e1572 exit=0 'ok' landed on beyond=1 at=[(225, 113)] page wheels=3
+  try 2: ref=e1701 exit=0 'ok' landed on beyond=1 at=[(279, 98)] page wheels=3
+  try 3: ref=e1830 exit=0 'ok' landed on beyond=1 at=[(267, 108)] page wheels=3
+
+== edge (button 'Edge')
+  try 1: ref=e1957 exit=0 'ok' landed on edge=1 at=[(160, 111)] page wheels=2
+  try 2: ref=e2086 exit=0 'ok' landed on edge=1 at=[(292, 97)] page wheels=0
+  try 3: ref=e2215 exit=0 'ok' landed on edge=1 at=[(159, 106)] page wheels=2
+
+SUMMARY landed of 3: {"mb1": 3, "mb2": 3, "mb3": 3, "pastend": 0, "beyond": 3, "edge": 3}
+exit=0

@@ -1,0 +1,70 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave rvf1, r1 review RV1-1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-prove-it-works/SKILL.md",
+    "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-explain-the-number/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+    "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue 181 (body, Done when; no comments); gh pr 258 (title, body, draft state, head 48ff539)",
+    "git diff 3a3423c..48ff539 (the rvf1 wave: abx/abx/page.py CLIPS_JS, DESIGN-abx.md, DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/clipped.html)",
+    "../r1-review/verdict.json, rvrepro.py, rvrepro-zoom.py, rvrepro-*.txt (heads), pages/rv-transform.html",
+    "../rvf1-coder/verdict.json, repro.py, measure.txt, pages/rvf1-extra.html, rvrepro-after.txt (head)",
+    "../REPORT.md (rvf1 paragraphs, Proof, Not modelled)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 48ff539 (cd abx && uv run pytest -q): 675 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration run, full t_abx.py at HEAD 48ff539: SUMMARY 145 PASS, 0 FAIL, 5 not exercised (screen locked), exit 0; clipped checks 137-145 pass (lines 106-114), check 145 lands 3/3 on Scaled, Zoomed, Zoom card and Turned end with no refusal",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)",
+      "result": "not-exercised",
+      "evidence": "screen locked: frontmost was com.apple.loginwindow before the integration run and before the repro runs (screen-state.txt); integration.txt lines 4, 154, 159-161 say NOT-EXERCISED for that reason; the wave touches no launch, focus or restore code"
+    },
+    {
+      "name": "tests-untouched: no merge commits since tests commit c6348fb; this wave (3a3423c..HEAD) adds 14 t_abx.py lines and removes or changes 0 test lines; the 7 removed lines since c6348fb are the SCROLLER_JS->CLIPS_JS fake renames ruled accepted in DECISIONS.md:1989",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (Done-when) at HEAD: t_abx.py check 137 (li/td truncated links 6/6 each), 138 (strip button a third shown 6/6), 139 (wholly past the end refused, no wheel, no mousedown) and the existing click-guard checks pass",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "RV1-1 re-check with the reviewer's scripts, unchanged, at HEAD 48ff539: Scaled 3/3, Zoomed 3/3 (rv-transform.html) and the body{zoom:1.5} Card 3/3 (rv-bodyzoom.html); at r1 review the branch refused all three 0/3, main 3/3 (../r1-review/rvrepro-*.txt)",
+      "result": "pass",
+      "evidence": "rvrepro-head.txt"
+    },
+    {
+      "name": "main-vs-branch regression run on the wave's own paths beyond its tests, 4 fresh loads per target, same script (repro.py): a card in a scale(0.5) wrapper with a half-cut button: main 3/4 (one refused 'covered by div' after 7 wheels), branch 4/4; individual `scale:2` card: 4/4 both; card turned 180deg: 4/4 both (extra-main.txt vs extra-head.txt). html{zoom:1.5} card: wholly shown button 4/4 both, half-cut button main 1/4 ('covered by body'), branch 4/4 (htmlzoom-main.txt vs htmlzoom-head.txt). Main does better on none of these; the mirrored card on the same page is finding RVF1V-1",
+      "result": "pass",
+      "evidence": "htmlzoom-head.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RVF1V-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/page.py CLIPS_JS `tilted` (line ~110: `if (t.rotate !== 'none' || m.b || m.c) return true;`) and the scaled row `r.x + c.clientLeft * kx`",
+      "claim": "A mirrored clipping box (transform:scaleX(-1), or a negative `scale`) is not caught by `tilted` (b = c = 0) and kx = r.width / offsetWidth is positive, so its row is placed as if unmirrored: [r.x + clientLeft*kx, clientWidth*kx]. Rendered, the left border (and a classic vertical scrollbar) sits on the other side, so the row is shifted by that width. A button wholly shown at the mirrored edge of the padding box gets an empty cut, and abx refuses it 'not clickable (scrolled out of its container)' with no pointer input, where main clicks it every time. Severity (a): main does better than the branch on the same reproduction. REPORT.md 'Not modelled' says such a box 'can misplace its borders and scrollbar by their width (inferred from the formula, not measured)'; measured, it refuses a wholly visible element. Not introduced by this wave: the branch before it (3a3423c) refuses the same button 0/3; but it is in the code and text this wave rewrote, and it is a branch regression against main. Realistic reach is narrow (a mirrored overflow box with a border or classic scrollbar, and a target within that width of the mirrored edge).",
+      "evidence": "pages/vf-extra.html #mirror (scaleX(-1), border-left 30px, button at layout 176..200 of a 200 px padding box, rendered at its left end): extra-main.txt mbtn main 4/4 'ok'; extra-head.txt mbtn branch HEAD 0/4 'error: not clickable (scrolled out of its container)', no wheel; mirror-prewave.txt branch at 3a3423c 0/3. Fix probe (scratch copy, not a branch change): mirror-fixprobe.diff adds `m.a < 0 || m.d < 0 || /-/.test(t.scale)` to `tilted`, and mirror-fixprobe.txt lands mbtn 3/3 and the half-cut scaled-wrapper button 3/3.",
+      "reproduced": true,
+      "fix": "Treat a mirror like a rotation in `tilted`: `if (t.rotate !== 'none' || m.b || m.c || m.a < 0 || m.d < 0 || /-/.test(t.scale)) return true;` so a mirrored box, or one inside a mirrored box, gives its bounding rect (proved 3/3 in mirror-fixprobe.txt). Add the mirrored card to clipped.html with a t_abx.py check (added lines only), and correct REPORT.md 'Not modelled' and DESIGN-abx.md's 'a rotated or skewed one' to include mirrored."
+    }
+  ],
+  "summary": "RV1-1 is fixed: at HEAD 48ff539 the reviewer's unchanged scripts land Scaled, Zoomed and the body{zoom:1.5} Card 3/3 each (r1: 0/3), t_abx.py check 145 lands 12/12, and REPORT.md 'Not modelled' and the PR's Scope now say scale and zoom are measured. Regression run: unit 675 passed; t_abx.py 145 PASS 0 FAIL, 5 focus checks not exercised (screen locked); this wave adds test lines only. On the wave's own paths beyond its tests (scale 0.5 wrapper, individual `scale`, 180deg turn, html{zoom}) the branch lands every try and main does better on none. One new blocking finding, RVF1V-1: a mirrored clipping box (scaleX(-1)) with a 30 px border makes abx refuse a wholly shown button 0/4 where main clicks it 4/4. It predates this wave (0/3 at 3a3423c), but it sits in the `tilted` predicate and 'Not modelled' text this wave wrote, and Severity (a) makes it blocking. A one-line change to `tilted` (mirror-fixprobe.diff) lands it 3/3."
+}

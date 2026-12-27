@@ -1,0 +1,22 @@
+[excerpt: 20 of 310 lines; full file: issues/307-harness-loopback-no-proxy/rvf1-coder/tests-diff.txt in the raw evidence folder, or that name plus .ee7c7f95c754 (see slim.py); sha256 ee7c7f95c754c71e97ea9f770dd94dcd35fa4ca9c98422d02dea4c5d33dbec5d]
+# tests diff for fix wave rvf1, per the test-change rule after a merge with origin/main
+$ git log -p --first-parent --no-merges 2b79b0a9..HEAD -- abx/tests stealth-check/t_abx.py   # HEAD 24fd4204; the branch's own commits
+commit 24fd4204 fix(t_abx): #232's two /json/list calls reach the test Chrome directly (#307)
+
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+[… 290 lines cut …]
+
+$ git show --remerge-diff 1f337dd9 -- abx/tests stealth-check/t_abx.py   # the merge's conflict resolution in test paths
+commit 1f337dd9 Merge origin/main into issue/307-harness-loopback-no-proxy
+(end; no diff lines above means the resolution changed no test line)
+
+$ git show --remerge-diff --stat 1f337dd9   # every file the resolution touched
+commit 1f337dd9
+
+ DECISIONS.md | 68 +++++++++++++++++++++++++++++-------------------------------
+ 1 file changed, 33 insertions(+), 35 deletions(-)
+
+$ git diff --stat 1f337dd9 HEAD   # this wave's own commit
+ DECISIONS.md           | 11 +++++++++++
+ stealth-check/t_abx.py |  6 +++---
+ 2 files changed, 14 insertions(+), 3 deletions(-)

@@ -1,0 +1,16 @@
+== /Users/dphang/dev/agent-browser at 17418195 (main)
+$ ABX_PORT=9345 ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser/abx abx wait --gone Searching… --timeout 1   (no Chrome on 9345)
+usage: abx wait [-h] --text TEXT [--timeout TIMEOUT]
+abx wait: error: the following arguments are required: --text
+[exit 2]
+$ ABX_PORT=9345 ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser/abx abx wait --url sort=price --timeout 1   (no Chrome on 9345)
+usage: abx wait [-h] --text TEXT [--timeout TIMEOUT]
+abx wait: error: the following arguments are required: --text
+[exit 2]
+== /Users/dphang/dev/agent-browser-wt/issue-348 at 4a15322e (issue/348-wait-gone-url)
+$ ABX_PORT=9345 ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser-wt/issue-348/abx abx wait --gone Searching… --timeout 1   (no Chrome on 9345)
+error: Chrome pid 87637 already runs profile /Users/dphang/.agent-chrome but does not answer on port 9345; quit it and retry
+[exit 1]
+$ ABX_PORT=9345 ABX_HOME=$TMPDIR/abx-348-usage uv run --project /Users/dphang/dev/agent-browser-wt/issue-348/abx abx wait --url sort=price --timeout 1   (no Chrome on 9345)
+error: Chrome pid 87637 already runs profile /Users/dphang/.agent-chrome but does not answer on port 9345; quit it and retry
+[exit 1]

@@ -1,0 +1,11 @@
+--- abx/abx/cli.py (0a1df922 and 8d831117)
++++ abx/abx/cli.py (mutant: the click command clicks by script, no user activation)
+@@ -770,7 +770,7 @@
+             raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
+ 
+         async def go():
+-            await (self.click_ref(t) if isinstance(t, Ref) else self.tab.click_at(*t))
++            await ((await self.ref_tab(t)).call(t.node, "function () { this.click(); }") if isinstance(t, Ref) else self.tab.click_at(*t))
+             await self.settle(nav_s=1.5)
+         await self.act("act", go)
+ 

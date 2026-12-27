@@ -1,0 +1,22 @@
+[excerpt: 20 of 62 lines; full file: issues/171-back-slow-url/rvf1-coder-loop5/red.txt in the raw evidence folder, or that name plus .2e946935353f (see slim.py); sha256 2e946935353feb86074c66476ca3661f0a993873be54e5c19bd23cde2987b74d]
+# red: the two new tests at HEAD f53456bb (abx code = 51d0b06), before the fix
+$ cd abx && uv run pytest -q tests/test_back_commit.py
+...........FF                                                            [100%]
+=================================== FAILURES ===================================
+_ test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left _
+[… 42 lines cut …]
+        monkeypatch.setattr(sys.modules[__name__], "Chrome", NeverCalm)
+        lines, secs = back()
+        assert f"url={L} title=Page L" in lines, lines
+>       assert lines.count("settle: timeout") == 1, lines
+E       AssertionError: ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L']
+E       assert 2 == 1
+E        +  where 2 = <built-in method count of list object at 0x107769640>('settle: timeout')
+E        +    where <built-in method count of list object at 0x107769640> = ['settle: timeout', 'settle: timeout', 'url=http://x/l title=Page L'].count
+
+tests/test_back_commit.py:225: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_back_commit.py::test_back_that_commits_after_settle_stopped_on_a_carousel_prints_no_note_about_the_page_left
+FAILED tests/test_back_commit.py::test_back_from_a_page_that_never_calms_gives_up_10s_after_the_back
+2 failed, 11 passed in 0.06s
+exit=1

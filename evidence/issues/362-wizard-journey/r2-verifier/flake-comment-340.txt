@@ -1,0 +1,7 @@
+https://github.com/danielphang/agent-browser/issues/340#issuecomment-7881301541
+Flake (0 of 3 repeats failed), #362 r2 verifier, devel-workflow burn-down loop 5, lane A2 (CDP 9350, web 8871), screen locked.
+- Check: `wait: tab the page opened during `wait --text` is adopted by the next command (#34)` (tracked in #149).
+- Failed once in the full t_abx.py run at branch `issue/362-wizard-journey` 62fcbe4b: click 2.2 s, `wait` 5.3 s, `new tab=False`, and the next snapshot still showed waitpopup.html. Load average at the run's start { 5.73 5.67 5.38 }, at its end { 5.09 5.22 5.59 }.
+- The diff adds no abx code. It adds `wizard.html` and `check_wizard`, which runs just before this check.
+- Repeats: `check_wizard` then `check_wait_popup` in one fresh Chrome per run, same lane ports, 3 runs: PASS 3 of 3 (wait 4.7 s, 5.1 s, 5.4 s). Load average before each { 5.97 5.41 5.65 }, { 4.34 5.02 5.47 }, { 4.47 4.89 5.37 }.
+- Evidence: `evidence/issues/362-wizard-journey/r2-verifier/integration.txt` (line 198), `flake-repeat-1.txt` to `flake-repeat-3.txt`.

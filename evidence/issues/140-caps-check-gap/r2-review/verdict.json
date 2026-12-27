@@ -1,0 +1,27 @@
+{
+  "stage": "issue-140-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 140 (body; no comments)",
+    "gh pr view 392 (title, body: 34 lines, ready, head 191692a1), gh pr diff 392 (code part in full; evidence by file)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "stealth-check/t_abx.py (check_caps 900-958, run_checks 10b-10d banners)",
+    "abx/abx/pace.py (Pacer.before, after, _record, pace_skipped)",
+    "abx/tests/test_it_caps.py",
+    "DECISIONS.md (#140 entry and the r1 verifier's ruling)",
+    "evidence/issues/140-caps-check-gap/INTENT.md, REPORT.md",
+    "r1-coder/red.txt, r1-coder/integration.txt (caps lines 80-81)",
+    "r1-verifier/verdict.json, repro-main.txt, repro-branch.txt, integration.txt (caps lines 80-81, summary)",
+    "r1-review/verdict.json, rvf1-coder/verdict.json, rvf1-verifier/verdict.json"
+  ],
+  "checks": [
+    {"name": "full unit suite at HEAD 191692a1 (cd abx && uv run pytest -q): 915 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits since the tests commit, which only adds abx/tests/test_it_caps.py): abx/tests untouched; the t_abx.py lines are the ones the r1 verifier ruled accepted in DECISIONS.md, unchanged since", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "issue proof, reproduced independently: the branch's test_it_caps.py against origin/main 7d09915b's t_abx.py fails the 26 s case (first caps check FAIL, log cap2 26.0/None, cap3 26.0/None; server check PASS); on the branch the same tests pass inside the 915", "result": "pass", "evidence": "red-main.txt"},
+    {"name": "test-behaviour lens on test_it_caps.py, three one-edit mutations of the branch harness: loosening the cap to 3/30s fails both gap cases; setting next['::1']=0 instead of popping it (same behaviour, other internals) passes all 3; removing only the pop fails the 26 s case", "result": "pass", "evidence": "mutations.txt"}
+  ],
+  "findings": [],
+  "summary": "No findings at head 191692a1. The fix is correct and small: Pacer.before waits for max(next[domain], the time the cap frees a slot), so popping next['::1'] before each open leaves the cap as the only wait while hist['::1'], which the cap counts, stays; cap3's slot is cap1's slot + 30 s whatever gap pacing drew (pace.py before/after). The integration runs and the live main-vs-branch repro say what REPORT.md claims (r1-verifier/repro-main.txt FAIL with cap2 25.858 s and cap3 6.377 s uncapped; repro-branch.txt PASS with cap3 27.657 s under 2/30s; integration.txt lines 80-81 PASS, 230 PASS 0 FAIL exit 0). The new test asserts the harness's own PASS/FAIL lines through the real Pacer: it fails on main's harness at a 26 s gap (red-main.txt, reproduced here), fails when the cap is loosened or the pop removed, and passes when the pop becomes next=0 (mutations.txt), so it tests behaviour rather than internals. R1-1 is fixed (REPORT.md and the PR body state the ruling and cite the repro). abx, the CDP allowlist, TELLS.md, README.md and the skill are unchanged, so no tell and no doc update is due; the only changed test lines are ruled in DECISIONS.md. PR body is 34 lines with the required headings and Closes #140. The base already duplicates the harness-loading fixture across abx/tests/test_it_*.py (r1 nit R1-2); not this PR's problem."
+}

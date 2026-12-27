@@ -1,6 +1,0 @@
-$ python3 evidence/issues/235-slow-page-not-hung/r1-coder/repro/repro.py abx branch evidence/issues/235-slow-page-not-hung/r1-coder/repro/repro3-branch.jsonl never   (branch at a9b7c62f)
-{"tree": "branch", "step": "never: open a page whose site does not answer within the run", "agent": "never", "argv": ["open", "http://127.0.0.1:8896/never"], "exit": 1, "secs": 33.03, "line1": "error: the page is still loading (the site has not answered yet) \u2014 run abx snapshot in a moment", "url_line": null, "settle_timeout": false}
-{"tree": "branch", "step": "never: wait 5 s for text while it is still loading (how long past its timeout?)", "agent": "never", "argv": ["wait", "--text", "x", "--timeout", "5"], "exit": 1, "secs": 15.22, "line1": "error: timeout: text 'x' not on the page after 5 s", "url_line": null, "settle_timeout": false}
-{"tree": "branch", "step": "never: open another page while it is still loading (can the agent leave?)", "agent": "never", "argv": ["open", "http://127.0.0.1:8896/start"], "exit": 0, "secs": 31.41, "line1": "ok", "url_line": "url=http://127.0.0.1:8896/start title=/start", "settle_timeout": false}
-run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/r235-branch-9v6k9oku; server GETs: [(1796836624.753, '/never'), (1796836700.537, '/start')]
-exit 0

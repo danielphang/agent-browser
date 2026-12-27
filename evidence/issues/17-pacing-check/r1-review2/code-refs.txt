@@ -1,0 +1,22 @@
+[excerpt: 20 of 64 lines; full file: issues/17-pacing-check/r1-review2/code-refs.txt in the raw evidence folder, or that name plus .68f3f48bfaba (see slim.py); sha256 68f3f48bfabaa6fdde14a3084e535876052ca54dee095b60b914ed31ac0841b9]
+## REPORT.md:53-61 (stale: ruling and main-vs-branch run exist since r4-verifier)
+- **Focus checks at the merged head.** The loop-5 integration run also ran on a locked screen
+  (c2-coder/screen-state.txt), so its 11 focus, frontmost and prerender checks are not exercised.
+- **Test lines changed in the loop-5 merge have no ruling yet.** A verifier rules them in DECISIONS.md
+  (c2-coder/tests-diff.txt). In the `t_abx.py` conflict resolution, `"paced: waited"` became `"paced: waiting"`,
+[… 44 lines cut …]
+  check 11 could only be graded on `waited_s` > 0, which a slow-thinking agent never triggers; "no two acts closer than
+  the floor" is gradable from `actions.jsonl` and is now something abx guarantees (unclamped σ 0.4 put ~1 % of act gaps
+  under 1 s). Possible tell: a point mass at 1 s in gap timing (D1 `beh.timing.regular`); it only catches the ~1 % of
+  draws below 1 s, so CV stays ≈ 0.4. Back-to-back waits are proven in `stealth-check/t_abx.py` on `pace.localhost`
+  (abx skips pacing only for exactly `localhost`/`127.0.0.1`).
+
+## ALL_CHECKS[233]/[234] at HEAD (ast) 
+235 233 pacing: back-to-back acts on one site wait (waited_s > 0) | 234 pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)
+
+## stealth-check/t_abx.py:3006 (main's stale 'last' comment; 11a-11d run after it)
+    # 11 challenge (last: it bumps the multiplier) ----------------------------------------------------------------------
+    # 11a pacing on a non-localhost site (issue #17) ---------------------------------------------------------------------
+    # Chrome resolves *.localhost to loopback, but abx skips pacing only for exactly localhost/127.0.0.1, so this site is
+    # paced for real. ABX_PACE is unset here. After the challenge the multiplier is 2 (gaps ~10 s after open, ~5 s after
+    # an act), so back-to-back commands wait despite uv start-up between them.

@@ -1,0 +1,61 @@
+{
+  "stage": "issue-307-review",
+  "round": 1,
+  "role": "code reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307; gh pr view 386; gh pr diff 386",
+    "git diff origin/main...HEAD -- stealth-check/t_abx.py abx/tests/test_it_proxy.py DECISIONS.md",
+    "evidence/issues/307-harness-loopback-no-proxy/INTENT.md, REPORT.md",
+    "evidence/issues/307-harness-loopback-no-proxy/r2-verifier/verdict.json, head.txt",
+    "pstack principle-minimize-reader-load, principle-test-behavior-not-implementation (review lenses)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD af8334b4 (cd abx && uv run pytest -q): 881 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff after tests commit 2b79b0a9: abx/tests only adds lines (12, 0 removed); t_abx.py has no change since d53625bb, whose 30 changed lines the r1 verifier ruled accepted in DECISIONS.md:3612; no merge commits on the branch",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/tests/test_it_proxy.py:108; stealth-check/t_abx.py:820 and :847 of the branch merged with origin/main ee5afb3d",
+      "claim": "origin/main now holds PR #232 (ee5afb3d), whose two new `urllib.request.urlopen(...json/list...)` calls merge into t_abx.py without a conflict. On the branch merged with current main, those two calls go through the proxy again, and the branch's own test_no_harness_call_takes_the_default_proxy fails (`assert ([820, 847], []) == ([], [])`), so the full suite after the merge is 1 failed, 909 passed. Merge rule (3) cannot hold until this is fixed. DECISIONS.md also conflicts (both sides append). The r2 verifier's 'passes on HEAD merged with origin/main' was true at c83809f4, before #232 landed.",
+      "evidence": "merge-main.txt",
+      "reproduced": true,
+      "fix": "Plain `git merge origin/main` (no rebase), keep both DECISIONS.md entries, then swap the two #232 calls to `DIRECT.open` (rerun r1-coder/swap.py on the merged file) and rerun the unit suite. The swap changes t_abx.py lines after the tests commit, so the next verifier rules them in DECISIONS.md. Update the PR body's Tradeoffs line about which PR merges second."
+    },
+    {
+      "id": "RV2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/307-harness-loopback-no-proxy/REPORT.md:37, :52-96",
+      "claim": "REPORT.md is stale. Line 37 says the integration run was not repeated after the source-level case, but the r2 verifier ran it 4 more times behind a refusing proxy. The Gates section has no r2-verifier block, and the PR body links REPORT.md at f6b06369.",
+      "evidence": "evidence/issues/307-harness-loopback-no-proxy/r2-verifier/verdict.json",
+      "reproduced": true,
+      "fix": "Regenerate the tables with dev-skills/devel-workflow/scripts/report.py, drop or rewrite line 37, and relink the PR body at the final head."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "readability (minimize reader load)",
+      "location": "stealth-check/t_abx.py:54 and the 22 sites matching `DIRECT.open(f\"http://127.0.0.1:{CDP_PORT}/json/`",
+      "claim": "Each of 22 call sites spells Chrome's /json URL, the opener and `timeout=5` by hand. The no-proxy rule therefore has to be remembered at every new site, and #232's copies show how new sites appear: by copying a neighbour. A one-line `chrome_json(path)` helper would name the rule once, shorten each site, and give new code one obvious thing to call.",
+      "evidence": "tests-diff.txt (grep count 22)",
+      "reproduced": true,
+      "fix": "Optional, and only if a fix wave touches these lines anyway: `def chrome_json(path): return json.loads(DIRECT.open(f\"http://127.0.0.1:{CDP_PORT}{path}\", timeout=5).read())`. Changed lines need a verifier ruling."
+    }
+  ],
+  "summary": "The fix is correct at HEAD. Every urlopen in t_abx.py goes through one opener with no proxy handler (24 sites), every websockets connect passes proxy=None (3), and nothing in abx/abx, the allowlist or Chrome's flags changes, so there is no tell and no new CDP method. The helper cases test behaviour: a fake Chrome behind a closed or refusing proxy, asserting the helper's return value and the method the page websocket received. The source-level case is a lint on spelling, not behaviour; its known gaps are R2-2. Unit suite 881 passed at HEAD; the only test-line changes are the ruled t_abx.py swap. One should-fix: main now contains #232, and the branch merged with it fails its own source-level case on #232's two urlopen calls (909 passed, 1 failed), so a fix wave must merge main and swap those two calls before merge rule (3) can hold. Two nits: REPORT.md is stale after r2, and a chrome_json helper would name the no-proxy rule once."
+}

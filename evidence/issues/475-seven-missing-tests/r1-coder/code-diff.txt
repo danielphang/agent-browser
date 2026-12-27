@@ -1,0 +1,5 @@
+$ git diff --stat 8cd9cdc3 HEAD -- abx/abx skills stealth-check/www stealth-check/server.py   # main vs branch: code and pages abx runs
+[exit 0, empty above = the branch changes no abx code, skill text, probe page or probe server]
+
+$ git diff --quiet d7b763b7 8cd9cdc3 -- abx/abx stealth-check/t_abx.py stealth-check/www stealth-check/server.py   # replayed run vs main
+[exit 0, 0 = the recorded run (commit d7b763b7) has main's abx code, harness, pages and server]

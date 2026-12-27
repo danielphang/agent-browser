@@ -1,0 +1,22 @@
+[excerpt: 20 of 282 lines; full file: issues/181-clipped-click-point/r1-coder/red.txt in the raw evidence folder, or that name plus .8899c7287453 (see slim.py); sha256 8899c7287453174ec7d26a08e30a56e0f96fd4e0ac61e2f24092dda5698af049]
+$ cd abx && uv run pytest -q tests/test_clipped_click.py   (HEAD f69465b = origin/main page.py, new tests in the working tree)
+FFFFFF..                                                                 [100%]
+=================================== FAILURES ===================================
+______ test_every_press_lands_on_the_part_its_container_shows[list-item] _______
+
+[… 262 lines cut …]
+E       AssertionError: assert 'covered by body' == 'scrolled out...its container'
+E         
+E         - scrolled out of its container
+E         + covered by body
+
+tests/test_clipped_click.py:96: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_clipped_click.py::test_every_press_lands_on_the_part_its_container_shows[list-item]
+FAILED tests/test_clipped_click.py::test_every_press_lands_on_the_part_its_container_shows[table-cell]
+FAILED tests/test_clipped_click.py::test_every_press_lands_on_the_part_its_container_shows[strip-edge]
+FAILED tests/test_clipped_click.py::test_every_press_lands_on_the_part_its_container_shows[cut-height]
+FAILED tests/test_clipped_click.py::test_element_its_container_shows_nothing_of_is_refused_with_no_pointer_input[past-strip-end]
+FAILED tests/test_clipped_click.py::test_element_its_container_shows_nothing_of_is_refused_with_no_pointer_input[collapsed-panel]
+6 failed, 2 passed in 2.59s
+exit=1

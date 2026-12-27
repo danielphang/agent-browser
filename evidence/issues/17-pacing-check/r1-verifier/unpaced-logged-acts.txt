@@ -1,0 +1,24 @@
+$ sed -n 244,254p abx/abx/cli.py  (cmd_click: check_ref / viewport refusal happen before self.act -> unpaced, yet logged as a click with a domain)
+    async def cmd_click(self):
+        t = self.args.target
+        if isinstance(t, int):
+            await self.check_ref()
+        elif not (0 <= t[0] < (v := await self.tab.viewport())[0] and 0 <= t[1] < v[1]):
+            raise Fail(f"point {t[0]:g},{t[1]:g} is outside the viewport ({v[0]:g}x{v[1]:g})")
+
+        async def go():
+            await (self.tab.click_at(*t) if isinstance(t, tuple) else self.click_ref(t))
+            await self.settle(nav_s=1.5)
+        await self.act("act", go)
+$ sed -n 226,234p abx/abx/cli.py  (cmd_wait: never calls self.act -> unpaced, but ACCEPTANCE Part A / check 10 call wait an act command)
+    async def cmd_wait(self):
+        end, needle = time.monotonic() + self.args.timeout, json.dumps(self.args.text)
+        while not await self.tab.read(f"!!document.body && document.body.innerText.includes({needle})", False, 0):
+            if time.monotonic() > end:
+                raise Fail(f"timeout: text {self.args.text!r} not on the page after {self.args.timeout:g} s")
+            await asyncio.sleep(0.3)
+        self.url, title = await self.tab.location()
+        self.lines.append(f"url={self.url} title={title}")
+
+$ integration-actions.jsonl row 20 (refused stale-ref click, logged with domain, waited_s 0.0, 0.061 s):
+{"ts": 1796380901.564096, "agent": "it", "command": "click", "args": {"target": 8}, "domain": "127.0.0.1", "waited_s": 0.0, "duration_s": 0.061, "result": "error: stale ref, run snapshot", "url": "http://127.0.0.1:8771/index.html?tag=stale"}

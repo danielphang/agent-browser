@@ -1,98 +1,41 @@
+[excerpt: 36 of 110 lines; full file: issues/168-newtab-focus-checks/rvf1-coder/replay-unlocked-prefix.txt in the raw evidence folder, or that name plus .7eae9ba5ad94 (see slim.py); sha256 7eae9ba5ad94d48cb82fe3a849039dd07f8974897834a3d9bf421e0ccbd5dde1]
 $ uv run --project abx python evidence/issues/168-newtab-focus-checks/r1-verifier/replay_unlocked.py <harness> <console> <run> ...  (harness = prefix: a2c720a stealth-check/t_abx.py, before the R168-1 fix)
 == evidence/issues/9-iframes/r1-verifier/integration-files
    harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
    PRE_FRONT pid=69992 bundle=com.mitchellh.ghostty; test chrome=51478; 41 commands, 751 samples; inferred harness restores: 0
    new-tab click e18: next command starts 0.04 s after it returns; (s after return, front pid) until then: [(0.0, 69992)]
 PASS focus: no focus steal during commands (lsappinfo) — samples=751 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=51478 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=751 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
-   PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=51478 harness restores within 1 s: 0
-== evidence/issues/9-iframes/r1-verifier/integration-main-files
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=69992 bundle=com.mitchellh.ghostty; test chrome=56922; 32 commands, 634 samples; inferred harness restores: 1
-   new-tab click e18: next command starts 0.05 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=634 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=56922 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=634 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
-   PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=56922 harness restores within 1 s: 0
-== evidence/issues/9-iframes/r1-coder/integration-files
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=1845 bundle=com.google.Chrome; test chrome=48378; 41 commands, 695 samples; inferred harness restores: 0
-   new-tab click e18: next command starts 0.04 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=695 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=48378 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=695 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
-   PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=48378 harness restores within 1 s: 0
-== evidence/issues/9-iframes/r1-coder/integration-run2-files
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=1845 bundle=com.google.Chrome; test chrome=39368; 41 commands, 716 samples; inferred harness restores: 0
-   new-tab click e18: next command starts 0.04 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=716 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=39368 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=716 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
-   PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=39368 harness restores within 1 s: 0
-== evidence/issues/9-iframes/r1-coder/integration-run4-files
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=1845 bundle=com.google.Chrome; test chrome=45447; 41 commands, 703 samples; inferred harness restores: 2
-   new-tab click e18: next command starts 0.04 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=703 stolen during=['click e34']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=45447 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   FAIL focus: no focus steal during commands (lsappinfo) — samples=703 stolen during=['click e34']
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
-   PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [1845, 1845] chrome=45447 harness restores within 1 s: 0
-== evidence/issues/34-adopt-tab-opened-during-wait/r1-verifier/integration
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=74705 bundle=com.anthropic.claudefordesktop; test chrome=52287; 66 commands, 1087 samples; inferred harness restores: 2
-   new-tab click e19: next command starts 0.04 s after it returns; (s after return, front pid) until then: [(0.04, 74705)]
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=1087 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [74705, 74705] chrome=52287 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=1087 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True
-   PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [74705, 74705] chrome=52287 harness restores within 1 s: 0
-== evidence/issues/34-adopt-tab-opened-during-wait/r1-coder/integration
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=74705 bundle=com.anthropic.claudefordesktop; test chrome=47569; 66 commands, 1093 samples; inferred harness restores: 3
-   new-tab click e19: next command starts 0.04 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=1093 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [74705, 74705, 74705] chrome=47569 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=1093 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e19: stole=True
-   INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=True
-   PASS focus: frontmost app restored after new-tab click — click e19: frontmost pids 0.7-1.0 s after: [74705, 74705, 74705] chrome=47569 harness restores within 1 s: 0
-== evidence/issues/4-prove-focus-restore/r1-verifier/integration
-   harness=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/prefix/stealth-check/t_abx.py
-   PRE_FRONT pid=69992 bundle=com.mitchellh.ghostty; test chrome=2060; 28 commands, 475 samples; inferred harness restores: 2
-   new-tab click e18: next command starts 0.04 s after it returns; (s after return, front pid) until then: []
+[… 8 lines cut …]
 PASS focus: no focus steal during commands (lsappinfo) — samples=475 stolen during=[]  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=2060 harness restores within 1 s: 0  [DESIGN v2.2 focus restore]
-   PASS focus: no focus steal during commands (lsappinfo) — samples=475 stolen during=[]
-   INFO focus: new-tab (target=_blank) click activates Chrome? — click e18: stole=True
+[… 2 lines cut …]
    INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)
    PASS focus: frontmost app restored after new-tab click — click e18: frontmost pids 0.7-1.0 s after: [69992, 69992] chrome=2060 harness restores within 1 s: 0
 == evidence/issues/4-prove-focus-restore/r1-coder/integration

@@ -1,9 +1,0 @@
-<!doctype html><meta charset=utf-8><title>iframedialog</title>
-<!-- An unnamed bar covers the link; a same-origin iframe (srcdoc) holds a visible role=dialog. Does the error path cope
-     with a dialog from another frame in the AX tree (resolveNode in the main frame's isolated world)? -->
-<style>body{margin:16px;font-family:sans-serif} #bar{position:fixed;top:0;left:0;right:0;height:120px;background:#ccc;z-index:5}
-iframe{position:fixed;right:16px;bottom:16px;width:260px;height:140px;border:1px solid #888}</style>
-<body><p style="margin-top:60px"><a id=t href="#hit">Target link</a></p>
-<div id=bar></div>
-<iframe srcdoc="<div role=dialog aria-label='Support chat'><p>Hi!</p><button aria-label=Close>x</button></div>"></iframe>
-</body>

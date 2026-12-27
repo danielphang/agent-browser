@@ -1,0 +1,37 @@
+# #307 r2 verifier: FAIL tally of the branch (f6b06369) integration runs behind refusing_proxy.py on 8897, lane A2, same command each time
+== it-branch-proxied.txt: SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1; # proxy log lines:        0
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+== it-branch-proxied-repeat1.txt: SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0; # proxy log lines:        0
+== it-branch-proxied-repeat2.txt: SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1; # proxy log lines:        0
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+== it-branch-proxied-repeat3.txt: SUMMARY: 226 PASS, 1 FAIL, 9 not exercised, 768 INFO; exit 1; # proxy log lines:        0
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+
+# load average before each run (loadavg.txt):
+# before it-branch-proxied.txt, 2026-12-19 02:46:59
+{ 4.08 3.87 4.30 }
+# before it-main-proxied.txt, 2026-12-19 03:09:07
+{ 2.02 4.14 4.60 }
+# before it-main-proxied.txt, 2026-12-19 03:09:28
+{ 2.28 4.06 4.56 }
+# before it-branch-proxied-repeat1.txt, 2026-12-19 03:11:24
+{ 2.95 3.63 4.32 }
+# before it-branch-proxied-repeat2.txt, 2026-12-19 03:33:20
+{ 6.35 6.81 5.58 }
+# before it-branch-proxied-repeat3.txt, 2026-12-19 03:55:16
+{ 5.84 4.41 4.47 }
+
+# frontmost app before each run:
+# before it-branch-proxied.txt, 2026-12-19 02:46:59
+    bundleID="com.apple.loginwindow"
+# before it-main-proxied.txt, 2026-12-19 03:09:07
+    bundleID="com.apple.loginwindow"
+# attempt 0 above (it-main-proxied-attempt0-no-venv.txt) is not a run: the fresh git-archive tree had no abx/.venv and uv tried to fetch hatchling through the refusing proxy. venv then built with 'uv sync --project abx' without proxy variables; the run below is the real main run.
+# before it-main-proxied.txt, 2026-12-19 03:09:28
+    bundleID="com.apple.loginwindow"
+# before it-branch-proxied-repeat1.txt, 2026-12-19 03:11:24
+    bundleID="com.apple.loginwindow"
+# before it-branch-proxied-repeat2.txt, 2026-12-19 03:33:20
+    bundleID="com.apple.loginwindow"
+# before it-branch-proxied-repeat3.txt, 2026-12-19 03:55:16
+    bundleID="com.apple.loginwindow"

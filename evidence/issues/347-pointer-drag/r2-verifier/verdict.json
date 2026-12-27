@@ -1,0 +1,69 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 347 (json: body, no comments)",
+    "r1-verifier/verdict.json",
+    "r1-verifier/repro/compare.txt",
+    "r1-verifier/repro/vrepro.py",
+    "r1-verifier/repro/www/vdrag.html",
+    "rf1-coder/verdict.json",
+    "rf1-coder/repro/compare.txt",
+    "rf1-coder/repro/shelves-summary.txt",
+    "rf1-coder/repro/shelves.py",
+    "rf1-coder/repro/clip-two-debug.jsonl",
+    "git show a1749e19 a12e4eac (fix wave: abx/abx/cli.py cmd_drag, abx/abx/page.py Tab.drop_point, abx/tests/test_drag.py, stealth-check/t_abx.py check_drop_target, stealth-check/www/drag.html, DECISIONS.md, DESIGN-abx.md, skills/browser/SKILL.md)",
+    "abx/abx/page.py (_overlap, _shown, box, cuts, clips, click_node, cover, hit_cover, hit_at, drag)",
+    "abx/abx/human.py click_point",
+    "pstack worker.md, poteto-mode SKILL.md, principle-prove-it-works, principle-explain-the-number"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at b337c2d8 (PR head; origin/main d2c53a0c is the merge base, no merge needed): 1190 passed, test_allowlist.py among them and unchanged since the tests commit",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at b337c2d8, lane ports CDP 9342, web 8783-8789 (9335 held by the orphaned r1-verifier Chrome), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0; drag checks at lines 221-229 pass, V347-1 checks 310/311 at lines 228/229 (load: loadavg.txt, loadavg-end.txt; screen: screen-state.txt)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "tests-untouched: since tests commit db50d574 the branch adds 96 test lines (test_drag.py 54, t_abx.py 42) and removes or changes none; the tests commit adds only; no merge commits, so no ruling is needed in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "V347-1 re-check, drag.html Shelves at b337c2d8, 5 fresh loads: `drag <Box> --to <Shelf B>` (12 px of it shown by its scroll box) exits 0, page `Dropped on: shelf-b`, pointerup at y 724-725 inside the shown part; `drag <Box> --to <Tray>` under the Sale banner exits 1 `drag: the drop target eN is not clickable (covered by span); nothing was pressed`, no pointer event, page unchanged. Main's abx exits 2 on both (no drag command)",
+      "result": "pass",
+      "evidence": "repro/shelves.txt"
+    },
+    {
+      "name": "V347-1 re-check on the r1 verifier's own page (vdrag.html): the banner row now refuses `covered by div` (click refuses the same target the same way); the three scroll-box rows refuse `off-screen` before the press, with no pointer event, where r1 head released on the banner or below the box with exit 0",
+      "result": "pass",
+      "evidence": "repro/compare.txt"
+    },
+    {
+      "name": "issue proof (a)-(d) and --dialog at b337c2d8 on drag.html, read from the page's own event log: list Order 3, 1, 2, 4 in 3 of 3 fresh loads with 1 trusted pointerdown, 36-46 trusted pointermoves with buttons=1, 7.3-9.5 px off the chord, 181-227 px/s, 1 pointerup; map offset 150, -60; Volume 20 -> 70; HTML5 Errand A refused with the issue's message and no pointer or mouse event; confirm dismissed by default, accepted with --dialog accept (also repro/compare.txt, raw repro/branch.jsonl)",
+      "result": "pass",
+      "evidence": "repro/proof.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: r1 verifier's vrepro.py, 33 scenarios, main's abx (git archive d2c53a0c) vs b337c2d8, same www: main exits 2 on every drag and leaves every page unchanged; `abx click` on vdrag.html gives the same pointerup on both. Main does better than the branch on none. Branch head vs rf1 coder's after.jsonl (a12e4eac): 33 of 33 rows SAME (raw repro/main.jsonl, repro/branch.jsonl; load repro/loadavg-main.txt, repro/loadavg-branch.txt)",
+      "result": "pass",
+      "evidence": "repro/compare.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restores, abx tabs and tabs-journey frontmost) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The fix wave touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "V347-1 is fixed at b337c2d8. `drag --to` now drops on the part of the target that shows (Shelf B, 5 of 5 and 3 of 3 in t_abx) and refuses a covered or hidden target before the press, with no pointer event (Tray, the r1 banner and scroll-box rows). Unit 1190 passed, integration 308 PASS / 0 FAIL / 23 not exercised (screen locked), tests only added. The issue's Done-when holds on drag.html read from the page's own log. Main does better than the branch on none of the 33 regression scenarios, and the head matches the fix commit's run on all 33. One new non-blocking discovery, kept off this round's findings per the narrowed-round rule and returned as a proposed follow-up issue: a target half under a banner is refused at random (5 of 12 fresh loads), never with a false ok (repro/partial.txt)."
+}

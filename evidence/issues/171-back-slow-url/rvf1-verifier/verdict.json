@@ -1,0 +1,40 @@
+{
+  "stage": "issue-171-verify",
+  "round": 4,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 (body; no comments)",
+    "evidence/issues/171-back-slow-url/r1-review/bound-mutant.txt",
+    "evidence/issues/171-back-slow-url/rvf1-coder/verdict.json",
+    "evidence/issues/171-back-slow-url/r3-verifier/head.txt, integration.txt (summary line)",
+    "git show 7b7c5e4 (the fix wave's test commit)",
+    "abx/tests/test_back_commit.py, abx/abx/cli.py cmd_back (lines 670-690)"
+  ],
+  "checks": [
+    {
+      "name": "R1 fixed: at HEAD 81afc76 test_back_commit.py passes 8/8. On git-archive copies of HEAD, the new test test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left fails when the bound is removed (fake-clock 60 s assert, 0.20 s wall, no hang), when it is 20 s (secs 21.118 >= 12) and when it is 5 s (secs 5.968 < 10). On HEAD a probe prints secs=11.018 and lines ['url=http://x/l title=Page L']: the 10 s bound plus about 1 s of settle's calm polls, inside [10, 12)",
+      "result": "pass",
+      "evidence": "bound-mutants.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 81afc76: 604 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: no merge commits since tests commit f97a3a2; first-parent commits touching abx/tests or stealth-check/t_abx.py are 9c7a99b and 7b7c5e4 with 0 removed or changed lines (7b7c5e4 adds 7 lines), so no ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration run, issue's proof, main-vs-branch regression run at this head",
+      "result": "not-exercised",
+      "evidence": "Not rerun: this wave changes no browser behaviour. prod-diff-since-r3.txt shows git diff 58ab48f..HEAD is empty for abx/abx, stealth-check, skills and the design docs, and 58ab48f is the head where ../r3-verifier/integration.txt (132 PASS, 0 FAIL, exit 0) and ../r3-verifier/main-vs-branch.txt ran."
+    }
+  ],
+  "findings": [],
+  "summary": "R1 (should-fix) is fixed. The new test pins the 10 s bound in cmd_back from both sides. Remove the bound and it fails in 0.2 s wall on the fixture's 60 s fake-clock assert instead of hanging. Set the bound to 20 s or 5 s and it fails on the 10 <= secs < 12 window. On HEAD the measured 11.018 s is the 10 s bound plus settle's calm polls, and the printed line is the page it stayed on (url=http://x/l). The 60 s cap in the fake sleep leaves the other tests alone, since the longest case commits at 6 s. 604 unit tests pass and the tests diff since f97a3a2 is additions only. The wave touches only abx/tests and evidence, so the r3 integration and main-vs-branch runs at 58ab48f still describe the production code. No new findings."
+}

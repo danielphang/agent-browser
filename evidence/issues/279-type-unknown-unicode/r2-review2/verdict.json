@@ -1,0 +1,44 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer (burn-down loop 6, round 2, after rvf1-verifier2)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279 (body and comments)",
+    "gh pr view 302 (title, body, isDraft=false, head f0e10d91)",
+    "git diff origin/main...HEAD -- . ':!evidence' (origin/main c47404ed, HEAD f0e10d91)",
+    "abx/abx/human.py key_for_char, char_key_events, press_key_events; abx/abx/cli.py:110-148",
+    "abx/tests/test_human.py #279 tests; abx/tests/test_it_check_sites.py",
+    "stealth-check/t_abx.py: the #10 and #279 checks (3870-3907), ALL_CHECKS tail",
+    "skills/browser/SKILL.md type (319-337) and press (358-365); DESIGN-abx.md:371-379; TELLS.md grep",
+    "DECISIONS.md #279 entries (5531-5611)",
+    "evidence/issues/279-type-unknown-unicode/REPORT.md",
+    "evidence/issues/279-type-unknown-unicode/r1-review2/verdict.json, rvf1-verifier2/verdict.json",
+    "evidence/issues/279-type-unknown-unicode/r4-verifier/main-vs-branch.txt, repro-branch.txt, screen-state.txt",
+    "/Users/dphang/dev/agent-browser-evidence/issues/279-type-unknown-unicode/r4-verifier/integration-branch.txt (full raw: line 21, NOT-EXERCISED lines, SUMMARY)"
+  ],
+  "checks": [
+    {"name": "unit suite at HEAD f0e10d91 (origin/main c47404ed merged), macOS, CPython 3.13.13: 1200 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched since tests commit 0ab79a67: branch commits remove or change two test lines (5c27cbca's parametrize line, fc72c226's check() call) and merge 6fc603a9's remerge-diff moves the #279 ALL_CHECKS entry to the end; all three are ruled in DECISIONS.md (loop 4 rvf1 verifier, loop 6 r4 verifier); test_it_check_sites.py adds lines only", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (Done-when), read not rerun: unit tests give U+1FAE9 and U+20C1 the no-key keyDown/keyUp pair and tab, newline, ZWJ, U+2028 raise (unit.txt); full raw r4-verifier integration log line 21 reports the #279 check PASS with value 'so tired \\U0001fae9 \\u20c1', keydowns ('\\U0001fae9','',0) and ('\\u20c1','',0), every input trusted insertText; product and test tree unchanged since that run (git diff e4a54f31..HEAD touches only DECISIONS.md and evidence)", "result": "pass", "evidence": "../r4-verifier/repro-branch.txt"},
+    {"name": "main-vs-branch regression run, read not rerun: main c47404ed 302 PASS / 0 FAIL, branch 303 PASS / 0 FAIL, only on main: {}, status differs: {}; same tree as HEAD", "result": "pass", "evidence": "../r4-verifier/main-vs-branch.txt"},
+    {"name": "predicate equivalence: over all 1,114,112 code points on CPython 3.13.13 (Unicode 15.1), the new key_for_char accepts exactly what main's rule accepted plus category Cn (824,718 code points); nothing newly refused", "result": "pass", "evidence": "predicate-equiv.txt"},
+    {"name": "focus checks and the prerender check in the integration run", "result": "not-exercised", "evidence": "screen locked: ../r4-verifier/screen-state.txt shows com.apple.loginwindow and integration-branch.txt marks each of the 20 lines 'screen locked (frontmost=loginwindow)'; the diff touches no launch or focus code"}
+  ],
+  "findings": [
+    {
+      "id": "R2R-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/279-type-unknown-unicode/REPORT.md:286 (last checks table)",
+      "claim": "REPORT.md's checks tables end at rvf1-coder2; the last verifier round, rvf1-verifier2 (gate pass, the RV2-1/RV2-2 re-check), has no table, so the report does not show the verdict the merge rule reads as 'last verifier'.",
+      "evidence": "report-tables.txt: 'grep -c rvf1-verifier2 REPORT.md' = 0; last '### ' heading is rvf1-coder2",
+      "reproduced": true,
+      "fix": "The gatekeeper reruns report.py for the tables before merging."
+    }
+  ],
+  "summary": "No blocking or should-fix finding. The product change is the one human.py predicate: refuse Cc, Cf, Cs, Co, Zl, Zp instead of asking str.isprintable(). Over every code point on CPython 3.13 that accepts exactly main's set plus Cn, which takes the existing no-key path (code \"\", keyCode 0) that 😀 already takes; no new CDP method, no new event shape, test_allowlist.py untouched. DESIGN-abx.md says what is refused; SKILL.md's 'single emoji' promise now holds and its refusal list is unchanged in substance (incomplete list filed as #303). Unit tests assert the key dict and events callers see; the noncharacter cases keep a revert red on every Python. The integration check asserts page value, keydowns and trusted insertText, and passes in the raw run. Every removed or changed test line, the merge's ALL_CHECKS resolution included, has a ruling in DECISIONS.md. Unit suite at HEAD: 1200 passed. RV2-1 and RV2-2 from r1-review2 are fixed (rvf1-verifier2). Open nits: RV2-3 (GK5-1 finding id in test_it_check_sites.py docstring; overlap with test_it_check_ids.py) and RV2-4 (DECISIONS.md:5585 narrates the loop brief) from r1-review2, still present, plus R2R-1 (REPORT.md tables lack rvf1-verifier2). Problem main already has: the drawer check reports its name twice per run (#481)."
+}

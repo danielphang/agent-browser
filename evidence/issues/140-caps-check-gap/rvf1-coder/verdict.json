@@ -1,0 +1,22 @@
+{
+  "stage": "issue-140-review-fix",
+  "round": 1,
+  "role": "coder (review fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 140 (body; no comments)",
+    "gh pr view 392 (title, body)",
+    "evidence/issues/140-caps-check-gap/REPORT.md",
+    "evidence/issues/140-caps-check-gap/r1-review/verdict.json (finding R1-1)",
+    "evidence/issues/140-caps-check-gap/r1-verifier/verdict.json, repro-main.txt, repro-branch.txt",
+    "DECISIONS.md (#140 entry and the r1 verifier's ruling)"
+  ],
+  "checks": [
+    {"name": "full unit suite at 8ea7e123 (cd abx && uv run pytest -q): 915 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff (git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py; no merge commits): abx/tests untouched after the tests commit; the t_abx.py lines are the ones the r1 verifier ruled accepted in DECISIONS.md; this wave changes no test line", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py on lane A2", "result": "not-exercised", "evidence": "This wave changes only REPORT.md, this folder and the PR body. abx, stealth-check, skills, README.md and TELLS.md are unchanged since fix commit 9d44d9fa (no-code-change.txt), and the r1 verifier ran the integration at 996cd136, which holds the same code (r1-verifier/integration.txt: 230 PASS, 0 FAIL, exit 0)"}
+  ],
+  "findings": [],
+  "summary": "Fixes R1-1. REPORT.md: the DECISIONS.md bullet under What changed now cites the r1 verifier's ruling that accepts the changed t_abx.py lines, the 'await the r1 verifier's ruling' line is gone from Unproven, the Proof table gains a row for the live main-vs-branch repro (r1-verifier/repro-main.txt fails the first caps check with cap2 25.858 s and cap3 6.377 s, neither under a cap; repro-branch.txt passes both with cap3 27.657 s under cap 2/30s and a 30.0 s server span), and the Rounds section is regenerated with report.py, so it covers r1-coder, r1-verifier, r1-review and rvf1-coder. PR #392's body: the Verification line that called the ruling pending now states it, and a bullet cites the live repro. No code or test line changes in this wave."
+}

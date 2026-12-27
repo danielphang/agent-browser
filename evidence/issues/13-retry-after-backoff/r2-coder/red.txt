@@ -1,91 +1,10 @@
+[excerpt: 20 of 103 lines; full file: issues/13-retry-after-backoff/r2-coder/red.txt in the raw evidence folder, or that name plus .6ea601952354 (see slim.py); sha256 6ea6019523545258940c27df3c433490b413dc776ab8ddd83b156704e0e56c0b]
 $ cd abx && uv run pytest -q tests/test_status.py   (before the fix)
 F.F.FF.                                                                  [100%]
 =================================== FAILURES ===================================
 _______ test_location_of_chrome_error_page_is_the_url_it_failed_to_load ________
 
-    def test_location_of_chrome_error_page_is_the_url_it_failed_to_load():
-        tab = Tab(FakeCDP(ERROR_PAGE), "T", "S")
->       assert asyncio.run(tab.location()) == ["http://busy.test/x", "busy.test"]
-E       AssertionError: assert ['chrome-erro..., 'busy.test'] == ['http://busy..., 'busy.test']
-E         
-E         At index 0 diff: 'chrome-error://chromewebdata/' != 'http://busy.test/x'
-E         Use -v to get more diff
-
-tests/test_status.py:36: AssertionError
-______ test_empty_body_429_on_error_page_holds_the_site_not_chromewebdata ______
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-202/test_empty_body_429_on_error_p0')
-
-    def test_empty_body_429_on_error_page_holds_the_site_not_chromewebdata(tmp_path):
-        """V2: the hold goes to the domain the browser tried to load."""
-        run = run_in(tmp_path, ["snapshot"], FakeCDP(ERROR_PAGE, doc=(2.0, 429)))
-        run.url = asyncio.run(run.tab.location())[0]
-        asyncio.run(run.check_status(1.0))
-        st = json.loads((tmp_path / "pacing.json").read_text())
->       assert st["backoff"] == {"busy.test": 1}
-E       AssertionError: assert {'chromewebdata': 1} == {'busy.test': 1}
-E         
-E         Left contains 1 more item:
-E         {'chromewebdata': 1}
-E         Right contains 1 more item:
-E         {'busy.test': 1}
-E         Use -v to get more diff
-
-tests/test_status.py:57: AssertionError
-_____________________ test_other_error_status_is_reported ______________________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-202/test_other_error_status_is_rep0')
-
-    def test_other_error_status_is_reported(tmp_path):
-        """An empty-body 404 no longer fails `open` (V1), so the status is printed instead."""
-        run = run_in(tmp_path, ["snapshot"], FakeCDP(ERROR_PAGE, doc=(2.0, 404)))
-        run.url = asyncio.run(run.tab.location())[0]
-        asyncio.run(run.check_status(1.0))
->       assert run.status == 404 and "HTTP 404" in run.lines
-E       AssertionError: assert (404 == 404 and 'HTTP 404' in [])
-E        +  where 404 = <abx.cli.Run object at 0x108b40f50>.status
-E        +  and   [] = <abx.cli.Run object at 0x108b40f50>.lines
-
-tests/test_status.py:74: AssertionError
-_________________ test_open_treats_error_status_page_as_loaded _________________
-
-tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-202/test_open_treats_error_status_0')
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x108a549d0>
-
-    def test_open_treats_error_status_page_as_loaded(tmp_path, monkeypatch):
-        """V1: Page.navigate's net::ERR_HTTP_RESPONSE_CODE_FAILURE means Chrome committed its own error page for an
-        error status; `open` goes on to the status check instead of failing."""
-        cdp = FakeCDP(ERROR_PAGE, nav={"frameId": "T", "errorText": "net::ERR_HTTP_RESPONSE_CODE_FAILURE"})
-        run = run_in(tmp_path, ["open", "http://busy.test/x"], cdp)
-        seen = []
-    
-        async def act(kind, fn, domain=None):
-            await fn()
-            seen.append(domain)
-    
-        async def settle(**kw):
-            pass
-    
-        monkeypatch.setattr(run, "act", act)
-        monkeypatch.setattr(run, "settle", settle)
->       asyncio.run(run.cmd_open())
-
-tests/test_status.py:93: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:195: in run
-    return runner.run(main)
-           ^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/runners.py:118: in run
-    return self._loop.run_until_complete(task)
-           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-../../../../.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/asyncio/base_events.py:725: in run_until_complete
-    return future.result()
-           ^^^^^^^^^^^^^^^
-abx/cli.py:255: in cmd_open
-    await self.act("open", go, pace.domain_of(self.args.url))
-tests/test_status.py:85: in act
-    await fn()
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+[… 83 lines cut …]
 
     async def go():
         r = await self.tab.send("Page.navigate", {"url": self.args.url, "transitionType": "typed"}, timeout=30)

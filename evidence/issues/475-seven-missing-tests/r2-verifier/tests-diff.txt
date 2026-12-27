@@ -1,0 +1,22 @@
+[excerpt: 20 of 77 lines; full file: issues/475-seven-missing-tests/r2-verifier/tests-diff.txt in the raw evidence folder, or that name plus .82542c529875 (see slim.py); sha256 82542c5298751be46f9ad8ac4702d59ff6922cb76275c8418b8deddf597909e3]
+$ git log -p --first-parent --no-merges c2cbe625..HEAD -- abx/tests stealth-check/t_abx.py   # HEAD 0505b613
+commit efa4b8fe3d5a9b4a92fe332ec14323f5cf2afc3a
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 26 04:21:57 2026 -0800
+
+[… 57 lines cut …]
+$ git log --merges --oneline c2cbe625..HEAD   (merge commits on the branch)
+$ git diff --stat origin/main..HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_challenge_count.py | 31 +++++++++++++++++++++++++++++++
+ abx/tests/test_cover.py           | 14 ++++++++++++++
+ abx/tests/test_leave_site.py      | 21 +++++++++++++++++++++
+ abx/tests/test_paced_refusal.py   | 17 +++++++++++++++++
+ abx/tests/test_status.py          |  7 +++++++
+ stealth-check/t_abx.py            | 23 +++++++++++++++++++++++
+ 6 files changed, 113 insertions(+)
+$ git diff origin/main..HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed lines against main)
+0
+$ git diff --stat 8ade3407..HEAD -- . ":!evidence"   (fix wave, all non-evidence files)
+ DECISIONS.md           | 18 ++++++++++++++++++
+ stealth-check/t_abx.py | 17 +++++++++--------
+ 2 files changed, 27 insertions(+), 8 deletions(-)

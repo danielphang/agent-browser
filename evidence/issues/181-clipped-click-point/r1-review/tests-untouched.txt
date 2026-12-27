@@ -1,0 +1,14 @@
+$ git log --merges --oneline origin/main..HEAD
+$ git log -p --first-parent --no-merges c6348fb..HEAD -- abx/tests stealth-check/t_abx.py | grep '^[-+]' | grep -v '^+++\|^---' | grep '^-'
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}
+removed-line count: 7
+$ git log --oneline c6348fb..HEAD -- abx/tests stealth-check/t_abx.py
+d886380 test(clipped): a scroller or frame inside a box that clips is still wheeled; overflow-x:clip cuts only x (#181)
+717c34b test(clipped): a link in an inline overflow:hidden span is clicked (#181)
+faa1fad fix(click): draw the click point from the part of the element its containers show (#181)

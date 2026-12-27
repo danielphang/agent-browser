@@ -1,72 +1,10 @@
+[excerpt: 20 of 84 lines; full file: issues/8-file-upload/r3-verifier/test-diff.txt in the raw evidence folder, or that name plus .d23430e8b43c (see slim.py); sha256 d23430e8b43ca6acc084950817bdbd006652d102740a97d4f81272ffc100ff36]
 $ git diff 552fead HEAD -- abx/tests stealth-check/t_abx.py
 diff --git a/abx/tests/CONTRACT.md b/abx/tests/CONTRACT.md
 index 85b9f88..9ce1726 100644
 --- a/abx/tests/CONTRACT.md
 +++ b/abx/tests/CONTRACT.md
-@@ -46,6 +46,7 @@ Event `type` for a key with text is `"keyDown"`; for keys without text `"keyDown
- | `CDPError` | `Exception` subclass | raised for an `error` response; `str(e)` contains Chrome's message |
- | `CDP.connect` | `async classmethod (ws_url: str, *, timeout: float = 15.0) -> CDP` | websocket with `max_size=None` (messages > 1 MiB) |
- | `CDP.send` | `async (method: str, params: dict \| None = None, *, session_id: str \| None = None, timeout: float \| None = None) -> dict` | unique increasing `id`; adds `sessionId` when given; returns `result` of the matching response, skipping events and other ids; raises `TimeoutError` after `timeout` (default the connect timeout) |
-+| `CDP.event` | `async (method: str, *, session_id: str \| None = None, timeout: float \| None = None) -> dict \| None` | issue #8: `params` of the first `method` event for that session — one `send` already read past (events are kept), or the next to arrive; `None` after `timeout` |
- | `CDP.attach` | `async (target_id: str) -> str` | `Target.attachToTarget {targetId, flatten: true}` → `sessionId` |
- | `CDP.close` | `async () -> None` | closes the socket |
- 
-diff --git a/abx/tests/test_allowlist.py b/abx/tests/test_allowlist.py
-index 7766697..c679bd0 100644
---- a/abx/tests/test_allowlist.py
-+++ b/abx/tests/test_allowlist.py
-@@ -12,6 +12,7 @@ ALLOW = {
-     "Input.dispatchKeyEvent", "Emulation.setFocusEmulationEnabled",
-     # #8 upload: a trusted click opens the chooser, intercepted (needs Page.enable for the event); DECISIONS.md D-8
-     "Page.enable", "Page.disable", "Page.setInterceptFileChooserDialog", "DOM.setFileInputFiles",
-+    "Page.fileChooserOpened",  # the event abx waits for (the scan sees event names too)
- }
- 
- # All CDP domains (tip-of-tree protocol). A token `<Domain>.<lowercaseMethod>` is a CDP method reference.
-diff --git a/abx/tests/test_upload.py b/abx/tests/test_upload.py
-index 692fc93..74ccd12 100644
---- a/abx/tests/test_upload.py
-+++ b/abx/tests/test_upload.py
-@@ -1,6 +1,6 @@
- """#8 `abx upload <ref> <file>...`: a trusted click on the ref opens the file chooser, which abx intercepts and answers
--with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C14). Fakes stand in for Chrome; the
--real-Chrome proof is stealth-check/t_abx.py (upload.html) in the issue's evidence folder."""
-+with DOM.setFileInputFiles on the input Chrome names (DECISIONS.md D-8, TELLS.md C16). Fakes stand in for Chrome; the
-+real-Chrome proof is stealth-check/t_upload.py (upload.html) in the issue's evidence folder."""
- import asyncio
- 
- import pytest
-@@ -14,12 +14,13 @@ UPLOAD_CALLS = {"Page.enable", "Page.disable", "Page.setInterceptFileChooserDial
- class FakeCDP:
-     """Records CDP calls; `event` answers Page.fileChooserOpened with `chooser` (None: no chooser opened)."""
- 
--    def __init__(self, chooser):
--        self.chooser, self.sent, self.waited = chooser, [], []
-+    def __init__(self, chooser, folder=False):
-+        self.chooser, self.folder, self.sent, self.waited = chooser, folder, [], []
- 
-     async def send(self, method, params=None, *, session_id=None, timeout=None):
-         self.sent.append((method, params or {}))
--        return {}
-+        return {"Page.createIsolatedWorld": {"executionContextId": 1}, "DOM.resolveNode": {"object": {"objectId": "o"}},
-+                "Runtime.callFunctionOn": {"result": {"value": self.folder}}}.get(method, {})
- 
-     async def event(self, method, *, session_id=None, timeout=None):
-         self.waited.append((method, session_id, timeout))
-@@ -120,3 +121,15 @@ def test_upload_one_file_into_a_single_file_input(tmp_path, monkeypatch, two_fil
-                                                              "backendNodeId": 7})
-     asyncio.run(run.cmd_upload())
-     assert run.lines[-1] == "uploaded: cv.pdf"
-+
-+
-+def test_upload_into_a_folder_input_is_refused(tmp_path, monkeypatch, two_files):
-+    """webkitdirectory: Chrome drops the files and fires `cancel` (r1-verifier V-1), so refuse instead of a false ok."""
-+    run, _ = make_run(tmp_path, monkeypatch, two_files[:1], {"frameId": "T", "mode": "selectMultiple",
-+                                                             "backendNodeId": 9})
-+    run.cdp.folder = True
-+    with pytest.raises(cli.Fail) as e:
-+        asyncio.run(run.cmd_upload())
-+    assert "folder" in str(e.value)
+[… 64 lines cut …]
 +    assert "DOM.setFileInputFiles" not in order(run)
 +    assert order(run)[-2:] == ["Page.setInterceptFileChooserDialog", "Page.disable"]
 [exit 0]

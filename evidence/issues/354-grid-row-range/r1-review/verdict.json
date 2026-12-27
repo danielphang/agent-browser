@@ -1,0 +1,64 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 354 (body; no comments)",
+    "gh pr view 444, gh pr diff 444; git diff origin/main...HEAD for abx/abx/cli.py, abx/abx/page.py, abx/tests/test_snapshot.py, skills/browser/SKILL.md, DESIGN-abx.md, TELLS.md, DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/table.html",
+    "abx/abx/page.py format_snapshot walk (lines 530-600), Tab._holder/sorts/rows (760-781), abx/abx/cdp.py connect (max_size=None)",
+    "evidence/issues/354-grid-row-range/REPORT.md, rf1-coder/integration.txt (lines 228-229, SUMMARY), rf1-coder/screen-state.txt, r2-verifier/verdict.json, r2-verifier/integration.txt (lines 227-228, SUMMARY), r2-verifier/proof-branch/results.jsonl, r2-verifier/head.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 408c8ffe: 1118 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests untouched: git log -p --first-parent --no-merges bfb36eec..HEAD -- abx/tests stealth-check/t_abx.py removes or changes 0 lines (the rf1 test commit d30f774f only adds); no merge commits on the branch, so no ruling is needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD",
+      "result": "not-exercised",
+      "evidence": "not run by the reviewer: the r2 verifier ran it at b9179860 (r2-verifier/integration.txt: 295 PASS, 0 FAIL, 23 lock-forced not exercised; grid checks 297-298 PASS at lines 227-228), and HEAD differs from b9179860 only under evidence/ (since-verified.txt: empty non-evidence diff)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R354-1",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "PR #444 body, What changed, line 10",
+      "claim": "The PR body says `test_snapshot.py` gains 10 tests on a real Chrome 159 capture. The branch adds 11 test functions (the rf1 fix wave added the nested-grid test), and three of them build their own trees instead of using the capture. A reader checking the count against the diff finds it wrong.",
+      "evidence": "pr-body.txt line 10; new-tests.txt (11 `+def test_` lines from git diff origin/main...HEAD -- abx/tests/test_snapshot.py)",
+      "reproduced": true,
+      "fix": "Say `test_snapshot.py` gains 11 tests, most on a real Chrome 159 capture of table.html."
+    },
+    {
+      "id": "R354-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "skills/browser/SKILL.md:118-120",
+      "claim": "The new scroll recipe ends with `repeat until the range reaches the last row`. For a grid whose line says `of unknown` (SKILL.md:227) there is no last row to reach, so an agent following the recipe has no stopping rule for that case.",
+      "evidence": "SKILL.md:120 `repeat until the range reaches the last row.`; SKILL.md:227-228 `of unknown` means the page does not know the total",
+      "reproduced": true,
+      "fix": "Append: `(with `of unknown`, until the range stops changing)`, matching the list rule two sentences earlier."
+    },
+    {
+      "id": "R354-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/page.py:780",
+      "claim": "`_attrs(n, \"aria-rowindex\", \"aria-rowcount\")` passes the new `stop` argument by position, so a reader of `Tab.rows` cannot tell that the third string prunes nested grids without opening `_attrs`. The nested-grid rule is the subtle part of this read.",
+      "evidence": "abx/abx/page.py:780 `[i for _, i in _attrs(n, \"aria-rowindex\", \"aria-rowcount\")]`; page.py:343 `def _attrs(node, name, stop=None):`",
+      "reproduced": true,
+      "fix": "Call `_attrs(n, \"aria-rowindex\", stop=\"aria-rowcount\")`."
+    }
+  ],
+  "summary": "done. The diff does what #354 asks and nothing the Severity definition blocks. format_snapshot keeps a grid, treegrid or table line only when Tab.rows gives it a usable aria-rowcount, keyed by backend id and only for the page's own nodes (key == 0), so a grid without the attribute, a grid in an iframe and every other line print as on main. Tab.rows reuses the #353 holder script and one DOM.describeNode, adds no CDP method (cdp.py reads with max_size=None, so a large describe answer cannot fail the socket), and the rf1 `stop` argument keeps a nested grid's row indexes out of its outer grid. Docs: SKILL.md says what the range means and how to read the rest; DESIGN-abx.md, TELLS.md B13 and DECISIONS.md record the read. Done-when proof checked in raw files: checks 297 and 298 PASS on 3 of 3 fresh loads at b9179860 (r2-verifier/integration.txt lines 227-228) and the verifier's DOM oracle matches (`rows 1-30 of 500`, then `rows 1, 64-92 of 500`, proof-branch/results.jsonl). Tests assert observable output (snapshot lines, the CDP calls sent) and no test line was removed or changed. Three nits: a stale test count in the PR body, no stopping rule for `of unknown` in the SKILL recipe, and a positional `stop` argument. Already tracked by earlier rounds and not repeated: the describe size (C354-2/V354-2) and a nested grid without its own count lending rows (C354-4). REPORT.md has no r2-verifier section yet; the gatekeeper's report.py run adds it."
+}

@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 DAY = 24 * 3600
+FLOOR_S = 1.0  # no gap is shorter (before the challenge multiplier); ACCEPTANCE check 11 grades against it
 # HTTP 429/503 (TELLS D12). Retry-After is not readable without the Network domain, so back off conservatively:
 # BACKOFF_S x 2^(n-1) for the n-th consecutive one on a domain, at most BACKOFF_MAX_S, +0-20 % jitter.
 BACKOFF_STATUS, BACKOFF_S, BACKOFF_MAX_S = (429, 503), 120.0, 1800.0
@@ -45,7 +46,7 @@ def window_s(key):
 
 
 def sample_gap(kind, multiplier, rng):
-    return rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4) * multiplier
+    return max(FLOOR_S, rng.lognormvariate(math.log(5.0 if kind == "open" else 2.5), 0.4)) * multiplier
 
 
 class Pacer:

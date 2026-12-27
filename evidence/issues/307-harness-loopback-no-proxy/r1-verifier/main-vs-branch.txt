@@ -1,0 +1,22 @@
+[excerpt: 20 of 204 lines; full file: issues/307-harness-loopback-no-proxy/r1-verifier/main-vs-branch.txt in the raw evidence folder, or that name plus .62e32dabd220 (see slim.py); sha256 62e32dabd2202e43a91aeef3aaf6b21e9e26d253de70596b615229b995ca5280]
+$ python3 compare_runs.py it-main-proxied.txt it-branch-proxied.txt   # same command, same refusing proxy on 8897, main = origin/main c83809f4 (git archive), branch = 47cbd76e
+main:   
+branch: SUMMARY: 227 PASS, 0 FAIL, 9 not exercised, 768 INFO; exit 0
+
+checks in both runs: 45; with a different status: 0
+[… 184 lines cut …]
+  {'PASS': 1}  wheel: after a click on a row of a data grid inside a focused `<main tabindex=-1>` that also holds the target (skipmain.html), `Export all` below is c
+  {'PASS': 1}  wheel: after a click on a row of a data grid that fills the viewport (gridfull.html), `Export all` below is refused `off-screen`, as on main, and the 
+  {'PASS': 1}  wheel: after a click on a section in a fixed scrolling sidebar (sidenav.html), `Next page: Install` 220vh down the article is clicked in one command, 
+  {'PASS': 1}  wheel: after a click on the `Zoom in` button of a map that zooms on a wheel (map.html), `Show all stores` 200vh below is clicked in one command and th
+
+checks where the branch fails more often than main: 0
+
+# main's run ends in a traceback at run_checks' 9a /json/list (HTTPError 403 from the proxy) after 45 reported checks, with no SUMMARY: tail -3 it-main-proxied.txt
+urllib.error.HTTPError: HTTP Error 403: blocked by proxy
+[exit 1] finished 2026-12-19 02:35:33
+# proxy log lines:      102
+# requests main's harness sent to the proxy (it-main-proxied-proxy-log.txt):
+  50 GET http://127.0.0.1:8871/index.html
+   1 GET http://127.0.0.1:9350/json/list
+# requests and connections the branch's run sent to the proxy (it-branch-proxied-proxy-log.txt): 0

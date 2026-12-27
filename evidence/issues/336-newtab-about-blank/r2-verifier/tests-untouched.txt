@@ -1,0 +1,22 @@
+[excerpt: 20 of 80 lines; full file: issues/336-newtab-about-blank/r2-verifier/tests-untouched.txt in the raw evidence folder, or that name plus .b55ba599b4d8 (see slim.py); sha256 b55ba599b4d85fdd7643d2a1382cd9556d4d45f5976958f6327ce3fb5ba6e163]
+$ git log --merges --oneline 910c3b66..HEAD
+$ git diff --stat 910c3b66 HEAD -- abx/tests stealth-check/t_abx.py
+ abx/tests/test_new_tab_loading.py | 28 +++++++++++++++++
+ abx/tests/test_open_url.py        |  2 ++
+ abx/tests/test_slow_page.py       |  8 +++++
+[… 60 lines cut …]
+@@ -173,6 +173,14 @@ def test_a_call_still_held_at_its_timeout_says_the_page_is_still_loading(fake_ch
+     code, out = run_abx(["snapshot"], capsys)
+     assert code == 1
+     assert out[0].startswith("error: the page is still loading")
++
++
++def test_text_of_a_page_still_on_its_way_says_it_is_still_loading(fake_chrome, capsys):
++    """#336: `text` reads no url there, as `snapshot` does; main printed `ok` and no text."""
++    fake_chrome(Tab(START, SLOW, commit_s=None, pending=True))
++    code, out = run_abx(["text"], capsys)
++    assert code == 1
++    assert out[0].startswith("error: the page is still loading")
+     assert "not responding" not in out[0]
+ 
+ 

@@ -1,0 +1,15 @@
+$ git log -p --first-parent --no-merges b245a8bfc10cde3761cd2f6fd278a56973ddb3e5..HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0; empty output above = no test line changed after the tests commit]
+$ git log --merges --oneline b245a8bfc10cde3761cd2f6fd278a56973ddb3e5..HEAD
+[exit 0; empty = no merge commits]
+$ git show --numstat --format=%H%n%s b245a8bfc10cde3761cd2f6fd278a56973ddb3e5
+b245a8bfc10cde3761cd2f6fd278a56973ddb3e5
+test(slider): tests for #357 slider journey
+
+83	0	stealth-check/t_abx.py
+$ git diff origin/main...b245a8bfc10cde3761cd2f6fd278a56973ddb3e5 --numstat -- abx/tests stealth-check/t_abx.py
+83	0	stealth-check/t_abx.py
+$ git diff -U0 origin/main...b245a8bfc10cde3761cd2f6fd278a56973ddb3e5 -- stealth-check/t_abx.py | grep -c '^-[^-]'
+0
+$ git diff --stat origin/main...HEAD -- abx/
+[exit 0; empty = no abx/ change]

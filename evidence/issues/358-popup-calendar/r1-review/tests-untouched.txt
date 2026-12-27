@@ -1,0 +1,15 @@
+$ git rev-parse HEAD
+d69a189e2cbec3a2dbf8142fc05250e2b027de88
+$ git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0
+$ git log --merges --oneline origin/main..HEAD
+$ git diff --stat origin/main...HEAD -- abx
+exit 0
+$ git show --stat --format=%H%n%s 8587327d
+8587327d46695a1c5e9b67dcffc2bd92e211f4fd
+test(calendar): tests for #358 popup calendar journey
+
+ stealth-check/t_abx.py | 70 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 1 file changed, 70 insertions(+)
+$ git diff origin/main...8587327d --numstat -- stealth-check/t_abx.py
+70	0	stealth-check/t_abx.py

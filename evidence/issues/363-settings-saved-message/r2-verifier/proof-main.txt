@@ -1,0 +1,37 @@
+# main: the same reproduction with main's abx (git archive 7b34b0c61e66e3d3d153a9f858d2baa6a76143cd abx, into a scratch dir) against the branch's fixture and harness at 503c324346ec8ca3f828df63fe7ce21035fbb3ce
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8882 ABX_IT_BASE=$TMPDIR/abx-it-363r2m uv run --project abx python evidence/issues/363-settings-saved-message/r1-verifier/run_proof.py . all_ <scratch>/main-abx/abx
+Sat Dec 19 12:22:51 PST 2026
+abx project: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/main-abx/abx
+OK   {"switch": "Email me weekly", "load": 0, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.23, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=on news=off alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.23, "saved_gone_s_after_save_returned": 2.83}
+OK   {"switch": "Email me weekly", "load": 1, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.3, "wait": "ok", "wait_s": 0.13, "stored": "Stored settings: weekly=on news=off alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 1.69, "saved_gone_s_after_save_returned": 2.3}
+OK   {"switch": "Email me weekly", "load": 2, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.36, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=on news=off alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.27, "saved_gone_s_after_save_returned": 2.87}
+OK   {"switch": "Product news", "load": 0, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.27, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=on alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.21, "saved_gone_s_after_save_returned": 2.8}
+OK   {"switch": "Product news", "load": 1, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.27, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=on alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.26, "saved_gone_s_after_save_returned": 2.86}
+OK   {"switch": "Product news", "load": 2, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.34, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=on alerts=off", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.34, "saved_gone_s_after_save_returned": 2.94}
+OK   {"switch": "Security alerts", "load": 0, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.24, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=off alerts=on", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 2.28, "saved_gone_s_after_save_returned": 2.9}
+OK   {"switch": "Security alerts", "load": 1, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.27, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=off alerts=on", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 1.68, "saved_gone_s_after_save_returned": 2.3}
+OK   {"switch": "Security alerts", "load": 2, "exits": [0, 0, 0, 0, 0, 0, 0], "before": [""], "after": ["checked", "focused"], "click_save_s": 2.24, "wait": "ok", "wait_s": 0.12, "stored": "Stored settings: weekly=off news=off alerts=on", "saved_in_text": true, "saved_last_seen_s_after_save_returned": 1.67, "saved_gone_s_after_save_returned": 2.28}
+journey: 9 of 9 rows meet the Done-when
+OK   {"switch": "Email me weekly", "exits": [0, 0, 0, 1], "wait": "error: timeout: text 'Saved' not on the page after 3 s", "wait_s": 3.3, "stored": "Stored settings: weekly=off news=off alerts=off"}
+OK   {"switch": "Product news", "exits": [0, 0, 0, 1], "wait": "error: timeout: text 'Saved' not on the page after 3 s", "wait_s": 3.3, "stored": "Stored settings: weekly=off news=off alerts=off"}
+OK   {"switch": "Security alerts", "exits": [0, 0, 0, 1], "wait": "error: timeout: text 'Saved' not on the page after 3 s", "wait_s": 3.3, "stored": "Stored settings: weekly=off news=off alerts=off"}
+nosave: 3 of 3 rows meet the Done-when
+OK   {"load": 0, "exits": [0, 0, 0, 0], "click": "ok", "point": [34, 170], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 1, "exits": [0, 0, 0, 0], "click": "ok", "point": [30, 161], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 2, "exits": [0, 0, 0, 0], "click": "ok", "point": [37, 168], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 3, "exits": [0, 0, 0, 0], "click": "ok", "point": [31, 165], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 4, "exits": [0, 0, 0, 0], "click": "ok", "point": [33, 166], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 5, "exits": [0, 0, 0, 0], "click": "ok", "point": [50, 160], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": false, "after": ["checked", "focused"]}
+OK   {"load": 6, "exits": [0, 0, 0, 0], "click": "ok", "point": [36, 168], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 7, "exits": [0, 0, 0, 0], "click": "ok", "point": [38, 164], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 8, "exits": [0, 0, 0, 0], "click": "ok", "point": [45, 162], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": false, "after": ["checked", "focused"]}
+OK   {"load": 9, "exits": [0, 0, 0, 0], "click": "ok", "point": [40, 168], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 10, "exits": [0, 0, 0, 0], "click": "ok", "point": [50, 164], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": false, "after": ["checked", "focused"]}
+OK   {"load": 11, "exits": [0, 0, 0, 0], "click": "ok", "point": [30, 159], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 12, "exits": [0, 0, 0, 0], "click": "ok", "point": [39, 169], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+OK   {"load": 13, "exits": [0, 0, 0, 0], "click": "ok", "point": [54, 169], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": false, "after": ["checked", "focused"]}
+OK   {"load": 14, "exits": [0, 0, 0, 0], "click": "ok", "point": [39, 166], "toggle_box": [20, 152.9, 44, 24.0], "on_knob": true, "after": ["checked", "focused"]}
+knob: 15 of 15 clicks turned the div switch on; 11 of 15 landed on the knob
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-363r2m/run-20261219-122251
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-363r2m/run-20261219-122251/transcript.txt
+exit=0

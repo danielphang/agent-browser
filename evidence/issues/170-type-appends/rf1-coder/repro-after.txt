@@ -1,79 +1,10 @@
+[excerpt: 20 of 91 lines; full file: issues/170-type-appends/rf1-coder/repro-after.txt in the raw evidence folder, or that name plus .baebccf7b53b (see slim.py); sha256 baebccf7b53bf4132828baabefa0b06c86a6cdc1948dd81f20990a8a8f50feef]
 $ python3 dirprobe.py <worktree>/abx  (HEAD da9036c + END_KEY_JS fix in the working tree)
 $ abx open http://127.0.0.1:8789/dir.html  [exit 0] ok
 $ abx text --max 500000  [exit 0] ok
 BEFORE rtlattr    :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד'
 BEFORE rtlcss     :dir(rtl)=False css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד'
-BEFORE rtlpage    :dir(rtl)=True  css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד'
-BEFORE autoheb    :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד'
-BEFORE autolatin  :dir(rtl)=False css=ltr unicode-bidi=isolate value='San Francisco golf'
-BEFORE ltrheb     :dir(rtl)=False css=ltr unicode-bidi=normal value='שלום עולם טוב מאוד'
-BEFORE plain      :dir(rtl)=False css=ltr unicode-bidi=plaintext value='שלום עולם טוב מאוד'
-BEFORE automixed  :dir(rtl)=False css=ltr unicode-bidi=isolate value='golf שלום עולם טוב'
-BEFORE autodigits :dir(rtl)=False css=ltr unicode-bidi=isolate value='1234567890123'
-BEFORE rtlcombo   :dir(rtl)=True  css=rtl unicode-bidi=isolate value='תל אביב יפו מרכז'
-BEFORE rtlarea    :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד מאוד'
-$ abx open http://127.0.0.1:8789/dir.html  [exit 0] ok
-$ abx snapshot  [exit 0] ok
-$ abx type e61  abc  [exit 0] ok
-$ abx type e62  abc  [exit 0] ok
-$ abx type e63  abc  [exit 0] ok
-$ abx type e64  abc  [exit 0] ok
-$ abx type e65  abc  [exit 0] ok
-$ abx type e66  abc  [exit 0] ok
-$ abx type e67  abc  [exit 0] ok
-$ abx type e68  abc  [exit 0] ok
-$ abx type e69  abc  [exit 0] ok
-$ abx type e70  abc  [exit 0] ok
-$ abx type e71  abc  [exit 0] ok
-$ abx text --max 500000  [exit 0] ok
-RESULT run 1 rtlattr    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד abc'
-RESULT run 1 rtlcss     OK  :dir(rtl)=False css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 1 rtlpage    OK  :dir(rtl)=True  css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 1 autoheb    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד abc'
-RESULT run 1 autolatin  OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='San Francisco golf abc'
-RESULT run 1 ltrheb     OK  :dir(rtl)=False css=ltr unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 1 plain      OK  :dir(rtl)=False css=ltr unicode-bidi=plaintext value='שלום עולם טוב מאוד abc'
-RESULT run 1 automixed  OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='golf שלום עולם טוב abc'
-RESULT run 1 autodigits OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='1234567890123 abc'
-RESULT run 1 rtlcombo   OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='תל אביב יפו מרכז abc'
-RESULT run 1 rtlarea    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד מאוד abc'
-$ abx open http://127.0.0.1:8789/dir.html  [exit 0] ok
-$ abx snapshot  [exit 0] ok
-$ abx type e138  abc  [exit 0] ok
-$ abx type e139  abc  [exit 0] ok
-$ abx type e140  abc  [exit 0] ok
-$ abx type e141  abc  [exit 0] ok
-$ abx type e142  abc  [exit 0] ok
-$ abx type e143  abc  [exit 0] ok
-$ abx type e144  abc  [exit 0] ok
-$ abx type e145  abc  [exit 0] ok
-$ abx type e146  abc  [exit 0] ok
-$ abx type e147  abc  [exit 0] ok
-$ abx type e148  abc  [exit 0] ok
-$ abx text --max 500000  [exit 0] ok
-RESULT run 2 rtlattr    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד abc'
-RESULT run 2 rtlcss     OK  :dir(rtl)=False css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 2 rtlpage    OK  :dir(rtl)=True  css=rtl unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 2 autoheb    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד abc'
-RESULT run 2 autolatin  OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='San Francisco golf abc'
-RESULT run 2 ltrheb     OK  :dir(rtl)=False css=ltr unicode-bidi=normal value='שלום עולם טוב מאוד abc'
-RESULT run 2 plain      OK  :dir(rtl)=False css=ltr unicode-bidi=plaintext value='שלום עולם טוב מאוד abc'
-RESULT run 2 automixed  OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='golf שלום עולם טוב abc'
-RESULT run 2 autodigits OK  :dir(rtl)=False css=ltr unicode-bidi=isolate value='1234567890123 abc'
-RESULT run 2 rtlcombo   OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='תל אביב יפו מרכז abc'
-RESULT run 2 rtlarea    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד מאוד abc'
-$ abx open http://127.0.0.1:8789/dir.html  [exit 0] ok
-$ abx snapshot  [exit 0] ok
-$ abx type e215  abc  [exit 0] ok
-$ abx type e216  abc  [exit 0] ok
-$ abx type e217  abc  [exit 0] ok
-$ abx type e218  abc  [exit 0] ok
-$ abx type e219  abc  [exit 0] ok
-$ abx type e220  abc  [exit 0] ok
-$ abx type e221  abc  [exit 0] ok
-$ abx type e222  abc  [exit 0] ok
-$ abx type e223  abc  [exit 0] ok
-$ abx type e224  abc  [exit 0] ok
+[… 71 lines cut …]
 $ abx type e225  abc  [exit 0] ok
 $ abx text --max 500000  [exit 0] ok
 RESULT run 3 rtlattr    OK  :dir(rtl)=True  css=rtl unicode-bidi=isolate value='שלום עולם טוב מאוד abc'

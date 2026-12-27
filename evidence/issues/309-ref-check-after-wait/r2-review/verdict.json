@@ -1,0 +1,81 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue 309 (body, no comments); gh pr view 422 (body 40 lines, ready, head eaffdf7c)",
+    "gh pr diff 422 (pr-diff.txt); git diff origin/main...HEAD outside evidence/: DECISIONS.md +24, DESIGN-abx.md +2, abx/abx/cli.py +12 -5, abx/tests/test_stale_ref.py +72",
+    "abx/abx/cli.py: doc_of, shows, Run.__init__, act, check_ref, frame_tab, ref_tab, on_ref, cmd_click/hover/type/select/upload",
+    "abx/abx/pace.py: Pacer.before, after; abx/abx/page.py: Tab.read",
+    "abx/tests/test_stale_ref.py: ACTS, command, snapshot, booking, step2, paced and the 3 new tests",
+    "evidence: REPORT.md, INTENT.md, r1-review/verdict.json, rvf1-verifier/verdict.json, r1-verifier/red.txt, green.txt, main-vs-branch.txt, ls of r1-verifier/*.log"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD eaffdf7c: 1047 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no merge commits after the tests commit 910bdf48; git log -p --first-parent --no-merges 910bdf48..HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit adds 72 lines and removes none; no CDP method string added under abx/abx",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-1",
+      "severity": "should-fix",
+      "lens": "evidence",
+      "location": "evidence/issues/309-ref-check-after-wait/REPORT.md:54-55; PR #422 body, Verification 'Not covered' line; abx/abx/cli.py:850-851; abx/tests/test_stale_ref.py:196",
+      "claim": "REPORT.md's Unproven item says only frame refs of `select` and `upload` lack a unit test and that they 'reach the same `check_ref` call in `act` as `type`'. Both parts are off. ACTS (test_stale_ref.py:196) is click, hover and type, so page refs of `select` and `upload` have no unit test either, and the report and PR body do not say so. An `upload` on an out-of-process frame ref never reaches `act`: cmd_upload refuses it before the wait with 'upload inside a cross-site iframe is not supported' (cli.py:850-851), and an in-process frame ref has no frame for the second check to read. The code is right: a probe that runs an `upload` page ref through the whole act with a load during the wait gets 'stale ref, run snapshot', 0 inputs, nothing pressed. A reader of the report gets a wrong account of what is and is not covered.",
+      "evidence": "probe-upload-page-ref.txt (probe_upload_page_ref.py at eaffdf7c); tests-diff.txt; pr-diff.txt (test_stale_ref.py hunk: no select or upload case)",
+      "reproduced": true,
+      "fix": "Replace REPORT.md:54-55 and the PR's Not covered line with: `select` has no unit test, on a page ref or a frame ref (the fake Chrome does not answer SELECT_JS); `upload` has none in the suite, and a reviewer probe of an `upload` page ref was refused (r2-review/probe-upload-page-ref.txt); an `upload` on a cross-site frame ref is refused before the wait (cli.py:850)."
+    },
+    {
+      "id": "R2-2",
+      "severity": "nit",
+      "lens": "readability (minimize reader load), carried from r1 R2",
+      "location": "abx/abx/cli.py:242, 346, 527",
+      "claim": "Still open from round 1: `if self.ref_checked: await self.check_ref()` reads as 'if the ref was already checked, check it', and the flag is set inside a tuple assignment that also binds a local (`snap, self.ref_checked = ... or {}, True`), so 'what sets ref_checked?' takes a careful read of the right-hand side.",
+      "evidence": "pr-diff.txt (cli.py hunks at 242, 346, 527)",
+      "reproduced": true,
+      "fix": "Name it for what act needs (e.g. `acts_on_ref`) and set it on its own line in check_ref."
+    },
+    {
+      "id": "R2-3",
+      "severity": "nit",
+      "lens": "docs, carried from r1 R3",
+      "location": "DESIGN-abx.md:189",
+      "claim": "Still open from round 1: 'An act checks these documents before its pacing wait' reads as every act; open, press, scroll and point clicks check nothing.",
+      "evidence": "pr-diff.txt (DESIGN-abx.md hunk)",
+      "reproduced": true,
+      "fix": "'A ref act checks these documents ...'"
+    },
+    {
+      "id": "R2-4",
+      "severity": "nit",
+      "lens": "evidence, carried from r1 R4",
+      "location": "evidence/issues/309-ref-check-after-wait/r1-verifier/repro-{page,frame}-{main,branch}.log",
+      "claim": "Still open from round 1: four zero-byte .log files are committed.",
+      "evidence": "ls -la r1-verifier/*.log at eaffdf7c: size 0 for all four (pr-diff.txt lists them as new empty files)",
+      "reproduced": true,
+      "fix": "Delete them in the next evidence commit."
+    },
+    {
+      "id": "R2-5",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py:345-347; abx/abx/pace.py:118-120, 127-134",
+      "claim": "A ref refused by the check after the wait has already taken its pacing slot: Pacer.before wrote next = slot + gap and recorded the slot in the domain's history, and `after` never runs. The refused act counts toward the domain's caps and the next act waits a gap, although nothing was sent. It errs toward waiting, and main records the same slot for its wrong press, so the cost is one extra gap after a rare refusal. Pacer.before's docstring (#189) states the opposite aim for a killed wait. Not reproduced.",
+      "evidence": "pace.py:118-120 (slot reserved and recorded under the lock); cli.py:345-347 (check_ref raises between pacer.before and the try that calls pacer.after)",
+      "reproduced": false,
+      "fix": "None needed now; if it matters, record it as a residual in the #309 DECISIONS.md entry."
+    }
+  ],
+  "summary": "The code change is correct and small. check_ref checks the page and each out-of-process frame this command attached, sets a flag, and act calls check_ref again right after pacer.before. Traced each ref act: click and hover attach frame refs inside go(), after the wait, where frame_tab checks them; type and select attach before the wait and are rechecked; upload refuses out-of-process frames before the wait, and its page ref is rechecked (reviewer probe refused with no input). One Run serves one command, so the flag cannot leak. No CDP method is added; the FakeChrome answers the tests add (Emulation.setFocusEmulationEnabled, Page.enable, CHIP_CARET_JS) serve calls act already makes. The new tests assert what a user observes (error text, input events, the node pressed), fail on main for the page cases and the frame case of type (r1-verifier/red.txt), and the no-load cases guard against false refusals. The Done-when holds: the issue's two unit cases are green at HEAD and red on main, and the real-Chrome page run shows main printing ok on the wrong row while the branch refuses (r1-verifier/main-vs-branch.txt). Unit suite 1047 passed at eaffdf7c; no test line changed after the tests commit. One should-fix: REPORT.md and the PR body misstate what select and upload cover. Three nits carried from round 1 are still open, plus one new nit on the pacing slot a refused act keeps. Main already has: the PR conflicts with main in DECISIONS.md (both append at the end); mergeable state was UNKNOWN when read."
+}

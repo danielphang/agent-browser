@@ -1,0 +1,22 @@
+[excerpt: 20 of 112 lines; full file: issues/360-press-chords/rvf1-coder/tests-untouched.txt in the raw evidence folder, or that name plus .18f21e19eed5 (see slim.py); sha256 18f21e19eed536d4b0357f9049a4ec675f61dfc4ee07410c7532c1314b6a3c75]
+$ git log --merges --oneline 33361a38..HEAD
+(no output = no merge commits)
+$ git log --first-parent --no-merges --numstat --format='%h %s' 33361a38..HEAD -- abx/tests stealth-check/t_abx.py
+94f747b6 test(human): press refuses a chord that repeats a modifier (#360)
+
+[… 92 lines cut …]
+    Claude-Session: https://claude.ai/code/session_01SCTd1ZDCFZrWSTTpdRWBxU
+
+diff --git a/abx/tests/test_human.py b/abx/tests/test_human.py
+index 76a95660..af935d72 100644
+--- a/abx/tests/test_human.py
++++ b/abx/tests/test_human.py
+@@ -449,7 +449,7 @@ def test_press_printable_characters_and_delete(spec, sent):
+     assert _sent(spec) == sent
+ 
+ 
+-@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
++@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+k", "Meta+Shift+K"),
+                                         ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                         ("Shift+1", "!"), ("Shift+?", "?")])
+ def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):

@@ -1,0 +1,84 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "gh issue view 363 --json (no comments)",
+    "evidence/issues/363-settings-saved-message: INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/run_proof.py, proof.py, compare.py, main-vs-branch.txt; rf1-coder/verdict.json, red-check-ids.txt, integration.txt",
+    "git show --remerge-diff 62d3fe72 (DECISIONS.md, stealth-check/t_abx.py); git diff 62d3fe72 503c3243 outside evidence/; git diff origin/main HEAD",
+    "DECISIONS.md lines 3984-4026"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 503c3243 (origin/main 7b34b0c6 merged in; main has not moved since): 919 passed, exit 0, test_it_check_ids.py included",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 503c3243, lane A2 (CDP 9350, web 8871), screen locked, load 2.96: 234 PASS, 0 FAIL, 11 not exercised, exit 0; main's pacing checks 233/234 pass (lines 136-137) and the settings checks 235/236 pass under the settings names (lines 175-176)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "V363-1 fix: each ALL_CHECKS index 231-236 has exactly one call site; 233/234 name the pacing checks and 235/236 the settings checks; len(ALL_CHECKS) = 237",
+      "result": "pass",
+      "evidence": "check-ids.txt"
+    },
+    {
+      "name": "issue proof, journey, own reproduction at HEAD (r1-verifier proof.py all_, CDP 9351, web 8881): for each switch kind on 3 of 3 fresh loads, unmarked before and (checked) after the click, wait --text \"Saved\" prints ok in 0.11-0.13 s, text shows `Stored settings:` with only that switch on, \"Saved\" gone 2.26-3.44 s after the click on Save returns: 9 of 9",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "issue proof, no Save, own reproduction at HEAD: after a click on each switch kind and none on Save, wait --text \"Saved\" --timeout 3 exits 1 with `error: timeout`: 3 of 3",
+      "result": "pass",
+      "evidence": "proof-branch.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: A1, B1, C1, B2, B5, C7/C11, C2, C10, A4, A11, B3 pass in the full run; B5, A11 and B3 (lines 208, 214, 215) each read all 10 settings.html loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, SKILL.md and fixture: the fix wave leaves skills/browser/SKILL.md and stealth-check/www/settings.html as r1 verified them (0 diff lines from 788857b9); the fix wave outside evidence/ is the merge's DECISIONS.md and t_abx.py resolution only",
+      "result": "pass",
+      "evidence": "fix-wave-diff.txt"
+    },
+    {
+      "name": "issue proof, wait --gone returns after the message is removed",
+      "result": "not-exercised",
+      "evidence": "wait --gone (#348) is still open; the issue says to skip this part until it lands"
+    },
+    {
+      "name": "tests-untouched: the branch's own commits after 25ff6544 change no test line; the merge 62d3fe72 changes two (check_settings ALL_CHECKS[233] -> [235], [234] -> [236], conditions unchanged), ruled accepted in DECISIONS.md by this round; against origin/main the branch removes no line of t_abx.py and changes nothing under abx/",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch: the same reproduction (proof.py all_) with main's abx (git archive origin/main 7b34b0c6) against the branch fixture at HEAD: journey 9/9 vs 9/9, nosave 3/3 vs 3/3, knob 15/15 vs 15/15; main does better on nothing",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V363-4",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/363-settings-saved-message/REPORT.md (Proof, last bullet: \"for the next verifier to rule\")",
+      "claim": "REPORT.md still says the two renumbered test lines await a ruling; this round ruled them accepted in DECISIONS.md.",
+      "evidence": "tests-untouched.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: say in REPORT.md that the r2 verifier ruled the two lines accepted (DECISIONS.md, \"Ruling: the #363 merge with main changes two test lines\") and add the r2-verifier table via report.py."
+    }
+  ],
+  "summary": "Narrowed round. V363-1 is fixed: origin/main 7b34b0c6 is merged in (main has not moved since), both ALL_CHECKS pairs are kept with main's pacing pair first, and check_settings reports 235 and 236; each index has one call site (check-ids.txt), the unit suite passes 919 with test_it_check_ids.py, and the full t_abx.py run at 503c3243 gives 234 PASS, 0 FAIL, 11 not exercised on a locked screen, with the pacing checks at 233/234 and the settings checks at 235/236 passing under their own names. The nits V363-2 and V363-3 are fixed in REPORT.md. The fix wave outside evidence/ is only the merge's DECISIONS.md and t_abx.py resolution; SKILL.md and the fixture are unchanged since r1. The merge's two changed test lines keep their conditions; this round rules them accepted in DECISIONS.md. Main-vs-branch on the same reproduction: 9/9, 3/3, 15/15 on both; wait --text returns in 0.11-0.13 s because \"Saved\" is already on the page when the 2.2-2.5 s click on Save returns, and the message goes away 2.26-3.44 s after it. Load average was 14.34 at the branch proof start and every row still passed. One nit: REPORT.md still says the test lines await a ruling."
+}

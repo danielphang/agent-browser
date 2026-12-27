@@ -1,0 +1,24 @@
+[excerpt: 21 of 78 lines; full file: issues/364-pdf-viewer-spike/rvf1-verifier/report-claims.txt in the raw evidence folder, or that name plus .5e3a09c3e1da (see slim.py); sha256 5e3a09c3e1da9f64377a96bd616b7daa0eafcb2afd387313d68ee553e8dac809]
+$ grep -n -i "not.exercised\|not exercised" REPORT.md (stale claim must be gone; only the locked-screen items and the table rows may remain)
+89:- Eleven integration checks, not exercised because the screen was locked: ten focus and frontmost checks and one
+95:tables list these two runs as not-exercised because those rounds did not run them.
+99:gate: `{"gate": "pass", "stage": "issue-364-coder", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py)", "main-vs-branch regression run"],
+110:| integration run (stealth-check/t_abx.py) | not-exercised | no change to abx/abx or stealth-check/t_abx.py (tests-untouched.txt), so browser behaviour is unchanged; the spike ran its own throwawa
+[… 34 lines cut …]
+- Unit suite: 915 passed (`rvf1-coder/unit.txt`).
+[… 23 lines cut …]
+NOT-EXERCISED lines: 11
+   2 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e10
+   1 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e13
+   1 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e23
+   1 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e7
+   2 NOT-EXERCISED focus: frontmost app restored after new-tab click — screen locked (frontmost=loginwindow); click e8
+   1 NOT-EXERCISED focus: no focus steal during commands (lsappinfo) — screen locked (frontmost=loginwindow); samples=10319 with a front pid=10319 stolen during=[]  [Integration
+   1 NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=73852  [Chrome lifecycle
+   1 NOT-EXERCISED prerender: prerender-list.html loads while no abx command runs and Chrome prerenders its first link (speculation rules); `click` on that link prints the detail page's url and title with no `settle
+   1 NOT-EXERCISED tabs: the frontmost app stays the same app, never the test Chrome, during each `abx tabs` (#350) — screen locked (frontmost=loginwindow); [(ok, (front before, during, chrome))]=[(True, ([633], [633, 633, 633], 73852)), (True, ([633], [633], 73852))]  [abx tabs
+    bundleID="com.apple.loginwindow"
+2:== transcript.txt: 242 vs 242 lines, 0 differing lines after normalizing
+4:== same-tab-raw.txt: 31 vs 31 lines, 0 differing lines after normalizing
+6:== new-tab-raw.txt: 28 vs 28 lines, 0 differing lines after normalizing
+15:915 passed in 99.14s (0:01:39)

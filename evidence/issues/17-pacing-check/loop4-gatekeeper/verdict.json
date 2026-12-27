@@ -1,0 +1,32 @@
+{
+  "stage": "issue-17-gatekeeper-loop4",
+  "round": 1,
+  "role": "gatekeeper",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "evidence/issues/17-pacing-check/gates.txt",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/r1-coder/verdict.json",
+    "evidence/issues/17-pacing-check/r1-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r1-review/verdict.json",
+    "git diff of the conflicted merge with origin/main b2feab3"
+  ],
+  "checks": [
+    {"name": "gate.py re-run on r1 coder/verifier/review verdicts (all pass, nits only)", "result": "pass", "evidence": "gates-loop4.txt"},
+    {"name": "full unit suite after git merge origin/main (rebased-tests.txt)", "result": "not-exercised", "evidence": "merge-conflicts.txt: git merge origin/main conflicts in 5 files, t_abx.py non-trivially; merge aborted, nothing to test"}
+  ],
+  "findings": [
+    {
+      "id": "G4-1",
+      "severity": "should-fix",
+      "lens": "merge",
+      "location": "stealth-check/t_abx.py section 11b and ALL_CHECKS; DESIGN-abx.md pacing bullets; ACCEPTANCE.md Part A",
+      "claim": "The branch is 35 commits behind origin/main and the merge is non-trivial, so the merge rule (3) cannot be met by a gatekeeper. (1) Main now prints `paced: waiting Ns` before the sleep; the branch's check ALL_CHECKS[43] asserts `paced: waited` in stderr, so a keep-both resolution makes the issue's own integration proof fail. Changing that assertion is a test-line change in a conflict resolution that needs a verifier ruling in DECISIONS.md. (2) ALL_CHECKS[43]/[44] now belong to main's checks (main's list has 104 entries); the pacing checks must be appended and re-indexed. (3) Section 11b must stay after the challenge section (multiplier 2) and before check_wait_popup, which main requires to be the last page check. (4) DESIGN-abx.md says 'No per-window caps in this build', which main's #12 caps make false; ACCEPTANCE.md Part A was edited on both sides (main dropped PLAN.md, the branch added skills/browser/sites/).",
+      "evidence": "merge-conflicts.txt",
+      "reproduced": true,
+      "fix": "Fresh coder: from origin/issue/17-pacing-check, git merge origin/main; keep both sides in pace.py and test_pace.py (trial-test_pace.txt: 73 passed); in t_abx.py append the two pacing checks at the end of ALL_CHECKS, place 11b before check_wait_popup, and match `paced: waiting`; drop the stale 'No per-window caps' line in DESIGN-abx.md and keep both ACCEPTANCE.md Part A edits. Verifier rules the test-line change in DECISIONS.md and runs t_abx.py (lane A). Ref backup/issue-17-loop3-rebased (36e28b3) holds the loop-3 resolution of the #13 overlap for reference."
+    }
+  ],
+  "summary": "Gates re-checked: coder, verifier and reviewer verdicts still pass. Merge with origin/main b2feab3 conflicts non-trivially (t_abx.py assertion on a stderr string main changed, check indices, section order), so per the merge rule the PR is left open and ready for a fresh-coder merge round. Not merged."
+}

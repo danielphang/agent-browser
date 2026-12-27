@@ -1,0 +1,39 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 312",
+    "gh pr view 411, gh pr diff 411 (code, docs, tests and evidence)",
+    "abx/abx/page.py STYLE_JS, DATE_FIELD_JS, _parts, Tab.hidden, Tab.first_part",
+    "abx/abx/cli.py Run.cmd_type",
+    "abx/tests/test_type.py HiddenPartsCDP and the two new cases",
+    "stealth-check/t_abx.py check_hidden_date_field, stealth-check/www/hiddendate.html",
+    "skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md (#312 entries)",
+    "evidence/issues/312-date-field-no-part/INTENT.md, REPORT.md",
+    "r1-coder/integration/integration.txt (lines 181-183, SUMMARY), r1-coder/repro/main-vs-branch.txt",
+    "r1-verifier/verdict.json, main-vs-branch.txt, edge/edge.py, edge/www/edge.html"
+  ],
+  "checks": [
+    {"name": "full unit suite at 52f8341f: 1016 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched: against tests commit d9a47551 the tests diff adds 11 lines to test_type.py and removes none; no merge commits; test_allowlist.py untouched; no CDP method string added in abx/abx", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof (opened, not re-run): integration check 258 at 82d1f02b, line 183: Trip date and Trip time each exit 1 `cannot type into <ref> (date or time field shows no part)`, mousemoves 0 before and after, no mousedown, no key, values 2027-01-02 and 10:05", "result": "pass", "evidence": "../r1-coder/integration/integration.txt"},
+    {"name": "main vs branch on fields whose page hides the parts only while unfocused (focus/www/focus.html, 3 fresh loads each, CDP 9343, web 8783, screen locked; no focus check involved): display:none until focus, main ok and value kept 3/3, branch refuses 3/3 with no event; visibility:hidden until focus, main `nothing typed (focus is on body)` 3/3, branch refuses 3/3 with no event; opacity:0 until focus, main ok with 2029-02-16 1/3 and 162029-01-02 2/3, branch refuses 3/3 (the recorded Clear date choice); an empty required field with opacity:0 parts while invalid, main ok with nothing set 3/3, branch refuses 3/3. The branch is no worse than main on any of them", "result": "pass", "evidence": "focus/focus-branch.txt"}
+  ],
+  "findings": [
+    {
+      "id": "R1-N1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/page.py:870-874 (Tab.first_part), DECISIONS.md #312 Changed behaviour",
+      "claim": "A field whose parts are only transparent (opacity 0, as a placeholder style that shows them on focus) is refused, though its parts still take a click: main's random click on the box landed on Month once in 3 and set the right date. Clicking the first part's box when the parts are hidden only by opacity would likely type the date; the refusal leaves an agent no way to type into such a field. The branch is still better than main, which printed ok with 162029-01-02 or nothing set.",
+      "evidence": "focus/focus-main.txt and focus/focus-branch.txt (Focusop date, Emptyop date rows); r1-coder/repro/main-vs-branch.txt (Clear date)",
+      "reproduced": false,
+      "fix": "Follow-up issue: for opacity-only hidden parts, click the first part's box instead of refusing, then read the value back; prove on focus/www/focus.html."
+    }
+  ],
+  "summary": "The change does what #312 asks. Tab.first_part returns None when a shown date or time field has spinbutton parts and STYLE_JS calls every one hidden, and cmd_type turns that into `cannot type into <ref> (date or time field shows no part)` before any input (page.py:870-874, cli.py:722-723). A hidden field keeps `not clickable (hidden)`, a field with no listed part keeps the box click, and read-only or disabled fields are refused earlier by NO_TEXT_JS. The diff is small, adds no CDP method and no page script, and the tests assert what Chrome receives and the exit message. SKILL.md, DESIGN-abx.md and DECISIONS.md describe the refusal. Integration check 258 proves the Done-when on a local page (r1-coder/integration/integration.txt line 183). I re-ran the unit suite (1016 passed) and the tests-untouched diff (11 added lines, none removed). A new focus-reveal page shows the branch no worse than main on fields that hide their parts until focus. One nit: opacity-only hidden parts are refused where clicking the first part would likely work; that choice is recorded in DECISIONS.md and suits a follow-up issue."
+}

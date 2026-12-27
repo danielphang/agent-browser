@@ -1,0 +1,22 @@
+<!doctype html><meta charset=utf-8><title>Popup during wait (#149 probe)</title>
+<p>#149 instrumented copy of waitpopup.html. Query: popup=ms (0: none), text=ms, probes=1 reads
+navigator.userActivation.isActive at fixed delays. Each reading is POSTed to the probe log.</p>
+<button id=go>Open during wait</button>
+<p id=st>waiting</p>
+<script>
+const q = new URLSearchParams(location.search), run = q.get('run'), P = +q.get('popup'), T = +q.get('text');
+const post = o => fetch('/log', {method: 'POST', body: JSON.stringify({exp: 149, run, ...o})});
+go.onclick = () => {
+  const t0 = performance.now();
+  const at = (ms, f) => setTimeout(() => f(Math.round(performance.now() - t0)), ms);
+  post({at: 'click', vis: document.visibilityState, act: navigator.userActivation.isActive});
+  if (q.get('probes')) for (const ms of [3000, 4000, 4500, 4800, 5000, 5200, 5500, 6000, 7000])
+    at(ms, el => post({at: 'probe', due: ms, el, act: navigator.userActivation.isActive, vis: document.visibilityState}));
+  if (P) at(P, el => {
+    const act = navigator.userActivation.isActive;
+    const w = window.open('/waitpopup.html?popup=1', '_blank');
+    post({at: 'popup', due: P, el, act, opened: !!w, vis: document.visibilityState});
+  });
+  at(T, el => { st.textContent = 'Opener ' + 'done'; post({at: 'text', due: T, el, vis: document.visibilityState}); });
+};
+</script>

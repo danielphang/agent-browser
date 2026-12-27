@@ -1,0 +1,22 @@
+[excerpt: 20 of 69 lines; full file: issues/72-probe-key-location/r2-review/pr-code-diff.txt in the raw evidence folder, or that name plus .16ebf93e0512 (see slim.py); sha256 16ebf93e05128ad9c5e745ab6654e99bb85c5e40a62d905b2ce16688e95e9823]
+diff --git a/TELLS.md b/TELLS.md
+index ae150c89..56bcf8ab 100644
+--- a/TELLS.md
++++ b/TELLS.md
+@@ -54,7 +54,7 @@ When a site blocks us, add the suspected tell here first, then a test, then the
+[… 49 lines cut …]
+ // abx additions (field `x`): per-click moves/buttons/hold/offset, key events, wheel vs scroll, focus/blur log,
+ // honeypot hits, programmatic focus, field values, mouse-move origin.
++// issue #72: key events log `loc` (KeyboardEvent.location: 1 = left modifier, C13).
+ // issue #16 (fields `hw`, `ctx`, `b3`): A4 headless traits, A11 main/iframe/worker agreement, B3 evaluate stack frames.
+ (() => {
+ const tag = new URLSearchParams(location.search).get('tag') || 'none';
+@@ -56,7 +57,7 @@ addEventListener('click', ev => {
+   kick(); }, true);
+ ['keydown', 'keyup'].forEach(t => addEventListener(t, ev => {
+   if (X.keys.length < 800) X.keys.push({ty: t === 'keydown' ? 'd' : 'u', key: ev.key, code: ev.code, kc: ev.keyCode,
+-    sh: ev.shiftKey, meta: ev.metaKey, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
++    sh: ev.shiftKey, meta: ev.metaKey, loc: ev.location, rep: ev.repeat, t: Math.round(ev.timeStamp * 10) / 10, wall: Date.now(), el: desc(ev.target)});
+   if (t === 'keydown' && ev.target.id === 'hp-input') X.hp.inputKeys++;
+   kick(); }, true));
+ // text-input events (issue #10): inputType, data, trust; composition events would mean an IME path

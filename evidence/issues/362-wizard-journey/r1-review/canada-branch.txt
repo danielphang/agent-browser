@@ -1,0 +1,42 @@
+$ ABX_IT_CDP_PORT=9356 ABX_IT_WEB_PORT=8896 ABX_IT_BASE=$TMPDIR/abx-review-362 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/r1-review/canada.py:canada   (HEAD 424cd197)
+$ abx open http://127.0.0.1:8896/wizard.html?tag=rcanada  exit=0
+$ abx snapshot  exit=0
+$ abx type e4 Ada Lovelace  exit=0
+$ abx type e5 ada@example.test  exit=0
+$ abx select e6 Canada  exit=0
+$ abx snapshot  exit=0
+$ abx click e28  exit=0
+$ abx snapshot  exit=0
+$ abx click e10  exit=0
+$ abx click e12  exit=0
+$ abx click e28  exit=0
+$ abx text  exit=0
+$ abx snapshot  exit=0
+$ abx click e77  exit=0
+$ abx text  exit=0
+--- review page text:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+--- page text after the Submit click:
+ok
+Step 3 of 3: Review
+Full name: Ada Lovelace
+Email: ada@example.test
+Country: Canada
+Heard about us: A friend
+Email me updates: No
+Terms: Agreed
+Submit application
+RESULT submit exit=0
+RESULT request log paths for /wizard*: ['/wizard.html?tag=rcanada']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-review-362/run-20261219-214050
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-review-362/run-20261219-214050/transcript.txt
+exit=0

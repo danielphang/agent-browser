@@ -1,0 +1,7 @@
+# rf2 coder: what this fix wave changes outside evidence/, against 08f47c56 (where the r2 verifier ran t_abx.py: 282 PASS, 0 FAIL, the Done-when proof and the main-vs-branch run)
+$ git diff --stat 08f47c56 HEAD -- . ':(exclude)evidence'
+ DECISIONS.md             | 16 ++++++++++++++++
+ abx/tests/test_frames.py |  2 +-
+ 2 files changed, 17 insertions(+), 1 deletion(-)
+$ git diff --stat 08f47c56 HEAD -- abx/abx stealth-check skills DESIGN-abx.md TELLS.md   # code and fixtures t_abx.py and the proof scripts run
+(empty: byte-identical)

@@ -1,0 +1,36 @@
+[excerpt: 29 of 67 lines; full file: issues/307-harness-loopback-no-proxy/r2-verifier/ab-1-main.txt in the raw evidence folder, or that name plus .fcfb2eb5257b (see slim.py); sha256 fcfb2eb5257b1008cb3aef429864b3602d1c2cfd7785478f80699d5137ee1385]
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=24790  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9350', '--user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2/run-20261219-043757/profile']  [Chrome lifecycle: exact flags (A1, A6)]
+[… 2 lines cut …]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 51, 'movesEv': 51, 'buttons': 1, 'button': 0, 'tr': True, 'x': 68, 'y': 194, 'dx': -0.256, 'dy': 0.145, 't': 3044, 'wall': 1797683888918, 'hold': 143, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+[… 7 lines cut …]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+[… 6 lines cut …]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 94, 'movesEv': 94, 'buttons': 1, 'button': 0, 'tr': True, 'x': 119, 'y': 343, 'dx': 0.28, 'dy': -0.223, 't': 26709, 'wall': 1797683912583, 'hold': 50, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+[… 2 lines cut …]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 71, 'movesEv': 71, 'buttons': 1, 'button': 0, 'tr': True, 'x': 85, 'y': 362, 'dx': -0.44, 'dy': -0.196, 't': 33059, 'wall': 1797683918933, 'hold': 130, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+[… 5 lines cut …]
+PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e72 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 43, 'movesEv': 43, 'buttons': 1, 'button': 0, 'tr': True, 'x': 381, 'y': 396, 'dx': 0.22, 'dy': 0.101, 't': 41282, 'wall': 1797683927157, 'hold': 137, 'upButtons': 0, 'clicked': 'spanbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e73 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 28, 'movesEv': 28, 'buttons': 1, 'button': 0, 'tr': True, 'x': 451, 'y': 397, 'dx': 0.074, 'dy': 0.155, 't': 43874, 'wall': 1797683929749, 'hold': 64, 'upButtons': 0, 'clicked': 'divbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield'), ('d', 't', 'latefield'), ('u', 't', 'latefield'), ('d', 'e', 'latefield'), ('u', 'e', 'latefield')]  [Issue #164 V1]
+FAIL type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('u', 'e', 'latefield'), ('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+[… 16 lines cut …]
+                       ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                                      capture_output=True, text=True).stdout)
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 2154, in _communicate
+    ready = selector.select(timeout)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+[exit 130]

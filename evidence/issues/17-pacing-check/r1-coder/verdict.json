@@ -1,0 +1,18 @@
+{
+  "stage": "issue-17-code",
+  "round": 1,
+  "role": "coder",
+  "inputs_read": ["dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md", "gh issue view 17",
+    "ACCEPTANCE.md", "abx/abx/pace.py", "abx/abx/cli.py", "abx/tests/test_pace.py", "stealth-check/t_abx.py",
+    "stealth-check/www/probe.js", "stealth-check/server.py", "DESIGN-abx.md", "DECISIONS.md", "skills/browser/SKILL.md"],
+  "checks": [
+    {"name": "red: new floor unit tests fail before the change (AttributeError FLOOR_S), 112 existing pass", "result": "pass", "evidence": "red.txt"},
+    {"name": "unit suite green after the change (115 passed)", "result": "pass", "evidence": "pytest.txt"},
+    {"name": "no test changed since the tests commit 8ad7668", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "floor keeps the distribution: act median 2.5, CV 0.417, 1.2 % of act draws clamped, min 1.0", "result": "pass", "evidence": "floor-distribution.txt"},
+    {"name": "t_abx.py compiles and imports pace.FLOOR_S", "result": "pass", "evidence": "t_abx-compile.txt"},
+    {"name": "integration: new 'pacing:' checks on pace.localhost (waits > 0, >= FLOOR_S apart in log and page keydowns)", "result": "not-exercised", "evidence": "coder is not lane A; integration (throwaway Chrome on 9335) is run by lane A / the verifier"}
+  ],
+  "findings": [],
+  "summary": "Added pace.FLOOR_S = 1 s (gap = max(floor, lognormal) x multiplier); reworded ACCEPTANCE check 11 to grade start-to-start spacing >= floor from actions.jsonl (waited_s = 0 is a pass); Part A now allows skills/browser/sites/. New unit tests for the floor; new integration section fires open + 2 presses back to back on pace.localhost with ABX_PACE unset (after the challenge, multiplier 2) and gates waits and spacing - not run here (not lane A). DESIGN-abx.md and DECISIONS.md record the floor and its possible tell."
+}

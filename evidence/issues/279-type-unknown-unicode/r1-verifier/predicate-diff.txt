@@ -1,0 +1,19 @@
+$ cd abx && uv run python pred.py  (old predicate vs branch key_for_char over all code points)
+import sys, unicodedata, collections
+old = lambda ch: ch.isprintable() or unicodedata.category(ch) == "Zs"
+sys.path.insert(0, ".")
+from abx import human
+def new(ch):
+    try: human.key_for_char(ch); return True
+    except ValueError: return False
+diff = collections.Counter()
+for cp in range(0x110000):
+    ch = chr(cp)
+    o, n = old(ch), new(ch)
+    if o != n: diff[(unicodedata.category(ch), o, n)] += 1
+print(sys.version.split()[0], "unicodedata", unicodedata.unidata_version)
+print("changed (category, old_accepts, new_accepts): count ->", dict(diff))
+--- output
+3.13.13 unicodedata 15.1.0
+changed (category, old_accepts, new_accepts): count -> {('Cn', False, True): 824718}
+exit=0

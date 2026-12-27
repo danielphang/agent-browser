@@ -1,0 +1,19 @@
+$ grep -n 'kiwi\|first page' r1-verifier/direct/direct-transcript.txt (snapshot/text output must not hold either sentence; only the wait commands may)
+45:$ abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 8
+48:error: timeout: text 'The second page holds 4217 blue kiwis.' not on the page after 8 s
+103:$ abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 8
+106:error: timeout: text 'The second page holds 4217 blue kiwis.' not on the page after 8 s
+[exit 0]
+
+$ sed -n 36,46p r1-verifier/direct/direct-transcript.txt (abx text output)
+--- stderr
+
+$ abx text
+[exit 0]
+--- stdout
+ok
+
+--- stderr
+
+$ abx wait --text 'The second page holds 4217 blue kiwis.' --timeout 8
+[exit 1]

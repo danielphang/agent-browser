@@ -1,51 +1,14 @@
+[excerpt: 22 of 63 lines; full file: issues/175-landed-domain-reset/rvf1-verifier/report-prose.txt in the raw evidence folder, or that name plus .f863d255b639 (see slim.py); sha256 f863d255b639499279940295ca0a8a42364df85e9ccdc1bb7c07eb9cd0120c0e]
 # #175 A normal status ends a 429'd site's backoff streak only when that site may have answered
 
 Status: coder round 1, verifier round 1 (V1 blocking), fix wave rf1, verifier round 2 (V2 blocking), fix wave rf2,
 verifier round 3 (pass, no findings), reviewer round 1 (pass-with-fixes: RV1, this report and the PR body were stale)
 and fix wave rvf1 (RV1) done. The code is unchanged since the r3-verified head 6df3e51
-(`rvf1-coder/tests-untouched.txt`). Pending: the re-check of RV1 and the merge step (merging origin/main b4c1679
-conflicts only in DECISIONS.md, where both sides append; `r1-review/merge-dryrun.txt`).
-
-## What changed
-
-- `abx/abx/pace.py` `Pacer.response(domain, status, landed_domain, kind="act", start_status=0)`: on a status other
-  than 429/503 it ends the streak of the landed domain (`landed_domain or domain`). It ends the paced `domain`'s
-  streak too, unless the act was a `back` or click from a page `domain` gave no normal answer on (`start_status` 0,
-  429 or 503). An `open` always ends it: it asked `domain`, which answered with the page or a redirect (V1). After a
-  429, the tab sits on the error page, and a `back` from there to a.com leaves the 429 site's streak running (#175).
-  A click from a normal page (a results list whose links open new tabs) ends the list site's streak, as main does
-  (V2). Which domains a 429/503 holds and escalates is unchanged (both, #13 R2-1).
-- `abx/abx/cli.py`: `Run.act` keeps the start page's status from its existing `DOC_JS` read and passes it, with its
-  kind, through `check_status` to `Pacer.response`. No new CDP call.
-- `DESIGN-abx.md` (429/503 bullet) and `abx/tests/CONTRACT.md` (`Pacer.response` row) describe the method as it
-  behaves. `DECISIONS.md` records the rule, both fix waves and why the `open` clause stays.
-- Tests: 093d37a adds the Done-when cases to `test_pace.py` and changes the `Pacer.response` row of
-  `abx/tests/CONTRACT.md`. 0b7ce24 adds lines only. Fix commit 3d9856d and tests commit 09e6919 change that row again
-  (`kind`, then `start_status`). 09e6919 also gives the `Run.act` test in `test_status.py` a start-status column, adds
-  two cases for an act from the paced domain's own 429 page, and flips its `click-lands-elsewhere` case to expect the
-  streak to end (the old expectation pinned V2). The r1, r2 and r3 verifiers ruled each changed line accepted
-  (DECISIONS.md, the three "Ruling" entries for #175).
-
-## Proof
-
-Real abx runs drive a throwaway Chrome against local sites (a.localhost, x.localhost, r.localhost and `[::1]` as the
-429 site) with pacing on, at 6df3e51 against origin/main b4c1679. Fake-clock and unit runs are at d3a19d4; the code is
-the same.
-
-| claim | main (b4c1679) | branch (code at d0a573a) | evidence |
-|---|---|---|---|
-| Done-when, real abx: 429 on b, `back` to a (200), b's next 429 waits 240-288 s (click / open paths) | 139 s / 143 s, streak `{}` after the back (fail) | 272 s / 269 s, `{'::1': 1}` kept | `r3-verifier/e2e-main.txt`, `r3-verifier/e2e-branch.txt` |
+[… 32 lines cut …]
 | Done-when, unit: FakeTime Done-when cases, landed-domain, open and click resets, same-domain reset, the four `Run.act` cases | | 10 passed | `rvf1-coder/donewhen-tests.txt` |
-| Done-when, fake clock (click / open paths) | 130 s / 138 s (fail) | 252 s / 276 s | `rvf1-coder/flows.txt` |
-| V1, real abx: `open` of a site that redirects to the 429 site, 429 then 200 then 429; the third waits 120-144 s | 131 s | 128 s | `r3-verifier/redirect-main.txt`, `r3-verifier/redirect-branch.txt` |
-| V2, real abx: a results list that opens each result in a new tab, 429 then 200 then 429; the list site's streak ends at the 200 and the third waits 120-144 s | 139 s | 137 s (252 s and `{'x.localhost': 2}` before rf2) | `r3-verifier/newtab-main.txt`, `r3-verifier/newtab-branch.txt`, `r2-verifier/newtab-branch.txt` |
-| V1 and V2, fake clock: seven 429/200 cycles each | 140, 130, 132, 139, 134, 142, 138 s | identical | `rvf1-coder/flows.txt` |
-| mutants of the rule (rf1's rule, no `open` clause, 0 as normal, 429 as normal, main's rule, status not passed x2) | | 7 of 7 killed | `r3-verifier/mutants.txt` |
+[… 5 lines cut …]
 | full unit suite at d3a19d4 | | 506 passed | `rvf1-coder/unit.txt` |
-
-## Unproven / not-exercised
-
-- `stealth-check/t_abx.py` was not run: lane A owns its ports. Pacing and backoff skip localhost and 127.0.0.1, so
+[… 4 lines cut …]
   the local probe cannot reach this code. The diff adds no CDP call and touches no launch or focus code. The screen
   was locked during the verifier runs (`r3-verifier/screen-state.txt`), so no focus check was exercised.
 - Review nits RV2 (DESIGN-abx.md wording) and RV3 (DECISIONS.md: the first #175 heading states the superseded rule,

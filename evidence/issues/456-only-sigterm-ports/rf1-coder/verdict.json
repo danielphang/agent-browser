@@ -1,0 +1,35 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder (fix wave after r1-verifier; folder rf1-coder)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Coder), references/verdict.schema.json",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation; no-comments",
+    "gh issue 456 (body, no comments)",
+    "evidence/issues/456-only-sigterm-ports/r1-verifier/verdict.json, only-empty.txt, only-edge-branch.txt, tests-diff.txt (excerpt)",
+    "evidence/issues/456-only-sigterm-ports/REPORT.md",
+    "stealth-check/t_abx.py: argparse (--only), main(), run_only",
+    "abx/tests/test_it_run.py"
+  ],
+  "checks": [
+    {"name": "full unit suite at 2392cfa4's tree (test commit a3f6ccc8 + the t_abx.py fix), -n 12: 1220 passed (r1: 1219, plus the new test)", "result": "pass", "evidence": "unit.txt"},
+    {"name": "abx/tests/test_it_run.py serially on the same tree: 11 passed", "result": "pass", "evidence": "unit-it-run-serial.txt"},
+    {"name": "tests-untouched: git diff 65035faa 2392cfa4 -- abx/tests stealth-check/t_abx.py has the same 23 removed or changed lines as at df88cea8, already ruled in DECISIONS.md; the fix wave adds 7 lines to abx/tests and changes one t_abx.py line that the tests commit does not have (added by 2bf56117); no merge commit", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "integration t_abx.py full run", "result": "not-exercised", "evidence": "the fix-wave brief says no full t_abx.py run here; the r2 verifier runs it"},
+    {"name": "focus and frontmost checks", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before each reproduction run"}
+  ],
+  "findings": [
+    {
+      "id": "CF456-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py main(): the `--only: not a check function` SETUP ERROR line",
+      "claim": "For an empty name (`--only ''`, or `check_wait_popup,`) the SETUP ERROR line ends after the colon and names nothing, so the reader has to work out that the name was empty.",
+      "evidence": "only-empty-after.txt: `SETUP ERROR: --only: not a check function in t_abx.py: ` followed by nothing; r1-verifier/only-edge-branch.txt shows the same for `check_wait_popup,`",
+      "reproduced": true,
+      "fix": "Print the names with repr, so an empty one shows as ''."
+    }
+  ],
+  "summary": "V456-1 fixed. Root cause: main() tested `if args.only`, so `--only ''` read as no --only and started the full run. On df88cea8 the real script with `--only ''` had Chrome listening on 9342 1.1 s in (only-empty-before.txt). The fix (2392cfa4) tests `args.only is not None`, so '' splits to [''] and the existing unknown-name check refuses it. At 2392cfa4 the same command printed `SETUP ERROR: --only: not a check function in t_abx.py: `, exited 2 after 0.1 s, left nothing listening on 9342 or 8781-8790, and left no process with its scratch folder (only-empty-after.txt). The new test test_only_with_an_empty_name_list_is_refused landed first in a3f6ccc8 and failed there for the right reason, `assert 1 == 2` from the full run under the stubbed abx (red.txt); it passes at 2392cfa4 (unit.txt). Before pushing, I amended the unpushed test commit to put back a space my edit had dropped from the existing `parametrize(\"offset, host\", [...])` line, so the branch never carries a changed test line. One nit: the SETUP ERROR line names nothing for an empty name."
+}

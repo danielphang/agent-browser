@@ -1,0 +1,42 @@
+# Quoted lines behind r2-review findings (head 24d6d2ed, 2026-12-19T18:17:16Z)
+
+## N1: abx/tests/test_it_check_ids.py:1-2
+"""#17 G4-1: this branch and main each reported their own new integration checks as ALL_CHECKS[43] and [44]. The merge
+rule's only test gate is the unit suite, so two call sites in stealth-check/t_abx.py naming one check fail here."""
+
+## N2: PR #44 body, Blast Radius
+Every paced act on a real site waits at least 1 s (x the challenge multiplier). Localhost is unaffected.
+## N2 counter-evidence: acceptance r1's real log, re-graded by the r1 verifier (r1-verifier/check11-regrade.txt line 2)
+evidence/issues/17-pacing-check/r1-verifier/acceptance-r1-actions.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type'] n_gaps=13 min_gap=7.155 waited_s>0 count=2/15 violations=[] -> PASS
+## N2: what the floor bounds (abx/abx/pace.py:131-134, Pacer.after; :105 and :120-124, Pacer.before)
+            gap, now = sample_gap(kind, self._mult(st), self.rng), self.clock()
+            for d in dict.fromkeys((domain, landed_domain or domain)):
+                slot = float(st["next"].get(d, 0.0))
+                st["next"][d] = now + gap if (d, slot) == self._reserved else max(slot, now + gap)
+        with self._state() as st:
+            self._record(st, domain, slot)
+        if slot <= now:
+            return 0
+        print(f"paced: waiting {slot - now:.1f}s{f' ({why} on {domain})' if why else ''}", file=sys.stderr, flush=True)
+        self.sleep(slot - now)
+
+## N3: DECISIONS.md:3 and the headings around :100
+Each entry: decision · why · evidence. Newest last.
+93:## Build workflow (2026-12-03)
+100:## Pacing floor (2026-12-04, #17)
+108:## Scheduled runs (D8) are handled by skill guidance (2026-12-03, #18)
+114:## Non-ASCII typing (2026-12-04, #10)
+
+## ALL_CHECKS[233]/[234] at head
+len 235
+233 pacing: back-to-back acts on one site wait (waited_s > 0)
+234 pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)
+
+## Pacer._mult never below 1 (abx/abx/pace.py:168-174), so FLOOR_S x multiplier >= 1 s
+
+    def _mult(self, st):
+        return float(st.get("mult", 1.0)) if self.clock() - st.get("last_challenge", 0) < DAY else 1.0
+
+    def challenge(self):
+        with self._state() as st:
+            st["mult"], st["last_challenge"] = min(self._mult(st) * 2, 4.0), self.clock()

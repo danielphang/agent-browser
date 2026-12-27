@@ -1,0 +1,24 @@
+[excerpt: 21 of 242 lines; full file: issues/475-seven-missing-tests/r1-review/pr-code-diff.txt in the raw evidence folder, or that name plus .f67408b04bcc (see slim.py); sha256 f67408b04bcc5a6ff9d5d99a17ac49d3a824b216c836a804f1b100a8cb03d1c9]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 59fecd02..7e739eb5 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -5330,3 +5330,38 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
+[… 15 lines cut …]
++  integration runs still pass (`repro-fixed.txt`). `unit.txt`: 1227 passed.
+[… 206 lines cut …]
+         runs.append({"exits": [o.code, s.code, t.code, a.code], "type_s": round(t.secs, 2),
+                      "options": [na for ro, na, _, _ in refs(a.out) if ro == "option"], "keys": typed(t),
+                      "presses": len(clicks_in(t))})
++        runs[-1]["moved"] = moved(t, f"settle{i}")
+     check(ALL_CHECKS[217], all(r["exits"] == [0, 0, 0, 0] and r["options"] == places for r in runs), f"runs={runs}",
+           "abx type --settle; #345")
+     check(ALL_CHECKS[218], all(r["keys"] == "San F" and r["presses"] == 1 for r in runs), f"runs={runs}",
+           "abx type --settle: settle sends no input; #345")
++    check("type --settle: in those runs the probe's mousemove, wheel and scroll counts on the page match in its last "
++          "line before the last key and its last line by the end of `type` (+300 ms) (#372)",
++          all(len(r["moved"]) == 2 and r["moved"][0] == r["moved"][1] for r in runs), f"runs={runs}",
++          "abx type --settle: settle sends no input; #372")
+ 
+ 
+ def check_range_thumb():

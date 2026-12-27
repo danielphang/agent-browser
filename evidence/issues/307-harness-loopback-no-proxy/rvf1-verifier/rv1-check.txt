@@ -1,0 +1,50 @@
+HEAD d8ff1dc8; merge 1f337dd9; branch before merge ea62ccd2; origin/main ee5afb3d
+
+=== 1. $ grep -n 'urllib.request.urlopen(\|urlopen(' stealth-check/t_abx.py   (HEAD)
+(no match)
+$ grep -n 'connect(' stealth-check/t_abx.py
+719:    with connect(ws, max_size=None, proxy=None) as c:
+739:    with connect(ws, max_size=None, proxy=None) as c:
+1147:    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None, proxy=None) as c:
+$ sed -n '819,822p;846,849p' stealth-check/t_abx.py
+    def page_ids():
+        return {t["id"] for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
+                                                        timeout=5).read()) if t.get("type") == "page"}
+
+    c = abx("click", ref(s.out, "button", "Seat 14C") or "e0", env=env)
+    gone = wait_for(lambda: not any(t.get("url") == popup for t in json.loads(DIRECT.open(
+        f"http://127.0.0.1:{CDP_PORT}/json/list", timeout=5).read())), timeout=10)
+    before = page_ids()
+$ grep -n '^DIRECT' stealth-check/t_abx.py
+54:DIRECT = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+=== 2. source-level case
+--- t_abx.py from 1f337dd9 (scratch tree /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp.he5os3B671)
+E       assert ([820, 847], []) == ([], [])
+E         
+E         At index 0 diff: [820, 847] != []
+E         
+E         Full diff: (-: missing in left side, +: extra in left side)
+E           (
+E         +     [
+E         +         820,
+E         +         847,
+E         -     [],
+E         ?     -
+E         +     ],
+E               [],
+E           )
+============================== 1 failed in 0.06s ===============================
+pytest exit=1
+--- t_abx.py from HEAD (scratch tree /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/tmp.vAsYcpIcIy)
+============================== 1 passed in 0.05s ===============================
+pytest exit=0
+
+=== 3. DECISIONS.md keeps both sides
+origin/main: 3802 lines; missing from HEAD (in order): 0
+branch before merge: 3624 lines; missing from HEAD (in order): 0
+HEAD DECISIONS.md: 3846 lines; conflict-marker lines: []
+
+=== 4. $ git show --remerge-diff 1f337dd9 -- abx/tests stealth-check/t_abx.py
+commit 1f337dd9
+(end; only the commit line above means the resolution changed no test line)

@@ -1,0 +1,42 @@
+{
+  "stage": "issue-307-code",
+  "round": 2,
+  "role": "coder (fix wave rf1, after r1 verifier)",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307 (body; no comments)",
+    "gh pr view 386, gh pr view 232",
+    "evidence/issues/307-harness-loopback-no-proxy/INTENT.md, REPORT.md, r1-coder/verdict.json",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-verifier/verdict.json, reintroduction-232.txt",
+    "abx/tests/test_it_proxy.py",
+    "stealth-check/t_abx.py (imports, port_open, every urlopen and connect call site); the merge of HEAD with origin/issue/146-closed-tab-opener (git merge-tree)",
+    "DECISIONS.md (#307 coder entry and r1 verifier ruling)"
+  ],
+  "checks": [
+    {
+      "name": "finding V1 reproduced, then fixed: new case test_no_harness_call_takes_the_default_proxy (commit 807bf57a) reads every call in stealth-check/t_abx.py with ast and fails on a urlopen call or a connect call without proxy=None. It passes on the branch's t_abx.py; it fails on origin/main c83809f4's (24 urlopen lines and the 3 connect lines), on the merge of this branch with open PR #232's head 4abde457 (its 2 urlopen calls, merged lines 820 and 847, the lines reintroduction-232.txt names), and on a mutant that drops proxy=None from crash_renderer's connect only (line 1092); t_abx.py restored afterwards",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at 807bf57a: 881 passed, exit 0 (880 before this wave + the new case)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests diff of this fix wave (git diff 90194f5d HEAD -- abx/tests stealth-check/t_abx.py): 12 lines added to abx/tests/test_it_proxy.py (one import and the new case), 0 removed or changed, t_abx.py untouched, no merge commits on the branch; added-only lines need no ruling",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration run (stealth-check/t_abx.py, lane A2)",
+      "result": "not-exercised",
+      "evidence": "not run this wave: the wave adds one unit case and changes no code the run executes. harness-unchanged.txt shows stealth-check/, abx/abx, skills/, TELLS.md and the allowlist test unchanged since d53625bb, and t_abx.py is blob 78f4bb98 at d53625bb and at HEAD, the file the r1 verifier's proxied run used (r1-verifier/it-branch-proxied.txt). screen-state.txt saved for the record"
+    }
+  ],
+  "findings": [],
+  "summary": "Finding V1 is fixed with one added test case and no code change. The case parses stealth-check/t_abx.py and fails on any urlopen call or any websockets connect call without proxy=None, so a loopback call that takes the default proxy fails the unit suite. It passes on the branch and fails on main's harness, on this branch merged with open PR #232 (the two urlopen calls the verifier found), and on a one-site proxy=None mutant (red.txt). Whichever of #386 and #232 merges second now fails its merge-rule unit run until #232's two calls use DIRECT.open. Unit suite: 881 passed. The tests diff adds 12 lines and removes none. No integration run: the harness file is byte-identical to the one the r1 verifier ran behind a refusing proxy."
+}

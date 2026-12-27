@@ -1,0 +1,61 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "gh issue view 363; gh issue view 348 (OPEN)",
+    "evidence/issues/363-settings-saved-message: r1-verifier/verdict.json, trial-merge.txt, trial-merge-check-ids.txt, proof-branch.txt; REPORT.md; INTENT.md",
+    "DECISIONS.md and stealth-check/t_abx.py conflict hunks of the merge with origin/main 7b34b0c6; abx/abx/pace.py diff from main",
+    "abx/tests/test_it_check_ids.py"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at merge commit 62d3fe72 (origin/main 7b34b0c6 merged into 788857b9): 919 passed, exit 0",
+      "result": "pass",
+      "evidence": "rebased-tests.txt"
+    },
+    {
+      "name": "integration t_abx.py at 62d3fe72, lane A2 (CDP 9350, web 8871), screen locked: 234 PASS, 0 FAIL, 11 not exercised, exit 0; main's pacing checks pass (lines 137-138)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, journey (check 235, line 176): for each switch (checkbox input, button, div, each role=switch) on 3 of 3 fresh loads, click it, snapshot marks it (checked), click Save, wait --text \"Saved\" prints ok in 0.12-0.14 s, and text shows the change in #saved",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, no Save (check 236, line 177): after a click on a switch and none on Save, wait --text \"Saved\" --timeout 3 exits 1 with `error: timeout`",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, probe-wide gates: B5, A11 and B3 pass and each reads all 10 settings.html loads (lines 209, 215, 216)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, wait --gone returns after the message is removed",
+      "result": "not-exercised",
+      "evidence": "wait --gone (#348) is still open (gh issue view 348: OPEN); the issue says to skip this part until it lands"
+    },
+    {
+      "name": "tests-untouched: the branch's own commits after tests commit 25ff6544 change no test line; the merge 62d3fe72 resolves t_abx.py by keeping both ALL_CHECKS pairs (main's first) and changes two test lines, check_settings ALL_CHECKS[233] -> [235] and [234] -> [236]",
+      "result": "not-exercised",
+      "evidence": "the two changed lines in the merge's conflict resolution (tests-untouched.txt) await this round's verifier's ruling in DECISIONS.md; a coder does not rule its own test change"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not rerun this wave: abx-vs-main.txt shows no file under abx/ differs from origin/main 7b34b0c6, the abx that r1-verifier/main-vs-branch.txt already ran against the branch fixture with the same results"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, 7 new-tab focus restores, the abx tabs frontmost check) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 11 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "V363-1 reproduced and fixed. Merging origin/main 7b34b0c6 and keeping both sides' ALL_CHECKS entries makes test_it_check_ids.py fail with `assert {233: 2, 234: 2} == {}` (red-check-ids.txt). The merge commit 62d3fe72 keeps main's pacing pair first, renumbers check_settings to ALL_CHECKS[235] and [236], and keeps both DECISIONS.md entries (main's first); the test then passes (green-check-ids.txt). Against origin/main the PR now only adds lines (abx-vs-main.txt). Unit suite 919 passed; full t_abx.py 234 PASS, 0 FAIL, 11 not exercised on a locked screen, with the settings checks and main's pacing checks passing. The two renumbered lines are a test change in a conflict resolution, for this round's verifier to rule in DECISIONS.md. Nits V363-2 and V363-3 are fixed in REPORT.md: the message-goes-away proof now cites r1-verifier/proof-branch.txt (fixture-timing.txt is marked as the ::after draft), and a line explains why the wait takes about 0.1 s."
+}

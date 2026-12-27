@@ -1,0 +1,75 @@
+{
+  "stage": "issue-171-review",
+  "round": 6,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 171 (body and comments); gh pr view 234 (head 4eedb7e3, not draft, body)",
+    "git diff origin/main...HEAD (origin/main 6d416c4f is the merge base): abx/abx/cli.py, DESIGN-abx.md, skills/browser/SKILL.md, stealth-check/server.py, stealth-check/t_abx.py, stealth-check/www/back.html, stealth-check/www/backframe.html, abx/tests/test_back_commit.py (whole file)",
+    "abx/abx/cli.py act 321-363, to_opener 435-442, Run.settle 444-459, cmd_back 908-950, previous_entry 952-955; abx/abx/page.py Tab.eval 760, Tab.read 807-818, Tab.settle 866-889; abx/tests/test_allowlist.py line 10; abx/tests/test_hung_page.py 160-212 (back from a crashed or loading tab)",
+    "evidence/issues/171-back-slow-url: REPORT.md (prose whole, tables via report.py), gates.txt, review3/verdict.json, rvf1-coder-loop6/verdict.json, rvf1-verifier-loop6/verdict.json; raw: r5-verifier/integration.txt (lines 242-243, SUMMARY), r5-verifier/regress/runs-compared.txt, r5-verifier/screen-state.txt, rf4-coder/regress/runs-compared.txt, r4-verifier-loop6/regress/runs-compared.txt (row M), rf4-coder/m-fix-21ecdf14-lands.jsonl (back_secs)",
+    "DECISIONS.md #171 headings 5752-5984"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q -n 12) at HEAD 4eedb7e3: 1219 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff: against origin/main the PR adds 286 lines to abx/tests/test_back_commit.py and 40 to stealth-check/t_abx.py and removes or changes none; no non-evidence commit since cc420b84, and abx code, tests and docs are unchanged since 21ecdf14",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue's Done-when proof and integration run at this head",
+      "result": "not-exercised",
+      "evidence": "Reviewer round; no code changed since the r5 verifier's run at 3c30275e (tests-diff.txt). Its raw file, re-read here, shows both #171 checks PASS and SUMMARY 306 PASS, 0 FAIL (raw-proof-reread.txt)."
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "Reviewer round; no code changed since the r5 verifier's run at 3c30275e, and origin/main has not moved since the merge (raw-proof-reread.txt quotes its rows)."
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py",
+      "result": "not-exercised",
+      "evidence": "No integration run this round; the last run's screen was locked (r5-verifier/screen-state.txt: com.apple.loginwindow, quoted in raw-proof-reread.txt)."
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV6-1",
+      "severity": "nit",
+      "lens": "evidence",
+      "location": "evidence/issues/171-back-slow-url/REPORT.md:3",
+      "claim": "The status line still says the report waits for the verifier round on the review fix wave; that round ran (rvf1-verifier-loop6/, gate pass) and this review round follows it. The tables below '## Checks' lack the rvf1-verifier-loop6 section that report.py now generates (and will lack this round's). The prose above the tables is current: the abx code, proof lines and numbers match the raw files I opened. This is V8-2 still open, for the gatekeeper's last edit.",
+      "evidence": "report-tables-diff.txt",
+      "reproduced": true,
+      "fix": "Gatekeeper: rewrite line 3 for the rounds run and regenerate the tables with report.py."
+    },
+    {
+      "id": "RV6-2",
+      "severity": "nit",
+      "lens": "test-behavior",
+      "location": "abx/tests/test_back_commit.py:25-31, 59-60, 121-124, 154-175",
+      "claim": "RV5-2 still open: the fake's `opaque` flag and entry keys model navigation.currentEntry, which no abx code reads (ENTRY_JS is '[performance.timeOrigin, location.href]', cli.py:27), so the opaque-origin cases run the same as their plain twins. Already listed under Nits in REPORT.md.",
+      "evidence": "../review3/opaque-flag-dead.txt",
+      "reproduced": true,
+      "fix": "A later cleanup, with a ruling, drops the flag and the duplicate cases."
+    },
+    {
+      "id": "RV6-3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:909-922; DESIGN-abx.md:412-427",
+      "claim": "RV5-3 still open: the cmd_back docstring (14 lines) restates DESIGN-abx.md's account almost line for line, ahead of 20 lines of code that state it more plainly. Already listed under Nits in REPORT.md.",
+      "evidence": "abx/abx/cli.py:909-922; DESIGN-abx.md:412-427",
+      "reproduced": true,
+      "fix": "Keep the why in the docstring and point to DESIGN-abx.md for the cases."
+    }
+  ],
+  "summary": "Gate pass: no blocking or should-fix finding. The whole PR diff against origin/main (6d416c4f, the merge base) is the code the r5 verifier ran: abx code unchanged since 21ecdf14, nothing outside evidence/ committed since cc420b84. The issue's Done-when holds in the raw integration file at 3c30275e (lines 242-243 PASS, url= of the no-store page, server GETs=2; SUMMARY 306 PASS, 0 FAIL). V1 is fixed (rows F, D, R: url= DIFF, the branch prints the page gone back to). Row M prints a true 'back: still on its way' line with the same url= and exits as main, 9.15 s slower, and DECISIONS.md quotes its compared lines for the gatekeeper under the Severity side case. Unit 1219 passed at 4eedb7e3. No CDP method off the allowlist (Page.getNavigationHistory, Page.navigateToHistoryEntry, Runtime.evaluate in the isolated world), no TELLS change, and no test line removed or changed against main. I traced cmd_back's wait through a tab that closes during the first settle (to_opener returns None, pending reads the opener and stops), a dropped back, a same-document back with replaceState or history.go(1) in popstate, a back from a chrome-error page, and a crashed or loading tab (left is None; covered by test_hung_page.py); I found no wrong url= or false line. These traces are code reads. SKILL.md and DESIGN-abx.md describe the new line. The PR body's numbers match the files it cites (row M 10.25 s in rf4-coder/m-fix-21ecdf14-lands.jsonl; at most 0.19 s in rf4-coder/regress). Nits: REPORT.md's status line and tables trail the last verifier round (RV6-1); RV5-2 and RV5-3 stay open as listed in REPORT.md."
+}

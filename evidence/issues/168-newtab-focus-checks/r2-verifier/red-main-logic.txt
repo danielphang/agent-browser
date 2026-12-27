@@ -1,181 +1,30 @@
+[excerpt: 30 of 193 lines; full file: issues/168-newtab-focus-checks/r2-verifier/red-main-logic.txt in the raw evidence folder, or that name plus .8f956a319420 (see slim.py); sha256 8f956a31942044ba28b7619a9d51df2e057a1d8025cfafb59f420498d3ec75b4]
 # main's step-14 logic (tree c06b6ee, origin/main's step 14 moved verbatim) + HEAD bbf2ce3 abx/tests/test_it_focus.py (sha 5c5900d148b65ce78fcf2bb0687d82ec8f5ce566)
 $ cd abx && uv run pytest -q tests/test_it_focus.py
 FFFFFF.FF                                                                [100%]
 =================================== FAILURES ===================================
 _________________ test_every_new_tab_click_is_info_not_a_steal _________________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-
-    def test_every_new_tab_click_is_info_not_a_steal(t):
-        lines = focus_lines(t, [while_running(c) for c in NEWTABS])
->       assert statuses(lines[NO_STEAL]) == ["PASS"], lines[NO_STEAL]
-E       AssertionError: [('FAIL', "samples=600 stolen during=['click e8', 'click e8']")]
-E       assert ['FAIL'] == ['PASS']
-E         
-E         At index 0 diff: 'FAIL' != 'PASS'
-E         Use -v to get more diff
-
-tests/test_it_focus.py:67: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 14 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=600 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222  [DESIGN v2.2 focus restore]
-________________ test_a_steal_by_any_other_command_still_fails _________________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-
-    def test_a_steal_by_any_other_command_still_fails(t):
-        lines = focus_lines(t, [while_running(c) for c in NEWTABS] + [while_running(ARM, 0.4, -0.1)])
-        [(status, detail)] = lines[NO_STEAL]
-        assert status == "FAIL"
->       assert "'click e3'" in detail and "e8" not in detail and "e19" not in detail, detail
-E       AssertionError: samples=600 stolen during=['click e8', 'click e8', 'click e3']
-E       assert ("'click e3'" in "samples=600 stolen during=['click e8', 'click e8', 'click e3']" and 'e8' not in "samples=600... 'click e3']"
-E         
-E         'e8' is contained here:
-E           samples=600 stolen during=['click e8', 'click e8', 'click e3']
-E         ?                                   ++)
-
-tests/test_it_focus.py:78: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 18 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=600 stolen during=['click e8', 'click e8', 'click e3']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222  [DESIGN v2.2 focus restore]
-__________ test_chrome_left_in_front_after_any_new_tab_click_fails[0] __________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-left = 0
-
-    @pytest.mark.parametrize("left", range(3))
-    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
-        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
-        lines = focus_lines(t, front)
->       assert statuses(lines[RESTORED]) == ["FAIL" if i == left else "PASS" for i in range(3)], lines[RESTORED]
-E       AssertionError: [('FAIL', 'frontmost pids 0.7-1.0 s after: [222, 222, 222, 222] chrome=222')]
-E       assert ['FAIL'] == ['FAIL', 'PASS', 'PASS']
-E         
-E         Right contains 2 more items, first extra item: 'PASS'
-E         Use -v to get more diff
-
-tests/test_it_focus.py:85: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 18 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=600 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 FAIL focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [222, 222, 222, 222] chrome=222  [DESIGN v2.2 focus restore]
-__________ test_chrome_left_in_front_after_any_new_tab_click_fails[1] __________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-left = 1
-
-    @pytest.mark.parametrize("left", range(3))
-    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
-        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
-        lines = focus_lines(t, front)
->       assert statuses(lines[RESTORED]) == ["FAIL" if i == left else "PASS" for i in range(3)], lines[RESTORED]
-E       AssertionError: [('PASS', 'frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222')]
-E       assert ['PASS'] == ['PASS', 'FAIL', 'PASS']
-E         
-E         Right contains 2 more items, first extra item: 'FAIL'
-E         Use -v to get more diff
-
-tests/test_it_focus.py:85: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 18 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=600 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222  [DESIGN v2.2 focus restore]
-__________ test_chrome_left_in_front_after_any_new_tab_click_fails[2] __________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-left = 2
-
-    @pytest.mark.parametrize("left", range(3))
-    def test_chrome_left_in_front_after_any_new_tab_click_fails(t, left):
-        front = [while_running(c, after=1.2 if i == left else -0.3) for i, c in enumerate(NEWTABS)]
-        lines = focus_lines(t, front)
->       assert statuses(lines[RESTORED]) == ["FAIL" if i == left else "PASS" for i in range(3)], lines[RESTORED]
-E       AssertionError: [('PASS', 'frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222')]
-E       assert ['PASS'] == ['PASS', 'PASS', 'FAIL']
-E         
-E         Right contains 2 more items, first extra item: 'PASS'
-E         Use -v to get more diff
-
-tests/test_it_focus.py:85: AssertionError
------------------------------ Captured stdout call -----------------------------
+[… 18 lines cut …]
 FAIL focus: no focus steal during commands (lsappinfo) — samples=600 stolen during=['click e8', 'click e8']  [Integration: no focus steal (lsappinfo); DECISIONS no-focus-stealing]
-INFO focus: new-tab (target=_blank) click activates Chrome? — stole=True  [B6/DECISIONS (measured)]
-INFO focus: tab the page opened during `wait` activates Chrome? (#34) — stole=n/a (check did not run)  [#34; DECISIONS Known gaps (measured)]
+[… 2 lines cut …]
 PASS focus: frontmost app restored after new-tab click — frontmost pids 0.7-1.0 s after: [111, 111, 111, 111] chrome=222  [DESIGN v2.2 focus restore]
-__________ test_front_put_back_by_the_harness_is_not_a_restore_by_abx __________
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-
-    def test_front_put_back_by_the_harness_is_not_a_restore_by_abx(t):
-        """abx left Chrome in front after the leave-guard click; the harness's own restore before the next command put the
-        operator's app back, so the samples 0.7-1.0 s later look restored."""
->       t.HARNESS_RESTORES.append(LG1[3] + 0.1)
-        ^^^^^^^^^^^^^^^^^^
-E       AttributeError: module 't_abx_under_test' has no attribute 'HARNESS_RESTORES'
-
-tests/test_it_focus.py:91: AttributeError
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.google.Chrome] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107944d70>
-bundle = 'com.google.Chrome'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
-        monkeypatch.setattr(t.time, "sleep", lambda s: None)
-        before = time.time()
-        t.restore_front_if_chrome()
->       assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
-E       assert [['open', '-b...ogle.Chrome']] == [['osascript'...gOtherApps)']]
-E         
-E         At index 0 diff: ['open', '-b', 'com.google.Chrome'] != ['osascript', '-l', 'JavaScript', '-e', 'ObjC.import("Cocoa"); $.NSRunningApplication.runningApplicationWithProcessIdentifier(111).activateWithOptions($.NSApplicationActivateIgnoringOtherApps)']
-E         Use -v to get more diff
-
-tests/test_it_focus.py:118: AssertionError
-_ test_harness_gives_the_front_back_to_the_app_recorded_before_launch[com.mitchellh.ghostty] _
-
-t = <module 't_abx_under_test' from '/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v-c06/stealth-check/t_abx.py'>
-monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079446e0>
-bundle = 'com.mitchellh.ghostty'
-
-    @pytest.mark.parametrize("bundle", ["com.google.Chrome", "com.mitchellh.ghostty"])
-    def test_harness_gives_the_front_back_to_the_app_recorded_before_launch(t, monkeypatch, bundle):
-        """The test Chrome is in front before a command; the app recorded before launch must come back. When that app is
-        the operator's Chrome, `open -b com.google.Chrome` cannot tell it from the test Chrome: it must go by PID."""
-        t.PRE_FRONT.update(pid=OPERATOR, bundle=bundle)
-        ran = []
-    
-        def fake_run(argv, **kw):
-            ran.append(list(argv))
-            out = {"pgrep": f"{TEST_CHROME}\n",
-                   "lsappinfo": f'ASN:0x0-0x1:\n    bundleID="com.google.Chrome"\n    pid = {TEST_CHROME} type="Foreground"\n'}
-            return subprocess.CompletedProcess(argv, 0, out.get(argv[0], ""), "")
-    
-        monkeypatch.setattr(t.subprocess, "run", fake_run)
-        monkeypatch.setattr(t.time, "sleep", lambda s: None)
-        before = time.time()
-        t.restore_front_if_chrome()
-        assert [a for a in ran if a[0] not in ("pgrep", "lsappinfo")] == [chrome.activate_cmd(OPERATOR, bundle)]
->       [restored_at] = t.HARNESS_RESTORES
+[… 67 lines cut …]
                         ^^^^^^^^^^^^^^^^^^
 E       AttributeError: module 't_abx_under_test' has no attribute 'HARNESS_RESTORES'
 

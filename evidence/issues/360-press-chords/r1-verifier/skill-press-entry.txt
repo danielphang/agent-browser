@@ -1,0 +1,14 @@
+$ grep -n -A12 'abx press <key>' skills/browser/SKILL.md  (at b8affacf)
+280:- `abx press <key>` — `Enter Tab Escape Backspace Delete ArrowUp ArrowDown ArrowLeft ArrowRight PageUp PageDown Home
+281-  End Space`, or one printable character (`/`, `?`, `k`), optionally with modifiers: `Shift+Tab`, `Meta+ArrowUp`,
+282-  `Meta+k`, `Control+Shift+T`, `Alt+…`. Goes to the focused element, or to the page when nothing has focus, so a
+283-  site's own shortcuts work: `/` to focus its search, `Meta+k` to open a command palette, `Delete` to remove a
+284-  selected row, `Meta+b` to bold a selected word. A character that needs Shift (`?`, `K`) is pressed with Shift, as
+285-  `type` types it. After `Meta`, `Control` or `Alt` a letter names its key (`Meta+K` is Cmd+K); add `Shift+` for
+286-  Shift. A chord with `Meta`, `Control` or `Alt` types no text. The browser's own shortcuts are refused, exit 2 and
+287-  nothing sent (`error: … is a browser shortcut; abx does not send it`): `Meta+T`, `Meta+W`, `Meta+L`, `Meta+N`,
+288-  `Meta+Q`, `Meta+R`, `Meta+Shift+T`, `Meta+,`. Any other key name is `unknown key`, also exit 2.
+289-  Chords act as on a Mac: `Meta+ArrowUp`/`Meta+ArrowDown` go to the top/bottom of the page (of the text in a field),
+290-  `Meta+ArrowLeft`/`Meta+ArrowRight` to the start/end of the line, `Alt+ArrowLeft`/`Alt+ArrowRight` one word,
+291-  `Meta+Backspace` deletes to the line start; `Meta+Enter` is the usual "send" shortcut of chat and comment boxes.
+292-  `Home`/`End` scroll the page as on a Mac, even in a field, and move the caret only when nothing scrolls; in a field

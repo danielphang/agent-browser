@@ -1,0 +1,11 @@
+$ git rev-parse HEAD
+f09b99315ca2785df0d5af83c6f47656e2beb6b7
+$ git log --merges --oneline cab03eb7..HEAD
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py | grep "^[-+][^-+]"
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")
++        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+$ git diff --stat caf4b711 HEAD -- . ":!evidence"
+ DECISIONS.md | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+$ git diff --stat 72bf2f98 HEAD -- abx stealth-check/server.py abx/tests/test_allowlist.py
+(empty = no abx/ or server.py change)

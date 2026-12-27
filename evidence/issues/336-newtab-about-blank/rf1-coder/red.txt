@@ -1,0 +1,22 @@
+[excerpt: 20 of 66 lines; full file: issues/336-newtab-about-blank/rf1-coder/red.txt in the raw evidence folder, or that name plus .1eea1ed365e7 (see slim.py); sha256 1eea1ed365e7e647e36ba764f8dc71f796e29b65d0617a711760fe6ae030e478]
+$ cd abx && uv run pytest -q tests/test_new_tab_loading.py  (tree: HEAD 79151375 plus the new test cases only)
+.......FFF                                                               [100%]
+=================================== FAILURES ===================================
+_ test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives _
+
+[… 46 lines cut …]
+        fake_chrome({"A": opener(), "N": Page(opener="A", loading=SLOW)}, current="N", opener="A", url=SLOW)
+        code, out = run_abx([command], capsys)
+        assert code == 1, out
+        assert out[0].startswith(STILL_LOADING), out
+>       assert "led to no page" in out[0] and "abx back" in out[0], out
+E       AssertionError: ['error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment']
+E       assert ('led to no page' in 'error: the page is still loading (the site has not answered yet) — run abx snapshot in a moment')
+
+tests/test_new_tab_loading.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_new_tab_loading.py::test_a_tab_a_page_script_opened_names_its_url_as_a_question_mark_until_its_page_arrives
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[snapshot]
+FAILED tests/test_new_tab_loading.py::test_reading_a_tab_with_no_page_says_its_link_may_have_led_to_no_page[text]
+3 failed, 7 passed in 13.48s
+exit=1

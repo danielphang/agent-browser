@@ -1,0 +1,74 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load and test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 359 (body and Done-when); gh issue view 412 (open, the abx defect)",
+    "gh pr view 410 (body saved as pr-body.txt); git diff origin/main...HEAD for DECISIONS.md, stealth-check/t_abx.py and stealth-check/www/shop/* at 2b7fe72b",
+    "stealth-check/t_abx.py helpers abx/R, latest_per_page, wait_for, ref",
+    "REPORT.md; r1-review/verdict.json; rvf1-verifier/verdict.json, integration.txt (lines 195-244 and summary), tests-changed.txt, screen-state.txt, loadavg.txt, head.txt; r1-coder/mutation.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 2b7fe72b (origin/main 2f200b32 merged), macOS: 1027 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched at 2b7fe72b: origin/main has not moved (2f200b32); the branch's own commits since tests commit cab03eb7 change t_abx.py only in caf4b711 (--clear, ruled accepted by the r2 verifier in DECISIONS.md); the merge ea00e946's four index lines are ruled accepted by the rvf1 verifier in DECISIONS.md; against main t_abx.py gains 91 lines and loses 0, abx/ and server.py are unchanged, so no CDP method is added; cebdee91..HEAD changes only DECISIONS.md outside evidence/",
+      "result": "pass",
+      "evidence": "tests-changed.txt"
+    },
+    {
+      "name": "issue proof, the data: the shop fixture is unchanged since 21a6c303, and the r1 reviewer's script on products.json at HEAD gives answer 37 ($118, 4.3), next 25 at $129, counts 60 30 20 16 12, page 2 by price 18 37 25 43, no 4-star item on page 1",
+      "result": "pass",
+      "evidence": "fixture-unchanged.txt"
+    },
+    {
+      "name": "issue proof, journey and probe-wide gates: read, not re-run. The last full run, at cebdee91 (code identical to HEAD apart from DECISIONS.md), passes checks 261-264 with counts [60],[30],[20],[20],[16],[12],[12],[12], url .../shop/product.html?id=37 in 2 of 2 runs, cart log empty before the one Add to cart click, one open and 7 url changes by press/click/select per run, 5 shop loads; B5, A11 and B3 pass; 262 PASS, 0 FAIL, 12 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "../rvf1-verifier/integration.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "not run by the reviewer: HEAD 2b7fe72b differs from cebdee91 only in DECISIONS.md and evidence/ (tests-changed.txt), and the rvf1 verifier's run at cebdee91 is cited above"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV2-1",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/359-shop-journey/REPORT.md:60-65 and :70-74; PR #410 body lines 15, 25 and 30",
+      "claim": "REPORT.md and the PR body still say the merge commit's four changed index lines in check_shop need or await a verifier's ruling. The rvf1 verifier ruled them accepted in DECISIONS.md (commit 2b7fe72b). Both also give the coder's run at ea00e946 (261 PASS, 1 FAIL) as the latest full run, while the rvf1 verifier's run at cebdee91 gives 262 PASS, 0 FAIL, and REPORT.md has no rvf1-verifier table. A gatekeeper or user who reads the report would take the test change as unruled, which the test-change rule counts as blocking. The r1 review raised the same staleness for the --clear line (RV2), and the rvf1 verifier noted this case as nit RVF1-N1.",
+      "evidence": "pr-body.txt lines 15 ('those four changed index lines await a verifier's ruling'), 25 and 30 ('the merge's four index lines (`ea00e946`) await a verifier's ruling'); REPORT.md line 72 ('Those four lines need a verifier's ruling.'); DECISIONS.md 'Ruling: the #359 merge commit's four changed lines' (git diff cebdee91 2b7fe72b -- DECISIONS.md, tests-changed.txt); ../rvf1-verifier/integration.txt summary line",
+      "reproduced": true,
+      "fix": "Say the rvf1 verifier ruled the four index lines accepted, cite the cebdee91 run (262 PASS, 0 FAIL) as the latest full run, and rerun report.py so REPORT.md gains the rvf1-verifier and r2-review tables; edit the PR body the same way."
+    },
+    {
+      "id": "RV2-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:695-699 (ALL_CHECKS label of check 261) and :2136",
+      "claim": "The label the run prints says '`type` 150 into Maximum price', but the command at :2136 types with --clear. A reader of integration.txt sees a command the check does not run. Changing the label is a test-line change that needs a ruling, and DECISIONS.md plans to drop --clear once #412 lands, which makes the label right again.",
+      "evidence": "t_abx.py:696 '`type` 150 into Maximum price'; t_abx.py:2136 'abx(\"type\", ..., \"150\", \"--clear\")'",
+      "reproduced": true,
+      "fix": "Leave it for the #412 fix, which drops --clear; no change in this PR."
+    },
+    {
+      "id": "RV2-N2",
+      "severity": "nit",
+      "lens": "minimize-reader-load",
+      "location": "stealth-check/t_abx.py:2151",
+      "claim": "Check 261 compares exits to [0] * 19, a count the reader must verify by counting the cmds list, while each run already stores that count as r['n'] (used by check 263).",
+      "evidence": "t_abx.py:2151 'r[\"exits\"] == [0] * 19'; t_abx.py:2149 '\"n\": len(cmds)'",
+      "reproduced": true,
+      "fix": "Use [0] * r['n'] in a later change; changing it here is a test-line change that needs a ruling, so it does not earn its place in this PR."
+    }
+  ],
+  "summary": "The PR meets issue #359's Done-when. check_shop drives search, two facets, price, sort and page 2 to product.html?id=37 in 2 of 2 fresh loads, and the request log shows no request for cart.html before the one Add to cart click. actions.jsonl shows one open and only click, press or select url changes. All five shop loads feed the probe-wide gates, and the evidence names #412 as the one abx defect met. The tests assert observable behaviour (exit codes, the counts the snapshot shows, the printed url, the server log, actions.jsonl rows), and r1-coder/mutation.txt shows each check failing for its own broken behaviour. No abx code or CDP method changes. Both test-line changes after cab03eb7 are ruled accepted in DECISIONS.md. Unit suite 1027 passed at 2b7fe72b. One should-fix remains: REPORT.md and the PR body still call the merge's index lines unruled and cite an older run (RV2-1). Two nits are deferred because fixing them would change test lines."
+}

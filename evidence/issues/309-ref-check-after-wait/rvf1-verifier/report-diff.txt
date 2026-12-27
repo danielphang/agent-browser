@@ -1,0 +1,56 @@
+diff --git a/evidence/issues/309-ref-check-after-wait/REPORT.md b/evidence/issues/309-ref-check-after-wait/REPORT.md
+index 36cee7a2..c72bb849 100644
+--- a/evidence/issues/309-ref-check-after-wait/REPORT.md
++++ b/evidence/issues/309-ref-check-after-wait/REPORT.md
+@@ -53,7 +53,12 @@ it (`r1-coder/tests-diff.txt`).
+ 
+ - `select` and `upload` on a frame ref have no unit test: the fake Chrome does not answer their page questions. They
+   reach the same `check_ref` call in `act` as `type`.
+-- The frame case has unit tests only. No real-Chrome run covers it.
++- Only the fake-Chrome unit test shows main acting on another node through a frame ref: `type` presses step 2's
++  `Cancel booking` (`r1-coder/red.txt`). A real Chrome did not show it. The verifier aimed `type` at the cross-site
++  frame's field in `frames.html` and moved that frame to b.localhost during the wait. The branch refused with
++  `stale ref, run snapshot` in 3 of 3 runs. Main refused in 3 of 3 too, once with `not clickable (not an element)` and
++  twice with `stale ref, run snapshot`, and neither side typed anything. A control run with no load typed `hello` into
++  the frame on both sides (`r1-verifier/main-vs-branch.txt`).
+ - The focus and frontmost checks of the integration run were not exercised: the screen was locked
+   (`r1-coder/screen-state.txt`).
+ - The time between the check after the wait and the press, the pointer's move to the node, is not covered
+@@ -84,3 +89,37 @@ gate: `{"gate": "pass", "stage": "06-code", "round": 1, "role": "coder", "failed
+ | issue's proof, green: all 21 cases of test_stale_ref.py pass at HEAD, the 10 new ones included (page ref and frame ref of click, hover and type refused with no input when a new document loads during a stubbed pacer.before; page and frame refs of click and type still act on their own node when nothing loads) | pass | `r1-coder/green.txt` |
+ | main vs branch in a real Chrome (repro.py, throwaway Chrome CDP 9346, rows.html on 8793): with the same URL loaded again in a new process during a 7.9 s pacing wait, main printed `ok` and the page saw `Cancel 8:10 AM` clicked for the snapshot's `Cancel 9:20 AM`, 3 of 3; the branch exited 1 `stale ref, run snapshot` with no click, 3 of 3; a control run with the same wait and no load clicked `Cancel 9:20 AM` on both | pass | `r1-coder/main-vs-branch.txt` |
+ | tests-untouched: git diff 910bdf48 -- abx/tests stealth-check/t_abx.py at 6e1a0b43 is empty, no merge commits; the tests commit adds 72 lines to test_stale_ref.py and removes or changes none | pass | `r1-coder/tests-diff.txt` |
++
++### r1-verifier — verifier round 1
++
++gate: `{"gate": "pass", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration run and the #233 prerender check: 12 not exercised"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
++
++| check | result | evidence file |
++|---|---|---|
++| full unit suite at HEAD 17485f0d: 1047 passed | pass | `r1-verifier/unit.txt` |
++| integration t_abx.py at HEAD 17485f0d on CDP 9345 / web 8780, screen locked, load 3.16 at start and 7.49 at end: 267 PASS, 0 FAIL, 12 not exercised, exit 0; the four stale-ref checks pass | pass | `r1-verifier/integration.txt` |
++| focus and frontmost checks of the integration run and the #233 prerender check: 12 not exercised | not-exercised | screen locked: screen-state.txt shows com.apple.loginwindow frontmost before the integration run and before the repros; integration.txt has 12 NOT-EXERCISED lines, each 'screen locked'. The prerender line's 'Save click ... stale ref' is the same in 93 earlier locked-screen runs of other branches (grep of evidence/issues/*/r*/integration*.txt), so the second check did not cause it |
++| tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the tests commit itself adds 72 lines to test_stale_ref.py and removes or changes none (no DECISIONS.md ruling needed) | pass | `r1-verifier/tests-diff.txt` |
++| issue's proof, red: origin/main a47d5775 abx code with the branch's test_stale_ref.py: 4 failed, 17 passed; the page-ref cases of click, hover and type and the frame-ref case of type act (click/type press 'Cancel 8:10 AM', hover sends 47 input events, frame type presses 'Cancel booking') | pass | `r1-verifier/red.txt` |
++| issue's proof, green: test_stale_ref.py at HEAD: 21 passed, including the page-ref and frame-ref type cases refused with 'stale ref, run snapshot' and 0 input events, and the no-load cases that still press their own node | pass | `r1-verifier/green.txt` |
++| main vs branch in a real Chrome (repro.py, CDP 9347, web 8794), 3 runs plus 1 control per side and case. Page case (rows.html, click, same URL loaded in a new process during a 7.9 s wait): main exit 0 'ok' 3 of 3, page saw 'Cancel 8:10 AM' clicked twice and no click once; branch exit 1 'stale ref, run snapshot' 3 of 3, nothing clicked. Frame case (frames.html, type into the cross-site frame's field, frame moved to b.localhost during the wait): main exit 1 3 of 3 ('not clickable (not an element)' once, 'stale ref' twice), branch exit 1 'stale ref' 3 of 3, nothing typed on either. Controls: both sides act on the right node | pass | `r1-verifier/main-vs-branch.txt` |
++
++### r1-review — code-reviewer round 1
++
++gate: `{"gate": "pass-with-fixes", "stage": "07-review", "round": 1, "role": "code-reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 3, "rejected_deviations": 0}`
++
++| check | result | evidence file |
++|---|---|---|
++| full unit suite at HEAD aea55c33: 1047 passed, exit 0 | pass | `r1-review/unit.txt` |
++
++Findings:
++- **R1** (should-fix) REPORT.md says 'The frame case has unit tests only. No real-Chrome run covers it.' and the PR body lists 'the frame case in a real Chrome' as not covered. The verifier has since run it (frames.html, type into the cross-site frame, frame moved to b.localhost during the wait): the branch refused with 'stale ref, run snapshot' 3 of 3, and main also refused 3 of 3 ('not clickable (not an element)' once, 'stale ref' twice). The report's 'Checks by round' table also stops at r1-coder. A reader of the committed report gets a false Unproven item and misses that, in a real Chrome, main's wrong-node frame press shows only in the fake-Chrome unit test. — r1-verifier/main-vs-branch.txt (== repro-frame-main.txt / repro-frame-branch.txt sections); REPORT.md:56; r1-review/pr-body.txt:36; r1-review/spot-checks.txt
++
++### rvf1-coder — coder round 1
++
++gate: `{"gate": "pass", "stage": "07-review-fix", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}`
++
++| check | result | evidence file |
++|---|---|---|
++| full unit suite at HEAD 497f04c1 (this wave changes only REPORT.md and adds rvf1-coder/ evidence files): 1047 passed, exit 0 | pass | `rvf1-coder/unit.txt` |
++| tests-untouched: no merge commits after the tests commit 910bdf48; git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py is empty; the branch's diff under abx/ and stealth-check/ is still cli.py +12 -5 and test_stale_ref.py +72 | pass | `rvf1-coder/tests-diff.txt` |

@@ -1,0 +1,24 @@
+$ python mutants.py <scratch copy of the branch's abx/>   # copy of the fix, Sun Dec 20 13:00:27 PST 2026; bytecode cache off; tests: test_stale_ref, test_world, test_status, test_prerender
+## mutant: act does not check the ref again after the pacing wait (main's order)
+[pytest exit 1] 4 failed, 46 passed in 0.34s
+  killed by tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[click]
+  killed by tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[hover]
+  killed by tests/test_stale_ref.py::test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn[type]
+  killed by tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type]
+## mutant: check_ref checks the page only, not the frames attached so far
+[pytest exit 1] 1 failed, 49 passed in 0.20s
+  killed by tests/test_stale_ref.py::test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn[type]
+## mutant: check_ref compares an attached frame with the page's document
+[pytest exit 1] 1 failed, 49 passed in 0.20s
+  killed by tests/test_stale_ref.py::test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn[Help-type]
+## mutant: act checks a ref on every act, `open` and `press` included
+[pytest exit 1] 7 failed, 43 passed in 0.32s
+  killed by tests/test_world.py::test_open_on_another_site_reads_the_new_page_in_the_abx_world
+  killed by tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-redirects]
+  killed by tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[click-lands-elsewhere]
+  killed by tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[open-from-its-429-page-redirects]
+  killed by tests/test_status.py::test_a_200_ends_the_streak_of_each_domain_that_answered[act-from-its-429-page]
+  killed by tests/test_status.py::test_a_page_with_no_host_ends_no_streak[about-blank]
+  killed by tests/test_status.py::test_a_page_with_no_host_ends_no_streak[file]
+## unmutated copy
+[pytest exit 0] 50 passed in 0.19s

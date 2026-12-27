@@ -1,0 +1,10 @@
+$ git rev-parse HEAD origin/main; git merge-base HEAD origin/main
+03fe66cba258c8cf294c224c6998a5b7bea182c8
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+3e1bed139e29fbc68dd2e6f6d0829073d6499e52
+$ git diff origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py | wc -l
+       0
+$ git diff --name-status origin/main...HEAD | grep -v "^A"
+M	DECISIONS.md
+$ git diff --numstat origin/main...HEAD -- DECISIONS.md
+17	0	DECISIONS.md

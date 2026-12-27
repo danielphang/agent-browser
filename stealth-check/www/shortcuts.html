@@ -1,0 +1,50 @@
+<!doctype html><meta charset=utf-8><title>Shortcuts</title>
+<!-- Issue #360: page shortcuts for `abx press`. The status line shows the events of the last chord, one token per
+     keydown/keypress/keyup (type:key:code:keyCode, @location when not 0, the modifier flags, ! when not trusted), what
+     has focus, what the search box holds, whether the palette and the help are open, the list's rows, and the bold and
+     italic text in the editor. With focus outside a text field, `/` focuses the search box, `?` opens the help and
+     Delete removes the selected row; Meta+k opens the palette anywhere; in the editor Meta+b bolds and Meta+i
+     italicises the selection. The page is short enough not to scroll. -->
+<style>body{margin:16px;font-family:-apple-system,sans-serif} li[aria-selected=true]{background:#cde}
+#editor{border:1px solid #888;min-height:2em;width:14em;font-size:20px}</style>
+<body>
+<h1>Shortcuts page</h1>
+<p id=st></p>
+<p><label>Search <input id=search type=search></label></p>
+<ul role=listbox aria-label=Messages id=rows>
+  <li role=option id=inbox>Inbox</li><li role=option aria-selected=true id=drafts>Drafts</li><li role=option id=sent>Sent</li>
+</ul>
+<div id=editor contenteditable role=textbox aria-label=Editor></div>
+<div role=dialog aria-label="Command palette" id=palette hidden><label>Command <input id=command></label></div>
+<div role=dialog aria-label="Keyboard help" id=help hidden><p>/ search, ? help, Meta+k palette, Delete removes the row</p></div>
+<script>
+const $ = id => document.getElementById(id), held = new Set();
+let chord = [];
+const texts = sel => [...$('editor').querySelectorAll(sel)].map(e => e.textContent).join('|');
+const show = () => $('st').textContent = `chord=${chord.join(',')} focus=${document.activeElement.id || 'body'} ` +
+  `search=${$('search').value} palette=${$('palette').hidden ? 'closed' : 'open'} ` +
+  `help=${$('help').hidden ? 'closed' : 'open'} rows=${[...$('rows').children].map(r => r.textContent).join('|')} ` +
+  `bold=${texts('b')} italic=${texts('i')} end`;
+for (const t of ['keydown', 'keypress', 'keyup']) addEventListener(t, e => {
+  if (t === 'keydown' && !held.size) chord = [];
+  if (t === 'keydown') held.add(e.code); else if (t === 'keyup') held.delete(e.code);
+  chord.push(`${t}:${e.key}:${e.code}:${e.keyCode}` + (e.location ? '@' + e.location : '') +
+    ['meta', 'ctrl', 'alt', 'shift'].filter(m => e[m + 'Key']).map(m => '+' + m).join('') + (e.isTrusted ? '' : '!'));
+  setTimeout(show); }, true);
+document.addEventListener('keydown', e => {
+  const typing = e.target.matches('input, [contenteditable]'), plain = !(e.metaKey || e.ctrlKey || e.altKey);
+  if (e.metaKey && e.key === 'k') { $('palette').hidden = false; $('command').focus(); }
+  else if (e.target === $('editor') && e.metaKey && (e.key === 'b' || e.key === 'i'))
+    document.execCommand(e.key === 'b' ? 'bold' : 'italic');
+  else if (typing || !plain) return;
+  else if (e.key === '/') $('search').focus();
+  else if (e.key === '?') $('help').hidden = false;
+  else if (e.key === 'Delete') $('rows').querySelector('[aria-selected=true]')?.remove();
+  else return;
+  e.preventDefault();
+});
+for (const t of ['focusin', 'focusout', 'input']) document.addEventListener(t, () => setTimeout(show), true);
+show();
+</script>
+<script src=probe.js></script>
+</body>

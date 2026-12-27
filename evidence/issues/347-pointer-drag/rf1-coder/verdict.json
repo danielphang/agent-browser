@@ -1,0 +1,68 @@
+{
+  "stage": "06-code",
+  "round": 2,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 347",
+    "r1-verifier/verdict.json",
+    "r1-verifier/repro/compare.txt",
+    "r1-verifier/repro/vrepro.py",
+    "r1-verifier/repro/www/vdrag.html",
+    "abx/abx/cli.py cmd_drag",
+    "abx/abx/page.py (_overlap, _shown, CLIPS_JS, COVER_JS, Tab.box, Tab.cuts, Tab.clips, Tab.click_node, Tab.cover, Tab.hit_cover, Tab.drag)",
+    "abx/tests/test_drag.py",
+    "stealth-check/www/drag.html",
+    "stealth-check/t_abx.py check_drag",
+    "skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md (#347 drag sections)",
+    "dev-skills/crisp-writing/SKILL.md",
+    "pstack worker.md, poteto-mode SKILL.md, playbooks/bug-fix.md, architect, principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on the fix commit a12e4eac's tree: 1190 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at a12e4eac on lane ports CDP 9342, web 8783-8792 (an orphaned r1-verifier Chrome held 9335), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "V347-1 proof, checks 310 and 311 (integration.txt lines 228 and 229): `drag <Box> --to <Shelf B>`, with 12 px of Shelf B shown by its scroll box, exits 0 and the page shows `Dropped on: shelf-b`; `drag <Box> --to <Tray>` under a Sale banner exits 1 with `error: drag: the drop target eN is not clickable (covered by span); nothing was pressed`, no pointer event, the page still shows shelf-b; 3 of 3 fresh loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "regression run, previous PR head eef485cf vs this fix on the same reproduction (drag.html Shelves, 5 runs each): before, every drop lands on the Floor or the Sale banner with exit 0; after, every drop lands on shelf-b and the Tray drag is refused with no pointer event",
+      "result": "pass",
+      "evidence": "repro/shelves-summary.txt"
+    },
+    {
+      "name": "regression run, every r1 verifier vrepro.py scenario at eef485cf (r1-verifier/repro/branch.jsonl) vs this fix (repro/after.jsonl): only the four V347-1 rows change (banner: refused, covered by div; Clip two: refused, off-screen, since its scroll box shows none of its text here, repro/clip-two-debug.jsonl)",
+      "result": "pass",
+      "evidence": "repro/compare.txt"
+    },
+    {
+      "name": "red first: the three new unit tests fail before the fix (drag exits ok over the banner, releases on the element below the scroll box, exits ok on a hidden target); 1187 others pass",
+      "result": "pass",
+      "evidence": "red-unit.txt"
+    },
+    {
+      "name": "tests-untouched: since the tests commit db50d574 the branch adds 96 test lines (test_drag.py 54, t_abx.py 42) and removes or changes none; no merges",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "V347-1 fixed. `drag --to` now takes its drop point from Tab.drop_point: the target's box cut by the viewport and every box Tab.cuts lists, on both axes, then the click's hit test (Tab.cover) at the point; nothing left is refused `off-screen`, a cover with its name, both before the press. cli.py's drop() shrinks and no longer imports _overlap. Tests: three unit tests (DropChrome fake) and integration checks 310/311 on a new Shelves section of drag.html, added lines only. Docs: SKILL.md, DESIGN-abx.md, DECISIONS.md entry '#347 rf1'. The verifier's 'clipped' rows now refuse `off-screen`: in this Chrome the scroll box's 15 px scrollbars hide all of Clip two's text, so the partly-shown case is proven on Shelves instead. Not run: Comment Sicko (no-comments), since this session has no agent-spawning tool; the diff adds docstrings in the file's style and no comments. Port 9335 is held by an orphaned Chrome from the r1 verifier's integration run (scratchpad v347/it), left untouched."
+}

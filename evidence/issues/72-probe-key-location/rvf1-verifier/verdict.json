@@ -1,0 +1,29 @@
+{
+  "stage": "issue-72-review-fix-wave-verify-loop5",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle-prove-it-works, principle-explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 72 --comments",
+    "evidence/issues/72-probe-key-location/loop5-review/verdict.json (R5-1, R5-2), rvf1-coder/verdict.json, index-check.txt, compare.txt, rv1_gap.py, main-integration.txt header",
+    "DECISIONS.md #72 entries (lines 3184-3250 before this round's ruling)",
+    "git show --remerge-diff 838bb354 -- abx/tests stealth-check/t_abx.py; git diff 3ca93db0 HEAD -- abx skills stealth-check TELLS.md",
+    "evidence/issues/72-probe-key-location/loop5-r1-verifier/compare.py"
+  ],
+  "checks": [
+    {"name": "merge origin/main again: origin/main is still 3ca93db0, already merged at 838bb354; `git merge origin/main` at HEAD cc5d051a says Already up to date", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "tests-untouched diff: the branch's own commits after tests commit 9181a7c touch no test file; merge 838bb354's --remerge-diff keeps both of #345's ALL_CHECKS names and changes one test line, C13's check(ALL_CHECKS[217]) -> [219]; ruled accepted in DECISIONS.md by this verifier; the earlier [75]->[104]->[217] changes were already ruled (loop-5 r1 verifier entry)", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "R5-1 fixed, static: independent AST audit at HEAD, 220 ALL_CHECKS names, [217] read once (line 1440) and [218] once (1442) by #345's checks, [219] once by C13 (2775), no index used twice or out of range; branch has exactly one more constant-index check() call than main (189 vs 188)", "result": "pass", "evidence": "index-check.txt"},
+    {"name": "R5-1 fixed, in the real run: in all 4 branch runs, [217] and [218] (#345) and [219] (C13) are each reported exactly once under their own names, all PASS; the only name never reported is [70], same on main (#270)", "result": "pass", "evidence": "name-counts.txt"},
+    {"name": "unit suite at HEAD cc5d051a: 775 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "issue proof: C13 'probe: left Shift/Meta/Control/Alt report location 1, every other key 0' PASSes under its own name in 4 of 4 branch runs; first run: Alt/Control/Meta/Shift keydown and keyup all location 1, bad=[], 300 key events checked (line 201)", "result": "pass", "evidence": "integration.txt"},
+    {"name": "integration at HEAD, lane A2, same command 4 times: repeat2 and repeat3 218 PASS / 0 FAIL exit 0; first run's only FAIL (#164 RV1) failed 0 of 3 repeats, a flake under the rule (reported on #340); repeat1's only FAIL (#34 wait-popup) is the #149 signature, 1 of 4 runs", "result": "pass", "evidence": "flakes.txt"},
+    {"name": "main-vs-branch regression run, origin/main 3ca93db0 vs HEAD back to back: main 217 PASS / 0 FAIL; differences are the new C13 PASS and #164 RV1 (main PASS, branch FAIL in that pair), which then PASSed 3 of 3 branch repeats; key-window gap 287 ms on the FAIL vs the 300 ms pad, 388 ms on main's PASS, identical abx code; no other status difference", "result": "pass", "evidence": "compare.txt"},
+    {"name": "branch vs main outside evidence/DECISIONS: no abx/ or skills/ change, only t_abx.py's C13 lines (all added), probe.js's `loc` field and TELLS C13 row; no new CDP method, no new tell", "result": "pass", "evidence": "branch-vs-main-code.txt"},
+    {"name": "focus/frontmost checks in t_abx.py", "result": "not-exercised", "evidence": "screen-state.txt and screen-state-*.txt: frontmost com.apple.loginwindow (screen locked) before all 5 runs; the diff touches no launch or focus code"}
+  ],
+  "findings": [],
+  "summary": "R5-1 is fixed. origin/main is still 3ca93db0 and already merged (838bb354), so the re-merge was a no-op. That merge's only changed test line is C13's ALL_CHECKS[217] -> [219]; #345's two names are kept and read at [217]/[218]. I ruled it accepted in DECISIONS.md (same class as the earlier ruled [51]/[75]/[104]/[217] moves). An independent AST audit finds 220 names, each of [217], [218], [219] read by exactly one check() call, no duplicate index. In 4 branch runs at HEAD, #345's two checks and C13 each report once under their own names, all PASS; C13 sees all four left modifiers at location 1, bad=[]. Unit 775 passed. Main 3ca93db0 back to back: 217 PASS / 0 FAIL. The branch's FAILs are flakes the diff does not explain: #164 RV1 in the first run (0 of 3 repeats; key-window gap 287 ms against the 300 ms lead pad, #209; reported on #340) and #34 wait-popup in repeat1 (1 of 4, #149). No findings. Focus checks not exercised (screen locked). REPORT.md and the PR body are still stale (R5-2, gatekeeper's)."
+}

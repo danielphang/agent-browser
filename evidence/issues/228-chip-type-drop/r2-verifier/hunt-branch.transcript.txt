@@ -1,0 +1,22 @@
+[excerpt: 20 of 2256 lines; full file: issues/228-chip-type-drop/r2-verifier/hunt-branch.transcript.txt in the raw evidence folder, or that name plus .ade4a0152bd8 (see slim.py); sha256 ade4a0152bd8361e6fcac8b3e2e053a50ab018b7e2d73c8c1333c713435191e2]
+$ abx open http://127.0.0.1:8790/hunt.html?f=keyins&run=1
+[exit 0] [3.86s]
+--- stdout
+ok
+url=http://127.0.0.1:8790/hunt.html?f=keyins&run=1 title=Hunt
+[… 2236 lines cut …]
+[exit 1] [1.23s]
+--- stdout
+error: nothing typed (focus is on a part of the field that takes no text)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v228-branch-0d2qgdjb/home/runs/2026-12-20/113000-type.png
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.13s]
+--- stdout
+ok
+Hunt page
+Hi @Robert Johnson-Smith
+DUMP{"f":"clearempty","text":"Hi @Robert Johnson-Smith","sel":"#text(\"Hunt page\")@0 in h1[ne] .. pre#dump[ne]@0","active":"div","ev":[[1901.4,"mousedown",111,97,"span",true,"none"],[1957.9,"mouseup",111,97,"span",true,"#text(\"@Robert Johnson-Smith\")@5 in span[ne]"],[1958.8,"after-mouseup","#text(\"@Robert Johnson-Smith\")@5 in span[ne]"],[1960.6,"keydown","Meta",true,true,"#text(\"@Robert Johnson-Smith\")@5 in span[ne]"],[2076.1,"keydown","a",true,true,"#text(\"@Robert Johnson-Smith\")@5 in span[ne]"],[2312.6,"keydown","Backspace",false,true,"#text(\"Hunt page\")@0 in h1[ne] .. pre#dump[ne]@0"]]}PMUD
+--- stderr
+

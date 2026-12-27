@@ -104,6 +104,8 @@ class FakeChrome:
             return {"node": {"backendNodeId": params["backendNodeId"], "nodeName": "IFRAME", "frameId": "F"}}
         if method == "Page.createIsolatedWorld":
             return {"executionContextId": f"{session_id}/{doc.time_origin}"}
+        if method in ("Emulation.setFocusEmulationEnabled", "Page.enable"):
+            return {}
         if method == "Runtime.evaluate":
             expr = params["expression"]
             if expr == cli.DOC_JS:
@@ -125,6 +127,8 @@ class FakeChrome:
             fn = params["functionDeclaration"]
             if fn == page.FRAME_BOX_JS:
                 return {"result": {"value": FRAME_BOX}}
+            if fn == page.CHIP_CARET_JS:
+                return {"result": {"value": None}}
             return {"result": {"value": None if fn in (page.SCROLLER_JS, page.STRIP_JS) else ""}}
         if method == "Page.getLayoutMetrics":
             return {"cssVisualViewport": {"clientWidth": 1200, "clientHeight": 800, "pageX": 0, "pageY": 0}}
@@ -289,3 +293,71 @@ def test_refs_are_refused_while_the_page_identity_cannot_be_read(monkeypatch, tm
     fake.page = Document(LIST, rows(["7:00 AM"] + ROWS), Process())
     err, _, _ = command(monkeypatch, tmp_path, fake, state, ["click", ref_to(out, "button", "Cancel 9:20 AM")])
     assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+
+
+ACT = cli.Run.act  # the whole act, which `command` stubs
+
+
+def paced(monkeypatch, tmp_path, fake, state, argv, load=lambda: None):
+    """Run one abx command on `fake` from `state` with its whole act, where `load` runs during the act's pacing wait
+    (`pace.Pacer.before`, which can sleep for seconds): its error or None. Focus and settle are tested elsewhere."""
+    def before(domain):
+        load()
+        return 0.0
+
+    async def nothing(*a, **k):
+        pass
+
+    monkeypatch.setattr(cli.Run, "act", ACT)
+    monkeypatch.setattr(cli.Run, "settle", nothing)
+    monkeypatch.setattr(page.asyncio, "sleep", nothing)
+    monkeypatch.setattr(cli.chrome, "frontmost", lambda: (1, "com.example.terminal"))
+    monkeypatch.setattr(cli.chrome, "restore_front", lambda front, port: None)
+    run = cli.Run(cli.parser().parse_args(argv), {"ABX_HOME": str(tmp_path)})
+    run.cdp, run.tab, run.state = fake, Tab(fake, "T", "S", mouse=(600.0, 700.0)), json.loads(json.dumps(state))
+    run.pacer.before = before
+    try:
+        asyncio.run(getattr(run, "cmd_" + argv[0])())
+    except cli.Fail as e:
+        return e
+    return None
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_page_ref_is_refused_when_the_same_url_loads_in_a_new_process_while_the_act_waits_its_turn(
+        monkeypatch, tmp_path, argv):
+    """#309: the pacing wait comes after the ref was checked and can last seconds. The list's own URL loads again in a
+    new process during it (a meta refresh, a redirect back), where the old ref of "Cancel 9:20 AM" names
+    "Cancel 8:10 AM"."""
+    fake = FakeChrome()
+    fake.page = Document(LIST, rows(ROWS), Process())
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Cancel 9:20 AM")
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old),
+                lambda: setattr(fake, "page", Document(LIST, rows(["7:00 AM"] + ROWS), Process())))
+    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+
+
+@pytest.mark.parametrize("argv", ACTS, ids=lambda a: a[0])
+def test_frame_ref_is_refused_when_the_frame_loads_its_next_step_while_the_act_waits_its_turn(
+        monkeypatch, tmp_path, argv):
+    """#309: the widget's frame goes to step 2 on another site during the pacing wait, where the old ref of step 1's
+    "Help" names "Cancel booking". `type` attaches the frame before the wait, to ask whether the node takes text."""
+    fake = FakeChrome()
+    booking(fake)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    old = ref_to(out, "button", "Help")
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, old), lambda: setattr(fake, "frame", step2()))
+    assert (str(err), fake.inputs, fake.pressed) == ("stale ref, run snapshot", 0, [])
+
+
+@pytest.mark.parametrize("argv", [["click", "{}"], ["type", "{}", "hi"]], ids=lambda a: a[0])
+@pytest.mark.parametrize("name", ["Top button", "Help"])
+def test_ref_acts_on_its_node_when_nothing_loads_while_the_act_waits_its_turn(monkeypatch, tmp_path, argv, name):
+    """The whole act, its wait included, refuses no ref whose documents stayed: a page ref, and a frame ref."""
+    fake = FakeChrome()
+    booking(fake)
+    out, state = snapshot(monkeypatch, tmp_path, fake)
+    err = paced(monkeypatch, tmp_path, fake, state, act_on(argv, ref_to(out, "button", name)))
+    assert err is None, err
+    assert fake.pressed == [name]

@@ -1,0 +1,41 @@
+[excerpt: 31 of 90 lines; full file: issues/359-shop-journey/r2-verifier/flake34-prev-ab.txt in the raw evidence folder, or that name plus .920a5269ad1e (see slim.py); sha256 920a5269ad1e77853d3ad719382360a9d668f0278ef2abea1882512909989b50]
+## main run 1  tree=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v359-main72  load={ 4.42 4.35 5.11 }  04:53:21
+$ ABX_IT_CDP_PORT=9353 ABX_IT_WEB_PORT=8874 ABX_IT_BASE=$TMPDIR/abx-it-359v2ab uv run --project /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v359-main72/abx python evidence/issues/359-shop-journey/r1-coder/run_check.py /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r2v359-main72 /Users/dphang/dev/agent-browser-wt/issue-359/evidence/issues/359-shop-journey/r2-verifier/prev_then_popup.py:wizard_then_popup
+PASS wizard: on wizard.html, `type` Full name and Email, `select` Country United States and State California, Next, `click` Other, `type` A podcast into `Tell us where`, `click` the `Email me updates` switch and `I agree to the terms`, Next: the review step li
+PASS wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, True], [
+PASS wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=0 after Submit=['/wizard-done.html?fullname=A
+[… 1 lines cut …]
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5.4s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8874/waitpopup.html · Popup during wait\n- StaticText
+SUMMARY: 4 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+[… 8 lines cut …]
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+[… 7 lines cut …]
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (5.4s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8874/waitpopup.html · Popup during wait\n- StaticText
+SUMMARY: 4 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+[… 7 lines cut …]
+FAIL wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (5.4s) new tab=False; next snapshot exit=0 out='ok\nhttp://127.0.0.1:8874/waitpopup.html · Popup during wait\n- StaticText
+SUMMARY: 4 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+[… 8 lines cut …]
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+[… 8 lines cut …]
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+[… 8 lines cut …]
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+[… 8 lines cut …]
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+[… 4 lines cut …]
+PASS wizard: in those runs the snapshot lists the State dropdown only after `select` chose United States, and the `Tell us where` box only after the click on Other (#362) — [State before/after United States, Tell us where before/after Other]=[([False, True], [
+PASS wizard: after those runs the server's request log holds no request for wizard-done.html; a `click` on Submit application then sends one GET for it with the reviewed values (#362) — before Submit=[] submit exit=0 after Submit=['/wizard-done.html?fullname=A
+PASS wizard: after `type` taken@example.test into Email the snapshot shows no error; after `press Tab` it marks the Email line (invalid) and lists `This email is already registered` on the next line (#362) — exits=[0, 0, 0, 0, 0, 0] before Tab=['- textbox "Ema
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.3s) new tab=False; wait exit=0 (4.5s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8874/waitpopup.html?popup=1\nhttp://127.0.0.
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit 0
+## branch run 5  tree=/Users/dphang/dev/agent-browser-wt/issue-359  load={ 6.13 7.52 6.88 }  05:06:43
+$ ABX_IT_CDP_PORT=9353 ABX_IT_WEB_PORT=8874 ABX_IT_BASE=$TMPDIR/abx-it-359v2ab uv run --project /Users/dphang/dev/agent-browser-wt/issue-359/abx python evidence/issues/359-shop-journey/r1-coder/run_check.py /Users/dphang/dev/agent-browser-wt/issue-359 /Users/dphang/dev/agent-browser-wt/issue-359/evidence/issues/359-shop-journey/r2-verifier/prev_then_popup.py:shop_then_popup
+PASS shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 in the facet pane, `type` 150 into Maximum price and `click` Go, `select` Sort by Price: low to high, `click` Page 2, then `click` Esker Ridg
+PASS shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a `click` on Add to cart then send one GET for it with product=37 and size=10 (#359) — before Add to cart=[] exits=[0, 0, 0] after=['/shop/cart.html?
+PASS shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start URL; each row whose url differs from the row before it is a click, press or select (#359) — runs=[{'rows': 19, 'first': 'open', 'opens': [('htt
+PASS shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the probe-wide checks cover them (#359) — loads=[('/shop/cart.html', 'none'), ('/shop/index.html', 'shop0'), ('/shop/index.html', 'shop1'), ('/sho
+PASS wait: tab the page opened during `wait --text` is adopted by the next command (#34) — click exit=0 (2.2s) new tab=False; wait exit=0 (4.5s) new tab=False; next snapshot exit=0 out='ok\nnew tab: http://127.0.0.1:8874/waitpopup.html?popup=1\nhttp://127.0.0.
+SUMMARY: 5 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+exit 0

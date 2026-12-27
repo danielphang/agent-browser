@@ -1,0 +1,47 @@
+{
+  "stage": "06-verify",
+  "round": 3,
+  "role": "verifier (re-check after review fix wave 1, finding RV-1)",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 348 (no comments); gh issue view 340 (flake comments for the #34 check); gh issue view 149 (state)",
+    "evidence/issues/348-wait-gone-url/INTENT.md, rvf1-coder/verdict.json, rvf1-coder/url-start.txt, rvf1-coder/repeat-34/tally.txt, r2-verifier/url-start.txt, r2-verifier/verdict.json, rf1-coder/url_start.py, r1-coder/repeat-34/one_check.py",
+    "commit 465c6062 (spinner.html, t_abx.py, DECISIONS.md); DECISIONS.md #348 entries",
+    "stealth-check/t_abx.py check_spinner and ALL_CHECKS 287-290; stealth-check/www/spinner.html; abx/abx/page.py Tab.settle; abx/abx/cli.py settle(nav_s=1.5) call sites; git diff origin/main...HEAD -- abx/abx/cli.py abx/abx/page.py"
+  ],
+  "checks": [
+    {"name": "RV-1 fixed: spinner.html's Sort by price timer is 4000 ms (fix-wave-diff.txt). In the integration run at 354e7a6f the harness spawned wait --url 1816 to 1839 ms after the page's logged click and 2473 to 2562 ms before its logged pushState (the timer fired 312 to 378 ms late on the locked screen); with the timer on time the margin is about 2161 ms (4000 - 1839), against about 170 ms with the 2 s timer. The spawn time is bounded by click's settle(nav_s=1.5) floor (cli.py, page.py:780), not by the timer", "result": "pass", "evidence": "url-start.txt"},
+    {"name": "full unit suite at 354e7a6f: 1091 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at 354e7a6f, ports 9346/8792, screen locked, load 2.23 at start: 286 PASS, 1 FAIL, 23 not exercised, exit 1. The one FAIL is the #34 popup-during-wait check (line 225, open tracker #149), which neither this wave's diff nor the branch's --text path reaches; see nit RVF1V-N1", "result": "pass", "evidence": "integration.txt"},
+    {"name": "focus and frontmost checks in the integration run (23 NOT-EXERCISED lines)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt (com.apple.loginwindow)"},
+    {"name": "issue proof, check 288: wait --url started before the logged pushState and exited 0 with url=...&sort=price 38 to 107 ms after it, 3 of 3 fresh loads", "result": "pass", "evidence": "url-start.txt"},
+    {"name": "issue proof, checks 287, 289, 290: wait --gone began 4.1 to 6.2 s before the overlay's logged removal and exited 35 to 45 ms after it; timeouts exit 1 naming what is there, zero or two options exit 2; the probe counts no input during either wait, 3 of 3 loads", "result": "pass", "evidence": "integration.txt"},
+    {"name": "tests-untouched: since the tests commits, c69d5554 (ruled by r1 verifier) and 465c6062 change test lines, 95c7038a adds one; 465c6062's two changed lines (check 288 text, check_spinner docstring) are ruled accepted in DECISIONS.md by this verifier; no merge commit on the branch", "result": "pass", "evidence": "tests-diff.txt"},
+    {"name": "main-vs-branch regression run", "result": "not-exercised", "evidence": "no abx code, skill or design doc changed since the r2 verifier's main-vs-branch run at 7235e31f (abx-code-since-r2.txt); this wave changes only the fixture timer, two test text lines and DECISIONS.md"}
+  ],
+  "findings": [
+    {
+      "id": "RVF1V-N1",
+      "severity": "nit",
+      "lens": "flake",
+      "location": "stealth-check/t_abx.py check_wait_popup (#34, tracker #149)",
+      "claim": "The #34 popup-during-wait check failed in the full run and in 1 of 3 solo repeats (the repeat that failed ran at load 8.40), so under the flake rule it is a finding, not a flake. It is the open #149 failure main already has: #340 records the same signature on branches that add no abx code (#362, #228). The branch's --text path keeps the same reads and 0.3 s poll. Data posted on #149 (issuecomment-7938310891).",
+      "evidence": "integration.txt line 225; repeat-34/tally.txt",
+      "reproduced": true,
+      "fix": "None in this PR; #149 tracks it."
+    },
+    {
+      "id": "RVF1V-N2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/348-wait-gone-url/INTENT.md:13; issue #348 Done-when",
+      "claim": "With the 4 s timer, wait --url ends 4.3 to 4.4 s after the click, so the issue's literal 'returns ok within 2.5 s of the click' and INTENT.md's '2.5 s after the page's logged click when its 2 s timer fires' no longer describe the run. The bound abx is held to (0 to 0.5 s after the push) is unchanged and DECISIONS.md records the change. REPORT.md and the PR's 'Decisions made without you' should state the proof against the push and name the 4 s timer.",
+      "evidence": "url-start.txt; DECISIONS.md '#348: spinner.html pushes ?sort=price 4 s after the Sort by price click'",
+      "reproduced": true,
+      "fix": "Say it in REPORT.md and the PR body; leave INTENT.md as the record of step 0."
+    }
+  ],
+  "summary": "RV-1 is fixed. spinner.html's Sort by price timer went from 2000 to 4000 ms, and at 354e7a6f the harness spawned wait --url 2473 to 2562 ms before the logged pushState (1816 to 1839 ms after the click, bounded by click's settle(nav_s=1.5) floor), against about 400 ms (170 ms with the timer on time) before. Check 288 passed 3 of 3 with the wait ending 38 to 107 ms after the push. The two test lines 465c6062 changes (check 288's text, check_spinner's docstring) describe the unchanged gate and fixture; ruled accepted in DECISIONS.md. Unit 1091 passed. Integration 286 PASS, 1 FAIL (the #34 popup check, #149, 1 of 3 solo repeats also failed; pre-existing on main, nit RVF1V-N1), 23 not exercised (screen locked). Nit RVF1V-N2: REPORT.md should state the --url proof against the push with the 4 s timer."
+}

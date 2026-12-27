@@ -1,0 +1,22 @@
+{
+  "stage": "issue-140-review-fix-verify",
+  "round": 1,
+  "role": "verifier (review fix wave 1)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "evidence/issues/140-caps-check-gap/REPORT.md at 4dab50da",
+    "evidence/issues/140-caps-check-gap/rvf1-coder/verdict.json",
+    "evidence/issues/140-caps-check-gap/r1-verifier/repro-main.txt, repro-branch.txt",
+    "DECISIONS.md lines 3912-3945 (#140 entry and the r1 verifier's ruling)",
+    "gh pr view 392 (body, isDraft, head)"
+  ],
+  "checks": [
+    {"name": "R1-1, REPORT.md: the Rounds section equals report.py's output (r1-coder, r1-verifier, r1-review, rvf1-coder); the Unproven section no longer lists the t_abx.py lines as awaiting a ruling; What changed cites the r1 verifier's ruling; the Proof table has a row for the live main-vs-branch repro whose numbers match the raw files (main: cap2 25.858 s and cap3 6.377 s with no cap, CAPS RESULTS FAIL, PASS; branch: cap3 27.657 s under 2/30s, server first->third 30.0 s, CAPS RESULTS PASS, PASS). The only 'await' left sits in the generated r1-coder table, which quotes that round's own verdict written before the ruling", "result": "pass", "evidence": "report-check.txt"},
+    {"name": "R1-1, PR #392 body at head 4dab50da: Verification states the verifier ruled the changed t_abx.py lines accepted in DECISIONS.md and cites repro-main.txt and repro-branch.txt; no line calls the ruling pending; 34 lines, ready (not draft)", "result": "pass", "evidence": "pr-body.txt"},
+    {"name": "regression: full unit suite at 4dab50da (cd abx && uv run pytest -q): 915 passed, exit 0", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests-untouched diff: git diff 0c754754 HEAD -- abx/tests stealth-check/t_abx.py is identical to the diff at 996cd136 that the r1 verifier ruled accepted; no merge commits; the fix wave changed only evidence files", "result": "pass", "evidence": "tests-since-ruling.txt"},
+    {"name": "integration t_abx.py on lane A2", "result": "not-exercised", "evidence": "No browser behaviour changed: abx, stealth-check, skills, README.md and TELLS.md are unchanged since fix commit 9d44d9fa (scope-and-tests-diff.txt), and fix wave 1 touched only REPORT.md and rvf1-coder/. The r1 verifier's integration run at 996cd136 covers the same code (r1-verifier/integration.txt)"}
+  ],
+  "findings": [],
+  "summary": "R1-1 is fixed. REPORT.md's Rounds section is the report.py output through rvf1-coder, the stale 'await the ruling' line is gone from Unproven, What changed cites the r1 verifier's ruling, and a Proof row cites the live main-vs-branch repro with numbers that match repro-main.txt and repro-branch.txt. PR #392's body states the ruling and cites the repro. Regression: 915 unit tests pass at 4dab50da; the test lines are unchanged since the ruling; integration not re-run because no code changed."
+}

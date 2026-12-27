@@ -1,0 +1,60 @@
+{
+  "stage": "issue-209-code",
+  "round": 1,
+  "role": "coder",
+  "model": "opus (claude-opus-5-5)",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/gate.py, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 209 (body and 12 comments)",
+    "stealth-check/t_abx.py (header, abx(), lines(), latest_per_page, in_window, clicks_in, keys_in, every in_window and clicks_in caller, checks 57, 106-114, 219, 43)",
+    "stealth-check/www/probe.js (key, mousedown, input and change records; post/kick)",
+    "stealth-check/www/index.html (lateicon, latefield, lateicon2, latefield2)",
+    "abx/tests/test_it_focus.py, abx/tests/test_it_proxy.py (harness-loading fixture)",
+    "evidence/issues/235-slow-page-not-hung/c2-coder/flake113/repro.py and repeats.txt",
+    "evidence/issues/307-harness-loopback-no-proxy/r2-verifier/gap.py, INTENT.md, r1-coder/verdict.json, REPORT.md",
+    "DECISIONS.md (format, #307 entries)"
+  ],
+  "checks": [
+    {
+      "name": "tests first: 31cadfe5 adds abx/tests/test_it_key_window.py alone. On main's harness both cases fail for the reason the issue names: keys_in lists the previous command's keyup ('u', 'e', 'latefield') stamped 250 ms before t0, and clicks_in lists the previous mousedown on lateicon",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) with the fix: 912 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof (Done-when), replay of 393 recorded t_abx.py runs whose probe log and transcript are still on disk, through main 31d5d8b6's harness and the branch's: main's keys_in reproduces all 83 recorded focusable-icon (#164 V1) FAILs and 51 of 52 custom-select (#164 RV1) FAILs, each with the previous command's last key ('e' on latefield or latefield2: 133 keyups, 1 keydown) first in the key list; the branch's harness passes those 134 with only the command's own keys. The other recorded RV1 FAIL is a #164 red run with no keys and fails on both. 2 runs recorded PASS replay FAIL on main and PASS on the branch",
+      "result": "pass",
+      "evidence": "replay.txt"
+    },
+    {
+      "name": "nothing a command caused is lost: over every command of the 393 runs, the branch drops 1925 key and click events that main counted, and each one falls inside the previous command's window (t0 to t1 + 300 ms). The earliest event the branch counts for any command came 116 ms after its t0 (31927 windows)",
+      "result": "pass",
+      "evidence": "replay.txt"
+    },
+    {
+      "name": "integration t_abx.py at tests commit 31cadfe5 plus the uncommitted in_window fix (t_abx.py identical to fix commit 9dff0a91) on lane A2 (CDP 9350, web 8871), screen locked, load 4.41 5.30 6.44: 230 PASS, 0 FAIL, 11 not exercised (all screen-lock), 788 INFO, exit 0. Checks 112-114 pass. Replayed through main's harness, this run's V1/RV1 key windows hold no stray keyup, so it does not exercise the race",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks in the integration run (launch restore, no focus steal, new-tab restore, tabs frontmost, prerender)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow; t_abx.py reports these 11 checks NOT-EXERCISED. The diff does not touch launch or focus code"
+    },
+    {
+      "name": "tests diff after the tests commit 31cadfe5 (git diff 31cadfe5 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py 1 changed line (in_window drops ` - pad_ms` from the window's start)",
+      "result": "not-exercised",
+      "evidence": "tests-diff.txt shows the changed line; it awaits the r1 verifier's ruling (the coder may not rule). Reason: DECISIONS.md #209 entry"
+    }
+  ],
+  "findings": [],
+  "summary": "in_window in stealth-check/t_abx.py now opens each command's event window at its t0 (the trailing 300 ms stays), so the previous command's last keyup or mousedown no longer counts toward the next command. One line changed; it covers keys_in, clicks_in and the two other callers. New harness unit tests are red on main and green here; a replay of 393 recorded runs shows main reproducing every recorded V1 FAIL and every keyed RV1 FAIL and the branch passing them, with every dropped event inside the previous command's window. Full unit suite 912 passed; integration 230 PASS 0 FAIL on lane A2 (focus checks not exercised, screen locked). The changed t_abx.py line needs the verifier's ruling. Skipped: the no-comments Comment Sicko spawn, since this session has no agent tool; the diff adds no code comments beyond the test module's docstrings."
+}

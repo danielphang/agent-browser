@@ -1,0 +1,98 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py and scripts/slim.py (usage)",
+    "dev-skills/crisp-writing/SKILL.md; memory: writing-house-rules.md",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/refactoring.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "gh issue view 460, 238, 239, 241",
+    "abx/abx/cli.py (parser, profile_settings, Run.__init__, Run.main, check_profile, main), abx/abx/chrome.py (chrome_pid, parse_user_data_dir, user_data_dir)",
+    "abx/tests/test_profiles.py, test_it_scripts.py, test_removed_commands.py, and the fake-Chrome fixtures of test_challenge_count, test_download, test_frames, test_hung_page, test_leave_site, test_move, test_new_tab_loading, test_output, test_paced_refusal, test_slow_page, test_tab_closes, test_launch",
+    "stealth-check/t_profiles.py; stealth-check/t_abx.py (ENV, docstring)",
+    "skills/browser/SKILL.md, README.md, DESIGN-abx.md, TELLS.md, DECISIONS.md (#19, #172, #173 entries and the #461 entries)",
+    "evidence/issues/461-remove-five-features (INTENT.md, REPORT.md, r1-coder/verdict.json)"
+  ],
+  "checks": [
+    {
+      "name": "red: the tests commit df4343d2 on main's code: 3 failed (ABX_PROFILE_NAME picked port 9336 from profiles.json; --profile reached Run; ABX_PORT alone printed no warning), 1198 passed; the three pins for kept behaviour pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "full unit suite on the fix commit bd465fe5, -n 12: 1178 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "full unit suite on the fix commit bd465fe5, serial: 1178 passed",
+      "result": "pass",
+      "evidence": "unit-serial.txt"
+    },
+    {
+      "name": "integration t_abx.py on the fix, CDP 9335 / web 8771, screen locked: SUMMARY: 302 PASS, 0 FAIL, 20 not exercised, 1555 INFO; exit 0 (t_abx.py is unchanged and sets ABX_PORT with ABX_PROFILE)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (20 NOT-EXERCISED lines, each saying screen locked)",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt reads com.apple.loginwindow, so the run records them as NOT-EXERCISED"
+    },
+    {
+      "name": "tests diff from the tests commit (git diff df4343d2 bd465fe5 -- abx/tests stealth-check/t_abx.py, plus the stat of the t_profiles.py deletion): it removes and changes only the lines listed with a reason in REPORT.md 'Deleted and changed tests', which await the r1 verifier's ruling; the 12 fixture stub lines are added only",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "issue proof: `abx --profile x snapshot` exits 2 with argparse's message before any run starts (`invalid choice: 'x'`); `abx snapshot --profile x` exits 2 (`unrecognized arguments: --profile x`); --help lists no --profile",
+      "result": "pass",
+      "evidence": "usage.txt"
+    },
+    {
+      "name": "issue proof: no code reads profiles.json or ABX_PROFILE_NAME: rg for profiles.json, ABX_PROFILE_NAME, any_profile, \"--profile\" and args.profile in abx/abx/ finds nothing on the branch (exit 1) and 9 lines of cli.py on main",
+      "result": "pass",
+      "evidence": "no-named-grep.txt"
+    },
+    {
+      "name": "issue proof and main-vs-branch regression run on one throwaway Chrome (CDP 9340, profile <scratch>/other, HOME=<scratch>/fakehome): ABX_PORT alone prints no warning on main and line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome; …` on the branch; ABX_PORT with the matching ABX_PROFILE prints ok and the page line on both; with a profiles.json mapping x to that Chrome, main runs --profile x and ABX_PROFILE_NAME=x as agent x, the branch exits 2 on --profile x and runs ABX_PROFILE_NAME=x as agent main with the warning; no branch run took longer than main's",
+      "result": "pass",
+      "evidence": "port-alone.txt"
+    },
+    {
+      "name": "issue proof: each kept check still has a test: mutants of the everyday-dir refusal, the numeric ABX_PORT check, the empty-dir check and the warning line each fail tests/test_profiles.py (8, 4, 1 and 2 failures), and putting the ABX_PORT-alone exemption back fails the new warning test; unmutated 27 passed",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "issue proof: skills/browser/SKILL.md loses the named-profile sentence (8216 to 8179 words)",
+      "result": "pass",
+      "evidence": "skill-words.txt"
+    },
+    {
+      "name": "issue proof: a case-insensitive search of README.md, SKILL.md, DESIGN-abx.md, TELLS.md and abx/abx/ for profiles.json, ABX_PROFILE_NAME, --profile, named profile and t_profiles finds 18 lines on main and one on the branch, README's mention of the unit test file test_profiles.py",
+      "result": "pass",
+      "evidence": "docs-grep.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C460-1",
+      "severity": "nit",
+      "lens": "usability",
+      "location": "abx/abx/cli.py:121-122 (parser)",
+      "claim": "In front of the command, `abx --profile x snapshot` prints argparse's `invalid choice: 'x'`, which names the value and not the flag; after the command the message is `unrecognized arguments: --profile x`. Both exit 2. A message naming --profile would need code that knows the removed flag; left as argparse prints it.",
+      "evidence": "usage.txt"
+    },
+    {
+      "id": "C460-2",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/tests/test_profiles.py:142",
+      "claim": "The `#460:` docstring of test_a_chrome_with_another_profile_on_the_port_prints_the_warning restates what its `expected` line computes. It sits in the tests commit, so removing it now would be a changed test line; left as is.",
+      "evidence": "abx/tests/test_profiles.py at bd465fe5"
+    }
+  ],
+  "summary": "Removed --profile, ABX_PROFILE_NAME and the profiles.json lookup with their tests, t_profiles.py, the skill sentence, README rows and design entries; Run.any_profile goes, so ABX_PORT alone warns when the Chrome on the port runs another profile than ~/.agent-chrome. --profile is a usage error (exit 2) and ABX_PROFILE_NAME is ignored. Unit 1178 passed (parallel and serial), integration 302 PASS 0 FAIL (20 lock-forced not exercised), the main-vs-branch run on a throwaway Chrome shows the warning only on the branch, and mutants show each kept check has a test. Deleted and changed test lines are listed in REPORT.md for the r1 verifier's ruling. The PR keeps #238 and #239 open and closes #241."
+}

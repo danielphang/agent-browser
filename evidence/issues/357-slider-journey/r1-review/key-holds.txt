@@ -1,0 +1,42 @@
+$ gzip -dc r1-verifier/it/probe-abx.jsonl.gz | (last probe line for tag slider1) keys: ty key el t(ev.timeStamp) wall
+d Home price 5409.5 1797808295041
+u Home price 5528.3 1797808295160
+d PageUp price 7554.2 1797808297186
+u PageUp price 7664.9 1797808297297
+d PageUp price 9713.6 1797808299345
+u PageUp price 9809.8 1797808299441
+d Home min 16220.1 1797808305852
+u Home min 16302.8 1797808305934
+d PageUp min 18334.3 1797808307966
+u PageUp min 18417 1797808308049
+d Home max 23102.5 1797808312734
+u Home max 23185.2 1797808312817
+d PageUp max 25229.2 1797808314861
+u PageUp max 25335 1797808314967
+d PageUp max 27413.2 1797808317045
+u PageUp max 27531.2 1797808317163
+d PageUp max 29574.1 1797808319206
+u PageUp max 29670.1 1797808319302
+holds [118.8, 110.7, 96.2, 82.7, 82.7, 82.7, 105.8, 118.0, 96.0]
+$ grep holds from check 276 lines
+r1-coder/integration.txt
+'holds': [98.5, 108.6, 65.4, 62.0, 110.1, 91.0, 92.5, 99.6, 61.7]
+'holds': [109.6, 76.8, 131.9, 86.1, 77.7, 66.3, 116.2, 113.7, 83.6]
+'holds': [69.1, 71.2, 117.4, 98.2, 96.3, 80.5, 115.5, 57.9, 104.1]
+r1-verifier/integration.txt
+'holds': [76.5, 109.8, 73.7, 91.4, 98.6, 114.0, 99.2, 121.7, 59.6]
+'holds': [118.8, 110.7, 96.2, 82.7, 82.7, 82.7, 105.8, 118.0, 96.0]
+'holds': [79.1, 85.4, 78.9, 91.9, 84.9, 95.7, 103.8, 72.7, 89.8]
+$ abx/abx/page.py keys(): hold = rng.uniform(50, 120) ms sleep between keyDown and keyUp, random.Random() per process
+    async def keys(self, events, gap_ms=(50, 120)):
+        for e in events:
+            await self.send("Input.dispatchKeyEvent", e)
+            await asyncio.sleep(self.rng.uniform(*gap_ms) / 1000)
+
+screen state for that run:
+[ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+

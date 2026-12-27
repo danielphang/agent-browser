@@ -1,0 +1,60 @@
+$ git rev-parse --short HEAD (tests commit; human.py change uncommitted on top)
+33361a38
+$ uv run pytest -q tests/test_human.py
+........................................................................ [ 38%]
+.................................................F...................... [ 77%]
+...........................................                              [100%]
+=================================== FAILURES ===================================
+_ test_press_letter_case_and_shift_follow_the_keyboard[Meta+Shift+t-Meta+Shift+T] _
+
+spec = 'Meta+Shift+t', same = 'Meta+Shift+T'
+
+    @pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
+                                            ("Control+Shift+t", "Control+Shift+T"), ("Shift+k", "K"), ("Shift+/", "?"),
+                                            ("Shift+1", "!"), ("Shift+?", "?")])
+    def test_press_letter_case_and_shift_follow_the_keyboard(spec, same):
+>       assert _sent(spec) == _sent(same)
+               ^^^^^^^^^^^
+
+tests/test_human.py:456: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_human.py:425: in _sent
+    for e in human.press_key_events(spec)]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+spec = 'Meta+Shift+t'
+
+    def press_key_events(spec):
+        """Key events for `abx press`: modifiers, then a named key (_NAMED) or one printable character on the key
+        key_for_char gives it, with Shift held when the character needs it. With Shift in the chord a key reports its
+        shifted character; after Meta, Control or Alt a letter names its key (Meta+K is Cmd+K). ValueError for an unknown
+        key or a chord in _RESERVED."""
+        *mods, name = re.split(r"\+(?=.)", spec)
+        if any(m not in _MODS for m in mods):
+            raise ValueError(f"unknown key {spec!r}")
+        if name in _NAMED:
+            key, kc, text = _NAMED[name]
+            code = name
+        else:
+            if name.isascii() and name.isalpha() and set(mods) - {"Shift"}:
+                name = name.lower()
+            if "Shift" in mods:
+                name = _SHIFT_OF.get(name, name.upper())
+            try:
+                k = key_for_char(name)
+            except ValueError:
+                raise ValueError(f"unknown key {spec!r}") from None
+            key, code, kc, text = name, k["code"], k["windowsVirtualKeyCode"], name
+            if k["shift"] and "Shift" not in mods:
+                mods.append("Shift")
+        chord = "+".join(sorted(mods, key=_MAC_ORDER.index) + [code])
+        if chord in _RESERVED:
+>           raise ValueError(f"{spec} is a browser shortcut; abx does not send it")
+E           ValueError: Meta+Shift+t is a browser shortcut; abx does not send it
+
+abx/human.py:194: ValueError
+=========================== short test summary info ============================
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Meta+Shift+t-Meta+Shift+T]
+1 failed, 186 passed in 0.20s
+exit 1

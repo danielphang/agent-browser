@@ -1,0 +1,13 @@
+# rf1 coder: on _svgx.html (pages/), each <object>, <embed> and <iframe> as the abx isolated world sees it: its type, contentWindow, contentDocument and getSVGDocument(); headless Chrome 159 on 9346, server.py on 8785; scripts/svgdoc.py. so/sn/se/si: same-origin SVG (typed object, untyped object, typed embed, iframe); xo/xn/xe: cross-origin SVG; ho: HTML object; io: PNG object
+$ uv run --project abx python evidence/issues/301-frame-owner-roles/rf1-coder/scripts/svgdoc.py
+so object type=image/svg+xml contentWindow=window contentDocument=[object XMLDocument] getSVGDocument()=[object XMLDocument]
+sn object type= contentWindow=window contentDocument=[object XMLDocument] getSVGDocument()=[object XMLDocument]
+se embed type=image/svg+xml contentWindow=undefined contentDocument=undefined getSVGDocument()=[object XMLDocument]
+si iframe type= contentWindow=window contentDocument=[object XMLDocument] getSVGDocument()=[object XMLDocument]
+xo object type=image/svg+xml contentWindow=window contentDocument=null getSVGDocument()=null
+xn object type= contentWindow=window contentDocument=null getSVGDocument()=null
+xe embed type=image/svg+xml contentWindow=undefined contentDocument=undefined getSVGDocument()=null
+ho object type=text/html contentWindow=window contentDocument=[object HTMLDocument] getSVGDocument()=null
+io object type=image/png contentWindow=null contentDocument=null getSVGDocument()=null
+window.length=8
+exit=0

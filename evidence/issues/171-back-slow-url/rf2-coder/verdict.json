@@ -1,0 +1,70 @@
+{
+ "stage": "issue-171-code",
+ "round": 3,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+  "dev-skills/devel-workflow/SKILL.md",
+  "dev-skills/devel-workflow/references/roles.md",
+  "dev-skills/devel-workflow/references/verdict.schema.json",
+  "dev-skills/devel-workflow/scripts/report.py",
+  "gh issue view 171 (no comments)",
+  "gh pr view 234",
+  "evidence/issues/171-back-slow-url/INTENT.md, REPORT.md",
+  "r2-verifier/head.txt, pytest.txt, tests-diff.txt, repro_r2.py, summarize_r2.py, repro-main-run.txt, repro-main.jsonl, repro-main.transcript.txt (tail), screen-state*.txt",
+  "r1-verifier/repro_v.py (harness prefix that repro_r2.py runs)",
+  "rf1-coder/verdict.json, main-vs-branch.txt, flakes.txt",
+  "abx/abx/cli.py (ENTRY_JS, cmd_back)",
+  "abx/abx/page.py (Tab.read, Tab.settle)",
+  "abx/tests/test_back_commit.py",
+  "stealth-check/t_abx.py (header, #171 checks)",
+  "DECISIONS.md (#171 entries)",
+  "gh issue list --state all --limit 200 --search back / --search \"not responding\" (dedup for C1)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite (cd abx && uv run pytest -q) at da14a2e: 603 passed",
+   "result": "pass",
+   "evidence": "pytest.txt"
+  },
+  {
+   "name": "tests-untouched diff: no merge commits; 0 removed or changed lines under abx/tests and in stealth-check/t_abx.py since the r1 tests commit f97a3a2; nothing after the rf1 tests commit 9c7a99b; this wave changes no code and no test",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue's proof, real CLI on local pages with the r2 verifier's repro_r2.py at da14a2e: the issue's route (back.html?nostore, 2 s, no-store; click Next page; back) prints url=S 3/3 with S fetched twice (row A); V1 (cross-site iframe beforeunload 1.5 s / 3 s) prints the page it went back to 3/3 and 3/3 (rows F, D), where main prints the page it left 0/3 and 0/3",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same harness on main 826c34a (git archive) and the branch, 3 runs per scenario: main never prints a right url= the branch misses. Same url= in about the same time for the issue's route, \"Leave site?\" dismissed, same-URL entry, #hash and a previous entry that now answers 204 (K, 1.18-1.19 vs 1.19 s, so the 204 drop ends the wait at once). Back/forward cache and opaque-origin back are 0.3 s faster (1.48 -> 1.19 s, 1.45-1.50 -> 1.19-1.20 s). M (iframe beforeunload 12 s, past the 10 s bound, 1 run): both print the page left, main at 1.15 s, branch at 11.29 s, which is the recorded 10 s bound (DECISIONS.md #171)",
+   "result": "pass",
+   "evidence": "main-vs-branch.txt"
+  },
+  {
+   "name": "integration t_abx.py at da14a2e (lane A, screen locked): 132 PASS, 0 FAIL, 5 not exercised; both #171 checks PASS (issue route: back 3.2 s; V1: back 4.7 s, server GETs=2)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "focus checks (launch front restore, no focus steal, restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: screen-state.txt and screen-state-repro.txt show com.apple.loginwindow; integration.txt NOT-EXERCISED lines 4, 141, 146-148"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "scope",
+   "location": "abx/abx/cdp.py CDP.send timeout (15 s) reached by a held read during a back",
+   "claim": "Carried from r1 and rf1, still true and still unfiled: a previous page slower than 15 s makes back exit 3 with 'page not responding (JS dialog open, or page hung)', because the read Chrome holds until the commit reaches CDP.send's 15 s timeout. Main does the same. Returned in new_issues for the gatekeeper.",
+   "evidence": "../r1-coder/repro-main.jsonl (17 s row)",
+   "reproduced": true,
+   "fix": "During a back (and other navigations), treat a read that times out while a navigation is pending as not settled yet, bounded by settle's own max, instead of exit 3."
+  }
+ ],
+ "summary": "R2-INCOMPLETE reproduced and closed with evidence, no code change. Verify round 2 was cut off: r2-verifier has 7 of 28 main rows, no branch run, no integration run and no verdict, and the killed run left its throwaway Chrome on 9346 (r2-incomplete-repro.txt). This wave stopped that Chrome and ran the verifier's own repro_r2.py to the end on main 826c34a and on the branch at da14a2e. V1 is 0/3 -> 3/3 at 1.5 s and at 3 s. Every other scenario prints the same url= as main in the same time or faster. That includes the new 204 case, where Chrome drops the back and the wait ends at once. The 10 s bound costs 10.1 s when an iframe's beforeunload holds 12 s, with the same url= main prints. Unit 603 passed. Integration 132 PASS, 0 FAIL, both #171 checks pass. Focus checks were not exercised (screen locked). The DECISIONS.md #171 entry gains the 204, opaque-origin and bound measurements. The r2-verifier folder is committed unchanged. A fresh verifier still has to re-check: this round is the coder's, not an independent proof."
+}

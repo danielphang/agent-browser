@@ -1,0 +1,22 @@
+[excerpt: 20 of 130 lines; full file: issues/301-frame-owner-roles/r1-coder/nested-late.txt in the raw evidence folder, or that name plus .d57c618e3ef3 (see slim.py); sha256 d57c618e3ef33efd15f4d13ed5f3c43a7250704bc3f46018fc8402cbb81bf6be]
+# nested and late frames with ARIA roles (the #278 verifier's nit V1): main 995b2111 vs branch 553e48b8. Headless Chrome 159.0.8154.112 on 9343; scratch pages (not committed, sources below) served on 127.0.0.1:8785.
+
+########## main
+$ abx open http://127.0.0.1:8785/_nested.html
+ok
+[… 110 lines cut …]
+<body><h1>Nested</h1>
+<iframe id=same title="Same outer" src="_outer.html" width=500 height=300></iframe>
+<iframe id=cross role=region aria-label="Cross outer" width=500 height=300></iframe>
+<script>
+document.getElementById("cross").src = `http://localhost:${location.port}/_outer.html`;
+setTimeout(() => document.body.insertAdjacentHTML("beforeend",
+  '<iframe role=group aria-label="Late group" src="frame.html?name=late"></iframe>'), 1500);
+</script>
+</body>
+# --- _outer.html ---
+<!doctype html><meta charset=utf-8><title>Outer</title>
+<body><p>outer page</p>
+<iframe role=application aria-label="Inner app" src="frame.html?name=inner"></iframe>
+<object data="frame.html?name=innerobject" type="text/html" width=300 height=80></object>
+</body>

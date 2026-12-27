@@ -1,0 +1,22 @@
+[excerpt: 20 of 168 lines; full file: issues/181-clipped-click-point/c2-coder/unit-merge.txt in the raw evidence folder, or that name plus .2e89b4464933 (see slim.py); sha256 2e89b44649332ef826af538f63922b718812c74a19d3cbec284cd7d6e85b460d]
+$ cd abx && uv run pytest -q   (merge resolution, staged, before commit)
+   Building abx @ file:///Users/dphang/dev/agent-browser-wt/issue-181/abx
+      Built abx @ file:///Users/dphang/dev/agent-browser-wt/issue-181/abx
+Uninstalled 1 package in 1ms
+Installed 1 package in 1ms
+[… 148 lines cut …]
+    
+        for _ in range(30):
+            vw, vh = (await top.viewport())[:2]
+            x, y, w, h = await self.box(backend_id)
+            clips, strip = await self.clips(backend_id), await self.strip(backend_id, vw, vh)
+            if not (shown := _shown((x, y, w, h), await self.cuts(backend_id))):
+>               raise NotClickable("scrolled out of its container")
+E               abx.page.NotClickable: scrolled out of its container
+
+abx/page.py:924: NotClickable
+=========================== short test summary info ============================
+FAILED tests/test_strip_click.py::test_item_inside_a_strip_but_past_the_edge_of_a_frame_narrower_than_the_strip_is_wheeled_sideways
+FAILED tests/test_strip_click.py::test_item_far_along_a_strip_wider_than_its_frame_is_wheeled_with_the_pointer_inside_the_frame
+2 failed, 927 passed in 157.76s (0:02:37)
+exit=1

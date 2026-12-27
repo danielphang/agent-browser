@@ -1,0 +1,24 @@
+=== ./r1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 1, "role": "coder", "failed_checks": ["tests-untouched: `git diff 7b87118a -- abx/tests stealth-check/t_abx.py` adds tests and changes 2 lines of check 288 (commit c69d5554), not yet ruled in DECISIONS.md; see finding C1-F1"], "not_exercised": [], "blocking": 1, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 20
+=== ./r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-348-review", "round": 1, "role": "code reviewer (fresh, burn-down loop 5; whole PR #435 diff at HEAD fc25963c vs merge-base origin/main 17418195)", "failed_checks": [], "not_exercised": ["focus and frontmost checks", "integration run by the reviewer itself"], "blocking": 0, "should_fix": 1, "nit": 4, "rejected_deviations": 0}
+exit 10
+=== ./r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "06-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks during the integration and ad hoc runs"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit 10
+=== ./r2-review/verdict.json
+{"gate": "pass", "stage": "issue-348-review", "round": 2, "role": "code reviewer (fresh, burn-down loop 5; whole PR #435 diff at HEAD fcc2d98f vs merge-base origin/main 17418195)", "failed_checks": [], "not_exercised": ["focus and frontmost checks", "integration run by this reviewer"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+=== ./r2-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus, frontmost and prerender checks in the integration run (23 NOT-EXERCISED lines, each 'screen locked') and focus in the ad hoc runs"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 0
+=== ./rf1-coder/verdict.json
+{"gate": "pass", "stage": "06-code", "round": 2, "role": "coder (fix wave after r1 verify)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit 0
+=== ./rvf1-coder/verdict.json
+{"gate": "fail", "stage": "06-code", "round": 3, "role": "coder (review fix wave 1, finding RV-1)", "failed_checks": ["tests-untouched: this wave changes stealth-check/t_abx.py (3 lines in, 4 out: check 288's ALL_CHECKS text and check_spinner's docstring), not yet ruled in DECISIONS.md; no merge commit on the branch; see finding RVF1-F1"], "not_exercised": ["focus and frontmost checks in the integration run", "main-vs-branch regression run"], "blocking": 1, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 20
+=== ./rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "06-verify", "round": 3, "role": "verifier (re-check after review fix wave 1, finding RV-1)", "failed_checks": [], "not_exercised": ["focus and frontmost checks in the integration run (23 NOT-EXERCISED lines)", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0

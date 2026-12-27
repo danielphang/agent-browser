@@ -1,0 +1,96 @@
+{
+ "stage": "06-code",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "gh issue view 181 (body, no comments)",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/SKILL.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/roles.md",
+  "/Users/dphang/dev/agent-browser/dev-skills/devel-workflow/references/verdict.schema.json",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/worker.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/poteto-mode/playbooks/bug-fix.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/architect/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-laziness-protocol/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-subtract-before-you-add/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-fix-root-causes/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/principle-test-behavior-not-implementation/SKILL.md",
+  "/Users/dphang/.claude/plugins/cache/cursor-plugins/pstack/0.15.51/skills/no-comments/SKILL.md",
+  "abx/abx/page.py (SCROLLER_JS, STYLE_JS, COVER_JS, SPANS_JS, box, clips, click_node, hit_cover, _wheel_toward)",
+  "abx/abx/human.py (click_point)",
+  "abx/tests/test_click_guard.py",
+  "abx/tests/test_sticky_click.py",
+  "abx/tests/test_type.py",
+  "abx/tests/test_frames.py (FakeChrome)",
+  "abx/tests/test_it_scripts.py",
+  "stealth-check/t_abx.py (helpers, ALL_CHECKS, check_sticky, run_checks)",
+  "stealth-check/www/probe.js",
+  "stealth-check/www/sticky.html",
+  "stealth-check/www/index.html (#sdiv)",
+  "skills/browser/SKILL.md (click)",
+  "DESIGN-abx.md (frames, click)",
+  "TELLS.md (C11, D9)",
+  "DECISIONS.md (#174, #189)",
+  "evidence/issues/174-sticky-bar-click (INTENT.md, REPORT.md, r1-coder/repro.py, r1-coder/verdict.json)",
+  "gh issue list --state all --limit 200 (#209: the #164 V1 key-window flake)"
+ ],
+ "checks": [
+  {
+   "name": "tests first: c6348fb adds abx/tests/test_clipped_click.py (8 tests), t_abx.py checks 137-140 and stealth-check/www/clipped.html, alone. Red at main's page.py: the 4 'every press lands on the part its container shows' cases fail with NotClickable 'covered by body', the 2 'shows nothing' cases fail on the reason ('covered by body' instead of 'scrolled out of its container'); the 2 vertical-scroller guards pass on main by design",
+   "result": "pass",
+   "evidence": "red.txt"
+  },
+  {
+   "name": "full unit suite at ee0f292 (cd abx && uv run pytest -q): 673 passed (main: 665 + 8 new)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "integration run, full t_abx.py at ee0f292: 141 PASS, 0 FAIL, 5 focus checks NOT-EXERCISED (screen locked), exit 0. Existing click guards green: honeypots, scroll container via wheel, far target, StaticText, sticky (#174), cover (#2), frames, hover, modal (#42). The earlier run at faa1fad (before check 141) had 139 PASS and 1 FAIL, the #164 V1 key-window flake that main already has, tracked as #209 (integration-faa1fad.txt line 36)",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "issue proof (Done-when), real Chrome: t_abx.py 'clipped:' checks 137-141 pass. 6 clicks each on the <li>-truncated and <td>-truncated links all land on the link; 6 clicks on the strip's third-shown Edge button land on it; Beyond is refused 'scrolled out of its container' with wheels 0 -> 0 and no mousedown; Escaped (absolute, outer containing block), Fixed and the inline-wrapped link are clicked, and Badge (absolute, two thirds outside its positioned overflow:hidden box) lands 6 of 6. Unit: test_clipped_click.py 8 passed",
+   "result": "pass",
+   "evidence": "integration.txt"
+  },
+  {
+   "name": "main-vs-branch regression run, same script on clipped.html, 8 clicks per target. Main (page.py from c6348fb = origin/main): li 5/8, td 2/8, Edge 2/8, Badge 1/8 land, Beyond refused 'covered by body', 192 wheel events; Escaped, Fixed and the inline link 8/8. Branch (ee0f292): every target 8/8, Beyond refused 'scrolled out of its container', 0 wheel events. Main does better on no target. First pair (7 targets, before the inline link): repro-main.txt vs repro-branch.txt",
+   "result": "pass",
+   "evidence": "repro-branch-2.txt"
+  },
+  {
+   "name": "tests-untouched diff since tests commit c6348fb: t_abx.py added lines only (+6, check 141); 7 changed lines in 4 existing fakes, renaming page.SCROLLER_JS to page.CLIPS_JS (test_click_guard.py:29, test_frames.py:106, test_sticky_click.py:49,148,232, test_type.py:22) and FakeScroller's rect [0,300,300,300] becoming the row [[0,300,300,300,True]] (test_sticky_click.py:149). No assertion changed. These lines need the r1 verifier's ruling in DECISIONS.md (entry '#181')",
+   "result": "pass",
+   "evidence": "tests-untouched.txt"
+  },
+  {
+   "name": "focus/frontmost checks in t_abx.py (launch front restored, no focus steal, 3x front restored after new-tab click)",
+   "result": "not-exercised",
+   "evidence": "screen locked: frontmost was com.apple.loginwindow before every run (r1-coder/screen-state.txt); the diff touches no launch, focus or restore code (abx/abx/page.py click point only)"
+  }
+ ],
+ "findings": [
+  {
+   "id": "C1",
+   "severity": "nit",
+   "lens": "correctness",
+   "location": "abx/abx/page.py CLIPS_JS",
+   "claim": "Containing blocks are followed conservatively. A transformed, filtered or contain:paint ancestor that holds an absolute or fixed box is skipped, as are clip-path/clip on any ancestor. Such a box keeps main's unclipped point: it can still be refused at random as on main, never refused where main clicks it.",
+   "evidence": "DECISIONS.md '#181' entry; repro-mutant.txt shows the naive every-ancestor walk refusing Escaped/Fixed",
+   "reproduced": false,
+   "fix": "Only if a real page shows it: treat transform/filter/contain ancestors as containing blocks."
+  },
+  {
+   "id": "C2",
+   "severity": "nit",
+   "lens": "fit",
+   "location": "abx/abx/page.py _shown",
+   "claim": "Deviation from the issue's proposal, on purpose. The issue intersects the box with every clip on both axes and keeps the vertical wheel only for an empty intersection. This change cuts only the axes no wheel can change, so a vertical scroller's height keeps main's random point and wheel. That avoids presses on a few-pixel sliver at a scroller's edge and leaves #174's tested path as it was.",
+   "evidence": "DECISIONS.md '#181' entry; test_clipped_click.py::test_element_below_a_vertical_scrollers_visible_part_is_still_wheeled_into_it"
+  }
+ ],
+ "summary": "Fixed #181 in abx/abx/page.py. CLIPS_JS (replacing SCROLLER_JS) lists every ancestor on the element's containing-block chain whose overflow is not visible, with whether it scrolls vertically. _shown cuts the box on the axes no wheel can change, and click_node draws its point from what is left. If nothing is left it refuses 'scrolled out of its container' with no pointer input. Vertical scrollers, frames and the page keep main's wheel path, and the #174 cover path wheels over the innermost clip that scrolls. No new CDP method and no new tell. Proof: t_abx.py 137-141 and the full run green at ee0f292 (141 PASS, 0 FAIL, focus not exercised: locked screen). Main vs branch: main lands 1-5 of 8 on the cut targets, the branch 8 of 8 everywhere. A mutant without the containing-block rule and the no-client-area skip refuses three elements main clicks (repro-mutant.txt), so checks 140-141 guard real regressions. Needs the r1 verifier's ruling on 7 renamed fake lines in 4 test files (tests-untouched.txt, DECISIONS.md). Comment Sicko (no-comments) was not spawned: this session has no Agent tool. The new comments follow page.py's convention of a contract comment above each JS constant. Pre-existing: #209 (the #164 V1 key-window flake) failed once at faa1fad."
+}

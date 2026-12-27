@@ -1,0 +1,24 @@
+$ git rev-parse --short HEAD; git rev-parse --short origin/main; git rev-parse --short origin/issue/364-pdf-viewer-spike
+60b9bd98
+3e1bed13
+60b9bd98
+$ git merge-base --is-ancestor origin/main HEAD
+[exit 0]
+$ git log --merges --oneline origin/main..HEAD   (merges of main into the branch; none means the plain diff covers it)
+[exit 0]
+$ git diff origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py | wc -l
+       0
+$ git diff --stat bef849c3 HEAD   (this fix wave: files changed)
+ evidence/issues/364-pdf-viewer-spike/REPORT.md     | 48 +++++++++++++++++++++-
+ .../364-pdf-viewer-spike/rvf1-coder/gate.txt       |  1 +
+ .../rvf1-coder/pr-body-after.txt                   | 37 +++++++++++++++++
+ .../rvf1-coder/pr-body-before.txt                  | 34 +++++++++++++++
+ .../rvf1-coder/report-claims.txt                   | 43 +++++++++++++++++++
+ .../rvf1-coder/tests-untouched.txt                 | 14 +++++++
+ .../364-pdf-viewer-spike/rvf1-coder/unit.txt       | 16 ++++++++
+ .../364-pdf-viewer-spike/rvf1-coder/verdict.json   | 25 +++++++++++
+ 8 files changed, 217 insertions(+), 1 deletion(-)
+$ git diff --name-only bef849c3 HEAD | grep -v '^evidence/' | wc -l   (files outside evidence/ changed by the fix wave)
+       0
+$ git status --porcelain --untracked-files=no
+[exit 0]

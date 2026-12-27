@@ -1,0 +1,38 @@
+$ cd abx && uv run pytest -q tests/test_drag.py   # at ed6ce81b224d8f930d453630eb2357d07825c908 plus the tests commit (two new tests, banner box in DropChrome), before the fix
+.....................FF                                                  [100%]
+=================================== FAILURES ===================================
+__ test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b845ff0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3156/test_drag_to_a_target_half_und0')
+
+    def test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows(monkeypatch, tmp_path):
+        """The target spans y 200 to 240 and a banner covers it down to y 220: every release lands on the target."""
+        for i in range(20):
+            fake = DropChrome(banner=[50.0, 150.0, 600.0, 70.0])
+>           assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
+E           AssertionError: assert Fail('drag: the drop target e9 is not clickable (covered by div); nothing was pressed') is None
+E            +  where Fail('drag: the drop target e9 is not clickable (covered by div); nothing was pressed') = drag(<_pytest.monkeypatch.MonkeyPatch object at 0x10b845ff0>, (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3156/test_drag_to_a_target_half_und0') / '1'), <test_drag.DropChrome object at 0x10b7eb390>, '--to', 'e9')
+E            +    where '1' = str(1)
+
+tests/test_drag.py:289: AssertionError
+_ test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10b7e99f0>
+tmp_path = PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3156/test_drag_to_a_target_a_banner0')
+
+    def test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip(monkeypatch, tmp_path):
+        """The banner covers the target down to y 234 of its 200 to 240, below every point a first try can take."""
+        for i in range(20):
+            fake = DropChrome(banner=[50.0, 150.0, 600.0, 84.0])
+>           assert drag(monkeypatch, tmp_path / str(i), fake, "--to", f"e{TARGET}") is None
+E           AssertionError: assert Fail('drag: the drop target e9 is not clickable (covered by div); nothing was pressed') is None
+E            +  where Fail('drag: the drop target e9 is not clickable (covered by div); nothing was pressed') = drag(<_pytest.monkeypatch.MonkeyPatch object at 0x10b7e99f0>, (PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3156/test_drag_to_a_target_a_banner0') / '0'), <test_drag.DropChrome object at 0x10b7e96d0>, '--to', 'e9')
+E            +    where '0' = str(0)
+
+tests/test_drag.py:298: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_drag.py::test_drag_to_a_target_half_under_a_banner_releases_on_the_half_that_shows
+FAILED tests/test_drag.py::test_drag_to_a_target_a_banner_covers_but_for_a_strip_releases_on_the_strip
+2 failed, 21 passed in 0.17s
+[exit 1]

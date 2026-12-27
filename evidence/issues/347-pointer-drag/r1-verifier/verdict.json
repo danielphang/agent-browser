@@ -1,0 +1,70 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "references/verdict.schema.json",
+    "gh issue view 347",
+    "evidence/issues/347-pointer-drag/INTENT.md",
+    "REPORT.md",
+    "r1-coder/verdict.json",
+    "r1-coder/integration.txt (lines 221-227)",
+    "git diff d2c53a0c..e3a19711 (abx/abx, docs, probe.js, t_abx.py)",
+    "abx/tests/test_drag.py",
+    "stealth-check/www/drag.html",
+    "pstack worker.md, poteto-mode SKILL.md, principle-prove-it-works, principle-explain-the-number"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 257384c2: 1187 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: no change to abx/tests or t_abx.py after tests commit db50d574; tests commit removes 0 lines; no merges",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "issue proof (a): drag Task 3 --to Task 1 gives Order 3, 1, 2, 4 in 3 of 3 fresh loads; page saw 1 trusted pointerdown, 35-44 trusted pointermoves with buttons=1, 4.8-11.4 px off the chord, 193-238 px/s, 1 pointerup (read from the page by the verifier's own logger)",
+      "result": "pass",
+      "evidence": "repro/branch.txt"
+    },
+    {
+      "name": "issue proof (c)(d)(b) and dialog: map --by 150 -60 gives offset 150, -60; Volume --by 200 0 gives 20 -> 70; Errand A refused with the HTML5 message and no pointer or mouse event; confirm dismissed by default, accepted with --dialog accept; each 3 of 3 where repeated",
+      "result": "pass",
+      "evidence": "repro/compare.txt"
+    },
+    {
+      "name": "main-vs-branch, same scenarios: main exits 2 on every drag and leaves every page unchanged; abx click on vdrag.html sends the same pointer events on both",
+      "result": "pass",
+      "evidence": "repro/compare.txt"
+    },
+    {
+      "name": "integration t_abx.py lane A (CDP 9335, web 8771) at 257384c2: the run was still in progress when this verdict was written; one FAIL so far (strip Dec 25, check_strip, a path the diff leaves unchanged), not yet repeated 3 times",
+      "result": "not-exercised",
+      "evidence": "integration.txt is partial; repeat-strip/repeat.sh is ready but not run. Screen locked (screen-state.txt), load in loadavg.txt"
+    },
+    {
+      "name": "focus checks",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V347-1",
+      "severity": "blocking",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_drag drop(): ex, ey = human.click_point(_overlap(box, (0, 0, vw, vh)), ...)",
+      "claim": "Severity (b): `drag --to eM` drops on whatever covers or clips eM and prints ok. With a fixed banner over the target, `click` refuses it (`not clickable (covered by div)`), but `drag --to` exits 0 with the pointerup on the banner. With the target half hidden by its scroll box, 2 of 3 drags exit 0 with the pointerup on the element below the box.",
+      "evidence": "repro/compare.txt rows 'vdrag --to a target under a fixed banner' and 'clipped by its scroll box 0-2'; raw repro/branch.jsonl; page repro/www/vdrag.html",
+      "reproduced": true,
+      "fix": "Before the press, cut the target box to what its clips show (as click_node does with _shown/cuts/clips) and hit-test the drop point with target.cover(to.node, ex, ey); refuse `drag: the drop target eM is covered ...; nothing was pressed`. Add a unit test (fake getNodeForLocation returns a cover) and a t_abx check."
+    }
+  ],
+  "summary": "Done-when proof reproduced independently on drag.html (list, map, slider, HTML5 refusal, dialog), frames (same-origin and cross-site) behave, tests untouched, unit suite green. One blocking finding: `drag --to` releases over a cover or a clipped part of the target and reports ok. Pre-existing on main: every CDP press gives pointerdown pressure 0 (a mouse gives 0.5); force 0.5 fixes it (repro/force.txt); proposed as a new issue. Integration run incomplete at verdict time with one unexplained FAIL (check_strip) awaiting the 3-run repeat."
+}

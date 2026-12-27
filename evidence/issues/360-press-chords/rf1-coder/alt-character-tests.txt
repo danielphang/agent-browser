@@ -1,0 +1,9 @@
+Cases from tests commit 33361a38 that send Alt with a character and expect it accepted (a refusal of Alt+character would turn each red):
+$ git show 33361a38:abx/tests/test_human.py | grep -n 'Alt+a\|Alt+B\|Alt+t'
+452:@pytest.mark.parametrize("spec, same", [("Meta+K", "Meta+k"), ("Alt+B", "Alt+b"), ("Meta+Shift+t", "Meta+Shift+T"),
+459:@pytest.mark.parametrize("spec", ["Meta+k", "Meta+K", "Control+Shift+T", "Alt+a", "Meta+?", "Control+/", "Meta+Delete"])
+490:@pytest.mark.parametrize("spec", ["Meta+k", "Meta+b", "Meta+i", "Control+t", "Control+w", "Alt+t", "Meta+Shift+k", "/",
+
+Issue #360 body, Change section:
+10:- Accept one printable character, alone or with modifiers: `/`, `?`, `k`, `Meta+k`, `Control+Shift+T`. Reuse `key_for_char` (human.py), which already gives the code, key code and Shift for US-keyboard characters.
+12:- A chord with Meta, Control or Alt sends no text and no keypress, as named-key chords do today (TELLS C19).

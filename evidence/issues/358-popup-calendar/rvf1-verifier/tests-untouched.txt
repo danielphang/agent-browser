@@ -1,0 +1,16 @@
+$ git diff --stat d4c01ae7..HEAD -- . ":(exclude)evidence"
+ skills/browser/SKILL.md | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+exit 0
+$ git diff --stat origin/main...HEAD -- . ":(exclude)evidence"
+ DECISIONS.md                    |  15 ++++++
+ skills/browser/SKILL.md         |  12 +++++
+ stealth-check/t_abx.py          |  70 ++++++++++++++++++++++++++
+ stealth-check/www/calendar.html | 107 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 204 insertions(+)
+$ git log -p --first-parent --no-merges 8587327d..HEAD -- abx/tests stealth-check/t_abx.py
+exit 0
+$ git log --merges --oneline 8587327d..HEAD
+exit 0
+$ git status --porcelain -- abx/tests stealth-check/t_abx.py
+exit 0

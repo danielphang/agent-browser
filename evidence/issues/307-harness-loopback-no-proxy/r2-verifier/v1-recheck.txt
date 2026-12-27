@@ -1,0 +1,30 @@
+$ uv run --project abx python evidence/issues/307-harness-loopback-no-proxy/r2-verifier/v1_check.py $SCRATCH/v1   # 2026-12-19 02:47:26
+# HEAD merged with origin/main: merge-tree 0429c2c77115322c4a883fe55612d0efe1d71d66 clean
+# HEAD merged with PR #232: merge-tree b10fe1f6424d41f320d57ab6989bd7a3374f54f4 CONFLICTS (exit 1)
+# HEAD f6b06369, origin/main c83809f4, PR #232 head cc66beac
+
+=== branch HEAD
+    case: pass (expected pass, as expected) 
+=== origin/main
+    case: fail (expected fail, as expected) urlopen lines [331, 711, 722, 777, 800, 802, 822, 964, 966, 998, 1000, 1085, 1099, 1125, 1149, 1185, 1219, 1287, 1328, 1673, 1691, 1717, 1719, 2634]; connect without proxy=None lines [713, 733, 1092]
+=== HEAD merged with origin/main
+    case: pass (expected pass, as expected) 
+=== HEAD merged with PR #232 head origin/issue/146-closed-tab-opener
+    case: fail (expected fail, as expected) urlopen lines [820, 847]; connect without proxy=None lines []
+=== mutant: crash_renderer's connect without proxy=None
+    case: fail (expected fail, as expected) urlopen lines []; connect without proxy=None lines [1092]
+=== mutant: crash_renderer's connect with proxy=True
+    case: fail (expected fail, as expected) urlopen lines []; connect without proxy=None lines [1092]
+=== mutant: one added urllib.request.urlopen to /json/version
+    case: fail (expected fail, as expected) urlopen lines [3072]; connect without proxy=None lines []
+=== probe: added urllib.request.build_opener().open (default opener, env proxies)
+    case: pass (expected ?, as expected) 
+=== probe: added urllib.request.urlretrieve
+    case: pass (expected ?, as expected) 
+=== probe: connect imported under another name, no proxy=None
+    case: pass (expected ?, as expected) 
+
+unexpected results: 0
+[exit 0]
+?? evidence/issues/307-harness-loopback-no-proxy/r2-verifier/
+# merge-tree --name-only HEAD origin/issue/146-closed-tab-opener: the only conflicting file is DECISIONS.md; stealth-check/t_abx.py auto-merges (so the case above reads a clean merged t_abx.py)

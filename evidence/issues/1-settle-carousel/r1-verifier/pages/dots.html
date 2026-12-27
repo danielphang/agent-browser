@@ -1,8 +1,0 @@
-<!doctype html><meta charset=utf-8><title>Dots page</title>
-<body><h1>Search</h1><p id=st>Searching</p><ul id=r></ul>
-<script>
-// Verifier repro: "Searching." animated in place for 4 s, then 10 results are added (DECISIONS trade-off case).
-let d = 0; const t = setInterval(() => { document.getElementById('st').textContent = 'Searching' + '.'.repeat(++d % 4); }, 250);
-setTimeout(() => { clearInterval(t); document.getElementById('st').textContent = 'Results';
-  for (let k = 0; k < 10; k++) { const li = document.createElement('li'); li.textContent = 'RESULT-READY ' + k; document.getElementById('r').appendChild(li); } }, 4000);
-</script></body>

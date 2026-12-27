@@ -1,0 +1,111 @@
+{
+  "stage": "06-code",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 360 (body, no comments); gh issue view 224 (title, state)",
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/feature.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves: laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "abx/abx/human.py, abx/abx/cli.py (checked, parser, cmd_press, cmd_type), abx/abx/page.py (Tab.keys, Tab.type_text, INTERACTIVE, DIALOGS)",
+    "abx/tests/test_human.py, test_it_coverage.py, test_it_check_ids.py",
+    "stealth-check/t_abx.py (header, helpers, ALL_CHECKS, check_mac_keys, check_settings, run_checks), www/keys.html, www/settings.html, www/fields.html (contenteditable), www/probe.js (key log)",
+    "skills/browser/SKILL.md (press entry), DESIGN-abx.md (press entry), TELLS.md (C19 row), DECISIONS.md (format, last entries), README.md (press row)",
+    "evidence/issues/363-settings-saved-message (INTENT.md, r1-coder/verdict.json, run_check.py, red.txt, REPORT.md); evidence/issues/106-close-tab-opener/r1-coder/verdict.json (test-change precedent)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 43bb79e9: 987 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py, lane A2 (CDP 9350, web 8871) at 43bb79e9, screen locked: 236 PASS, 1 FAIL, 11 not exercised, exit 1. The FAIL is the #34 wait-popup check (tracked in #149; the popup never opened, new tab=False), which the diff does not touch: 0 of 3 repeats of its own check fail (flake34/repeats.txt), so it is a flake by the workflow's rule, commented on #340. Checks 237-239 pass (integration.txt lines 180-182), and the probe-wide checks pass with the shortcuts.html loads among their pages",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (check 237): on shortcuts.html the page sees k, ?, /, Meta+k, Delete and Control+Shift+T with the expected key, code and keyCode; ? wrapped in Shift; a keypress for k and none for the Meta and Control chords",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (check 238): with nothing focused, / focuses the empty search box, ? opens the help, Meta+k opens the palette (dialog \"Command palette\" in the snapshot), Delete removes the selected row; Meta+b and Meta+i bold and italicise a word selected in the editor",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof (check 239): the eight reserved chords, their lowercase forms and Foo each exit 2 with nothing sent: the page's chord record stays empty and the probe logs no keydown",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof: the three checks alone pass at the branch code (3 PASS, 0 FAIL)",
+      "result": "pass",
+      "evidence": "green-check.txt"
+    },
+    {
+      "name": "issue proof: unit tests cover each of the eight reserved chords, their lowercase forms and Shift+Meta+T (16 cases of test_press_refuses_browser_shortcuts_as_a_usage_error: ValueError and exit 2 with 'browser shortcut'), and Foo exits 2 (test_cli_refuses_unknown_keys)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof: SKILL.md's press entry lists the accepted keys (Delete, one printable character, chords) and the eight refused chords",
+      "result": "pass",
+      "evidence": "code-and-docs-diff.txt"
+    },
+    {
+      "name": "red first: at tests commit 33361a38 the 68 new unit cases include 61 failing (unknown key, or no 'browser shortcut' message) and checks 237-239 fail on the fixture with every new key exiting 2 'unknown key'",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "tests-untouched diff vs 33361a38: the tests commit adds 86 + 74 lines and removes none; one test line changed after it (c460f8c4, a test pair that named the refused Meta+Shift+T), needs the r1 verifier's ruling (DECISIONS.md #360 entry); no merge commits",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "main-vs-branch regression run: each of the 845 specs main accepts (13 named keys alone and after every ordered selection of 1-4 distinct modifiers) sends the same events on the branch as on origin/main d5b01e16",
+      "result": "pass",
+      "evidence": "old-keys-same.txt"
+    },
+    {
+      "name": "main-vs-branch on the new checks: with abx/abx at origin/main the three checks fail (red-integration.txt); at the branch they pass (green-check.txt)",
+      "result": "pass",
+      "evidence": "red-integration.txt"
+    },
+    {
+      "name": "focus checks of the integration run (launch frontmost restore, focus steal, 7 new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 11 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow, and integration.txt lists 11 NOT-EXERCISED; the diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C360-1",
+      "severity": "should-fix",
+      "lens": "process",
+      "location": "abx/tests/test_human.py:452 (commit c460f8c4)",
+      "claim": "One test line changed after tests commit 33361a38: test_press_letter_case_and_shift_follow_the_keyboard paired Meta+Shift+t with Meta+Shift+T, which is one of the eight chords the issue says press refuses, so both sides raised ValueError. The pair now names Meta+Shift+k and Meta+Shift+K: the same rule (after Meta a letter names its key; Shift makes it a capital) on a chord press sends. test_press_refuses_browser_shortcuts_as_a_usage_error still covers Meta+Shift+t and Meta+Shift+T. A changed test line needs the r1 verifier's ruling in DECISIONS.md.",
+      "evidence": "wrong-test-pair.txt; tests-untouched.txt",
+      "reproduced": true,
+      "fix": "Verifier rules on the change (accept or reject)."
+    },
+    {
+      "id": "C360-2",
+      "severity": "nit",
+      "lens": "process",
+      "location": "whole diff",
+      "claim": "Comment Sicko (no-comments) was not spawned: this session has no subagent tool. The comments were reviewed by hand: the _RESERVED comment was reworded to say only what the table is, after the chord measurement showed Chrome acting on none of those chords via CDP."
+    },
+    {
+      "id": "C360-3",
+      "severity": "nit",
+      "lens": "process",
+      "location": "evidence/issues/360-press-chords/REPORT.md",
+      "claim": "The Write tool refused REPORT.md ('Subagents should return findings as text, not write report files'). It was written with a shell redirect, as devel-workflow SKILL.md says to when the file-writing tool refuses."
+    }
+  ],
+  "summary": "Tests first (33361a38: 68 unit cases in test_human.py, checks 237-239 in t_abx.py, fixture www/shortcuts.html), red for the right reason (red.txt). press_key_events (abx/abx/human.py) now takes one printable character, alone or after modifiers, on the key key_for_char gives it with Shift held when needed, and Delete; with Shift in the chord the key reports its shifted character, and after Meta, Control or Alt a letter names its key (Meta+K is Cmd+K). The chord name ends in the main key's code and keys both _MAC_COMMANDS (no row added; Meta+a sends the existing selectAll) and the new _RESERVED, whose eight chords exit 2 before anything is sent. cli.py unchanged; no new CDP method. Unit suite 987 passed; integration: 236 PASS, 1 FAIL, 11 not exercised, exit 1. The FAIL is the #34 wait-popup check (tracked in #149; the popup never opened, new tab=False), which the diff does not touch: 0 of 3 repeats of its own check fail (flake34/repeats.txt), so it is a flake by the workflow's rule, commented on #340. Checks 237-239 pass (integration.txt lines 180-182), and the probe-wide checks pass with the shortcuts.html loads among their pages. Every spec main accepts sends the same events (845 specs, old-keys-same.txt). Measured on a throwaway Chrome (chord-reach.txt): press Delete deletes forward in a text field; raw CDP Cmd+T/N/R/Shift+T/1/Shift+W/W left the tabs as they were. One test line changed after the tests commit (c460f8c4) and needs the verifier's ruling (C360-1). Docs: SKILL.md press entry, DESIGN-abx.md, TELLS C19, DECISIONS.md."
+}

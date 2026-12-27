@@ -1,0 +1,24 @@
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-coder/verdict.json
+{"gate": "pass", "stage": "issue-307-code", "round": 1, "role": "coder", "failed_checks": [], "not_exercised": ["tests diff after the tests commit 2b79b0a9 (git diff 2b79b0a9 -- abx/tests stealth-check/t_abx.py): abx/tests untouched; stealth-check/t_abx.py 32 added, 30 removed = 2 added lines (DIRECT, a docstring line) and 30 changed (24 urlopen -> DIRECT.open, 3 connect + proxy=None, 3 continuation lines re-indented)", "focus and frontmost checks of every integration run", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit 0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-verifier/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-307-verify", "round": 1, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration runs"], "blocking": 0, "should_fix": 1, "nit": 0, "rejected_deviations": 0}
+exit 10
+$ python3 dev-skills/devel-workflow/scripts/gate.py rf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-307-code", "round": 2, "role": "coder (fix wave rf1, after r1 verifier)", "failed_checks": [], "not_exercised": ["integration run (stealth-check/t_abx.py, lane A2)"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r2-verifier/verdict.json
+{"gate": "pass", "stage": "issue-307-verify", "round": 2, "role": "verifier", "failed_checks": [], "not_exercised": ["focus and frontmost checks of the integration runs"], "blocking": 0, "should_fix": 0, "nit": 2, "rejected_deviations": 0}
+exit 0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r1-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-307-review", "round": 1, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 2, "rejected_deviations": 0}
+exit 10
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-coder/verdict.json
+{"gate": "pass", "stage": "issue-307-code", "round": 3, "role": "coder (review fix wave rvf1, after r1 review)", "failed_checks": [], "not_exercised": ["tests-untouched diff after the merge: the branch's own commits since tests commit 2b79b0a9 (git log -p --first-parent --no-merges) plus git show --remerge-diff 1f337dd9. The merge's resolution touches only DECISIONS.md, no test line. Fix commit 24fd4204 changes 3 lines of stealth-check/t_abx.py (two DIRECT.open calls and one re-indented continuation line)", "focus and frontmost checks of the integration run", "main-vs-branch regression run"], "blocking": 0, "should_fix": 0, "nit": 0, "rejected_deviations": 0}
+exit 0
+$ python3 dev-skills/devel-workflow/scripts/gate.py rvf1-verifier/verdict.json
+{"gate": "pass", "stage": "issue-307-verify", "round": 4, "role": "verifier (re-check after review fix wave rvf1)", "failed_checks": [], "not_exercised": ["focus and frontmost checks of both integration runs"], "blocking": 0, "should_fix": 0, "nit": 1, "rejected_deviations": 0}
+exit 0
+$ python3 dev-skills/devel-workflow/scripts/gate.py r2-review/verdict.json
+{"gate": "pass-with-fixes", "stage": "issue-307-review", "round": 2, "role": "code reviewer", "failed_checks": [], "not_exercised": [], "blocking": 0, "should_fix": 1, "nit": 1, "rejected_deviations": 0}
+exit 10

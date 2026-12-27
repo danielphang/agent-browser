@@ -1,0 +1,35 @@
+$ cd abx && uv run pytest -q --tb=line tests/test_forward.py tests/test_it_check_ids.py tests/test_it_coverage.py tests/test_skill_act_list.py
+FFFFFFFF...                                                              [100%]
+=================================== FAILURES ===================================
+E   IndexError: list index out of range
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:109: IndexError: list index out of range
+E   IndexError: list index out of range
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:119: IndexError: list index out of range
+E   assert 2 == 1
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:137: assert 2 == 1
+E   IndexError: list index out of range
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:151: IndexError: list index out of range
+E   AssertionError: []
+    assert 2 == 3
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:160: AssertionError: []
+E   IndexError: list index out of range
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:171: IndexError: list index out of range
+E   IndexError: list index out of range
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:194: IndexError: list index out of range
+E   AssertionError: ['ok', 'url=http://b.test/ title=Page']
+    assert (0, 'ok') == (1, 'error: n... in this tab')
+      
+      At index 0 diff: 0 != 1
+      Use -v to get more diff
+/Users/dphang/dev/agent-browser-wt/issue-351/abx/tests/test_forward.py:194: AssertionError: ['ok', 'url=http://b.test/ title=Page']
+=========================== short test summary info ============================
+FAILED tests/test_forward.py::test_forward_loads_the_next_page_in_the_tab - I...
+FAILED tests/test_forward.py::test_forward_at_the_newest_page_exits_1_and_sends_nothing
+FAILED tests/test_forward.py::test_forward_into_a_site_held_over_the_limit_is_refused_and_names_it
+FAILED tests/test_forward.py::test_forward_out_of_a_held_site_loads_the_free_one_at_once_and_keeps_the_hold
+FAILED tests/test_forward.py::test_forward_from_a_page_that_asks_before_leaving_hands_off_to_the_user
+FAILED tests/test_forward.py::test_forward_with_dialog_accept_leaves_a_page_that_asks_before_leaving
+FAILED tests/test_forward.py::test_no_entry_left_that_way_after_the_pacing_wait_loads_nothing[forward]
+FAILED tests/test_forward.py::test_no_entry_left_that_way_after_the_pacing_wait_loads_nothing[back]
+8 failed, 3 passed in 0.26s
+exit=1

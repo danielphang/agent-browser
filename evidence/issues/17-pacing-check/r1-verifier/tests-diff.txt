@@ -1,0 +1,8 @@
+$ git diff --name-only 8ad7668 HEAD -- abx/tests stealth-check/t_abx.py
+[exit 0] (empty = tests untouched since tests commit 8ad7668)
+$ git diff --name-only origin/main 8ad7668
+abx/tests/test_pace.py
+stealth-check/t_abx.py
+$ git log --oneline origin/main..HEAD
+366d9ef Pacing floor + gradable acceptance check 11 (#17)
+8ad7668 tests for #17

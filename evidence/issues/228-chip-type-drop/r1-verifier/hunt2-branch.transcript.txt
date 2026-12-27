@@ -1,0 +1,22 @@
+[excerpt: 20 of 330 lines; full file: issues/228-chip-type-drop/r1-verifier/hunt2-branch.transcript.txt in the raw evidence folder, or that name plus .27b12ee01cbf (see slim.py); sha256 27b12ee01cbf85e8cdbab1836a8ef615022d8ce58285f620e3d71178e01694c4]
+$ abx open http://127.0.0.1:8795/hunt.html?f=textin&run=1
+[exit 0] [3.72s]
+--- stdout
+ok
+url=http://127.0.0.1:8795/hunt.html?f=textin&run=1 title=Hunt
+[… 310 lines cut …]
+[exit 1] [1.12s]
+--- stdout
+error: nothing typed (focus is on a part of the field that takes no text)
+screenshot: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/v228-branch-ecd0j2i2/home/runs/2026-12-20/095111-type.png
+--- stderr
+
+$ abx text --max 500000
+[exit 0] [0.15s]
+--- stdout
+ok
+Hunt page
+Hi @Robert Johnson-Smith
+DUMP{"f":"keyins","text":"Hi @Robert Johnson-Smith","sel":"#text(\"@Robert Johnson-Smith\")@14 in span[ne]","active":"div","ev":[[1843.2,"mousedown",195,92,"span",true,"none"],[1904.1,"mouseup",195,92,"span",true,"#text(\"@Robert Johnson-Smith\")@14 in span[ne]"],[1905,"after-mouseup","#text(\"@Robert Johnson-Smith\")@14 in span[ne]"]]}PMUD
+--- stderr
+

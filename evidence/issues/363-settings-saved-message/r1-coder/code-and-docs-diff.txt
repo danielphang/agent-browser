@@ -1,0 +1,22 @@
+[excerpt: 20 of 83 lines; full file: issues/363-settings-saved-message/r1-coder/code-and-docs-diff.txt in the raw evidence folder, or that name plus .5ae6caa30229 (see slim.py); sha256 5ae6caa30229ecd8df33135edf3abdede1d26b79a9e7535cf6f6e26ce20eb298]
+$ git diff 25ff6544b4355c73eba9f7d92b538853cb8b1a30 HEAD -- . ':!evidence'
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 8291e0f0..d7db3a2f 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+[… 63 lines cut …]
++  el.addEventListener('click', () => { el.ariaChecked = String(el.ariaChecked !== 'true'); });
++const status = document.getElementById('status');
++let hide;
++document.getElementById('save').addEventListener('click', () => {
++  const sent = ['weekly', 'news', 'alerts'].map(id => `${id}=${on(id) ? 'on' : 'off'}`).join(' ');
++  setTimeout(() => {
++    document.getElementById('saved').textContent = `Stored settings: ${sent}`;
++    status.textContent = 'Saved';
++    clearTimeout(hide);
++    hide = setTimeout(() => { status.textContent = ''; }, 3000);
++  }, 400);
++});
++</script>
++<script src=probe.js></script>
++</body>

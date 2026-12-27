@@ -1,0 +1,74 @@
+{
+  "stage": "07-review-fix",
+  "round": 1,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack worker.md, poteto-mode SKILL.md, playbooks/bug-fix.md, architect, principle-laziness-protocol, principle-subtract-before-you-add, principle-fix-root-causes, principle-test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md (Coder)",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 347 (body; no comments)",
+    "gh pr view 450 (body)",
+    "r1-review/verdict.json (R347-1 to R347-4)",
+    "r2-verifier/repro/partial.txt, partial.py, www/partial.html",
+    "rf1-coder/verdict.json",
+    "abx/abx/page.py: _overlap, _shown, COVER_JS, SPANS_JS, Tab.box, Tab.cuts, Tab.drop_point, Tab.click_node, Tab.cover, Tab.hit_at, Tab.hit_cover, Tab.name_cover, Tab.drag",
+    "abx/abx/human.py click_point",
+    "abx/abx/cli.py cmd_drag",
+    "abx/tests/test_drag.py",
+    "stealth-check/t_abx.py check_drop_target, ALL_CHECKS 310 and 311; stealth-check/www/drag.html Shelves",
+    "skills/browser/SKILL.md, DESIGN-abx.md, DECISIONS.md (#347 drag sections), TELLS.md C21 and D9",
+    "evidence/issues/347-pointer-drag/REPORT.md"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 5388e925's tree: 1192 passed (1190 before plus the two new drag tests)",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at 5388e925 on lane ports CDP 9341, web 8781-8787 (an orphaned Chrome from an earlier #347 run, scratchpad v347/it/run-20261222-142706, holds 9335), screen locked: 308 PASS, 0 FAIL, 23 not exercised, exit 0",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, the nine drag checks (integration.txt lines 220 to 228) pass at 5388e925, among them check 311: `drag <Box> --to <Tray>`, with a Sale banner over all of the Tray, still exits 1 with `not clickable (covered …); nothing was pressed` and no pointer event, 3 of 3 loads",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "regression run on the reviewer's reproduction (r2-verifier/repro/partial.py, a target whose top half sits under a fixed banner, 12 fresh loads): with one point (b337c2d8, r2-verifier/repro/partial.txt) 5 of 12 exit 1 `covered by div` and 7 drop on the target; at 5388e925, 12 of 12 exit 0 with `Dropped on: half`",
+      "result": "pass",
+      "evidence": "repro/partial.txt"
+    },
+    {
+      "name": "regression run, base ed6ce81b vs the fix on a target the banner covers but for its bottom 10 px, below every first point (repro/strip.py, www/strip.html, 6 fresh loads each): base 6 of 6 exit 1 `covered by div` (repro/strip-base.txt); the fix 6 of 6 exit 0 with `Dropped on: half`",
+      "result": "pass",
+      "evidence": "repro/strip-branch.txt"
+    },
+    {
+      "name": "red first: at ed6ce81b plus the tests commit b3e31368, the two new unit tests (a target half under a banner, and one covered but for a strip, 20 drags each) fail with `covered by div`; 21 others in test_drag.py pass",
+      "result": "pass",
+      "evidence": "red-unit.txt"
+    },
+    {
+      "name": "mutants, each run 3 times on test_drag.py: one point only, random points of the same part (no cut), never refusing a covered target, and stopping at the first cover each fail a drag test in 3 of 3 runs",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "tests-untouched: since the tests commit db50d574 no test line is removed or changed; this round adds 20 lines to abx/tests/test_drag.py; no merges; test_allowlist.py unchanged vs origin/main; this round's code adds or removes no CDP method name",
+      "result": "pass",
+      "evidence": "tests-untouched.txt"
+    },
+    {
+      "name": "focus checks (launch frontmost restore, focus steal, new-tab focus restores, the abx tabs and tabs-journey frontmost checks) and the #233 prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt lists 23 NOT-EXERCISED. The diff touches no launch, focus or prerender code"
+    }
+  ],
+  "findings": [],
+  "summary": "R347-1 fixed. Tab.drop_point still takes its first point from the target's shown part. When the hit test there finds another node, the next point comes from the largest part left above, below, left or right of that node's box (new _outside helper beside _overlap), 4 points at most. A target the cover hides everywhere, or a cover hit_cover returns no node for (one that spans the viewport), is refused as before. The reviewer's reproduction now drops on the half-covered target in 12 of 12 loads (before: 7 of 12). A target covered but for a 10 px strip goes from 6 of 6 refused to 6 of 6 dropped. Tests: two unit tests, added lines only, and DropChrome gives the banner its box (one added line the existing tests do not read). The strip test kills the 'more random points' mutant on every run. The half test alone would let that mutant pass about 27 % of the time. Docs: the SKILL.md sentence now says a covered target is refused and a partly covered one gets the release on the part that shows, and the paragraph is rewrapped (R347-4). DESIGN-abx.md and the rf1 DECISIONS entry describe the 4 points. TELLS.md is unchanged: C21 does not place the drop point. Not done: R347-2 and R347-3 (nits, not assigned). Comment Sicko (no-comments) did not run because this session has no agent-spawning tool; the diff adds docstrings in the file's style and no comments. The integration run had no --out flag, so results.json and focus-samples.json were not written; integration.txt holds every check line, and integration/ has the transcript, headers and probe log. Port 9335 is held by an orphaned Chrome (PID 94306) from an earlier #347 integration run, left untouched."
+}

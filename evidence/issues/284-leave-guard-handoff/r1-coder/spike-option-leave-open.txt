@@ -1,102 +1,10 @@
+[excerpt: 20 of 114 lines; full file: issues/284-leave-guard-handoff/r1-coder/spike-option-leave-open.txt in the raw evidence folder, or that name plus .337c3cbd91ad (see slim.py); sha256 337c3cbd91ad9abd9ddeb45ffc38ed8dfabec8b59feb4e30256a7047c0b3b058]
 NOTE (coder): spike, not the shipped fix. Ran on main 09d71e7f with this uncommitted prototype in abx/abx/cli.py
 on_dialog (reverted right after, `git checkout abx/abx/cli.py`): raise the hand-off BEFORE answering, leaving Chrome's
 dialog up, as the close path does:
 +        accept = getattr(self.args, "dialog", "dismiss") == "accept"
 +        if d["type"] == "beforeunload" and not accept:
-+            raise Fail(f'this tab asks before leaving ("Leave site?") — ask the user to choose in the "{self.agent}" '
-+                       f'window, then continue', 3, shot=False)
-What it showed: the renderer stays blocked (location.href TIMEOUT), and for `open` /json/list already reports the
-target URL (page2.html) while the last committed entry is still leaveguard.html. Why it was not shipped: DECISIONS.md
-"A "Leave site?" an act raises is answered Stay and handed to the user".
-----
-tree=/Users/dphang/dev/agent-browser-wt/issue-284 head=09d71e7f
-=== case: abx back after Arm on leaveguard.html
-$ abx open http://127.0.0.1:8791/page2.html
-[exit 0] [3.8s]
-ok
-url=http://127.0.0.1:8791/page2.html title=Page two
-
-$ abx open http://127.0.0.1:8791/leaveguard.html
-[exit 0] [1.2s]
-ok
-url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
-
-$ abx snapshot
-[exit 0] [0.1s]
-ok
-http://127.0.0.1:8791/leaveguard.html · Leave guard
-- heading "Leave guard" [e17]
-- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
-- textbox "Draft" [e15]
-- button "Arm" [e23]
-
-$ abx click e23
-[exit 0] [2.6s]
-ok
-url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
-
-$ abx back
-[exit 3] [0.5s]
-error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "repro" window, then continue
-
-harness: /json/list url=http://127.0.0.1:8791/leaveguard.html
-harness: last committed entry=http://127.0.0.1:8791/page2.html
-harness: renderer answers location.href=TIMEOUT after 3s
-
-=== case: abx open http://127.0.0.1:8791/page2.html after Arm on leaveguard.html
-$ abx open http://127.0.0.1:8791/page2.html
-[exit 0] [1.3s]
-ok
-url=http://127.0.0.1:8791/page2.html title=Page two
-
-$ abx open http://127.0.0.1:8791/leaveguard.html
-[exit 0] [1.1s]
-ok
-url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
-
-$ abx snapshot
-[exit 0] [0.1s]
-ok
-http://127.0.0.1:8791/leaveguard.html · Leave guard
-- heading "Leave guard" [e17]
-- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
-- textbox "Draft" [e15]
-- button "Arm" [e23]
-
-$ abx click e23
-[exit 0] [2.7s]
-ok
-url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
-
-$ abx open http://127.0.0.1:8791/page2.html
-[exit 3] [0.2s]
-error: this tab asks before leaving ("Leave site?") — ask the user to choose in the "repro" window, then continue
-
-harness: /json/list url=http://127.0.0.1:8791/page2.html
-harness: last committed entry=http://127.0.0.1:8791/leaveguard.html
-harness: renderer answers location.href=TIMEOUT after 3s
-
-=== case: abx back --dialog accept after Arm on leaveguard.html
-$ abx open http://127.0.0.1:8791/page2.html
-[exit 0] [1.3s]
-ok
-url=http://127.0.0.1:8791/page2.html title=Page two
-
-$ abx open http://127.0.0.1:8791/leaveguard.html
-[exit 0] [1.1s]
-ok
-url=http://127.0.0.1:8791/leaveguard.html title=Leave guard
-
-$ abx snapshot
-[exit 0] [0.1s]
-ok
-http://127.0.0.1:8791/leaveguard.html · Leave guard
-- heading "Leave guard" [e17]
-- StaticText "#106: this page asks before it is left (a beforeunload handler that cancels). A person's tab close runs the handler; after a click on this page (user activation) Chrome shows "Leave site?" and keeps the tab open until they choose. What ran is kept in localStorage for tabs.html (no POST to the probe log: its rows are probe rows only)." [e20]
-- textbox "Draft" [e15]
-- button "Arm" [e23]
-
-$ abx click e23
+[… 94 lines cut …]
 [exit 0] [2.6s]
 ok
 url=http://127.0.0.1:8791/leaveguard.html title=Leave guard

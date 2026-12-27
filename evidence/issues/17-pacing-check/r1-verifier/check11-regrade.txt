@@ -1,0 +1,8 @@
+$ uv run --project abx python evidence/issues/17-pacing-check/r1-verifier/grade_check11.py <acceptance r1 log> <integration log> <synthetic>
+evidence/issues/17-pacing-check/r1-verifier/acceptance-r1-actions.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type'] n_gaps=13 min_gap=7.155 waited_s>0 count=2/15 violations=[] -> PASS
+evidence/issues/17-pacing-check/r1-verifier/acceptance-r1-actions.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type', 'wait'] n_gaps=15 min_gap=3.264 waited_s>0 count=2/17 violations=[] -> PASS
+evidence/issues/17-pacing-check/r1-verifier/integration-actions.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type'] n_gaps=20 min_gap=0.174 waited_s>0 count=2/22 violations=[('click', 'back', '127.0.0.1', 0.174)] -> FAIL
+evidence/issues/17-pacing-check/r1-verifier/integration-actions.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type', 'wait'] n_gaps=22 min_gap=0.174 waited_s>0 count=2/24 violations=[('click', 'back', '127.0.0.1', 0.174)] -> FAIL
+evidence/issues/17-pacing-check/r1-verifier/synthetic-violation.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type'] n_gaps=3 min_gap=0.5 waited_s>0 count=1/4 violations=[('click', 'click', 'example.com', 0.5)] -> FAIL
+evidence/issues/17-pacing-check/r1-verifier/synthetic-violation.jsonl acts=['back', 'click', 'open', 'press', 'scroll', 'type', 'wait'] n_gaps=4 min_gap=0.5 waited_s>0 count=1/5 violations=[('click', 'click', 'example.com', 0.5), ('wait', 'press', 'example.com', 0.7)] -> FAIL
+[exit 0]

@@ -1,0 +1,21 @@
+$ uv run --project abx python evidence/issues/181-clipped-click-point/rvf1-coder/repro.py <scratchpad>/rvf1-181/before/abx rvf1-extra.html svglink:link:SVG link tbtn:button:Tilted sdbtn:button:Scaled deep (before)
+abx project: <scratchpad>/rvf1-181/before/abx; page.py sha1: 07b5e4ae166614e2abfb9790164e9d06cb377013; page: rvf1-extra.html
+
+== svglink (link 'SVG link')
+  try 1: ref=e31 exit=1 'error: not clickable (scrolled out of its container)' landed on svglink=0 at=[] page wheels=0
+  try 2: ref=e65 exit=1 'error: not clickable (scrolled out of its container)' landed on svglink=0 at=[] page wheels=0
+  try 3: ref=e99 exit=1 'error: not clickable (scrolled out of its container)' landed on svglink=0 at=[] page wheels=0
+
+== tbtn (button 'Tilted')
+  try 1: ref=e108 exit=0 'ok' landed on tbtn=1 at=[(179, 126)] page wheels=0
+  try 2: ref=e142 exit=0 'ok' landed on tbtn=1 at=[(157, 131)] page wheels=0
+  try 3: ref=e176 exit=0 'ok' landed on tbtn=1 at=[(161, 122)] page wheels=0
+
+== sdbtn (button 'Scaled deep')
+  try 1: ref=e230 exit=1 'error: not clickable (off-screen)' landed on sdbtn=0 at=[] page wheels=7
+  try 2: ref=e264 exit=0 'ok' landed on sdbtn=1 at=[(53, 378)] page wheels=4
+  try 3: ref=e298 exit=0 'ok' landed on sdbtn=1 at=[(57, 367)] page wheels=5
+
+SUMMARY landed of 3: {"svglink": 0, "tbtn": 3, "sdbtn": 2}
+exit=0
+note: the exit= line above is the status of sed, the last command of the pipeline that rewrote the scratchpad path; the SUMMARY line shows repro.py ran to its end.

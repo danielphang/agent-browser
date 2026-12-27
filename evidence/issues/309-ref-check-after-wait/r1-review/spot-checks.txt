@@ -1,0 +1,37 @@
+$ git diff origin/main...HEAD -- abx/abx | grep -E "^\+.*(send|post|attach)\(" ; echo "(count of added lines that send a CDP method)"
+0
+$ grep -n "ref_checked" abx/abx/cli.py
+242:        self.ref_checked = False  # this command acts on a snapshot ref: `act` checks it again after its wait (#309)
+346:        if self.ref_checked:
+527:        snap, self.ref_checked = self.state.get("snapshot") or {}, True
+$ grep -n "Frame case\|frame case\|real-Chrome\|real Chrome" REPORT.md
+56:- The frame case has unit tests only. No real-Chrome run covers it.
+$ ls -la r1-verifier/*.log
+-rw-r--r--@ 1 dphang  staff  0 Dec 20 14:27 evidence/issues/309-ref-check-after-wait/r1-verifier/repro-frame-branch.log
+-rw-r--r--@ 1 dphang  staff  0 Dec 20 14:26 evidence/issues/309-ref-check-after-wait/r1-verifier/repro-frame-main.log
+-rw-r--r--@ 1 dphang  staff  0 Dec 20 14:27 evidence/issues/309-ref-check-after-wait/r1-verifier/repro-page-branch.log
+-rw-r--r--@ 1 dphang  staff  0 Dec 20 14:25 evidence/issues/309-ref-check-after-wait/r1-verifier/repro-page-main.log
+$ head -3 r1-verifier/repro-frame-branch.txt
+# case frame; abx project /Users/dphang/dev/agent-browser-wt/issue-309/abx; pages /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 14:27:50 2026
+## run 1
+$ ABX_AGENT=run1 abx open http://a.localhost:8794/frames.html
+1:# case frame; abx project /Users/dphang/dev/agent-browser-wt/issue-309/abx; pages /Users/dphang/dev/agent-browser-wt/issue-309/stealth-check/www; Sun Dec 20 14:27:50 2026
+2:## run 1
+4:[exit 0]
+9:[exit 0]
+30:# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['http://b.localhost:8794/frame.html?name=moved', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=']
+32:[exit 1]
+38:[exit 0]
+61:## run 2
+63:[exit 0]
+68:[exit 0]
+89:# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=', 'http://b.localhost:8794/frame.html?name=moved', 'http://b.localhost:8794/frame.html?name=moved']
+91:[exit 1]
+97:[exit 0]
+120:## run 3
+122:[exit 0]
+127:[exit 0]
+148:# during the wait (1.6s after the act started): cross iframe src=http://b.localhost:8794/frame.html?name=moved; iframe targets=['http://b.localhost:8794/frame.html?name=moved', 'chrome-untrusted://new-tab-page/one-google-bar?paramsencoded=', 'http://b.localhost:8794/frame.html?name=moved', 'http://b.localhost:8794/frame.html?name=moved']
+150:[exit 1]
+156:[exit 0]
+179:## run 4 (control: nothing loads during the wait)

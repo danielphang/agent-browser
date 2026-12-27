@@ -1,0 +1,15 @@
+--- stealth-check/www/slider.html	2026-12-20 13:49:54
++++ stealth-check/www/slider.html	2026-12-20 13:59:07
+@@ -52,6 +52,12 @@
+     cause = `${ev.isTrusted ? '' : 'untrusted '}${type}${ev.key ? ` ${ev.key}` : ''}`;
+   }, true);
+ 
++price.addEventListener('mousedown', () => {
++  price.value = 730;
++  changed('price', shown, price.value);
++  shown = price.value;
++});
++
+ price.addEventListener('input', () => {
+   changed('price', shown, price.value);
+   shown = price.value;

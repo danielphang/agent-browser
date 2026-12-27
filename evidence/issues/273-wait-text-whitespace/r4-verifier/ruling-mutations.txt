@@ -1,104 +1,15 @@
+[excerpt: 23 of 116 lines; full file: issues/273-wait-text-whitespace/r4-verifier/ruling-mutations.txt in the raw evidence folder, or that name plus .da5b03d5474d (see slim.py); sha256 da5b03d5474d0762cab7d21b750f835276a8308202bd516da9d3761f80e191e2]
 # Ruling and mutation runs, r4 verifier. Trees are git-archive exports: head=fbb7c19e, main=origin/main 4b17a7a6.
 # A: head code + main's old test_slow_page.py fake (expect: the wait test fails, the old fake cannot read #273's expression)
 # B: main code + the branch's new test_slow_page.py fake (expect: 9 pass, the change alone moves no result)
 # C: head code + new fake, test_wait_keeps_waiting... asks for 'took 18' (not on the page) (expect: fails, the new fake still decides by the string)
 # D: head code with .trim() put back on the wanted string (RV2-1 mutation) (expect: the RV2-1 edge tests fail)
-# F: head code without the page-text pad (expect: the RV1 line-break-at-edge tests fail, the pad is load-bearing)
-
-## diffs of each variant against its base
-A: (head code; test_slow_page.py replaced by main's)
-C: --- head/abx/tests/test_slow_page.py	2026-12-18 23:29:44
-C: +++ C/abx/tests/test_slow_page.py	2026-12-18 23:33:34
-C: @@ -144,7 +144,7 @@
-C:  
-C:  def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
-C:      fake_chrome(Tab(START, SLOW, pending=True))
-C: -    code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
-C: +    code, out = run_abx(["wait", "--text", "took 18", "--timeout", "5"], capsys)
-C:      assert (code, out[0]) == (0, "ok"), out
-C:      assert f"url={SLOW} title=Slow page" in out
-C:  
-D: --- head/abx/abx/cli.py	2026-12-18 23:29:44
-D: +++ D/abx/abx/cli.py	2026-12-18 23:33:37
-D: @@ -619,7 +619,7 @@
-D:          is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
-D:          take if the wait ends there."""
-D:          has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
-D: -               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
-D: +               f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' ').trim())")
-D:          end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
-D:          while not (found := await self.tab.read(has, None, 0)):
-D:              if found is not None:
-F: --- head/abx/abx/cli.py	2026-12-18 23:29:44
-F: +++ F/abx/abx/cli.py	2026-12-18 23:33:39
-F: @@ -618,7 +618,7 @@
-F:          about a tenth of the wait. A page that cannot be read (between two documents, or held while a slow site's page
-F:          is on its way: each read then takes the whole call timeout, #235) has no frames to read, nor a screenshot to
-F:          take if the wait ends there."""
-F: -        has = (f"(' ' + {TEXT_JS} + ' ').replace(/\\s+/g, ' ')"
-F: +        has = (f"({TEXT_JS}).replace(/\\s+/g, ' ')"
-F:                 f".includes({json.dumps(self.args.text)}.replace(/\\s+/g, ' '))")
-F:          end, relist, frames, seen = time.monotonic() + self.args.timeout, 0.0, [], ""
-F:          while not (found := await self.tab.read(has, None, 0)):
-
-## A $ cd A/abx && uv run pytest -q tests/test_slow_page.py
-Using CPython 3.13.13
-Creating virtual environment at: .venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/A/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/A/abx
-Installed 7 packages in 9ms
-..F......                                                                [100%]
-=================================== FAILURES ===================================
-_____ test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation _____
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x1072f89a0>
-capsys = <_pytest.capture.CaptureFixture object at 0x10723b890>
-    def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
-        fake_chrome(Tab(START, SLOW, pending=True))
-        code, out = run_abx(["wait", "--text", "took 17", "--timeout", "5"], capsys)
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ["error: timeout: text 'took 17' not on the page after 5 s"]
-E       assert (1, 'error: t...ge after 5 s') == (0, 'ok')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-tests/test_slow_page.py:148: AssertionError
-=========================== short test summary info ============================
+[… 60 lines cut …]
 FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
 1 failed, 8 passed in 15.66s
-[exit 1]
-
-## B $ cd B/abx && uv run pytest -q tests/test_slow_page.py
-Using CPython 3.13.13
-Creating virtual environment at: .venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/B/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/B/abx
-Installed 7 packages in 6ms
-.........                                                                [100%]
+[… 9 lines cut …]
 9 passed in 11.72s
-[exit 0]
-
-## C $ cd C/abx && uv run pytest -q tests/test_slow_page.py
-Using CPython 3.13.13
-Creating virtual environment at: .venv
-   Building abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/C/abx
-      Built abx @ file:///private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/r4v/C/abx
-Installed 7 packages in 6ms
-..F......                                                                [100%]
-=================================== FAILURES ===================================
-_____ test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation _____
-fake_chrome = <function fake_chrome.<locals>.<lambda> at 0x109a74c20>
-capsys = <_pytest.capture.CaptureFixture object at 0x1099b7750>
-    def test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation(fake_chrome, capsys):
-        fake_chrome(Tab(START, SLOW, pending=True))
-        code, out = run_abx(["wait", "--text", "took 18", "--timeout", "5"], capsys)
->       assert (code, out[0]) == (0, "ok"), out
-E       AssertionError: ["error: timeout: text 'took 18' not on the page after 5 s"]
-E       assert (1, 'error: t...ge after 5 s') == (0, 'ok')
-E         
-E         At index 0 diff: 1 != 0
-E         Use -v to get more diff
-tests/test_slow_page.py:148: AssertionError
-=========================== short test summary info ============================
+[… 24 lines cut …]
 FAILED tests/test_slow_page.py::test_wait_keeps_waiting_while_chrome_holds_the_page_for_a_navigation
 1 failed, 8 passed in 16.20s
 [exit 1]

@@ -1,0 +1,7 @@
+$ git rev-parse HEAD; git log --merges --oneline bc9226a3..HEAD; git log -p --first-parent --no-merges bc9226a3..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) '
+a2dba5b18f8fff2fccf97d4e397b18f40b40f4f8
+merges: 0
+removed test lines: 0
+added test lines: 19
+$ git diff --stat b124ca05 HEAD -- . ':!evidence'   (code at HEAD = code the r2 verifier and rf1 integration ran)
+[empty above = no code change]

@@ -1,0 +1,41 @@
+$ uv run --project abx python evidence/issues/307-harness-loopback-no-proxy/r1-verifier/env_matrix.py stealth-check/t_abx.py   # branch HEAD 47cbd76e
+none (control)                                          cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+none (control)                                          page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+none (control)                                          crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+lowercase http/https -> closed                          cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+lowercase http/https -> closed                          page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+lowercase http/https -> closed                          crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+uppercase HTTP/HTTPS -> refusing                        cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+uppercase HTTP/HTTPS -> refusing                        page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+uppercase HTTP/HTTPS -> refusing                        crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+all_proxy only -> refusing                              cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+all_proxy only -> refusing                              page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+all_proxy only -> refusing                              crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+ALL_PROXY=socks5h only -> closed                        cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+ALL_PROXY=socks5h only -> closed                        page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+ALL_PROXY=socks5h only -> closed                        crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+http/https -> refusing, no_proxy=127.0.0.1 (control)    cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+http/https -> refusing, no_proxy=127.0.0.1 (control)    page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+http/https -> refusing, no_proxy=127.0.0.1 (control)    crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+[exit 0]
+
+$ uv run --project abx python evidence/issues/307-harness-loopback-no-proxy/r1-verifier/env_matrix.py <main-tree>/stealth-check/t_abx.py   # origin/main c83809f4 via git archive
+none (control)                                          cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+none (control)                                          page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+none (control)                                          crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+lowercase http/https -> closed                          cdp_main_world_eval  ERR URLError: <urlopen error [Errno 61] Connection refused>
+lowercase http/https -> closed                          page_target          ERR URLError: <urlopen error [Errno 61] Connection refused>
+lowercase http/https -> closed                          crash_renderer       ERR ConnectionRefusedError: [Errno 61] Connection refused
+uppercase HTTP/HTTPS -> refusing                        cdp_main_world_eval  ERR HTTPError: HTTP Error 403: blocked by proxy
+uppercase HTTP/HTTPS -> refusing                        page_target          ERR HTTPError: HTTP Error 403: blocked by proxy
+uppercase HTTP/HTTPS -> refusing                        crash_renderer       ERR InvalidProxyStatus: proxy rejected connection: HTTP 403
+all_proxy only -> refusing                              cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+all_proxy only -> refusing                              page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+all_proxy only -> refusing                              crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+ALL_PROXY=socks5h only -> closed                        cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+ALL_PROXY=socks5h only -> closed                        page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+ALL_PROXY=socks5h only -> closed                        crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+http/https -> refusing, no_proxy=127.0.0.1 (control)    cdp_main_world_eval  ok  got="{'id': 1, 'result': {'result': {'type': 'number', 'value': 2" fake chrome saw=['Runtime.evaluate']
+http/https -> refusing, no_proxy=127.0.0.1 (control)    page_target          ok  got="{'id': 'P1', 'type': 'page', 'url': 'http://127.0.0.1:8871/p" fake chrome saw=[]
+http/https -> refusing, no_proxy=127.0.0.1 (control)    crash_renderer       ok  got='None' fake chrome saw=['Page.crash']
+[exit 0]

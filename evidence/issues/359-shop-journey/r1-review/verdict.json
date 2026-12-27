@@ -1,0 +1,64 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "gh issue view 359; gh issue view 412; gh pr view 410 (body, 34 lines)",
+    "git diff origin/main...HEAD outside evidence/: DECISIONS.md, stealth-check/t_abx.py, stealth-check/www/shop/{index,product,cart}.html, products.json",
+    "stealth-check/t_abx.py helpers abx/R (t0, t1), latest_per_page, wait_for, ref; check_wizard for conventions; abx/abx/cli.py:902 (actions.jsonl ts = command t0)",
+    "evidence/issues/359-shop-journey/REPORT.md; r2-verifier/verdict.json, fail-tally.txt, tests-changed.txt; rf1-coder/integration.txt lines 200-206 and SUMMARY; r2-verifier/integration-rerun1.txt lines 202-205; r1-coder/mutation.txt; r1-verifier/proof.txt (facet pane wheels 5 and 6, scrollNoWheel 0); r2-verifier/it/transcript.txt (first shop snapshot)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at f09b9931: 1011 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-changed since tests commit cab03eb7: no merge commits; the branch's own commits change one test line (caf4b711, --clear on check_shop's Maximum price type), ruled accepted in DECISIONS.md by the r2 verifier; no abx/ or server.py change against merge base 72bf2f98; nothing outside evidence/ changed after caf4b711 except that DECISIONS.md ruling",
+      "result": "pass",
+      "evidence": "tests-changed.txt"
+    },
+    {
+      "name": "issue proof, the data: from products.json alone (reviewer's own script), product 37 ($118, 4.3) is the cheapest Hiking boots item with rating >= 4, Waterproof, size 10, price < 150, next is 25 at $129; the journey's filters give 60, 30, 20, 16, 12; page 2 by price is 18, 37, 25, 43; no price ties, no $150 item, no 4-star item on page 1",
+      "result": "pass",
+      "evidence": "answer-check.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "stealth-check/t_abx.py:2060, 2067, 2078, 2088 (check(ALL_CHECKS[258..261])); DECISIONS.md tail",
+      "claim": "The merge rule needs origin/main merged into the branch, and that merge conflicts in stealth-check/t_abx.py and DECISIONS.md. Main b9638e64 appended the #312 hidden-date check as ALL_CHECKS[258] and uses it at main's t_abx.py:1727. A resolution that keeps both ALL_CHECKS additions but leaves check_shop's indices at 258-261 reports the shop journey under the #312 label, gives #312's check two results and never reports the last shop label. The shop calls must move to 259-262. Those four changed test lines come from a conflict resolution, so the test-change rule needs a verifier's ruling on them in DECISIONS.md.",
+      "evidence": "merge-main.txt (git merge-tree: CONFLICT in DECISIONS.md and stealth-check/t_abx.py; ALL_CHECKS[258] at origin/main:1727 and at HEAD:2060); also noted in r2-verifier/verdict.json summary",
+      "reproduced": true,
+      "fix": "git merge origin/main; keep both ALL_CHECKS additions with #312's entry first; change check_shop's ALL_CHECKS[258], [259], [260], [261] to [259], [260], [261], [262]; keep both DECISIONS.md sections; rerun the unit suite (rebased-tests.txt) and t_abx.py; the next verifier rules the four renumbered lines."
+    },
+    {
+      "id": "RV2",
+      "severity": "should-fix",
+      "lens": "docs",
+      "location": "evidence/issues/359-shop-journey/REPORT.md:3, :58-60, :96; PR #410 body (Tradeoffs bullet 1, Verification last bullet)",
+      "claim": "REPORT.md and the PR body still say the --clear test line needs or awaits a verifier's ruling, but DECISIONS.md holds the r2 verifier's ruling (accepted, commit f09b9931). REPORT.md line 3 calls 72bf2f98 origin/main, which is now b9638e64. REPORT.md has no r2-verifier section, so its checks table omits the r2 runs (4 full runs at 183fcb43, two with the #34 FAIL that main shares, R2-N1). A reader of the report would think the test change is still unruled.",
+      "evidence": "REPORT.md lines 3, 58-60, 96 (quoted: 'That line needs a verifier's ruling.'); DECISIONS.md 'Ruling: the #359 rf1 coder's changed line' (git diff origin/main...HEAD -- DECISIONS.md); gh pr view 410 body: 'which awaits a verifier's ruling'",
+      "reproduced": true,
+      "fix": "After the merge of origin/main, regenerate the tables with report.py, say the line was ruled accepted (DECISIONS.md), name the new base, and update the two PR-body sentences."
+    },
+    {
+      "id": "RV3",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:689 vs :2045",
+      "claim": "The ALL_CHECKS[258] label says '`type` 150 into Maximum price' while check_shop types it with --clear, so the printed PASS/FAIL line describes a different command than the one run. Changing the label is a changed test line and needs a ruling, so it can wait for the #412 fix, which drops --clear (DECISIONS.md undo).",
+      "evidence": "t_abx.py:689 '`type` 150 into Maximum price'; t_abx.py:2045 abx(\"type\", ..., \"150\", \"--clear\")",
+      "reproduced": true,
+      "fix": "Leave as is until #412 lands and --clear is dropped; or, in the merge's renumber wave, add 'with --clear' to the label under the same ruling."
+    }
+  ],
+  "summary": "The diff meets the issue. It adds a local shop fixture (search, facet pane with Show more, price, sort, numbered pages, pushState redraws), 60 products with product 37 as the only answer (my own script agrees), and check_shop with four checks covering the Done-when: the journey ends on product.html?id=37 in 2 of 2 runs, the request log has no cart.html request before the one positive-control add, actions.jsonl has one open and only click/press/select url changes, and probe rows come from all 5 shop loads. Through the behaviour lens, each check fails on a matching page mutation (r1-coder/mutation.txt) and asserts what the page and server can observe. No abx code, no CDP method, server.py unchanged. The one changed test line (--clear) is ruled accepted. The abx defect met on the way is #412. check_shop follows check_wizard's shape, and I found no layer or state to cut. Should-fix: merging origin/main conflicts, and main's #312 check also takes ALL_CHECKS[258], so the resolution must renumber the shop checks to 259-262 and get those lines ruled (RV1). REPORT.md and the PR body still call the --clear line unruled and lack the r2 round (RV2). Nit: the check-258 label omits --clear (RV3). Main already has the #34 wait-tab flake (R2-N1, #149)."
+}

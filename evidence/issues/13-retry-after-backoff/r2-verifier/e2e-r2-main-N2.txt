@@ -1,74 +1,10 @@
+[excerpt: 20 of 86 lines; full file: issues/13-retry-after-backoff/r2-verifier/e2e-r2-main-N2.txt in the raw evidence folder, or that name plus .1c52708c77d2 (see slim.py); sha256 1c52708c77d244884d72a380bcfe26ead55e9df0dfab56da8a4fd39674ba1b8a]
 abx under test: /Users/dphang/dev/agent-browser  git: 6182310 Type non-ASCII text: accents, emoji, CJK (#10) (#51)
 
 === N2 click -> connection refused; click -> empty-body 404 ===
 
 $ ABX_HOME=hN2-1796391730 abx open http://[::1]:8797/ok?n=2   [3.8s]
-exit=0
---- stdout
-ok
-url=http://[::1]:8797/ok?n=2 title=ok
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
-
-$ ABX_HOME=hN2-1796391730 abx snapshot   [0.1s]
-exit=0
---- stdout
-ok
-http://[::1]:8797/ok?n=2 · ok
-- StaticText "fine" [e6]
-- link "slow link" [e7] -> http://[::1]:8797/slow429
-- link "dead link" [e9] -> http://[::1]:9/refused
-- link "nf link" [e11] -> http://[::1]:8797/empty404
-- link "blank empty" [e13] -> http://[::1]:8797/empty429?from=blank
-- link "busy link" [e15] -> http://[::1]:8797/busy?from=n6
-- textbox "query" [e4]
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
-ref for 'dead link': e9
-
-$ ABX_HOME=hN2-1796391730 abx click e9   [2.6s]
-exit=0
---- stdout
-ok
-url=chrome-error://chromewebdata/ title=[::1]
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
-[N2 refused] backoff=None next-now={'::1': 3.3, 'chromewebdata': 3.3} last row status=None url='chrome-error://chromewebdata/' domain='::1'
-
-$ ABX_HOME=hN2-1796391730 abx text   [0.1s]
-exit=0
---- stdout
-ok
-This site can’t be reached
-
-The webpage at http://[::1]:9/refused might be temporarily down or it may have moved permanently to a new web address.
-
-ERR_UNSAFE_PORT
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
-
-$ ABX_HOME=hN2-1796391730 abx open http://[::1]:8797/ok?n=2b   [1.1s]
-exit=0
---- stdout
-ok
-url=http://[::1]:8797/ok?n=2b title=ok
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
-
-$ ABX_HOME=hN2-1796391730 abx snapshot   [0.1s]
-exit=0
---- stdout
-ok
-http://[::1]:8797/ok?n=2b · ok
-- StaticText "fine" [e5]
-- link "slow link" [e6] -> http://[::1]:8797/slow429
-- link "dead link" [e8] -> http://[::1]:9/refused
-- link "nf link" [e10] -> http://[::1]:8797/empty404
-- link "blank empty" [e12] -> http://[::1]:8797/empty429?from=blank
-- link "busy link" [e14] -> http://[::1]:8797/busy?from=n6
-- textbox "query" [e3]
---- stderr
-warning: `VIRTUAL_ENV=/Users/dphang/dev/agent-browser-wt/issue-13/abx/.venv` does not match the project environment path `abx/.venv` and will be ignored; use `--active` to target the active environment instead
+[… 66 lines cut …]
 ref for 'nf link': e10
 
 $ ABX_HOME=hN2-1796391730 abx click e10   [2.3s]

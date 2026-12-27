@@ -1,72 +1,10 @@
+[excerpt: 20 of 84 lines; full file: issues/24-macos-only/r1-verifier/darwin-e2e.txt in the raw evidence folder, or that name plus .464fd281a598 (see slim.py); sha256 464fd281a59865e07140a38c052220593be379c36d66c22f6156c365f42888b0]
 # darwin end-to-end regression: real abx console script, throwaway Chrome launched by abx itself on port 9347, profile /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-e2e.VMXi/profile, local probe server on 8797.
 # frontmost app at start:
 [ NULL ]  ASN:0x0-0x1001: (in front) 
     bundleID="com.apple.loginwindow"
     bundle path=[ NULL ] 
-    executable path=[ NULL ] 
- !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
-
-# sys.platform here:
-darwin
-$ uv run --project abx abx open http://127.0.0.1:8797/index.html
-ok
-url=http://127.0.0.1:8797/index.html title=probe
-exit=0
-
-$ uv run --project abx abx text --max 600
-ok
-Probe page
-{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
-Click me
-Name field 
-Open page two
-Special offers 
-Covered button
-overlay
-Load more
-
-Scrollable box
-
-Inner button
-Far button
-exit=0
-
-$ uv run --project abx abx snapshot --max 1500
-ok
-http://127.0.0.1:8797/index.html · probe
-- heading "Probe page" [e7]
-- StaticText "{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}" [e9]
-- button "Click me" [e10]
-- textbox "type here" [e3]
-- StaticText "Name field" [e15]
-- textbox "Name field" [e4]
-- link "Open page two" [e18] -> http://127.0.0.1:8797/page2.html?tag=p2
-- link "Special offers" [e21] -> http://127.0.0.1:8797/trap.html
-- textbox "Email confirm" [e5]
-- button "Covered button" [e24]
-- StaticText "overlay" [e26]
-- button "Load more" [e28]
-- StaticText "Scrollable box" [e33]
-- button "Inner button" [e34]
-- button "Far button" [e36]
-exit=0
-
-$ uv run --project abx abx open http://127.0.0.1:8797/page2.html
-ok
-url=http://127.0.0.1:8797/page2.html title=Page two
-exit=0
-
-$ uv run --project abx abx text --max 300
-ok
-Page two
-{"webdriver":false,"cdpEver":false,"untrustedInput":false,"inputs":0,"clicks":0,"keys":0}
-
-Opened from the probe page with target=_blank rel=noopener.
-
-Page two button
-exit=0
-
-# abx log rows:
+[… 64 lines cut …]
 (eval):14: no matches found: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/abx-e2e.VMXi/home/*.jsonl
 total 8
 drwxr-xr-x@ 6 dphang  wheel  192 Dec  4 00:17 .

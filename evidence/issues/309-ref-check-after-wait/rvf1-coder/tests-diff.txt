@@ -1,0 +1,9 @@
+# HEAD 497f04c1; tests commit 910bdf48
+$ git log --merges --oneline 910bdf48..HEAD
+[exit 0]
+$ git diff 910bdf48 HEAD -- abx/tests stealth-check/t_abx.py | wc -l
+       0
+$ git diff --stat origin/main...HEAD -- abx stealth-check
+ abx/abx/cli.py              | 17 +++++++----
+ abx/tests/test_stale_ref.py | 72 +++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 84 insertions(+), 5 deletions(-)

@@ -1,0 +1,27 @@
+{
+  "stage": "issue-364-verifier",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "gh issue view 364", "gh issue view 393", "gh issue view 301", "gh pr view 394",
+    "dev-skills/devel-workflow/SKILL.md", "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "evidence/issues/364-pdf-viewer-spike/INTENT.md", "evidence/issues/364-pdf-viewer-spike/REPORT.md",
+    "evidence/issues/364-pdf-viewer-spike/r1-coder/ (spike.py, verdict.json, run/transcript.txt, run/*-raw.txt, run/new-tab.png, fixture-check.txt, fragments.txt, tests-untouched.txt)",
+    "git show HEAD (DECISIONS.md, stealth-check/make_pdf.py, stealth-check/www/pdflink.html)",
+    "abx/abx/cli.py read_frames, cmd_tabs", "abx/abx/page.py FRAMES_SEEN_JS", "abx/tests/test_allowlist.py",
+    "TELLS.md B13, B14", "stealth-check/t_abx.py (www enumeration grep)"
+  ],
+  "checks": [
+    {"name": "unit suite (cd abx && uv run pytest -q) at ac362f49: 915 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "tests untouched and abx unchanged: git diff origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py is 0 lines; the only modified file is DECISIONS.md (17 added, 0 removed); every other file is new", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "fixture: committed doc.pdf equals make_pdf.pdf(PAGES, TITLE) byte for byte (sha1 6d59f5f4), xref offsets, startxref and stream lengths are correct, and an independent PDFKit read gives 2 pages, both sentences and the title", "result": "pass", "evidence": "fixture-check.txt"},
+    {"name": "issue proof, re-run by the verifier (spike.py on ports 9352/8873, Chrome 159.0.8154.112): after each link click, abx snapshot lists only the viewer frame's toolbar and thumbnails, abx text prints an empty line, both abx wait --text exit 1; no AX tree, DOM or TEXT_JS read on the tab or viewer session holds either sentence; Target.getTargets lists the PDF content frame (iframe, parent = viewer) behind an <embed> with AX role EmbeddedObject; the raw reads sent only allowlisted methods", "result": "pass", "evidence": "branch-run/run-stdout.txt"},
+    {"name": "main-vs-branch regression run: the same spike run on a git archive of origin/main 3e1bed13 plus the fixture (ports 9353/8874) matches the branch run line for line in transcript.txt, same-tab-raw.txt and new-tab-raw.txt after normalizing ports, ids, refs and paths, with target lines compared as a sorted block", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "integration run (stealth-check/t_abx.py, lane A2 9350/8871, load 4.01 4.69 5.69 at start): 230 PASS, 0 FAIL, 11 not exercised, exit 0", "result": "pass", "evidence": "integration/t_abx.txt"},
+    {"name": "integration focus/frontmost checks (11 NOT-EXERCISED lines in t_abx.txt)", "result": "not-exercised", "evidence": "screen locked: integration/screen-state.txt is com.apple.loginwindow; the branch changes no abx code, so no focus code changed"}
+  ],
+  "findings": [],
+  "summary": "The branch adds only a PDF fixture, evidence and one DECISIONS.md entry; abx, abx/tests and t_abx.py equal origin/main. I re-ran the coder's spike myself and it reproduces every number in REPORT.md: 3 targets per PDF tab (tab, chrome-extension viewer iframe, PDF content iframe), tab AX tree 5 nodes, viewer AX tree 158 nodes, viewer TEXT_JS 'abx PDF fixture\\n/\\n2\\n1\\n2', no sentence in any saved read, getFullAXTree with a child frame id fails with -32602, only allowlisted methods sent. The same run on origin/main gives the same output, so the branch introduces no regression and no new tell. Claims checked against raw files and code: the viewer <iframe> sits in a closed shadow root on the tab's <body> (branch-run/same-tab-tab-dom.json), read_frames lists only Iframe/IframePresentational owners and FRAMES_SEEN_JS reads open shadow roots only (cli.py:567, page.py:62), TELLS.md B13 does not name chrome-extension frames, #393 carries enhancement, cuj, needs-user. A path the spike did not cover: `abx open` straight to doc.pdf and to doc.pdf#page=2 gives the same result (empty title, snapshot lists only the viewer, empty text, wait --text exit 1), see direct/direct-transcript.txt. No test line was removed or changed, so nothing needed a ruling in DECISIONS.md. Main already has two behaviours #393 records: abx snapshot of a PDF attaches to Chrome's chrome-extension:// viewer frame, which TELLS.md B13 does not name, and abx click/open print an empty title on a PDF."
+}

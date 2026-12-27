@@ -1,0 +1,26 @@
+[excerpt: 22 of 87 lines; full file: issues/17-pacing-check/rvf1-verifier/stale-claims.txt in the raw evidence folder, or that name plus .5e85c6daee37 (see slim.py); sha256 5e85c6daee37cfabeec1740883bb3116a52e86ebf0eede16cb774dd8d9a052b8]
+$ git rev-parse HEAD origin/issue/17-pacing-check
+09e6a898baafca88ef87cff7d474154975a182b7
+09e6a898baafca88ef87cff7d474154975a182b7
+
+$ grep -n -i -E "no ruling|no main-vs-branch|needs a verifier ruling" REPORT.md
+[… 5 lines cut …]
+47:| Unit suite at the merged head, verifier re-run (916 passed) | pass | r4-verifier/pytest.txt |
+[… 9 lines cut …]
+209:| unit suite at branch head 3455b326: 916 passed | pass | `r4-verifier/pytest.txt` |
+[… 51 lines cut …]
+screen-state-main.txt
+screen-state.txt
+tests-diff.txt
+trial-merge-main-tests.txt
+verdict.json
+
+$ cat r4-verifier/main-vs-branch.txt
+main: SUMMARY: 229 PASS, 1 FAIL, 11 not exercised, 788 INFO; exit 1
+branch: SUMMARY: 232 PASS, 0 FAIL, 11 not exercised, 791 INFO; exit 0
+check names: main 234, branch 236, shared 234
+only on branch: ['pacing: acts on one site >= FLOOR_S apart (action log and page keydowns)', 'pacing: back-to-back acts on one site wait (waited_s > 0)']
+only on main: []
+shared checks main passes and branch fails: 0
+shared checks branch passes and main fails: 1
+  BETTER wait: tab the page opened during `wait --text` is adopted by the next command (#34) ['FAIL'] ['PASS']

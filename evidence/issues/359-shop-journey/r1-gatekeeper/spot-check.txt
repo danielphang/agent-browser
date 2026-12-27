@@ -1,0 +1,46 @@
+$ grep -n "^PASS shop" rvf1-verifier/integration.txt | cut -c1-160
+199:PASS shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 in the facet pane, `type` 150 into Ma
+200:PASS shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a `click` on Add to cart then send one GET fo
+201:PASS shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start URL; each row whose url differs from th
+202:PASS shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the probe-wide checks cover them (#359) — 
+$ grep -c "^FAIL" rvf1-verifier/integration.txt
+0
+$ tail -2 rvf1-verifier/integration.txt
+SUMMARY: 262 PASS, 0 FAIL, 12 not exercised, 1128 INFO; exit 0
+exit 0
+$ grep bundleID rvf1-verifier/screen-state.txt
+    bundleID="com.apple.loginwindow"
+$ cat rvf1-verifier/head.txt
+cebdee9189349b339ad0e35b668e9e1509157d3b
+$ tail -2 rvf1-verifier/unit-tests.txt
+1027 passed in 174.09s (0:02:54)
+exit 0
+$ sed -n 1,12p r2-review/tests-changed.txt
+$ git rev-parse HEAD origin/main
+2b7fe72b8026f73a00e9acf34b86b1cad3cc16ba
+2f200b32d2e3f6eb842f0cd29848b1da93e987a0
+$ git log --first-parent --no-merges --format=%h\ %s cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+caf4b711 test(shop): type the maximum price with --clear so a spin-button step cannot prefix it (#359)
+$ git diff --numstat origin/main...HEAD -- abx stealth-check/t_abx.py stealth-check/server.py
+91	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- stealth-check/t_abx.py | grep -c "^-[^-]"
+0
+$ git diff --stat cebdee91 HEAD -- . ":!evidence"
+ DECISIONS.md | 13 +++++++++++++
+ 1 file changed, 13 insertions(+)
+$ sed -n 3,6p r2-review/fixture-unchanged.txt
+$ python3 -I evidence/issues/359-shop-journey/r1-review/answer_check.py stealth-check/www/shop/products.json
+products: 60 ids unique: True
+task matches (cheapest first): [(37, 118, 4.3), (25, 129, 4.5)]
+cheapest unique: True answer id: 37
+$ git -C ../../.. diff --stat 2b7fe72b HEAD -- . ":!evidence"  (reviewer read 2b7fe72b; HEAD before the gatekeeper commit)
+2a22284a20334c5b8c92324f4767a9123b2704ce
+exit 0 (empty: nothing outside evidence/ changed after the r2 review)
+$ grep -n "^## .*#359" ../../../DECISIONS.md
+4430:## #359: the shop check clicks Add to cart once, after its no-request check (2026-12-19, #359, burn-down loop 5, r1 coder)
+4443:## #359: the shop check types the maximum price with `--clear` (2026-12-20, #359, burn-down loop 5, rf1 coder)
+4459:## Ruling: the #359 rf1 coder's changed line in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, r2 verifier)
+4474:## #359: the merge of main moves the shop checks to 261 to 264 (2026-12-20, #359, burn-down loop 5, rvf1 coder)
+4489:## Ruling: the #359 merge commit's four changed lines in stealth-check/t_abx.py (2026-12-20, #359, burn-down loop 5, rvf1 verifier)
+
+Verdict: the verifier and reviewer raw files say what their verdicts claim.

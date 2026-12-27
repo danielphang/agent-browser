@@ -1,0 +1,4 @@
+Flake report (devel-workflow burn-down loop 5, #72 rvf1 verifier, lane A2, ports 9350/8871, screen locked). Branch issue/72-probe-key-location at cc5d051a (code identical to origin/main 3ca93db0 apart from the C13 probe check).
+- #164 RV1 FAILed in the first run (load avg 3.19 3.74 4.23), then PASSed in 3 of 3 repeats (load avg 3.23-6.42). The key window caught the previous type's keyup: gap 287 ms against the 300 ms lead pad (PASS at 300, 306, 388, 1000 ms). Tracked in #209.
+- #34 wait-popup FAILed in repeat1 only (load avg 3.23 3.77 3.87), new tab=False from click and wait; PASS in the other 3 branch runs and on main. Tracked in #149.
+Evidence: evidence/issues/72-probe-key-location/rvf1-verifier/flakes.txt on branch issue/72-probe-key-location.

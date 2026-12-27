@@ -1,54 +1,10 @@
+[excerpt: 20 of 66 lines; full file: issues/11-close-js-dialogs/r4-verifier/e2e-branch.txt in the raw evidence folder, or that name plus .cb58bdc2c5ef (see slim.py); sha256 cb58bdc2c5ef7f831a2e090f976eb0bf149318325de9cb5b3b37dd8d86f0823d]
 abx project: /Users/dphang/dev/agent-browser-wt/issue-11/abx
 
 === E1: Done-when: alert, confirm (default dismiss), confirm --dialog accept, prompt --dialog accept
 $ abx open http://127.0.0.1:8807/dialog.html   [start 1796406277320]
 ok
-url=http://127.0.0.1:8807/dialog.html title=Dialogs
-[exit 0] [end 1796406281348] [4028ms]
-$ abx click e9   [start 1796406281458]
-ok
-dialog: alert "Alert from the probe" -> dismissed
-url=http://127.0.0.1:8807/dialog.html title=Dialogs
-[exit 0] [end 1796406285520] [4062ms]
-- StaticText "Result" [e16]
-- textbox "Result" [e3]
-- StaticText "Open ms" [e18]
-- textbox "Open ms" [e4]
-$ abx click e11   [start 1796406285630]
-ok
-dialog: confirm "Delete the probe item?" -> dismissed (to answer OK instead, rerun with --dialog accept)
-url=http://127.0.0.1:8807/dialog.html title=Dialogs
-[exit 0] [end 1796406289615] [3985ms]
-- StaticText "Result" [e16]
-- textbox "Result" [e3]
-- StaticText "Open ms" [e18]
-- textbox "Open ms" [e4]
-$ abx click e11 --dialog accept   [start 1796406289726]
-ok
-dialog: confirm "Delete the probe item?" -> accepted
-url=http://127.0.0.1:8807/dialog.html title=Dialogs
-[exit 0] [end 1796406293663] [3937ms]
-- StaticText "Result" [e16]
-- textbox "Result" [e3]
-- StaticText "Open ms" [e18]
-- textbox "Open ms" [e4]
-$ abx click e13 --dialog accept   [start 1796406293777]
-ok
-dialog: prompt "Your name?" -> accepted
-url=http://127.0.0.1:8807/dialog.html title=Dialogs
-[exit 0] [end 1796406296999] [3222ms]
-- StaticText "Result" [e16]
-- textbox "Result" [e3]
-- StaticText "Open ms" [e18]
-- textbox "Open ms" [e4]
-
-=== E5: V5 re-check: one click handler opens 4 long (100+ char) confirms synchronously, --dialog accept
-$ abx open http://127.0.0.1:8807/sync.html?tag=long   [start 1796406299148]
-ok
-url=http://127.0.0.1:8807/sync.html?tag=long title=Sync
-[exit 0] [end 1796406302880] [3732ms]
-$ abx click e6 --dialog accept   [start 1796406302980]
-error: page not responding (JS dialog open, or page hung) — ask the user to check the "verify4" window, then continue
+[… 46 lines cut …]
 dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 1" -> accepted
 dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 2" -> accepted
 dialog: confirm "LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL long 3" -> accepted

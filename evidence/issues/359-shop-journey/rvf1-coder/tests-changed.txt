@@ -1,0 +1,22 @@
+[excerpt: 20 of 116 lines; full file: issues/359-shop-journey/rvf1-coder/tests-changed.txt in the raw evidence folder, or that name plus .d251c2647094 (see slim.py); sha256 d251c2647094c60ad7939d88e530a2daad6f9ea5943f1cd1495ef0924482cee9]
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py
+commit caf4b711e0e0629dd3e048980fd3618b19af70d7
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sun Dec 20 01:36:30 2026 -0800
+
+[… 96 lines cut …]
+         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
+ 
+     loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
+-    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
++    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
+ 
+ 
+exit=0
+
+$ git diff origin/main HEAD --stat -- abx stealth-check/server.py abx/tests/test_allowlist.py   (expect empty: no abx/ or server.py change against main)
+exit=0
+
+$ git diff origin/main HEAD --numstat -- stealth-check/t_abx.py   (the branch against main: added and removed lines)
+91	0	stealth-check/t_abx.py

@@ -1,0 +1,13 @@
+$ git log --merges --oneline origin/main..HEAD
+(merge commits on branch: 0)
+
+$ git diff --numstat b1dc7fc9 HEAD -- abx/tests stealth-check/t_abx.py   (b1dc7fc9 = head the r1 review read; fix wave = 12de61fa, 82a8078c)
+24	0	stealth-check/t_abx.py
+
+# removed or changed lines (lines starting with "-" excluding the "---" header) in b1dc7fc9..HEAD for abx/tests and t_abx.py:
+count=0
+
+# non-evidence files changed in the fix wave b1dc7fc9..HEAD:
+ DECISIONS.md           | 18 ++++++++++++++++++
+ stealth-check/t_abx.py | 24 ++++++++++++++++++++++++
+ 2 files changed, 42 insertions(+)

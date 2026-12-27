@@ -1,0 +1,10 @@
+--- stealth-check/www/calendar.html	2026-12-19 16:29:23
++++ stealth-check/www/calendar.html (mutant)	2026-12-19 16:33:39
+@@ -79,6 +79,7 @@
+ $('dates').addEventListener('click', () => { $('pop').hidden = false; });
+ $('prev').addEventListener('click', () => go(-1));
+ $('next').addEventListener('click', () => go(1));
++$('next').addEventListener('mousedown', () => go(1));
+ $('months').addEventListener('click', e => {
+   const b = e.target.closest('button');
+   if (!b || b.ariaDisabled === 'true') return;

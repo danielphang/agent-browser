@@ -1,0 +1,12 @@
+$ git diff 9d3947b0 -- abx/tests stealth-check/t_abx.py   (tests commit -> HEAD 1d057c9d; empty = the fix touches no test line)
+[exit 0, 0 lines]
+
+$ git diff --numstat af9ed17a 9d3947b0   (what the tests commit adds to main)
+60	0	stealth-check/t_abx.py
+23	0	stealth-check/www/chip.html
+
+$ git diff af9ed17a 9d3947b0 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed test lines in the tests commit)
+0
+
+$ git log --merges --oneline af9ed17a..HEAD   (merge commits on the branch)
+[none above = no merges]

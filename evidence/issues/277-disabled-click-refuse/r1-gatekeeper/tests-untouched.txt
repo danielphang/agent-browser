@@ -1,54 +1,10 @@
+[excerpt: 20 of 66 lines; full file: issues/277-disabled-click-refuse/r1-gatekeeper/tests-untouched.txt in the raw evidence folder, or that name plus .729fa5232223 (see slim.py); sha256 729fa52322232c611996a80407711c3e759da73f18b2f9e0da8c6f204d2d1f89]
 $ git log -p --first-parent --no-merges dc8d7b1a..HEAD -- abx/tests stealth-check/t_abx.py | wc -l
        0
 $ git log --merges --oneline dc8d7b1a..HEAD | wc -l
        0
 $ git show --numstat --format= dc8d7b1a
-30	0	abx/tests/test_click_guard.py
-36	0	stealth-check/t_abx.py
-11	0	stealth-check/www/disabled.html
-$ git diff --stat origin/main...HEAD
- DESIGN-abx.md                                      |    4 +-
- abx/abx/page.py                                    |    8 +-
- abx/tests/test_click_guard.py                      |   30 +
- .../issues/277-disabled-click-refuse/INTENT.md     |   23 +
- .../issues/277-disabled-click-refuse/REPORT.md     |   56 +
- .../277-disabled-click-refuse/r1-coder/gate.txt    |    3 +
- .../r1-coder/integration.txt                       |  532 +++
- .../r1-coder/it/focus-samples.json                 |    1 +
- .../r1-coder/it/headers.jsonl                      |   79 +
- .../r1-coder/it/probe-abx.jsonl.gz                 |  Bin 0 -> 204392 bytes
- .../r1-coder/it/results.json                       | 3164 ++++++++++++++
- .../r1-coder/it/transcript.txt                     | 4476 ++++++++++++++++++++
- .../277-disabled-click-refuse/r1-coder/red.txt     |   25 +
- .../r1-coder/repro-branch.txt                      |   53 +
- .../r1-coder/repro-main.txt                        |   58 +
- .../277-disabled-click-refuse/r1-coder/repro277.py |   61 +
- .../r1-coder/screen-state-2.txt                    |    6 +
- .../r1-coder/screen-state.txt                      |    6 +
- .../r1-coder/tests-commit.txt                      |   11 +
- .../r1-coder/tests-untouched.txt                   |    6 +
- .../277-disabled-click-refuse/r1-coder/unit.txt    |   13 +
- .../r1-coder/verdict.json                          |   43 +
- .../277-disabled-click-refuse/r1-review/gate.txt   |    2 +
- .../r1-review/tests-untouched.txt                  |   14 +
- .../277-disabled-click-refuse/r1-review/unit.txt   |    8 +
- .../r1-review/verdict.json                         |   48 +
- .../r1-verifier/flakes.txt                         |   14 +
- .../277-disabled-click-refuse/r1-verifier/gate.txt |    3 +
- .../r1-verifier/integration-run2.txt               |  533 +++
- .../r1-verifier/integration.txt                    |  533 +++
- .../r1-verifier/it/focus-samples.json              |    1 +
- .../r1-verifier/it/headers.jsonl                   |   74 +
- .../r1-verifier/it/probe-abx.jsonl.gz              |  Bin 0 -> 196181 bytes
- .../r1-verifier/it/results.json                    | 3164 ++++++++++++++
- .../r1-verifier/it/transcript.txt                  | 4476 ++++++++++++++++++++
- .../r1-verifier/it2/focus-samples.json             |    1 +
- .../r1-verifier/it2/headers.jsonl                  |   74 +
- .../r1-verifier/it2/probe-abx.jsonl.gz             |  Bin 0 -> 204815 bytes
- .../r1-verifier/it2/results.json                   | 3164 ++++++++++++++
- .../r1-verifier/it2/transcript.txt                 | 4476 ++++++++++++++++++++
- .../r1-verifier/repro-branch.txt                   |  482 +++
- .../r1-verifier/repro-compare.txt                  |   18 +
+[… 46 lines cut …]
  .../r1-verifier/repro-main.txt                     |  487 +++
  .../r1-verifier/repro/compare.py                   |   29 +
  .../r1-verifier/repro/repro_v277.py                |   62 +

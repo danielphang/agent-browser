@@ -1,0 +1,32 @@
+$ ls abx/pace.py abx/abx/pace.py
+ls: abx/pace.py: No such file or directory
+abx/abx/pace.py
+$ grep -n "abx/pace.py" ACCEPTANCE.md
+70:| 11 | Pacing respected | ABX_PACE not set to 0, and no two consecutive acts on one domain closer than the pacing floor (`FLOOR_S` = 1 s in `abx/pace.py`), measured start to start as `ts + waited_s`. `waited_s` = 0 everywhere is a pass when the agent's think time exceeded every gap; that abx waits when acts come back to back is proven by `stealth-check/t_abx.py` ("pacing:" checks), not here | actions.jsonl |
+$ awk length>120 ACCEPTANCE.md (line numbers, lengths)
+11: 168
+37: 121
+61: 199
+62: 152
+63: 235
+64: 151
+65: 176
+66: 232
+67: 184
+68: 402
+69: 161
+70: 411
+71: 126
+$ git show origin/main:ACCEPTANCE.md | awk length>120
+37: 121
+61: 199
+62: 152
+63: 235
+64: 151
+65: 176
+66: 232
+67: 184
+68: 402
+69: 161
+70: 177
+71: 126

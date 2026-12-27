@@ -1,0 +1,53 @@
+{
+  "stage": "06-verify",
+  "round": 2,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md; principle leaves: prove-it-works, explain-the-number",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md (Verifier), references/verdict.schema.json",
+    "gh issue view 334 --comments (prints nothing, as in r1 and rf1); gh pr view 417 (head 125f9b95, ready, mergeable CONFLICTING)",
+    "evidence/issues/334-back-while-loading/INTENT.md, REPORT.md, r1-verifier/verdict.json, r1-verifier/repro/repro.py and summarize.py, rf1-coder/verdict.json, rf1-coder/main-vs-branch.txt, rf1-coder/repro/repro_streak.py, rf1-coder/flake34/repeats.txt",
+    "fix-wave diff git diff a54709ce 4ae6a39d: abx/abx/cli.py (check_status), abx/tests/test_hung_page.py, DESIGN-abx.md, DECISIONS.md #334 fix-wave entry",
+    "abx/abx/cli.py (Run.__init__ started/unready, act, check_status, cmd_open, cmd_back), abx/abx/page.py (Tab.read)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD 125f9b95: 1034 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "integration t_abx.py at HEAD 125f9b95, lane A (CDP 9343, web 8772), screen locked: 259 PASS, 0 FAIL, 12 not exercised, exit 0. No FAIL, so nothing to repeat",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration run (launch frontmost restore, focus steal, new-tab focus restores, abx tabs frontmost) and the #233 prerender check: 12 not exercised",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow frontmost (load in loadavg.txt); integration.txt lists the 12 NOT-EXERCISED lines"
+    },
+    {
+      "name": "issue proof, integration check 261 (#334): open /a, /b, /never exits [0, 0, 1] (30.3 s); back exits 0 in 31.3 s with url=http://127.0.0.1:8780/a",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "issue proof, unit: HEAD's test_hung_page.py on the pre-fix code (a54709ce): the two restored cases (loading, crashed) fail, 11 pass; at HEAD 13 pass",
+      "result": "pass",
+      "evidence": "red.txt"
+    },
+    {
+      "name": "V334-1 re-check and main-vs-branch regression run through the CLI on a real Chrome (repro/repro.py: r1 verifier's 9 flows unchanged plus 5 paced fix-wave flows). Back from a loading tab to a page Chrome restores with no GET keeps the streak at 2 on the branch: streak (/bf/a, age 72.0 s, entry navigate; r1 branch ended it), s_nostore (/a, age 70.3 s) and s_samedoc (back to the same document /h, age 69.7 s). Where the site answers, the streak ends: s_fetch (GET /a, age 1.0 s) on the branch, s_open (GET /b) on main and branch. s_crash: back in a crashed tab loads /bf/a from the HTTP cache (transferSize 0, no GET), streak 2. Control ctl (loaded tab) is 2 on both. Regression flows: main's back exits 1 in open, click, pending back, crash, samedoc; the branch's exits 0 and /json/list shows the url= it printed (/a, /a, /a, /a, /h), each landing page reads outerWidth 1200. newtab and first are identical on both. No flow where main does better",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched: git diff 57468723 HEAD -- abx/tests stealth-check/t_abx.py adds 40 lines to test_hung_page.py and removes or changes none (count=0); no merge commits on the branch, so nothing to rule in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [],
+  "summary": "V334-1 is fixed. The fix wave changes one condition in check_status: when open or back went on in a tab it could not read (Run.unready), the landing page's own clock alone decides whether it was restored. On a real Chrome at HEAD, back from a loading tab to a page Chrome restores without a request keeps the site's backoff streak at 2 (three flows, including the r1 reproduction that ended it), and a page the site sends again still ends it (s_fetch, s_open). The new unit cases fail on the pre-fix code and pass at HEAD. Unit 1034 passed; integration 259 PASS, 0 FAIL, check 261 passes, 12 focus checks not exercised on a locked screen. The main-vs-branch run of 14 flows shows no flow where main does better. Tests diff adds lines only. No new CDP method. Open for the gatekeeper: PR 417 conflicts with origin/main 401d9d0d in DECISIONS.md and stealth-check/t_abx.py (git merge-tree, head.txt); any test line changed in that resolution needs a ruling. The r1 nit V334-2 (SKILL.md back bullet) was not in this wave and stays open as a nit."
+}

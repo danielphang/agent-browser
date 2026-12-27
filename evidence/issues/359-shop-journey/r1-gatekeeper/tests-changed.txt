@@ -1,0 +1,22 @@
+[excerpt: 20 of 78 lines; full file: issues/359-shop-journey/r1-gatekeeper/tests-changed.txt in the raw evidence folder, or that name plus .deda04ac5b90 (see slim.py); sha256 deda04ac5b90932c238b04cc47d783d23257bc1e596de2c9f6aad2858ae2e679]
+$ git log -p --first-parent --no-merges cab03eb7..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^[-+][^-+]"
+-        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150")
++        top = abx("type", ref(s4.out, "spinbutton", "Maximum price") or "e0", "150", "--clear")
+$ git show --remerge-diff ea00e946 -- abx/tests stealth-check/t_abx.py
+ea00e946
+[… 58 lines cut …]
+-    check(ALL_CHECKS[260], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
++    check(ALL_CHECKS[263], all(a["rows"] == r["n"] and a["first"] == "open" and a["opens"] == [(r["start"], r["start"])]
+                                and a["moves"] and all(c in ("click", "press", "select") for c, _ in a["moves"])
+                                for a, r in zip(acts, runs)),
+           f"runs={acts}", "#359 shop journey")
+@@ -2179,7 +2176,7 @@ def check_shop():
+         return sorted((l["page"], l["tag"]) for l in latest_per_page() if l["page"].startswith("/shop/"))
+ 
+     loads = wait_for(lambda: [p for p, _ in shop_loads()] == want_loads and shop_loads())
+-    check(ALL_CHECKS[261], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
++    check(ALL_CHECKS[264], bool(loads) and [t for p, t in loads if p == "/shop/index.html"] == ["shop0", "shop1"],
+           f"loads={shop_loads()}", "#359 shop journey; probe-wide checks")
+ 
+ 
+exit 0

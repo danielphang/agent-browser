@@ -1,0 +1,12 @@
+$ git show b99fa780:stealth-check/t_abx.py > t_abx.py; grep -c 'urllib.request.urlopen(' / 'connect(' t_abx.py
+24
+3
+711:    with connect(ws, max_size=None) as c:
+731:    with connect(ws, max_size=None) as c:
+1090:    with connect(f"ws://127.0.0.1:{CDP_PORT}/devtools/page/{tid}", max_size=None) as c:
+$ python3 r1-coder/swap.py t_abx.py
+urlopen -> DIRECT.open: 24; connect(..., proxy=None): 3
+$ cmp t_abx.py <branch stealth-check/t_abx.py at HEAD>
+identical
+$ grep -c 'urllib.request.urlopen' stealth-check/t_abx.py (branch)
+0

@@ -1,0 +1,55 @@
+{
+  "stage": "07-review",
+  "round": 2,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (review lenses only)",
+    "gh issue view 228 --json title,body,state,comments (no comments); gh pr view 419 (title, body, commits, head ef86c47b, draft=false)",
+    "gh pr diff 419 (8.4 MB, almost all evidence); git diff af9ed17a HEAD -- abx DESIGN-abx.md skills stealth-check (the whole non-evidence diff) and DECISIONS.md #228 sections",
+    "git diff 3e1c13ee HEAD (everything after the r1 review's head: REPORT.md and evidence only)",
+    "abx/abx/cli.py cmd_type (725-752) and on_ref (548-558); abx/abx/page.py CHIP_CARET_JS (290-301), Tab._object and Tab.call (658-668), type_text (1122-1137)",
+    "evidence/issues/228-chip-type-drop: INTENT.md, REPORT.md, r1-review/verdict.json, r2-verifier/verdict.json, tally.txt, integration.txt (lines 179-182 and summary), head.txt; rvf1-verifier/verdict.json"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at HEAD ef86c47b (cd abx && uv run pytest -q): 1037 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched since tests commit 9d3947b0: no merge commits, origin/main af9ed17a is an ancestor of HEAD; the only removed or changed test lines are the five t_abx.py lines (ALL_CHECKS[266] and [268] texts, two assertions) that DECISIONS.md:4635 rules accepted (r2 verifier)",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration and the issue's proof hold at HEAD: no change under abx, stealth-check, skills, DESIGN-abx.md, TELLS.md or README.md since e625306f, where r2-verifier/integration.txt lines 179-182 show checks 266-269 PASS (Reply and Shadow reply refused after the page saw ` thanks` with the text unchanged; Keys typed; Chip never ok with the field unchanged); no added CDP call or method name and test_allowlist.py and TELLS.md untouched",
+      "result": "pass",
+      "evidence": "code-since-integration.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R2-228-1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "abx/abx/cli.py:746-748",
+      "claim": "Still open from R1-228-2. `stuck` holds the editor's text (or None), and line 748 compares it with the text after the keys. The name reads as a flag, so a reader opens CHIP_CARET_JS to learn the compare is a text compare.",
+      "evidence": "cli.py:746 `stuck = await self.on_ref(el.call(ref.node, CHIP_CARET_JS))`; cli.py:748 `if stuck is not None and stuck == await ...`",
+      "reproduced": true,
+      "fix": "Rename to `chip_text`."
+    },
+    {
+      "id": "R2-228-2",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/228-chip-type-drop/INTENT.md:5,22,24; evidence/issues/228-chip-type-drop/REPORT.md:82-127",
+      "claim": "Still open from V2-228-1. INTENT.md (last changed in a94c9a95) says a refusal sends no key and the page sees no key; since rf1 the keys go out first. REPORT.md's Gates section stops at rf1-coder and has no r2-verifier, r1-review, rvf1-coder or rvf1-verifier table, so its tables do not show the r2 verifier's regression run (68 runs per side) or the review rounds.",
+      "evidence": "grep -n 'no key' INTENT.md: lines 5, 22, 24; grep -n '^### ' REPORT.md: r1-coder, r1-verifier, rf1-coder only",
+      "reproduced": true,
+      "fix": "Add one line under INTENT.md's Done-when pointing to DECISIONS.md \"#228 rf1 coder\", and regenerate REPORT.md's tables with scripts/report.py before merge."
+    }
+  ],
+  "summary": "Round 2 reviews the final diff at ef86c47b. Since the r1 review's head (3e1c13ee) only REPORT.md and evidence changed; the code is rf1's (14b4cbf1). R1-228-1 is fixed: the live PR body's Blast Radius states the extra CHIP_CARET_JS read on every `type` and the second read with the caret in a chip, which matches cli.py:746/748. The fix meets the issue: after the chord or the clear, `type` reads the focused editor's text only when its caret sits in a contenteditable=false part (page.py:294-301), sends the keys as main does, and exits 1 `nothing typed (focus is on a part of the field that takes no text)` when the text reads the same (cli.py:746-749). type_text sleeps one flight (median 140 ms) after the last key before the second read, and the r2 verifier's keyraf/keyrafx shapes cover a page that inserts in the next frame. No CDP method, no new input, allowlist and TELLS.md untouched (code-since-integration.txt), so no new tell. DESIGN-abx.md and skills/browser/SKILL.md describe the error and the retry-once-then-report rule. Evidence proves the Done-when: r2-verifier/integration.txt 179-182 (checks 266-269 PASS with raw per-run tuples) and r2-verifier/tally.txt (main ok-with-nothing-typed in 33 runs, branch 0; branch matches main on keyins, keyraf, keyrafx, allsel, inner, norm, frame). Test lens: the two unit tests drive cmd_type through run_type and assert the error and the keys sent; the fake answers CHIP_CARET_JS by constant, as the suite's FakeCDP answers every page question, and the integration checks assert exit, line, keys the page saw and field value. Reader-load lens: three lines with locals only; one nit, the name `stuck`. Unit 1037 passed at HEAD; the five changed t_abx.py lines are ruled in DECISIONS.md:4635. No blocking or should-fix finding. Two nits carried from earlier rounds (R1-228-2, V2-228-1). The follow-up issue the PR's Tradeoffs promises (a chip covering the click band refuses every time) is not filed yet; it is in this round's proposed issues."
+}

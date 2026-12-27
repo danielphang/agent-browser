@@ -1,0 +1,42 @@
+{
+  "stage": "06-verify",
+  "round": 1,
+  "role": "verifier",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 279",
+    "git show 0ab79a67 (tests commit), git show fde494e8 (fix: abx/abx/human.py, DECISIONS.md, DESIGN-abx.md)",
+    "abx/abx/human.py (key_for_char, char_key_events)",
+    "abx/abx/cli.py (type argument check, cmd_type)",
+    "abx/abx/page.py (type_text, keys)",
+    "stealth-check/t_abx.py (harness, check 186)",
+    "stealth-check/www/probe.js (keys, inputEv, fields)",
+    "stealth-check/www/index.html, stealth-check/www/fields.html",
+    "skills/browser/SKILL.md (abx type)",
+    "evidence/issues/279-type-unknown-unicode/INTENT.md, REPORT.md, r1-coder/* (verdict.json, integration.txt, categories.txt, other-pythons.txt, tests-commit.txt, screen-state.txt)"
+  ],
+  "checks": [
+    {"name": "unit suite at branch head 7773835e: 708 passed", "result": "pass", "evidence": "unit.txt"},
+    {"name": "integration t_abx.py at branch head 7773835e (screen locked): 186 PASS, 0 FAIL, 5 not exercised (focus only), exit 0; check 186 (#279) passes and every probe-wide tell check passes", "result": "pass", "evidence": "integration-branch.txt"},
+    {"name": "tests-untouched: no merge commits; tests commit 0ab79a67 adds 22 + 16 lines and removes none; git log -p --first-parent --no-merges 0ab79a67..HEAD -- abx/tests stealth-check/t_abx.py is empty", "result": "pass", "evidence": "tests-untouched.txt"},
+    {"name": "issue proof, end to end on local pages (throwaway Chrome 9335): `abx type <Name field> \"so tired 🫩\" --clear` exits 0 with ok and the field holds exactly 'so tired 🫩'; '…🫩 ⃁', U+1FADF, U+1FAEA also land exactly, as do 'so tired 🫩 ⃁' in fields.html's textarea; the new characters' keydowns carry code '' and keyCode 0 and every input event is trusted insertText; U+2028 and ZWJ still exit 2 with nothing typed. Unit half: U+1FAE9/U+20C1 no-key pair and tab/newline/ZWJ/U+2028 raising pass in unit.txt", "result": "pass", "evidence": "hunt-branch.txt"},
+    {"name": "main-vs-branch regression: full t_abx.py on main a36d9e70 (185 PASS, 0 FAIL, 5 not exercised) vs branch (186 PASS, 0 FAIL): no check passes on main and not on the branch, the only difference is the new #279 check; same hunt reproduction on main refuses every Cn case with exit 2 'not a single printable character' and types nothing, branch types each exactly", "result": "pass", "evidence": "main-vs-branch.txt"},
+    {"name": "focus checks (launch frontmost restore, focus steal, new-tab focus restore)", "result": "not-exercised", "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before every run; integration-branch.txt and integration-main.txt list the focus checks as NOT-EXERCISED. The diff touches no launch or focus code."}
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "nit",
+      "lens": "test-coverage",
+      "location": "abx/tests/test_human.py test_char_newer_than_python_unicode_claims_no_key",
+      "claim": "The regression test's characters are Cn only on today's Python. On CPython 3.14 (Unicode 16.0) U+1FAE9 and U+1FADF are already So, so only U+1FAEA and U+20C1 exercise the Cn path; on a Python with Unicode 17 tables none of the four would, and a revert to str.isprintable() would pass the test silently. A permanently-Cn code point (a noncharacter such as U+FFFF or U+10FFFF, which hunt-branch.txt shows Chrome inserts exactly) would keep the guard on every Python and also pin the DECISIONS.md tradeoff.",
+      "evidence": "other-pythons.txt (3.14.5 unicodedata 16.0.0 ['So', 'So', 'Cn', 'Cn'])",
+      "reproduced": true,
+      "fix": "Add one added-lines-only parametrize case, e.g. \"\\uffff\", to test_char_newer_than_python_unicode_claims_no_key (or a separate noncharacter test)."
+    }
+  ],
+  "summary": "Re-ran everything at branch head 7773835e; the coder's claims hold. Unit 708 passed. Integration on the branch 186 PASS / 0 FAIL / 5 focus not-exercised (screen locked); on main a36d9e70 185 PASS / 0 FAIL / 5 not-exercised; nothing regresses, the only difference is the new #279 check (main-vs-branch.txt). Issue proof end to end with my own driver (hunt.py) on index.html's Name field and fields.html's textarea: 'so tired 🫩' and 'so tired 🫩 ⃁' land exactly, keydowns code ''/keyCode 0, all input events trusted insertText; main refuses the same text with exit 2. Path the tests miss, now measured: the noncharacters (U+FDD0, U+FFFE, U+FFFF, U+1FFFF, U+10FFFF) and never-assigned code points (U+0378, U+E0080) that the DECISIONS.md tradeoff lets through: Chrome inserts each exactly as typed with trusted insertText, so abx's 'ok' is true, not a false success (hunt-branch.txt, hunt-branch-inputevents.txt). U+2028 and ZWJ still exit 2. Predicate change recomputed over all 1,114,112 code points on 3.13: only 824,718 Cn code points change, all from refuse to accept (predicate-diff.txt). No new CDP method, no new event shape (the Cn path is the one 😀 takes on main, hunt-main.txt), every probe-wide tell check passes: no new automation tell. No test line removed or changed, so no DECISIONS.md ruling is needed. One nit (V1): the test's characters drift out of Cn as Python's tables catch up. hunt-branch-driverbug.* is a first run of my driver that picked the label's StaticText ref instead of the textbox; kept for the record, not product behaviour."
+}

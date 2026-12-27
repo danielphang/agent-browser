@@ -1,0 +1,15 @@
+# the fix wave = merge 62d3fe72 + evidence commit 503c3243; what it changes beyond main and beyond the r1 head 788857b9
+$ git show --remerge-diff --stat 62d3fe72 | tail
+ DECISIONS.md           | 32 +++++++++++++++-----------------
+ stealth-check/t_abx.py | 11 ++++-------
+ 2 files changed, 19 insertions(+), 24 deletions(-)
+$ git diff --stat 503c3243^ 503c3243 -- . ":!evidence"
+(empty = evidence only)
+$ git diff origin/main HEAD --stat -- . ":!evidence"
+ DECISIONS.md                    | 15 +++++++++++++++
+ skills/browser/SKILL.md         |  4 ++++
+ stealth-check/t_abx.py          | 42 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/www/settings.html | 38 +++++++++++++++++++++++++++++++++++++
+ 4 files changed, 99 insertions(+)
+$ git diff 788857b9 HEAD -- skills/browser/SKILL.md stealth-check/www/settings.html | wc -l
+       0

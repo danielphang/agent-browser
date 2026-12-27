@@ -1,0 +1,17 @@
+$ git rev-parse HEAD
+21a6c303e03574ddc4f050146cc84ef7ed5bc563
+$ python3 evidence/issues/359-shop-journey/r1-coder/answer.py .
+task matches by price: ['37 Esker Ridgeline Mid WP $118 4.3', '25 Alder Summit Pro WP $129 4.5']
+answer: 37 Esker Ridgeline Mid WP $118 4.3
+counts: start, then after each step: [60, 30, 20, 16, 12]
+page 2 sorted by price: ['18 Dunlin Saddle Mid WP $112 3.6', '37 Esker Ridgeline Mid WP $118 4.3', '25 Alder Summit Pro WP $129 4.5', '43 Gorse Corrie Trek WP $142 3.9']
+featured order, position of 37: 8
+without search hiking boots: 15 results, 37 on page 2: True
+without Waterproof: 18 results, 37 on page 2: True
+without size 10: 16 results, 37 on page 2: True
+without max 150: 16 results, 37 on page 2: True
+without the sort: 12 results, 37 on page 2: False
+exit 0
+$ git hash-object stealth-check/www/shop/products.json; python3 make_products.py into a scratch tree and hash its output
+118a59034eaec1bd290feb6b33f92158d672f43e
+118a59034eaec1bd290feb6b33f92158d672f43e

@@ -1,0 +1,59 @@
+$ python3 evidence/issues/475-seven-missing-tests/r1-coder/mutants.py
+## #151 name_cover fallback  (abx/abx/page.py)
+new test: tests/test_cover.py::test_tab_cover_keeps_mains_message_when_the_cover_cannot_be_read
+  unmodified code, new test   exit 0: 1 passed, 67 deselected in 0.03s
+  mutant, new test            exit 1: 1 failed, 67 deselected in 0.06s
+      E           abx.cdp.CDPError: Accessibility.getFullAXTree failed
+  mutant, file's other tests  exit 0: 67 passed, 1 deselected in 0.04s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #214 M3 looked[:1]  (abx/abx/cli.py)
+new test: tests/test_challenge_count.py::test_a_frame_challenge_that_clears_and_returns_in_the_same_frame_document_counts_again
+  unmodified code, new test   exit 0: 1 passed, 10 deselected in 0.04s
+  mutant, new test            exit 1: 1 failed, 10 deselected in 0.05s
+      E       AssertionError: assert 2.0 == 4.0
+      E        +  where 2.0 = multiplier(PosixPath('/private/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/pytest-of-dphang/pytest-3303/test_a_frame_challenge_that_
+  mutant, file's other tests  exit 0: 10 passed, 1 deselected in 15.02s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #256 MAX_WAIT_S=0.0  (abx/abx/pace.py)
+new test: tests/test_paced_refusal.py::test_with_abx_max_wait_unset_an_act_sleeps_at_most_9_minutes
+  unmodified code, new test   exit 0: 1 passed, 8 deselected in 0.05s
+  mutant, new test            exit 1: 1 failed, 8 deselected in 0.04s
+      E       AssertionError: []
+      E       assert (0 == 1)
+  mutant, file's other tests  exit 0: 8 passed, 1 deselected in 0.98s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #256 MAX_WAIT_S=3.0  (abx/abx/pace.py)
+new test: tests/test_paced_refusal.py::test_with_abx_max_wait_unset_an_act_sleeps_at_most_9_minutes
+  unmodified code, new test   exit 0: 1 passed, 8 deselected in 0.03s
+  mutant, new test            exit 1: 1 failed, 8 deselected in 0.04s
+      E       AssertionError: []
+      E       assert (0 == 1)
+  mutant, file's other tests  exit 0: 8 passed, 1 deselected in 0.97s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #256 MAX_WAIT_S=3000.0  (abx/abx/pace.py)
+new test: tests/test_paced_refusal.py::test_with_abx_max_wait_unset_an_act_sleeps_at_most_9_minutes
+  unmodified code, new test   exit 0: 1 passed, 8 deselected in 0.03s
+  mutant, new test            exit 1: 1 failed, 8 deselected in 0.05s
+      E       AssertionError: ["error: KeyError: 'executionContextId'"]
+      E       assert None
+  mutant, file's other tests  exit 0: 8 passed, 1 deselected in 0.97s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #316 hand-off only for back and open  (abx/abx/cli.py)
+new test: tests/test_leave_site.py::test_a_click_or_a_key_that_leaves_hands_off_as_back_and_open_do
+  unmodified code, new test   exit 0: 2 passed, 4 deselected in 0.03s
+  mutant, new test            exit 1: 2 failed, 4 deselected in 0.05s
+      E       AssertionError: ['ok', 'dialog: beforeunload "" -> dismissed', 'url=http://shop.test/booking title=Booking']
+      E       assert 0 == 3
+  mutant, file's other tests  exit 0: 4 passed, 2 deselected in 0.04s
+  OK: new test passes unmodified, fails under the mutant; others pass
+## #382 start_status (0, 429)  (abx/abx/pace.py)
+new test: tests/test_status.py::test_an_act_from_its_503_page_keeps_the_streak
+  unmodified code, new test   exit 0: 1 passed, 23 deselected in 0.03s
+  mutant, new test            exit 1: 1 failed, 23 deselected in 0.04s
+      E       AssertionError: assert {} == {'twitter.test': 1}
+      E         
+  mutant, file's other tests  exit 0: 23 passed, 1 deselected in 0.07s
+  OK: new test passes unmodified, fails under the mutant; others pass
+abx/abx after the run: clean
+RESULT: all mutants caught
+[exit 0]

@@ -1,0 +1,87 @@
+<!doctype html><meta charset=utf-8><title>clipped</title>
+<style>
+ /* Issue #181: a click point must come from the part of an element its containers let show. The list item and the
+    fixed-width table cell cut their link with an ellipsis and show about a third of it. The strip (overflow-x:auto)
+    shows the left 40 of Edge's 120 px and none of Beyond. Escaped (absolute, its containing block #wrap outside the
+    overflow:hidden #box) and Fixed (position:fixed) sit in #box but are not cut by it; Badge link (absolute) hangs
+    two thirds outside its own positioned overflow:hidden #tag, which does cut it. Inline wrapped link sits in an
+    inline span with overflow:hidden (Tailwind's `truncate` on an inline element), which cuts nothing. Deep row link
+    sits below the fold of a scrolling list (main) inside an app shell that clips and does not scroll; Frame deep
+    sits below the fold of an iframe inside an overflow:hidden card: a wheel brings each into view. Dropdown item
+    hangs below a header with overflow-x:clip, whose overflow-y stays visible, so it shows whole. */
+ body{font-family:-apple-system,sans-serif;margin:20px}
+ ul{width:260px;margin:0 0 16px;padding:0;list-style:none}
+ li,td{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ table{table-layout:fixed;width:300px;border-collapse:collapse;margin-bottom:16px}
+ td:first-child{width:150px}
+ #strip{display:flex;width:280px;overflow-x:auto;margin-bottom:16px}
+ #strip button{flex:none;width:120px;height:30px}
+ #wrap{position:relative;height:110px}
+ #box{width:200px;height:30px;overflow:hidden;background:#eee}
+ #escaped{position:absolute;top:50px;left:0;height:30px}
+ #fixed{position:fixed;right:40px;bottom:40px;height:30px}
+ #tag{position:relative;width:200px;height:30px;overflow:hidden;background:#eee}
+ #badge{position:absolute;left:160px;top:0;width:120px;line-height:30px;white-space:nowrap}
+ #shell{height:200px;width:320px;overflow:hidden;display:flex;flex-direction:column;margin-top:16px}
+ #shell header{height:40px;flex:none;background:#ddd}
+ #shell main{flex:1;overflow-y:auto}
+ #shell main p{height:36px;margin:0}
+ #card{margin-top:16px;width:320px;height:120px;overflow:hidden;border-radius:10px}
+ #card iframe{width:320px;height:120px;border:0}
+ #hdr{margin-top:16px;position:relative;overflow-x:clip;height:30px;width:320px;background:#ddd}
+ #dd{position:absolute;top:30px;left:0;padding:6px;background:#fff}
+ /* Below the dropdown, boxes whose rendered size differs from their layout size, each holding a button wholly shown:
+    #scaled is scaled 2x, #zoomed has zoom:2, #zcard sits in a zoom:1.5 wrapper, and #rot is a vertical scroller turned
+    -90deg (with a 20 px classic scrollbar) whose sixth row holds Turned end near its far right end. */
+ #scaled,#zoomed,#zcard{width:200px;height:30px;overflow:hidden;background:#eee;margin-top:16px}
+ #scaled{transform:scale(2);transform-origin:0 0;margin-bottom:30px}
+ #zoomed{zoom:2}
+ #zwrap{zoom:1.5}
+ #scaled button,#zoomed button,#zcard button{margin-left:140px;width:56px;height:24px;padding:0;font-size:10px}
+ #rwrap{position:relative;height:100px;margin-top:16px}
+ #rot{position:absolute;left:250px;top:-250px;width:100px;height:600px;overflow-y:auto;transform:rotate(-90deg)}
+ #rot::-webkit-scrollbar{width:20px}
+ #rot::-webkit-scrollbar-thumb{background:#999}
+ #rot p{height:100px;margin:0}
+ #rot button{width:60px;height:30px}
+ /* At the bottom: #flat is the strip again with overflow:hidden, so it clips and does not scroll, and shows none of
+    Past end. #m1-#m3 are overflow:hidden cards with a 30 px left border, mirrored by transform:scaleX(-1), by the
+    individual property scale:-1 1 and by transform:rotateY(180deg). Each holds a 24 px button at the right end of
+    its 200 px padding box; mirrored, it shows whole at the card's left end. */
+ #flat{display:flex;width:280px;overflow:hidden;margin-top:16px}
+ #flat button{flex:none;width:120px;height:30px}
+ .mirror{width:200px;height:40px;overflow:hidden;background:#eee;border-left:30px solid #888;margin-top:16px}
+ .mirror button{margin-left:176px;width:24px;height:30px;padding:0;font-size:10px}
+ #m1{transform:scaleX(-1)}
+ #m2{scale:-1 1}
+ #m3{transform:rotateY(180deg)}
+</style>
+<body>
+<ul><li><a id=lilink href="#li">Quarterly report for the golf course bookings, with every tee time we sold this season.pdf</a></li></ul>
+<table><tr><td><a id=tdlink href="#td">Members list exported from the booking system in December.csv</a></td><td>2 MB</td></tr></table>
+<div id=strip><button>First</button><button>Second</button><button id=edge>Edge</button><button id=beyond>Beyond</button></div>
+<div id=wrap><div id=box>Box <button id=escaped>Escaped</button><button id=fixed>Fixed</button></div></div>
+<div id=tag>Tag <a id=badge href="#badge">Badge link</a></div>
+<p><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">Inline: <a id=inlink href="#in">Inline wrapped link</a></span></p>
+<div id=shell><header>App</header><main>
+<p>row 1</p><p>row 2</p><p>row 3</p><p>row 4</p><p>row 5</p>
+<p>row 6</p><p>row 7</p><p>row 8</p><p>row 9</p><p>row 10</p>
+<p><a id=deep href="#deep">Deep row link</a></p>
+</main></div>
+<div id=card><iframe src="clipped-frame.html" title="Card frame"></iframe></div>
+<div id=hdr>Menu<div id=dd><a id=ddlink href="#dd">Dropdown item</a></div></div>
+<div style="height:60px"></div>
+<div id=scaled><button id=sbtn>Scaled</button></div>
+<div id=zoomed><button id=zbtn>Zoomed</button></div>
+<div id=zwrap><div id=zcard><button id=zcbtn>Zoom card</button></div></div>
+<div id=rwrap><div id=rot><p>col 1</p><p>col 2</p><p>col 3</p><p>col 4</p><p>col 5</p>
+<p><button id=rbtn>Turned end</button></p><p>col 7</p></div></div>
+<div id=flat><button>Flat first</button><button>Flat second</button><button>Flat third</button><button id=pastend>Past end</button></div>
+<div class=mirror id=m1><button id=mb1>Mirror one</button></div>
+<div class=mirror id=m2><button id=mb2>Mirror two</button></div>
+<div class=mirror id=m3><button id=mb3>Mirror three</button></div>
+<script>
+ document.addEventListener('click', ev => { if (ev.target.closest('a')) ev.preventDefault(); });
+</script>
+<script src=probe.js></script>
+</body>

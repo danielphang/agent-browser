@@ -1,0 +1,85 @@
+{
+  "stage": "issue-171-code",
+  "round": 5,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, architect/SKILL.md, docs/harness/claude-code.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/report.py; dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 171 (body and comments), gh issue view 235, 236, gh pr view 234",
+    "evidence/issues/171-back-slow-url/REPORT.md, gates.txt, INTENT.md, r2-review/verdict.json, main-vs-branch.txt, repro_opaque.py, opaque-samedoc-fake.txt, r1-verifier/repro_v.py, r3-verifier/repro_r3.py, summarize_r3.py, rf1-coder/entry_probe.py, entry-probe.jsonl",
+    "abx/abx/cli.py (DOC_JS, ENTRY_JS, Run.act, Run.settle, on_dialog, check_status, cmd_back), abx/abx/page.py (Tab.send, Tab.read, Tab.location, Tab.settle), abx/abx/cdp.py",
+    "abx/tests/test_back_commit.py, abx/tests/test_back_close.py, abx/tests/test_settle.py (fakes), abx/tests/test_tab_closes.py (AGE_JS/TRANSFER_JS fake)",
+    "origin/main DECISIONS.md (#146 c2 coder merge, R106-1), stealth-check/t_abx.py, stealth-check/server.py, DESIGN-abx.md, skills/browser/SKILL.md (back, settle: timeout)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite after `git merge origin/main` (7b34b0c into the branch, conflicts in cli.py, t_abx.py, server.py, DESIGN-abx.md and DECISIONS.md resolved keeping both sides), before the fix: 927 passed, exit 0",
+      "result": "pass",
+      "evidence": "pytest-merge.txt"
+    },
+    {
+      "name": "full unit suite (cd abx && uv run pytest -q) at the fix 51d0b06 (later commits add evidence only): 930 passed (927 + 3 new tests), exit 0",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "RV2-1 fixed, tests first: the two new tests (opaque-origin #below back; a back that changes nothing the page shows) fail at e33022b at 11.07 s each, 8 others pass; at 51d0b06 all 11 pass, and each condition of the wait fails a test when removed: the URL gate, location.href, timeOrigin, the dropped-back check, the 10 s bound and the wait itself",
+      "result": "pass",
+      "evidence": "mutants.txt"
+    },
+    {
+      "name": "RV2-1 on real Chrome, repro_c2.py row P (http page sent with CSP sandbox, same-page #below link, back): main 7b34b0c 1.13-1.15 s, branch e33022b 11.16-11.22 s, branch 51d0b06 1.10 s, right url= 2/2 on every tree; rows Q (opaque-origin page pushed its own URL) and F (click inside an iframe, back moves only the iframe): main 1.10-1.13 s, e33022b 11.11-11.21 s, 51d0b06 1.12-1.14 s",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "issue's Done-when proof at 51d0b06: t_abx.py #171 checks PASS (issue route: back 2.9 s, url=S, server GETs=2; V1: back 4.7 s, url=S, GETs=2); repro_c2.py row A url=S 2/2 in 2.82-2.86 s (main 2.86-2.87 s)",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "integration t_abx.py at 51d0b06 (lane A, 9335/8771, screen locked): 234 PASS, 0 FAIL, 11 not exercised, exit 0; includes main's #284 back \"Leave site?\" hand-off (exit 3) and #235 slow back checks PASS",
+      "result": "pass",
+      "evidence": "integration.txt"
+    },
+    {
+      "name": "focus/frontmost checks of t_abx.py (launch restore, no focus steal, restore after new-tab click, tabs) and the prerender check",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow; integration.txt NOT-EXERCISED lines 4, 193, 197, 248, 257-263. The diff does not touch chrome.py launch/focus code or restore_front."
+    },
+    {
+      "name": "main-vs-branch regression run, r3-verifier/repro_r3.py, main 7b34b0c vs branch 51d0b06, 28 runs per tree, 13 scenarios: main never prints a right url= (or has the tab on the right page) where the branch misses; V1 rows F, D, R 0/8 on main, 8/8 on the branch; every other row the same url= and exits in the same time within 0.06 s, except the recorded bound M (12 s iframe beforeunload: both print the page left, main 1.11 s, branch 11.16 s; DECISIONS.md #171)",
+      "result": "pass",
+      "evidence": "regress/main-vs-branch.txt"
+    },
+    {
+      "name": "the issue's route is no slower than main: a trace of every CDP call of back shows Chrome answering the first held read at 2.03-2.04 s on every tree; back then ends 0.68-0.69 s later on main, 1.01-1.02 s later at 86fc4b9 (wait first) and 0.71 s later at 51d0b06 (settle first)",
+      "result": "pass",
+      "evidence": "trace-a/summary.txt"
+    },
+    {
+      "name": "tests-untouched diff, the branch's own commits since tests commit f97a3a2 (first-parent, no merges): 9c7a99b, 7b7c5e4 and 5cc7bda add lines only; 9f7e722 adds lines and changes two: the fake's history line (with same_doc it lists the previous entry under L's URL, as Chrome does: rf1-coder/entry-probe.jsonl samepush) and one docstring line; listed in DECISIONS.md '#171 c2 coder', the coder may not rule them",
+      "result": "not-exercised",
+      "evidence": "ruling pending for the next verifier: tests-diff.txt shows the two '-' lines in 9f7e722"
+    },
+    {
+      "name": "test lines changed in the conflict resolution (git show --remerge-diff e33022b): t_abx.py ALL_CHECKS[131]/[132] -> [235]/[236] with the two names moved to the end of the list unchanged; test_back_commit.py fake answers cli.AGE_JS and cli.TRANSFER_JS (4 lines added); listed in DECISIONS.md '#171 c2 coder', the coder may not rule them",
+      "result": "not-exercised",
+      "evidence": "ruling pending for the next verifier: remerge-diff-tests.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "C2-1",
+      "severity": "nit",
+      "lens": "correctness",
+      "location": "abx/abx/cli.py cmd_back (settle, then `if await pending()`)",
+      "claim": "Assumption, not reproduced: if Chrome starts holding the page's calls in the few milliseconds between settle's last poll on the page being left and pending()'s read, that read returns the new page once the back commits, so back prints the right url= without a second settle on it. Main prints the same url= in that case without settling the new page either.",
+      "evidence": "Reasoned from the code and trace-a/summary.txt (a read sent once the navigation has started is held until the commit); not observed in 42 real-Chrome back runs at 51d0b06 (repro-after.jsonl 14, regress/branch.jsonl 28).",
+      "reproduced": false,
+      "fix": "Only if it is ever observed: settle again whenever pending()'s first read was held."
+    }
+  ],
+  "summary": "Merged origin/main 7b34b0c into the branch (merge e33022b; cmd_back keeps main's pacing on the previous entry and its history re-read after the pacer, #275 and R106-1). Fixed RV2-1 (blocking) and two more backs that waited out the 10 s bound for the same reason, found while reproducing it: an entry an opaque-origin page pushed with its own URL (Q) and an iframe's entry (F), each 11.1-11.2 s at e33022b against main's 1.1 s. ENTRY_JS is now [performance.timeOrigin, location.href], the issue's proposed fix; the wait runs only when Chrome's history lists the previous entry under another URL, since a same-URL back prints the same url= either way; timeOrigin covers a back to a sign-in page that sends the user on to the page left (R). The reviewer's narrower fix (add location.href) would have left Q and F waiting 10 s. Measuring after the merge showed the issue's own route 0.3 s slower than main (3.16-3.18 vs 2.86-2.87 s): the wait's held read replaced settle's first poll. back now settles first and waits (then settles again) only when settle stopped on the page being left while the back is pending: 2.82-2.88 s. Every condition is pinned by a unit test (mutants.txt). Unit 930 passed; integration 234 PASS, 0 FAIL; main never beats the branch on url= or time except the recorded bound. Test-line changes from the merge (t_abx.py indices) and one fake-history line need the next verifier's ruling. no-comments: no Agent tool in this session, so no Comment Sicko pass ran; the diff adds no inline comments. /deslop skipped: cursor-team-kit is not installed in Claude Code."
+}

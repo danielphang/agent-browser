@@ -1,0 +1,43 @@
+{
+ "stage": "06-code-fix",
+ "round": 1,
+ "role": "coder",
+ "model": "claude-opus-5-5",
+ "inputs_read": [
+  "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json; dev-skills/crisp-writing/SKILL.md",
+  "pstack poteto-mode worker.md, SKILL.md, playbooks/bug-fix.md, docs/harness/claude-code.md, architect/SKILL.md; principle leaves laziness-protocol, subtract-before-you-add, fix-root-causes, test-behavior-not-implementation, no-comments",
+  "gh issue view 460 (body; no comments)",
+  "evidence/issues/460-remove-named-profiles: INTENT.md, REPORT.md, r1-verifier/verdict.json, repro.py, repro.txt, tunnel_unit.py, tunnel-unit.txt, r1-coder/unit-before-stubs.txt",
+  "abx/abx/chrome.py (chrome_pid, parse_user_data_dir, command_line, user_data_dir, profile_pid), abx/abx/cli.py diff 6ce90c93..fbf5dc35, abx/tests/test_profiles.py",
+  "DESIGN-abx.md (Config, Chrome lifecycle), README.md (profiles section), skills/browser/SKILL.md (warning line), DECISIONS.md (#460 entries)"
+ ],
+ "checks": [
+  {
+   "name": "full unit suite on the fix (24fe1134 + chrome.py, DESIGN-abx.md, README.md, DECISIONS.md), -n 12: 1188 passed (1178 + the 10 cases of the new test)",
+   "result": "pass",
+   "evidence": "unit.txt"
+  },
+  {
+   "name": "tests-untouched diff of this wave (git log -p --first-parent --no-merges fbf5dc35..HEAD -- abx/tests stealth-check/t_abx.py): only the test commit 24fe1134, which adds one parametrized test to abx/tests/test_profiles.py; 0 removed or changed lines, nothing uncommitted",
+   "result": "pass",
+   "evidence": "tests-diff.txt"
+  },
+  {
+   "name": "issue proof on the fix: ABX_PORT alone with a throwaway Chrome on another profile (CDP 9340) still prints line 2 `warning: the Chrome on port 9340 runs profile <scratch>/other, not <scratch>/fakehome/.agent-chrome; ...` on snapshot and on open (cases 1, 1b), the same lines as before the fix",
+   "result": "pass",
+   "evidence": "repro.txt"
+  },
+  {
+   "name": "main-vs-branch regression run of the r1 verifier's 13 cases on two throwaway Chromes (CDP 9340, 9341), a forwarder on 9343 and the local probe page, with main 6ce90c93, the branch before the fix (fbf5dc35) and with it: the fix changes only cases 10 and 10b; in case 10 (ABX_PORT alone through the forwarder) it prints what main prints, no warning; in 10b it drops the false warning that main and the pre-fix branch print; every other difference from main is one r1 intended (1, 1b, 4's hint, 5, 6, 9's message); screen locked, no case depends on focus",
+   "result": "pass",
+   "evidence": "compare.txt"
+  },
+  {
+   "name": "integration stealth-check/t_abx.py on the fix",
+   "result": "not-exercised",
+   "evidence": "this fix wave's brief says no full t_abx.py run: the verifier after the fix runs it; the wave changes no launch, focus or CDP code"
+  }
+ ],
+ "findings": [],
+ "summary": "V460-1 reproduced and fixed. Before the fix, r1-verifier/tunnel_unit.py prints the warning for an ssh -L listener with ABX_PORT alone (tunnel-unit-before.txt), and case 10 of the end-to-end run prints `warning: the Chrome on port 9343 runs profile <scratch>/fakehome/Library/Application Support/Google/Chrome, not <scratch>/fakehome/.agent-chrome` (repro.txt, [before] 10). Root cause: chrome.parse_user_data_dir read any listener's command line as Chrome's and took a missing --user-data-dir for the default data dir. Fix (abx/abx/chrome.py): the default dir applies only when the text before the first ` -` ends in `/Contents/MacOS/Google Chrome` (the everyday Chrome's browser process has exactly that command line, chrome-argv0.txt); any other program gives None, which check_profile already treats as unknown; user_data_dir and profile_pid lose their empty-command-line checks, which None now covers. The new test (commit 24fe1134, added lines only) is red on fbf5dc35 (red.txt: 6 failed for ssh -L, socat and Chrome Canary with and without ABX_PROFILE; 4 passed for Google Chrome without the flag) and green on the fix. After the fix: tunnel_unit.py gives user_data_dir None and no line (tunnel-unit-after.txt); end-to-end case 10 matches main and 10b loses main's false warning (compare.txt). The same fault caused the six failures that made round 1 add user_data_dir stubs to the fake-Chrome fixtures: with the stubs deleted in a scratch copy, those 11 files fail 6 tests before the fix and pass 148 after (no-stubs.txt). The stubs stay as test isolation (DECISIONS.md). DESIGN-abx.md and README.md say a tunnel or port forward gets no warning. Not changed: the nits V460-2 (a test-file change would need a ruling) and V460-3 (cost; the fix adds no subprocess). comment-sicko was not spawned (no Agent tool in this session); the diff adds no comments."
+}

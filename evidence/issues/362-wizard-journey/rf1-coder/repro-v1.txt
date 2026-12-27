@@ -1,0 +1,29 @@
+$ ABX_IT_CDP_PORT=9352 ABX_IT_WEB_PORT=8882 ABX_IT_BASE=$TMPDIR/abx-it-a2-rf1 uv run --project abx python evidence/issues/362-wizard-journey/r1-coder/run_check.py . evidence/issues/362-wizard-journey/rf1-coder/enter_repro.py:enter_on_step2   (HEAD ebfa3e8c)
+--- snapshot before Enter (step 2):
+ok
+http://127.0.0.1:8882/wizard.html?tag=rf1enter · Apply
+- heading "Step 2 of 3: About you" [e54]
+- StaticText "How did you hear about us?" [e58]
+- radio "Search engine" [e9]
+- radio "A friend" [e10]
+- radio "Other" (checked, focused) [e11]
+- StaticText "Tell us where" [e66]
+- textbox "Tell us where" (required) [e8]
+- switch "Email me updates" [e35]
+- checkbox "I agree to the terms" (invalid) [e12]
+- button "Next" [e28]
+--- $ abx press Enter
+exit=0
+ok
+url=http://127.0.0.1:8882/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on title=Application sent
+--- snapshot after Enter:
+ok
+http://127.0.0.1:8882/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on · Application sent
+- heading "Application sent" [e85]
+RESULT exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+RESULT /wizard* requests before Enter: ['/wizard.html?tag=rf1enter']
+RESULT /wizard* requests after Enter: ['/wizard.html?tag=rf1enter', '/wizard-done.html?fullname=Ada+Lovelace&email=ada%40example.test&country=United+States&state=California&heard=Other&other=A+podcast&updates=No&agree=on']
+SUMMARY: 0 PASS, 0 FAIL, 0 not exercised, 0 INFO; exit 0
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-rf1/run-20261219-201902
+transcript: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2-rf1/run-20261219-201902/transcript.txt
+exit=0

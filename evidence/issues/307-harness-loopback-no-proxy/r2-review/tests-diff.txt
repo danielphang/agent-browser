@@ -1,0 +1,18 @@
+$ git log -p --first-parent --no-merges 2b79b0a9..HEAD -- abx/tests stealth-check/t_abx.py | grep -c / stat
+24fd4204 fix(t_abx): #232's two /json/list calls reach the test Chrome directly (#307)
+
+ stealth-check/t_abx.py | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+807bf57a test(t_abx): fail when any harness call takes the default proxy (#307)
+
+ abx/tests/test_it_proxy.py | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+d53625bb fix(t_abx): reach the test Chrome and probe server directly, never through a proxy (#307)
+
+ stealth-check/t_abx.py | 62 ++++++++++++++++++++++++++------------------------
+ 1 file changed, 32 insertions(+), 30 deletions(-)
+
+$ git show --remerge-diff 1f337dd9 -- abx/tests stealth-check/t_abx.py
+1f337dd9 Merge origin/main into issue/307-harness-loopback-no-proxy
+$ removed/changed lines in abx/tests after tests commit (branch commits only):
+       0

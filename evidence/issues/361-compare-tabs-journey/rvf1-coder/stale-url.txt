@@ -1,0 +1,25 @@
+$ python3 evidence/issues/361-compare-tabs-journey/rvf1-coder/stale_url.py . 810e9e93
+rev 810e9e93 deal_ok source:
+def deal_ok(start, k, d):
+        page = f"{BASE}/tabsdetail.html?id={k + 1}"
+        return (d["exits"] == [0] * 5 and (d["new tab"] or "").startswith(f"new tab: {page}") and d["read"] == deals[k]
+                and len(d["back"]) == 2 and d["back"][0].startswith(f"closed tab: {page}")
+                and d["back"][1].startswith(f"url={start} "))
+output the run saw (?id=3&r=1 in both lines): deal_ok -> True
+stale ?id=3 in new tab:: deal_ok -> True
+stale ?id=3 in closed tab:: deal_ok -> True
+stale ?id=3 in both lines: deal_ok -> True
+exit=0
+
+$ python3 evidence/issues/361-compare-tabs-journey/rvf1-coder/stale_url.py . 5c2e550a
+rev 5c2e550a deal_ok source:
+def deal_ok(start, k, d):
+        page = f"{BASE}/tabsdetail.html?" + ("id=1", "id=2", "id=3&r=1")[k]
+        return d == {"exits": [0] * 5, "new tab": f"new tab: {page}", "read": deals[k],
+                     "back": [f"closed tab: {page}", f"url={start} title=Hotel results"]}
+output the run saw (?id=3&r=1 in both lines): deal_ok -> True
+stale ?id=3 in new tab:: deal_ok -> False
+stale ?id=3 in closed tab:: deal_ok -> False
+stale ?id=3 in both lines: deal_ok -> False
+exit=0
+

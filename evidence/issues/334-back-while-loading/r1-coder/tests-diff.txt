@@ -1,0 +1,10 @@
+$ git diff 57468723 -- abx/tests stealth-check/t_abx.py   (tests commit 57468723 vs the working tree with the fix)
+exit 0 (empty diff: no test line changed after the tests commit)
+
+$ git diff --stat origin/main 57468723 -- abx/tests stealth-check/t_abx.py   (what the tests commit adds to main's tests)
+ abx/tests/test_hung_page.py | 23 +++++++++++++++++++++++
+ abx/tests/test_slow_page.py | 41 +++++++++++++++++++++++++++++++++++++++++
+ stealth-check/t_abx.py      | 16 ++++++++++++++++
+ 3 files changed, 80 insertions(+)
+$ git diff origin/main 57468723 -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   (removed or changed test lines)
+0

@@ -1,0 +1,22 @@
+[excerpt: 20 of 174 lines; full file: issues/17-pacing-check/r1-review/pr-diff.txt in the raw evidence folder, or that name plus .1c403e9dc04d (see slim.py); sha256 1c403e9dc04dc0dd65a3b15150769f4a944384726ceca2ce7f5e04377dbbb58a]
+$ gh pr diff 44 (non-evidence files)
+diff --git a/ACCEPTANCE.md b/ACCEPTANCE.md
+index 4f62e93..4372c3b 100644
+--- a/ACCEPTANCE.md
++++ b/ACCEPTANCE.md
+[… 154 lines cut …]
++    check(ALL_CHECKS[43], [c.code for c in pc] == [0, 0, 0] and len(prow) == 3
++          and all(r_["waited_s"] > 0 for r_ in prow[1:]) and all("paced: waited" in c.err for c in pc[1:]),
++          f"exits={[c.code for c in pc]} rows={[(r_['command'], r_['waited_s']) for r_ in prow]}", "D1; ACCEPTANCE 11")
++    starts = [r_["ts"] + r_["waited_s"] for r_ in prow]
++    log_gaps = [round(b - a, 3) for a, b in zip(starts, starts[1:])]
++    downs = [wait_for(lambda c=c: [k["wall"] for k in keys_in(c) if k["ty"] == "d" and k["key"] == "Tab"]) for c in pc[1:]]
++    page_gap = (downs[1][0] - downs[0][0]) / 1000 if all(downs) else None
++    check(ALL_CHECKS[44], len(log_gaps) == 2 and min(log_gaps) >= pace.FLOOR_S
++          and page_gap is not None and page_gap >= pace.FLOOR_S,
++          f"floor={pace.FLOOR_S} log start gaps={log_gaps} page keydown gap={page_gap}", "D1; ACCEPTANCE 11")
++
+     # 12 action log ----------------------------------------------------------------------------------------------------------
+     files = list((HOME / "runs").glob("*/actions.jsonl"))
+     rows, bad = [], 0
+[exit 0]

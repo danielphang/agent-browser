@@ -1,0 +1,58 @@
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+NOT-EXERCISED launch: frontmost app restored after launch — screen locked (frontmost=loginwindow); front after launch pid=633 bundle=com.apple.loginwindow; test chrome=22198  [Chrome lifecycle: re-activate recorded app]
+INFO launch: flicker (test Chrome frontmost during launch) — 0 samples, 0.00s span  [DECISIONS launch flicker]
+PASS launch: exact Chrome flags — flags=['--no-default-browser-check', '--no-first-run', '--remote-debugging-address=127.0.0.1', '--remote-debugging-port=9350', '--user-data-dir=/var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2/run-20261219-043657/profile']  [Chrome lifecycle: exact flags (A1, A6)]
+PASS snapshot: header + refs + link urls — exit=0 header='http://127.0.0.1:8871/index.html?tag=it · probe' missing=[] p2url='http://127.0.0.1:8871/page2.html?tag=p2'  [abx snapshot]
+PASS snapshot: display:none honeypot not listed — display:none link absent  [snapshot; D9]
+PASS click: >=10 mousemoves before the click — exit=0 click={'el': 'btn', 'moves': 54, 'movesEv': 54, 'buttons': 1, 'button': 0, 'tr': True, 'x': 126, 'y': 188, 'dx': 0.187, 'dy': -0.003, 't': 3034, 'wall': 1797683823509, 'hold': 79, 'upButtons': 0, 'clicked': 'btn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}  [Integration; C2]
+PASS click: mousedown buttons==1, mouseup buttons==0, hold>=30ms — buttons=1 up=0 hold=79ms  [abx click; C4]
+PASS click: act output ends with url=/title= — last line='url=http://127.0.0.1:8871/index.html?tag=it title=probe'  [Commands: act ends with url=… title=…]
+INFO click: offset from centre (C3) — dx=0.187 dy=-0.003  [C3]
+PASS type: value and keydowns == chars typed — exit=0 value='Hello World 42!' char keydowns=15 want=15  [Integration: keydowns == chars typed; C5]
+PASS type: key code/keyCode set — bad=[]  [Integration: code/keyCode]
+PASS type: Shift around capitals and shifted symbols — shiftKey per char ok=True; Shift keydowns=3 want=3  [Integration: Shift around capitals]
+PASS type: key timing sd > 5 ms (dwell, flight) — dwell sd=21.2 flight sd=143.2 n=15/14  [abx type; C6 beh.key.uniform]
+PASS type: field clicked before typing (no programmatic focus) — field clicks=1 progFocus=0 log=[]  [abx type: click the field; C12]
+PASS type --clear empties the field — exit=0 value='Abc'  [Integration: --clear empties the field]
+PASS type: non-ASCII lands; one trusted keydown per char; insertText, no composition — exit=0 value='José Ñoño 東京' keys=[('J', 'KeyJ', 74), ('o', 'KeyO', 79), ('s', 'KeyS', 83), ('é', 'KeyE', 69), (' ', 'Space', 32), ('Ñ', 'KeyN', 78), ('o', 'KeyO', 79), ('ñ', 'KeyN', 78), ('o', 'KeyO', 79), (' ', 'Space', 32), ('東', '', 0), ('京', '', 0)] input data=['J', 'o', 's', 'é', ' ', 'Ñ', 'o', 'ñ', 'o', ' ', '東', '京'] types=[('beforeinput', 'insertText', True), ('input', 'insertText', True)]  [Issue #10: non-ASCII typing]
+PASS press Enter fields — exit=0 enter=[{'ty': 'd', 'key': 'Enter', 'code': 'Enter', 'kc': 13, 'sh': False, 'meta': False, 'rep': False, 't': 18306.2, 'wall': 1797683838781, 'el': 'typebox'}]  [abx press]
+PASS honeypot: opacity-0 link refused — exit=1 line1='error: not clickable (hidden)' hp={'link': 0, 'input': 0, 'inputKeys': 0}  [abx click guard; D9]
+PASS honeypot: off-screen input refused — exit=1 line1='error: not clickable (off-screen)' hp={'link': 0, 'input': 0, 'inputKeys': 0}  [abx click guard; D9]
+PASS honeypot: covered button refused — exit=1 line1='error: not clickable (covered by div)' covered=0  [abx click guard: covered by <tag>; D9]
+PASS StaticText: clicking a label's text clicks it (checkbox toggled) — exit=0 line1='ok' clicks=[{'el': 'agreelbl', 'moves': 95, 'movesEv': 95, 'buttons': 1, 'button': 0, 'tr': True, 'x': 88, 'y': 349, 'dx': 0.045, 'dy': 0.101, 't': 27434, 'wall': 1797683847909, 'hold': 133, 'upButtons': 0, 'clicked': 'agree', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] agree='checked'  [Issue #66]
+PASS honeypot: covered StaticText refused — exit=1 line1='error: not clickable (covered by div)' clicks=[]  [Issue #66; abx click guard D9]
+PASS honeypot: opacity-0 StaticText refused — exit=1 line1='error: not clickable (hidden)' clicks=[]  [Issue #66; abx click guard D9]
+PASS StaticText: clicking text directly under a shadow root clicks it — exit=0 line1='ok' clicks=[{'el': 'shadowtext', 'moves': 76, 'movesEv': 76, 'buttons': 1, 'button': 0, 'tr': True, 'x': 110, 'y': 364, 'dx': -0.418, 'dy': -0.088, 't': 33940, 'wall': 1797683854415, 'hold': 92, 'upButtons': 0, 'clicked': 'shadowtext', 'vis': 'visible', 'focus': True, 'page': '/index.html'}]  [Issue #66 (verify r1 V1-1)]
+PASS StaticText: type on a text ref is refused (not an element), no click or keys — exit=1 line1='error: not clickable (not an element)' clicks=[] keys=[]  [Issue #66 (review2 R2-B1)]
+PASS type: on a button refused before any click (`cannot type into <ref> (button)`), no click, no key (#164) — ref=e15 exit=1 line1='error: cannot type into e15 (button)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
+PASS type: into a disabled field refused, no click, no key reaches the page (#164) — ref=e6 exit=1 line1='error: cannot type into e6 (disabled input)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
+PASS type: into a read-only field refused, no click, no key, value unchanged (#164) — ref=e7 exit=1 line1='error: cannot type into e7 (read-only input)' clicks=[] keys=[] rofield='fixed'  [Issue #164]
+PASS snapshot: a read-only field is marked (readonly) (#164) — line='- textbox "Readonly field" = "fixed" (readonly) [e7]'  [Issue #164]
+PASS type: a ref whose click leaves focus on <body> is clicked once, then `nothing typed`, no key (#164) — ref=e72 exit=1 line1='error: nothing typed (focus is on body)' clicks=[{'el': 'spanbtn', 'moves': 40, 'movesEv': 40, 'buttons': 1, 'button': 0, 'tr': True, 'x': 373, 'y': 395, 'dx': 0.127, 'dy': 0.047, 't': 42233, 'wall': 1797683862707, 'hold': 96, 'upButtons': 0, 'clicked': 'spanbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: a focusable role=button div is clicked once, then `nothing typed (focus is on button)`, no key (#164) — ref=e73 exit=1 line1='error: nothing typed (focus is on button)' clicks=[{'el': 'divbtn', 'moves': 29, 'movesEv': 29, 'buttons': 1, 'button': 0, 'tr': True, 'x': 465, 'y': 394, 'dx': 0.269, 'dy': -0.007, 't': 44782, 'wall': 1797683865256, 'hold': 115, 'upButtons': 0, 'clicked': 'divbtn', 'vis': 'visible', 'focus': True, 'page': '/index.html'}] keys=[]  [Issue #164]
+PASS type: an icon that focuses its field 100 ms after the click: every key lands in that field, exit 0 (#164 V1) — exit=0 line1='ok' latefield='late' keys=[('d', 'l', 'latefield'), ('u', 'l', 'latefield'), ('d', 'a', 'latefield'), ('u', 'a', 'latefield'), ('d', 't', 'latefield'), ('u', 't', 'latefield'), ('d', 'e', 'latefield'), ('u', 'e', 'latefield')]  [Issue #164 V1]
+PASS type: a focusable icon that focuses its field 100 ms after the click: every key lands in that field (#164 V1) — exit=0 line1='ok' latefield2='late' keys=[('d', 'l', 'latefield2'), ('u', 'l', 'latefield2'), ('d', 'a', 'latefield2'), ('u', 'a', 'latefield2'), ('d', 't', 'latefield2'), ('u', 't', 'latefield2'), ('d', 'e', 'latefield2'), ('u', 'e', 'latefield2')]  [Issue #164 V1]
+FAIL type: a <button role=combobox> (custom select) is clicked once and its type-ahead gets the keys, exit 0 (#164 RV1) — exit=0 line1='ok' fruitpick='Banana' clicks=1 keys=[('u', 'e', 'latefield2'), ('d', 'b', 'fruitbtn'), ('u', 'b', 'fruitbtn')]  [Issue #164 RV1]
+run dir: /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-it-a2/run-20261219-043657
+Traceback (most recent call last):
+  File "/Users/dphang/dev/agent-browser-wt/issue-307/stealth-check/t_abx.py", line 3068, in <module>
+    rc = main()
+  File "/Users/dphang/dev/agent-browser-wt/issue-307/stealth-check/t_abx.py", line 339, in main
+    return run_checks()
+  File "/Users/dphang/dev/agent-browser-wt/issue-307/stealth-check/t_abx.py", line 2552, in run_checks
+    r = abx("click", ref(s.out, "button", "Inner button") or "e0")
+  File "/Users/dphang/dev/agent-browser-wt/issue-307/stealth-check/t_abx.py", line 186, in abx
+    p = subprocess.run(argv, env=env or ENV, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 556, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 1222, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/subprocess.py", line 2154, in _communicate
+    ready = selector.select(timeout)
+  File "/Users/dphang/.local/share/uv/python/cpython-3.13.13-macos-aarch64-none/lib/python3.13/selectors.py", line 398, in select
+    fd_event_list = self._selector.poll(timeout)
+KeyboardInterrupt
+[exit 130]

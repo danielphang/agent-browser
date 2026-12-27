@@ -1,0 +1,38 @@
+# tests-untouched diff at 7b7c5e4. Tests commit (baseline): f97a3a2.
+$ git log --merges --oneline f97a3a2..HEAD
+(merge commits above; none means no --remerge-diff is needed)
+
+$ git log --first-parent --no-merges --format='%h %s' f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py
+7b7c5e4 test(#171): back gives up after 10 s when Chrome neither commits nor drops the back
+9c7a99b tests for #171 V1: back from a page whose cross-site iframe has a slow beforeunload prints the page it went back to
+
+# removed or changed test lines (lines starting with '-' other than '---' headers) across those commits:
+$ git log -p --first-parent --no-merges --format= f97a3a2..HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'
+0
+
+# this wave's commit:
+$ git show --format='%h %s' 7b7c5e4 -- abx/tests stealth-check/t_abx.py
+7b7c5e4 test(#171): back gives up after 10 s when Chrome neither commits nor drops the back
+
+diff --git a/abx/tests/test_back_commit.py b/abx/tests/test_back_commit.py
+index 47cce5b..4cbd56d 100644
+--- a/abx/tests/test_back_commit.py
++++ b/abx/tests/test_back_commit.py
+@@ -86,6 +86,7 @@ def back(monkeypatch, tmp_path):
+ 
+     async def sleep(s):
+         now[0] += s
++        assert now[0] < 60, "abx back still waiting after 60 s"
+ 
+     clock = types.SimpleNamespace(monotonic=lambda: now[0], strftime=time.strftime, time=time.time)
+     for mod in (cli, page):
+@@ -134,3 +135,9 @@ def test_back_chrome_drops_prints_the_page_it_stayed_on_without_waiting_it_out(b
+     lines, secs = back(drop_s=0.5)
+     assert f"url={L} title=Page L" in lines
+     assert secs < 2.0
++
++
++def test_back_chrome_neither_commits_nor_drops_gives_up_after_10s_on_the_page_it_left(back):
++    lines, secs = back()
++    assert f"url={L} title=Page L" in lines
++    assert 10 <= secs < 12

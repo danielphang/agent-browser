@@ -1,0 +1,55 @@
+{
+  "stage": "issue-17-code",
+  "round": 3,
+  "role": "coder",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "dev-skills/devel-workflow/scripts/report.py",
+    "dev-skills/crisp-writing/SKILL.md",
+    "gh issue view 17 --comments",
+    "gh pr view 44 (title, body, state)",
+    "evidence/issues/17-pacing-check/REPORT.md",
+    "evidence/issues/17-pacing-check/r1-review2/verdict.json",
+    "evidence/issues/17-pacing-check/r1-review2/code-refs.txt",
+    "evidence/issues/17-pacing-check/r1-review2/gate.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/verdict.json",
+    "evidence/issues/17-pacing-check/r4-verifier/gate.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/integration.txt (header, lines 134-138, summary)",
+    "evidence/issues/17-pacing-check/r4-verifier/integration-main.txt (summary)",
+    "evidence/issues/17-pacing-check/r4-verifier/pace-actions.jsonl",
+    "evidence/issues/17-pacing-check/r4-verifier/pace-transcript.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-main.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/floor-repro-branch.txt",
+    "evidence/issues/17-pacing-check/r4-verifier/tests-diff.txt (header)",
+    "evidence/issues/17-pacing-check/r4-verifier/screen-state.txt",
+    "evidence/issues/17-pacing-check/c2-coder/gate.txt",
+    "DECISIONS.md:3920 (r4 ruling heading)"
+  ],
+  "checks": [
+    {
+      "name": "unit suite at 9baa9003 (this wave changes only files under evidence/): 916 passed",
+      "result": "pass",
+      "evidence": "pytest.txt"
+    },
+    {
+      "name": "tests-untouched diff for this wave: no line under abx/, stealth-check/ or skills/ changes; the wave touches only REPORT.md and rvf1-coder/",
+      "result": "pass",
+      "evidence": "wave-diff.txt"
+    },
+    {
+      "name": "integration run (t_abx.py)",
+      "result": "not-exercised",
+      "evidence": "not re-run: no code or test file changed since the r4 verifier's t_abx.py run at 3455b326 (wave-diff.txt: outside evidence/, only DECISIONS.md changed, with the r4 ruling); that run is ../r4-verifier/integration.txt"
+    },
+    {
+      "name": "main-vs-branch regression run",
+      "result": "not-exercised",
+      "evidence": "not re-run, for the same reason as the integration run; the loop-5 run is ../r4-verifier/main-vs-branch.txt (0 shared checks main passes and the branch fails)"
+    }
+  ],
+  "findings": [],
+  "summary": "Review fix wave 1 for finding R2-1 (should-fix: REPORT.md and the PR body called the loop-5 test-line ruling and the main-vs-branch run missing). REPORT.md: the proof table gains rows from the r4 verifier (unit suite, tests-diff ruling, integration at 3455b326 with the pacing checks at lines 136-137, floor reproduction on main and branch, main-vs-branch, gate) plus the re-review gate and this wave's unit run; the two stale Unproven bullets are gone; the focus bullet names the r4 run's locked screen too; the Loop 5 coder section points at the ruling in DECISIONS.md; the 'Nits left open' decision drops 'All verdicts gated pass' (the loop-4 gatekeeper and r2 review gated pass-with-fixes) and lists nit R2-2 with V2, R1 and R3; Deferred lists R2-2; the report.py verdict tables are appended. PR #44 body: the 'Needs a verifier ruling' bullet now cites the ruling and r4-verifier/tests-diff.txt, and a main-vs-branch bullet cites r4-verifier/main-vs-branch.txt (body 40 lines). stale-claims.txt shows none of the stale phrases left in either. No code, test or DECISIONS.md line changed. Nit R2-2 (TELLS.md D1 row) was not in this wave's brief and stays deferred."
+}

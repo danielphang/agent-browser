@@ -1,0 +1,9 @@
+$ python3 compare.py it-main/results.json it/results.json
+main {'PASS': 255, 'NOT-EXERCISED': 11}
+branch {'PASS': 258, 'NOT-EXERCISED': 11, 'FAIL': 1}
+DIFF main={} branch={'PASS': 1} :: shop: after those runs the server's request log holds no request for shop/cart.html; `select` Size 10 and a `click` on Add to cart then send one GET for it with
+DIFF main={} branch={'PASS': 1} :: shop: in each of those runs actions.jsonl holds one row per command and one `open`, the first row, of the start URL; each row whose url differs from the row bef
+DIFF main={} branch={'FAIL': 1} :: shop: on shop/index.html, `type` hiking boots into Search and `press Enter`, `click` Waterproof, Show more and 10 in the facet pane, `type` 150 into Maximum pri
+DIFF main={} branch={'PASS': 1} :: shop: shop/index.html (both runs), shop/product.html (both runs) and shop/cart.html each post probe rows, so the probe-wide checks cover them (#359)
+names that differ: 4
+exit 0

@@ -1,0 +1,8 @@
+$ git diff --numstat origin/main...HEAD -- abx/tests stealth-check/t_abx.py
+216	0	abx/tests/test_clipped_click.py
+133	0	stealth-check/t_abx.py
+$ git diff origin/main...HEAD -- abx/tests stealth-check/t_abx.py | grep -c "^-[^-]"   (removed or changed lines against main)
+0
+$ git show --stat 9ab87ce..HEAD (commits after the r4 verifier ruling)
+dc801a45 evidence(#181): r4 verifier: mirrored clips fixed, merge and check 239 ruled; gate pass
+(empty above = no code or test change since the ruled head)

@@ -1,0 +1,70 @@
+[excerpt: 68 of 3041 lines; full file: issues/360-press-chords/r1-coder/red-unit.txt in the raw evidence folder, or that name plus .aca090b788f6 (see slim.py); sha256 aca090b788f6674bd6848ba204fc02e42e68d41ca4bb8f4c187c925423d9a888]
+$ git rev-parse HEAD (tests not yet committed; abx/abx unchanged from origin/main)
+d5b01e162a265599ca7d497fb6de4ab46242d37b
+$ cd abx && uv run pytest -q
+Using CPython 3.13.13
+Creating virtual environment at: .venv
+[… 2973 lines cut …]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[/-sent0]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[k-sent1]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[?-sent2]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[K-sent3]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[+-sent4]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[Delete-sent5]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[Meta+k-sent6]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[Control+Shift+T-sent7]
+FAILED tests/test_human.py::test_press_printable_characters_and_delete[Meta++-sent8]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Meta+K-Meta+k]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Alt+B-Alt+b]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Meta+Shift+t-Meta+Shift+T]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Control+Shift+t-Control+Shift+T]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Shift+k-K]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Shift+/-?]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Shift+1-!]
+FAILED tests/test_human.py::test_press_letter_case_and_shift_follow_the_keyboard[Shift+?-?]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Meta+k]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Meta+K]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Control+Shift+T]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Alt+a]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Meta+?]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Control+/]
+FAILED tests/test_human.py::test_press_character_chord_with_meta_control_or_alt_sends_no_text[Meta+Delete]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[/] - ...
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[?] - ...
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[k] - ...
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Delete]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Meta+k]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Meta+b]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Meta+i]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Control+Shift+T]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Shift+Delete]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Alt+Delete]
+FAILED tests/test_human.py::test_press_new_keys_send_no_editing_command[Meta+Delete]
+FAILED tests/test_human.py::test_press_meta_a_sends_the_select_all_that_type_clear_sends
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+T]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+W]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+L]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+N]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+Q]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+R]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+Shift+T]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+,]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+t]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+w]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+l]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+n]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+q]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+r]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Meta+Shift+t]
+FAILED tests/test_human.py::test_press_refuses_browser_shortcuts_as_a_usage_error[Shift+Meta+T]
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Meta+k] - SystemE...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Meta+b] - SystemE...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Meta+i] - SystemE...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Control+t] - Syst...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Control+w] - Syst...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Alt+t] - SystemEx...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Meta+Shift+k] - S...
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[/] - SystemExit: 2
+FAILED tests/test_human.py::test_cli_accepts_page_shortcuts[Delete] - SystemE...
+61 failed, 926 passed in 101.55s (0:01:41)
+exit 1

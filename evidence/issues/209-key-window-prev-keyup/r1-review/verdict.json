@@ -1,0 +1,64 @@
+{
+  "stage": "issue-209-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "gh issue view 209 --comments",
+    "gh pr view 390 / gh pr diff 390 (head d15d4b56)",
+    "stealth-check/t_abx.py (abx() t0/t1 at 182-198, in_window/clicks_in/keys_in at 222-235, callers at 1699-1704 and 2510-2515)",
+    "stealth-check/www/probe.js (wall: Date.now() at 44, 59, 65, 87)",
+    "abx/tests/test_it_key_window.py, abx/tests/test_it_focus.py (fixture), test_it_proxy.py and test_it_status.py (fixture lines)",
+    "DECISIONS.md (#209 entry and r1 verifier ruling)",
+    "evidence/issues/209-key-window-prev-keyup/REPORT.md",
+    "evidence/issues/209-key-window-prev-keyup/r1-coder/red.txt, replay.txt (sections 1-3, tally, totals)",
+    "evidence/issues/209-key-window-prev-keyup/r1-verifier/verdict.json, repro-live.txt, trailing-overlap.txt"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at d15d4b56 (cd abx && uv run pytest -q): 912 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched diff 31cadfe5..HEAD -- abx/tests stealth-check/t_abx.py: abx/tests untouched after the tests commit (which only adds test_it_key_window.py), no merge commits, 1 changed line in stealth-check/t_abx.py:223, ruled accepted by the r1 verifier in DECISIONS.md",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    }
+  ],
+  "findings": [
+    {
+      "id": "RV1-N1",
+      "severity": "nit",
+      "lens": "readability",
+      "location": "stealth-check/t_abx.py:222-223",
+      "claim": "in_window keeps the parameter name pad_ms, but it now pads only the end of the window. A reader of `def in_window(items, r, pad_ms=300)` still expects a symmetric pad, and nothing at the definition says the start is deliberately unpadded, so the next edit can put the lead pad back. No caller passes pad_ms (grep: only the default is used).",
+      "evidence": "t_abx.py:222 `def in_window(items, r, pad_ms=300):` / 223 `r.t0 * 1000 <= i.get(\"wall\", 0) <= r.t1 * 1000 + pad_ms`; callers at 227, 233, 1704, 2514 pass no pad_ms",
+      "reproduced": true,
+      "fix": "Rename to tail_ms (or inline 300), so the name says only the end is padded. test_it_key_window.py already fails if the lead pad comes back."
+    },
+    {
+      "id": "RV1-N2",
+      "severity": "nit",
+      "lens": "test-behavior / reader load",
+      "location": "abx/tests/test_it_key_window.py:28-36",
+      "claim": "key() and press() build records with many fields that keys_in and clicks_in never read (code, kc, sh, meta, rep; moves, movesEv, buttons, dx, dy, hold, upButtons, clicked, vis, focus). keys_in reads wall, t and el; clicks_in reads wall and el. The extra fields make a reader check whether they matter. The tests themselves are sound: they drive the public helpers, fail on main for the issue's reason (r1-coder/red.txt) and would survive an internal rewrite.",
+      "evidence": "test_it_key_window.py:28-36 vs t_abx.py:226-234",
+      "reproduced": true,
+      "fix": "Keep only wall, t, ty, key and el in key(), and wall and el in press()."
+    },
+    {
+      "id": "RV1-N3",
+      "severity": "nit",
+      "lens": "docs",
+      "location": "evidence/issues/209-key-window-prev-keyup/REPORT.md:31-32,51; PR #390 body (Verification, last bullet)",
+      "claim": "REPORT.md and the PR body still say the changed t_abx.py line needs a verifier's ruling, and REPORT.md has no r1-verifier round. The ruling now exists (DECISIONS.md, 'Ruling: the #209 fix's changed line', r1 verifier, accepted).",
+      "evidence": "REPORT.md:51 'it awaits the r1 verifier's ruling'; PR body 'it needs a verifier's ruling'; DECISIONS.md:3887 ruling entry",
+      "reproduced": true,
+      "fix": "Regenerate REPORT.md with report.py after the review round and update the PR body's last Verification bullet."
+    }
+  ],
+  "summary": "The one-line fix is correct and is the smallest change that ends both flakes. The page stamps events with Date.now() (probe.js:44,59) and abx() takes t0 with time.time() just before subprocess.run (t_abx.py:184-186), so an event stamped before t0 cannot come from the command; the trailing 300 ms pad is unchanged. Putting the fix in in_window covers keys_in, clicks_in and the range and non-ASCII callers, and it fixes the shared mechanism rather than filtering per check. The evidence proves the Done-when: on the same live probe log main's harness failed V1 4/12 and RV1 4/12, each with the previous type's last key 223-296 ms before t0, and the branch passed 36/36 (r1-verifier/repro-live.txt); the 393-run replay reproduces 83/83 V1 and 51/52 RV1 recorded FAILs on main and passes them on the branch, every dropped event (1925) falls in the previous command's window, and the earliest event a command caused came 116 ms after t0 (r1-coder/replay.txt). No abx code, CDP method, allowlist, skill or README change, so no new tell and no doc owed. The only post-tests-commit test line is ruled in DECISIONS.md. Unit suite 912 passed at d15d4b56; branch is level with origin/main. Three nits: the pad_ms name, unused fields in the test records, and REPORT.md/PR body text that predates the verifier's ruling. Pre-existing on main: the harness-loading fixture `t` is now copied in four test files (test_it_focus.py:35, test_it_proxy.py:21, test_it_status.py:17, test_it_key_window.py:17)."
+}

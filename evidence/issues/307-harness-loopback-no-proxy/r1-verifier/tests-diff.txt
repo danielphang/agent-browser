@@ -1,0 +1,22 @@
+[excerpt: 20 of 258 lines; full file: issues/307-harness-loopback-no-proxy/r1-verifier/tests-diff.txt in the raw evidence folder, or that name plus .c2c0002a3468 (see slim.py); sha256 c2c0002a34687a841b7f4edf3c6470e4e1f43ebe5f4b93006a582cce10d098a1]
+$ git log -p --first-parent --no-merges 2b79b0a9..HEAD -- abx/tests stealth-check/t_abx.py   # HEAD 47cbd76e
+commit d53625bbb5ad2329a9d9e8746fc9b4ff2e0cd6d2
+Author: Daniel Phang <danielphang@users.noreply.github.com>
+Date:   Sat Dec 19 00:15:06 2026 -0800
+
+[… 238 lines cut …]
+     # 9a back with no previous page in the adopted tab: closes it, continues in its opener (#106) ------------------------
+     r = abx("back")
+-    left = [t.get("url", "") for t in json.loads(urllib.request.urlopen(f"http://127.0.0.1:{CDP_PORT}/json/list",
+-                                                                         timeout=5).read()) if t.get("type") == "page"]
++    left = [t.get("url", "") for t in json.loads(DIRECT.open(f"http://127.0.0.1:{CDP_PORT}/json/list",
++                                                             timeout=5).read()) if t.get("type") == "page"]
+     last = r.out.strip().splitlines()[-1] if r.out.strip() else ""
+     check(ALL_CHECKS[75], r.code == 0 and f"closed tab: {BASE}/page2.html" in r.out and last.startswith(f"url={U}")
+           and not any("page2.html" in u for u in left),
+[exit 0]
+
+$ git diff --numstat 2b79b0a9 HEAD -- abx/tests stealth-check/t_abx.py
+32	30	stealth-check/t_abx.py
+$ git log --oneline 2b79b0a9..HEAD -- abx/tests
+(empty = abx/tests untouched after the tests commit)

@@ -1,103 +1,10 @@
+[excerpt: 20 of 115 lines; full file: issues/183-mouse-path-viewport/r1-verifier/verify-branch.txt in the raw evidence folder, or that name plus .b1b875a8c0e1 (see slim.py); sha256 b1b875a8c0e191fbc26876864a6d383e52ec1b1b86a72ac3f800fea6c0999423]
 $ uv run --project abx python evidence/issues/183-mouse-path-viewport/r1-verifier/verify.py /Users/dphang/dev/agent-browser-wt/issue-183/abx   (branch 804b491d)
 abx project: /Users/dphang/dev/agent-browser-wt/issue-183/abx
 worktree HEAD (page + probe): 804b491d
 $ abx open http://127.0.0.1:8783/topbar.html?tag=size  exit=0 'ok'
 $ abx click 99999,99999  exit=1 'error: point 99999,99999 is outside the viewport (1200x1459)'
-viewport from the refusal: 1200x1459
-
-== A: ten clicks alternating between the two top-bar links
-$ abx open http://127.0.0.1:8783/topbar.html?tag=alt  exit=0 'ok'
-$ abx click e16  exit=0 'ok'
-$ abx click e18  exit=0 'ok'
-$ abx click e16  exit=0 'ok'
-$ abx click e18  exit=0 'ok'
-$ abx click e16  exit=0 'ok'
-$ abx click e18  exit=0 'ok'
-$ abx click e16  exit=0 'ok'
-$ abx click e18  exit=0 'ok'
-$ abx click e16  exit=0 'ok'
-$ abx click e18  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]
-  mousedowns=[('home', 48, 17), ('acct', 1154, 27), ('home', 44, 19), ('acct', 1160, 27), ('home', 47, 18), ('acct', 1162, 21), ('home', 45, 23), ('acct', 1143, 26), ('home', 31, 21), ('acct', 1166, 20)]
-  moves before each mousedown=[65, 53, 71, 73, 79, 68, 62, 52, 69, 57]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== B: `click 350,255` three times on one point
-$ abx open http://127.0.0.1:8783/topbar.html?tag=rest  exit=0 'ok'
-$ abx click 350,255  exit=0 'ok'
-$ abx click 350,255  exit=0 'ok'
-$ abx click 350,255  exit=0 'ok'
-  exits=[0, 0, 0]
-  mousedowns=[('rest', 350, 255), ('rest', 350, 255), ('rest', 350, 255)]
-  moves before each mousedown=[69, 0, 0]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six clicks alternating 3 px in from the top edge
-$ abx open http://127.0.0.1:8783/topbar.html?tag=edge-top  exit=0 'ok'
-$ abx click 60,3  exit=0 'ok'
-$ abx click 1140,3  exit=0 'ok'
-$ abx click 60,3  exit=0 'ok'
-$ abx click 1140,3  exit=0 'ok'
-$ abx click 60,3  exit=0 'ok'
-$ abx click 1140,3  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0]
-  mousedowns=[('nav', 60, 3), ('nav', 1140, 3), ('nav', 60, 3), ('nav', 1140, 3), ('nav', 60, 3), ('nav', 1140, 3)]
-  moves before each mousedown=[59, 76, 56, 67, 80, 70]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six clicks alternating 3 px in from the bottom edge
-$ abx open http://127.0.0.1:8783/topbar.html?tag=edge-bottom  exit=0 'ok'
-$ abx click 60,1456  exit=0 'ok'
-$ abx click 1140,1456  exit=0 'ok'
-$ abx click 60,1456  exit=0 'ok'
-$ abx click 1140,1456  exit=0 'ok'
-$ abx click 60,1456  exit=0 'ok'
-$ abx click 1140,1456  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0]
-  mousedowns=[('html', 60, 1456), ('html', 1140, 1456), ('html', 60, 1456), ('html', 1140, 1456), ('html', 60, 1456), ('html', 1140, 1456)]
-  moves before each mousedown=[73, 66, 76, 74, 82, 72]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six clicks alternating 3 px in from the left edge
-$ abx open http://127.0.0.1:8783/topbar.html?tag=edge-left  exit=0 'ok'
-$ abx click 3,117  exit=0 'ok'
-$ abx click 3,1342  exit=0 'ok'
-$ abx click 3,117  exit=0 'ok'
-$ abx click 3,1342  exit=0 'ok'
-$ abx click 3,117  exit=0 'ok'
-$ abx click 3,1342  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0]
-  mousedowns=[('main', 3, 117), ('html', 3, 1342), ('main', 3, 117), ('html', 3, 1342), ('main', 3, 117), ('html', 3, 1342)]
-  moves before each mousedown=[70, 82, 80, 76, 75, 81]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six clicks alternating 3 px in from the right edge
-$ abx open http://127.0.0.1:8783/topbar.html?tag=edge-right  exit=0 'ok'
-$ abx click 1197,117  exit=0 'ok'
-$ abx click 1197,1342  exit=0 'ok'
-$ abx click 1197,117  exit=0 'ok'
-$ abx click 1197,1342  exit=0 'ok'
-$ abx click 1197,117  exit=0 'ok'
-$ abx click 1197,1342  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0]
-  mousedowns=[('main', 1197, 117), ('html', 1197, 1342), ('main', 1197, 117), ('html', 1197, 1342), ('main', 1197, 117), ('html', 1197, 1342)]
-  moves before each mousedown=[76, 78, 69, 78, 83, 62]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six clicks alternating 3 px in from the anti-diagonal edge
-$ abx open http://127.0.0.1:8783/topbar.html?tag=edge-anti-diagonal  exit=0 'ok'
-$ abx click 3,1456  exit=0 'ok'
-$ abx click 1197,3  exit=0 'ok'
-$ abx click 3,1456  exit=0 'ok'
-$ abx click 1197,3  exit=0 'ok'
-$ abx click 3,1456  exit=0 'ok'
-$ abx click 1197,3  exit=0 'ok'
-  exits=[0, 0, 0, 0, 0, 0]
-  mousedowns=[('html', 3, 1456), ('nav', 1197, 3), ('html', 3, 1456), ('nav', 1197, 3), ('html', 3, 1456), ('nav', 1197, 3)]
-  moves before each mousedown=[71, 78, 85, 76, 87, 81]
-  probe has leaves log: True; document leaves while this block ran: 0 (mouseleave 0, mouseout to nothing 0) at []
-
-== C: six hovers alternating between the two top-bar links
+[… 95 lines cut …]
 $ abx open http://127.0.0.1:8783/topbar.html?tag=hover  exit=0 'ok'
 $ abx hover e107  exit=0 'ok'
 $ abx hover e109  exit=0 'ok'

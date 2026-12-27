@@ -1,0 +1,59 @@
+$ git log --merges --oneline origin/main..HEAD   # merges of main into the branch (none = the plain diff below is complete)
+$ git merge-base HEAD origin/main; git rev-parse origin/main
+f69465b2d86aa59c690c3e42fa2a8825d639081f
+f69465b2d86aa59c690c3e42fa2a8825d639081f
+
+$ git diff --numstat 3a3423c HEAD -- abx/tests stealth-check/t_abx.py   # this wave (rvf1) on the test paths
+14	0	stealth-check/t_abx.py
+$ git diff 3a3423c HEAD -- abx/tests stealth-check/t_abx.py | grep -c '^-[^-]'   # removed or changed test lines in this wave
+0
+
+$ git diff 3a3423c HEAD -- abx/tests stealth-check/t_abx.py
+diff --git a/stealth-check/t_abx.py b/stealth-check/t_abx.py
+index a8090e4..4ca8b22 100644
+--- a/stealth-check/t_abx.py
++++ b/stealth-check/t_abx.py
+@@ -451,6 +451,8 @@ ALL_CHECKS = [
+     "clicked, from 3 fresh loads (#181)",
+     "clipped: a button below the fold of an iframe inside an overflow:hidden card is wheeled into view and clicked, "
+     "from 3 fresh loads (#181)",
++    "clipped: 3 clicks each on a button wholly shown in an overflow:hidden box scaled 2x, one zoomed 2x, one inside a "
++    "zoom:1.5 wrapper, and near the far end of a vertical scroller turned -90deg all land on it (#181)",
+ ]
+ CONTROL_TAGS = {"a11ctl", "b3ctl"}  # pages that deliberately trip a probe; excluded from the probe-wide checks
+ 
+@@ -846,6 +848,18 @@ def check_clipped():
+           f"exits={[r.code for r in fdeep]} refusals={sorted({r.line1 for r in fdeep if r.code})} "
+           f"frame text={[m and m[0] for m in said]}", "#181")
+ 
++    o = abx("open", BASE + "/clipped.html?tag=clipzoom")
++    s = abx("snapshot")
++    sized = {el: tries("button", name, 3) for el, name in
++             [("sbtn", "Scaled"), ("zbtn", "Zoomed"), ("zcbtn", "Zoom card"), ("rbtn", "Turned end")]}
++    time.sleep(1.2)
++    pl = wait_for(lambda: page_line("clipped.html", "clipzoom")) or {"x": {"clicks": []}}
++    check(ALL_CHECKS[145], o.code == 0 and s.code == 0 and all(r.code == 0 for rs in sized.values() for r in rs)
++          and all(len(downs(pl, el)) == 3 for el in sized),
++          f"open/snapshot={o.code}/{s.code} exits={ {el: [r.code for r in rs] for el, rs in sized.items()} } "
++          f"refusals={sorted({r.line1 for rs in sized.values() for r in rs if r.code})} "
++          f"landed={ {el: len(downs(pl, el)) for el in sized} }", "#181")
++
+ 
+ def check_roles():
+     """#178: roles.html has a date grid, a menu of checkbox and radio items, a tree, a closed and an open <details>,
+
+$ git diff --numstat c6348fb HEAD -- abx/tests stealth-check/t_abx.py   # since the tests commit: the 7 fake lines ruled by the r1 verifier (DECISIONS.md #181) plus added lines
+1	1	abx/tests/test_click_guard.py
+24	0	abx/tests/test_clipped_click.py
+1	1	abx/tests/test_frames.py
+4	4	abx/tests/test_sticky_click.py
+1	1	abx/tests/test_type.py
+53	0	stealth-check/t_abx.py
+$ git diff c6348fb HEAD -- abx/tests stealth-check/t_abx.py | grep '^-[^-]'
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-            if fn == page.SCROLLER_JS:
+-        if method == "Runtime.callFunctionOn" and params["functionDeclaration"] == page.SCROLLER_JS:
+-            return {"result": {"value": [0, 300, 300, 300]}}
+-            if fn in (page.SPANS_JS, page.SCROLLER_JS):
+-                        page.SCROLLER_JS: None}

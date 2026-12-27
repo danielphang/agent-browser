@@ -1,0 +1,24 @@
+$ (t_abx.py with the pacing checks at the loop-4 indices: sed ALL_CHECKS[233]->[43], [234]->[44], i.e. keep-both without re-indexing)
+ stealth-check/t_abx.py | 4 ++--
+ 1 file changed, 2 insertions(+), 2 deletions(-)
+$ cd abx && uv run pytest -q tests/test_it_check_ids.py
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________________ test_no_two_call_sites_report_the_same_check _________________
+
+    def test_no_two_call_sites_report_the_same_check():
+        used = Counter(node.slice.value for node in ast.walk(ast.parse(HARNESS.read_text()))
+                       if isinstance(node, ast.Subscript) and getattr(node.value, "id", None) == "ALL_CHECKS"
+                       and isinstance(node.slice, ast.Constant))
+>       assert {i: n for i, n in used.items() if n > 1} == {}
+E       assert {43: 2, 44: 2} == {}
+E         
+E         Left contains 2 more items:
+E         {43: 2, 44: 2}
+E         Use -v to get more diff
+
+tests/test_it_check_ids.py:14: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_it_check_ids.py::test_no_two_call_sites_report_the_same_check
+1 failed in 0.05s
+exit=1

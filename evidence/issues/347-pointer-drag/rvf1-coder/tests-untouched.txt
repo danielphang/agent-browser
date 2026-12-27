@@ -1,0 +1,19 @@
+$ git log -p --first-parent --no-merges db50d574..HEAD -- abx/tests stealth-check/t_abx.py | grep -E "^-[^-]"   # removed or changed test lines since the tests commit
+[grep exit 1 (1 = no removed lines)]
+
+$ git log --first-parent --no-merges --format="%h %s" db50d574..HEAD -- abx/tests stealth-check/t_abx.py
+b3e31368 test(drag): a drop target half under a banner, or covered but for a strip (#347 R347-1)
+a1749e19 test(drag): a drop target under a banner or half hidden by its scroll box (#347 V347-1)
+
+$ git log --merges --oneline db50d574..HEAD
+[no merges above = none]
+
+$ git diff --stat ed6ce81b..HEAD -- abx/tests stealth-check/t_abx.py   # this round
+ abx/tests/test_drag.py | 20 ++++++++++++++++++++
+ 1 file changed, 20 insertions(+)
+
+$ git diff origin/main..HEAD -- abx/tests/test_allowlist.py | wc -l
+       0
+
+$ git diff ed6ce81b..HEAD -- abx/abx | grep -oE "\"[A-Z][A-Za-z]+\.[a-z][A-Za-z]+\"" | sort -u   # CDP method names in this round's added or removed code lines
+[end]

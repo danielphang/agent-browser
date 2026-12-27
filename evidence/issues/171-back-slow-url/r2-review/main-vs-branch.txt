@@ -1,0 +1,17 @@
+# repro_opaque.py, main 826c34a (git archive) vs branch 143a155; screen locked (screen-state.txt), no focus check involved
+| tree | scenario | run | exits | right url= | back s | back url= line |
+|---|---|---|---|---|---|---|
+| main | I: control, back.html #hash (normal origin) | 1 | [0, 0, 0] | True | 1.17 | url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test |
+| main | O: data: URL page #hash (opaque origin) | 1 | [0, 0, 0] | False | 1.48 | url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test (restored) |
+| main | P: http page with CSP sandbox allow-scripts #hash (opaque origin) | 1 | [0, 0, 0] | True | 1.17 | url=http://127.0.0.1:8790/sb?rv2=P1 title=Sandboxed |
+| main | I: control, back.html #hash (normal origin) | 2 | [0, 0, 0] | True | 1.18 | url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test |
+| main | O: data: URL page #hash (opaque origin) | 2 | [0, 0, 0] | False | 1.19 | url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test (restored) |
+| main | P: http page with CSP sandbox allow-scripts #hash (opaque origin) | 2 | [0, 0, 0] | True | 1.19 | url=http://127.0.0.1:8790/sb?rv2=P2 title=Sandboxed |
+| branch | I: control, back.html #hash (normal origin) | 1 | [0, 0, 0] | True | 1.19 | url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test |
+| branch | O: data: URL page #hash (opaque origin) | 1 | [0, 0, 0] | False | 1.2 | url=http://127.0.0.1:8786/back.html?rv2=I1 title=Back test (restored) |
+| branch | P: http page with CSP sandbox allow-scripts #hash (opaque origin) | 1 | [0, 0, 0] | True | 11.21 | url=http://127.0.0.1:8790/sb?rv2=P1 title=Sandboxed |
+| branch | I: control, back.html #hash (normal origin) | 2 | [0, 0, 0] | True | 1.18 | url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test |
+| branch | O: data: URL page #hash (opaque origin) | 2 | [0, 0, 0] | False | 1.17 | url=http://127.0.0.1:8786/back.html?rv2=I2 title=Back test (restored) |
+| branch | P: http page with CSP sandbox allow-scripts #hash (opaque origin) | 2 | [0, 0, 0] | True | 11.23 | url=http://127.0.0.1:8790/sb?rv2=P2 title=Sandboxed |
+
+O is void on both trees: clicking a %23below link on a data: page made no new history entry, so back left the data: page (both trees print the previous http page). P is the case: same-page #hash back on an http page sent with CSP `sandbox allow-scripts` (opaque origin). Both trees print the right url=; main in 1.17/1.19 s, branch in 11.21/11.23 s.

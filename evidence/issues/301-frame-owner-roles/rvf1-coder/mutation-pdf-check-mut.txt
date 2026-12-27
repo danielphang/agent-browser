@@ -1,0 +1,59 @@
+# mutation: OWNERS_JS selector embed:not([type="application/x-google-chrome-pdf"]) -> embed (git archive of HEAD b1dc7fc9 abx/ and stealth-check/, with this round's t_abx.py)
+# trimmed harness: run_checks returns after the launch check and check_pdf_frames (scratch copy only):
+3437a3438,3439
+>     check_pdf_frames()  # trimmed run: launch, then only the PDF check
+>     return exit_code(RESULTS)
+64c64
+<   return [...root.querySelectorAll('iframe, frame, object, embed:not([type="application/x-google-chrome-pdf"])'),
+---
+>   return [...root.querySelectorAll('iframe, frame, object, embed'),
+# loadavg { 4.54 4.71 4.22 }; front app [ NULL ]  ASN:0x0-0x1001: (in front) 
+    bundleID="com.apple.loginwindow"
+    bundle path=[ NULL ] 
+    executable path=[ NULL ] 
+ !cgsConnection !signalled type=[ NULL ]  flavor=[ NULL ]  Version=[ NULL ]  Arch=!!none 
+$ ABX_IT_CDP_PORT=9344 ABX_IT_WEB_PORT=8789 ABX_IT_BASE=/private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/it-mut uv run --project abx python stealth-check/t_abx.py   (cwd /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/mut)
+INFO frontmost before launch: pid=633 bundle=com.apple.loginwindow
+PASS launch: abx open launches Chrome and loads the probe page — exit=0 line1='ok' stderr_tail=''  [Chrome lifecycle; abx open]
+FAIL frames: on a PDF tab (doc.pdf), once Chrome has made the PDF content frame inside the viewer, snapshot records exactly one frame, the viewer's chrome-extension:// frame (#301; the owner has not ruled on the attach, #393) — open exit=0 snapshot exit=0 PDF content frame made=True recorded=['chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html', 'http://127.0.0.1:8789/doc.pdf'] out='ok\nhttp://127.0.0.1:8789/doc.pdf · \n- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html\n  - button "Toggle sidebar" (expanded) [f1e130]\n  - StaticText "abx PDF fixture" [f1e254]\n  - textbox "Page number" = "1" [f1e5]\n  - StaticText "/" [f1e258]\n  - StaticText "2" [f1e259]\n '  [#301 PDF: snapshot attaches to the viewer's frame only (#393)]
+run dir: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/rvf1/it-mut/run-20261221-032238
+SUMMARY: 1 PASS, 1 FAIL, 0 not exercised, 0 INFO; exit 1
+exit=1
+# transcript of the PDF check's commands
+$ abx open http://127.0.0.1:8789/doc.pdf
+[exit 0] [1.13s] [t0=1797852163.163]
+--- stdout
+ok
+url=http://127.0.0.1:8789/doc.pdf title=
+--- stderr
+
+$ abx snapshot
+[exit 0] [0.14s] [t0=1797852164.332]
+--- stdout
+ok
+http://127.0.0.1:8789/doc.pdf · 
+- iframe "" -> chrome-extension://mhjfbmdgcfjbbpaeojofohoefgiehjai/index.html
+  - button "Toggle sidebar" (expanded) [f1e130]
+  - StaticText "abx PDF fixture" [f1e254]
+  - textbox "Page number" = "1" [f1e5]
+  - StaticText "/" [f1e258]
+  - StaticText "2" [f1e259]
+  - button "Zoom out" [f1e261]
+  - textbox "Zoom level" = "100%" [f1e10]
+  - button "Zoom in" [f1e267]
+  - button "Fit to page" [f1e146]
+  - button "Rotate counterclockwise" [f1e150]
+  - button "Add text annotations" [f1e155]
+  - button "Draw" [f1e159]
+  - button "Undo" (disabled) [f1e163]
+  - button "Redo" (disabled) [f1e167]
+  - button "Save to Google Drive" [f1e173]
+  - button "Download" [f1e184]
+  - button "Print" [f1e194]
+  - button "More actions" [f1e198]
+  - tab "Thumbnail for page 1" (selected) [f1e328]
+    - button "" [f1e224]
+  - tab "Thumbnail for page 2" [f1e7]
+    - button "" [f1e8]
+--- stderr
+

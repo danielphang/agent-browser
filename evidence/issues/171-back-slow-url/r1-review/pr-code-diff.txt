@@ -1,0 +1,22 @@
+[excerpt: 20 of 379 lines; full file: issues/171-back-slow-url/r1-review/pr-code-diff.txt in the raw evidence folder, or that name plus .e6651b287aa1 (see slim.py); sha256 e6651b287aa1743800061aac33115575bcd82f4f2e7db373c0c51a01b6b6e20d]
+diff --git a/DECISIONS.md b/DECISIONS.md
+index 39a5700..639a0f1 100644
+--- a/DECISIONS.md
++++ b/DECISIONS.md
+@@ -1652,3 +1652,50 @@ Undo: revert 313acb1.
+[… 359 lines cut …]
++<body><h1>Back frame</h1>
++<p>#171: a page to go back from. It sets a cookie, so a no-store page before it is fetched again, and embeds itself
++from the other host (localhost, not 127.0.0.1): a cross-site frame in its own process, whose beforeunload holds that
++frame 1.5 s. Chrome waits for it before it starts the back, while this page stays free to answer.</p>
++<script>
++if (location.search == '?frame') {
++  addEventListener('beforeunload', () => { const t0 = Date.now(); while (Date.now() - t0 < 1500) {} });
++} else {
++  document.cookie = 'visit171f=' + Date.now();
++  const f = document.createElement('iframe');
++  f.src = 'http://localhost:' + location.port + '/backframe.html?frame';
++  document.body.appendChild(f);
++}
++</script>
++</body>

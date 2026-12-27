@@ -1,0 +1,54 @@
+{
+  "stage": "07-review",
+  "round": 1,
+  "role": "code-reviewer",
+  "model": "claude-opus-5-5",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md, references/roles.md, references/verdict.schema.json, scripts/gate.py",
+    "pstack poteto-mode worker.md and SKILL.md; principle leaves minimize-reader-load, test-behavior-not-implementation (lenses only)",
+    "gh api repos/danielphang/agent-browser/issues/353 (title, body; gh issue view printed nothing)",
+    "gh pr view 440, gh pr diff 440; git diff origin/main...HEAD at 01726c88 for abx/abx, abx/tests/test_snapshot.py, stealth-check/t_abx.py, stealth-check/www/table.html, DECISIONS.md, DESIGN-abx.md, TELLS.md, skills/browser/SKILL.md",
+    "abx/abx/page.py 655-760 (Tab.send, _world, frame_owners, sorts, read) and 520-570 (format_snapshot walk); abx/abx/cli.py 265-290 and 622-640 (cmd_snapshot)",
+    "evidence/issues/353-table-sort-state/REPORT.md, r1-coder/calls-main.txt, r1-coder/calls-branch.txt, r2-verifier/verdict.json, r2-verifier/gate.txt, r2-verifier/integration.txt (lines 224-226 and summary), r2-verifier/repro/main-vs-branch.txt (head)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite at 01726c88 (code identical to 55ada615; later commit adds evidence only): 1107 passed",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "tests-untouched: HEAD's merge base is origin/main 260204a3, no merge commits since the tests commit 06a01e26; the branch's own commits since then change abx/tests and stealth-check/t_abx.py by 10 added lines and 0 removed or changed; the tests commit itself removes 0 lines. No DECISIONS.md ruling needed",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "integration run at this head",
+      "result": "not-exercised",
+      "evidence": "reviewer role reads the diff; the r2 verifier ran t_abx.py on the same code (55ada615): 293 PASS, 0 FAIL, 23 lock-forced not exercised, checks 294-296 PASS (r2-verifier/integration.txt lines 224-226, opened and matching its verdict)"
+    }
+  ],
+  "findings": [
+    {
+      "id": "R353-1",
+      "severity": "nit",
+      "lens": "test-behavior-not-implementation",
+      "location": "abx/abx/page.py:82-96 (SORTED_JS shadow-root walk); DESIGN-abx.md:151-153",
+      "claim": "No test runs SORTED_JS on a page with a shadow root. The unit tests never execute SORTED_JS (they fake Runtime.evaluate), and t_abx.py checks 294-296 load table.html, which has no shadow root. If the `.map(e => shadow.call(e))...flatMap(sorted)` part were dropped, every test would still pass while DESIGN-abx.md says open shadow roots are included. The path was exercised once by hand (r1-coder/calls-branch.txt, 'a table in an open shadow root sorted by Wins').",
+      "evidence": "shadow-coverage.txt",
+      "reproduced": true,
+      "fix": "Add a `?shadow=` load to check 296 (or a query flag in table.html that moves the table into an open shadow root) asserting `button \"Points\" (sorted ascending)`; an added-lines-only test change."
+    },
+    {
+      "id": "R353-2",
+      "severity": "nit",
+      "lens": "prose",
+      "location": "PR #440 body, What changed, third bullet",
+      "claim": "\"a sorted table inside a form with a control named `parentNode` used to hang the tab\" reads as a hang on main. The hang existed only at this branch's first commit (r1-verifier V353-1); main never ran SORTED_JS. A reader of the merged PR may look for a main bug that is not there.",
+      "evidence": "gh pr view 440 body; r1-verifier/verdict.json V353-1 (main 0.13 s, branch at 93f3d246 hung)",
+      "reproduced": true,
+      "fix": "Say \"an earlier commit of this branch hung the tab\" or drop the sentence, keeping the getters' reason."
+    }
+  ],
+  "summary": "pass. The diff does what #353 asks and nothing else. Correctness: SORTED_JS finds the deepest common ancestor of every [aria-sort] element through the Node.prototype/Element.prototype getters, so form named-property clobbering cannot redirect the climb; the climb always ends at the document because querySelectorAll only returns connected elements. Tab.sorts makes one isolated-world evaluate plus one DOM.describeNode (both allowlisted, no new CDP method, test_allowlist passes); format_snapshot carries the state to the header's line with --all or else to the first listed line inside it, and resets it when nothing inside is listed; only page headers (key 0) count. The _parts refactor onto _attrs keeps the same order and the same never-the-node rule, a small net deletion. cmd_snapshot reads sorts only when the page AX tree has a column or row header. Docs: SKILL.md, DESIGN-abx.md, TELLS.md B13 and DECISIONS.md describe the behaviour. Tests: the eight unit tests assert snapshot output and what CDP receives, so they fail on a wrong or missing state and survive internal refactors; the call-sequence assertion is what the issue's Done-when asks to count. Evidence: r2-verifier/integration.txt lines 224-226 show checks 294-296 PASS on 3 of 3 loads, calls-main/branch show 9 vs 12 calls with one extra isolated-world call, and main-vs-branch.txt shows main's lines plus the sort state. Two nits: no regression check for the shadow-root path (R353-1) and a PR-body sentence that implies a main hang (R353-2). Problems main already has (not this PR): `abx click` inside a form with a control named parentNode hangs the page (rf1-coder/repro/click-hang-main.txt, already proposed by rf1 coder and r2 verifier)."
+}

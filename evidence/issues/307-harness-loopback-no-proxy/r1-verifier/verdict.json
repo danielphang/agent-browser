@@ -1,0 +1,71 @@
+{
+  "stage": "issue-307-verify",
+  "round": 1,
+  "role": "verifier",
+  "inputs_read": [
+    "dev-skills/devel-workflow/SKILL.md",
+    "dev-skills/devel-workflow/references/roles.md",
+    "dev-skills/devel-workflow/references/verdict.schema.json",
+    "gh issue view 307",
+    "gh pr view 386",
+    "stealth-check/t_abx.py (branch diff b99fa780..47cbd76e, module-level code, every urlopen/connect site)",
+    "abx/tests/test_it_proxy.py",
+    "DECISIONS.md (#307 coder entry, earlier rulings)",
+    "evidence/issues/307-harness-loopback-no-proxy/INTENT.md",
+    "evidence/issues/307-harness-loopback-no-proxy/REPORT.md",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-coder/swap.py",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-coder/logging_proxy.py",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-coder/flake-tally.txt",
+    "evidence/issues/307-harness-loopback-no-proxy/r1-coder/integration-logged-proxy.txt (head and tail)"
+  ],
+  "checks": [
+    {
+      "name": "full unit suite on the branch (cd abx && uv run pytest -q) at 47cbd76e: 880 passed, exit 0",
+      "result": "pass",
+      "evidence": "unit.txt"
+    },
+    {
+      "name": "issue proof, unit level: the 6 new cases of abx/tests/test_it_proxy.py fail against origin/main c83809f4's harness (URLError/ConnectionRefusedError behind a closed proxy, HTTPError 403/InvalidProxyStatus behind a refusing one) and pass against the branch's",
+      "result": "pass",
+      "evidence": "new-tests-main-vs-branch.txt"
+    },
+    {
+      "name": "issue proof, proxy variants the unit tests do not set (uppercase HTTP_PROXY/HTTPS_PROXY, all_proxy, ALL_PROXY=socks5h, no_proxy control) plus page_target: the branch's cdp_main_world_eval, page_target and crash_renderer reach a fake Chrome in all 6 variants; main's fail in the lowercase and uppercase http/https variants",
+      "result": "pass",
+      "evidence": "env-matrix.txt"
+    },
+    {
+      "name": "issue proof, integration: branch 47cbd76e t_abx.py on lane A2 (9350/8871) behind refusing_proxy.py on 8897 (403 to every request, logs every accepted connection), http_proxy/https_proxy/HTTP_PROXY/HTTPS_PROXY set, no_proxy unset: 227 PASS, 0 FAIL, 9 not exercised, exit 0; the proxy accepted 0 connections",
+      "result": "pass",
+      "evidence": "it-branch-proxied.txt"
+    },
+    {
+      "name": "main-vs-branch regression run, same command and proxy: origin/main c83809f4 sends the proxy 50 readiness GETs and GET /json/list, then stops with HTTPError 403 at run_checks 9a after 45 checks (exit 1, no SUMMARY); the 45 checks both runs reported have the same status; the branch fails no check",
+      "result": "pass",
+      "evidence": "main-vs-branch.txt"
+    },
+    {
+      "name": "tests-untouched diff after tests commit 2b79b0a9: abx/tests untouched; t_abx.py 30 changed lines, each equal to an added line modulo urlopen->DIRECT.open, proxy=None and whitespace, plus 2 added; ruled accepted in DECISIONS.md by this verifier",
+      "result": "pass",
+      "evidence": "tests-diff.txt"
+    },
+    {
+      "name": "focus and frontmost checks of the integration runs",
+      "result": "not-exercised",
+      "evidence": "screen locked: screen-state.txt shows com.apple.loginwindow before both runs; it-branch-proxied.txt lists 9 NOT-EXERCISED lock rows. The diff touches no launch or focus code"
+    }
+  ],
+  "findings": [
+    {
+      "id": "V1",
+      "severity": "should-fix",
+      "lens": "correctness",
+      "location": "abx/tests/test_it_proxy.py:84-96; stealth-check/t_abx.py (every loopback call site)",
+      "claim": "Nothing stops a new t_abx.py loopback call from going through the proxy again. The unit test pins only the three helpers it calls, and the 24 swapped call sites carry no check of their own. Open PR #232 (issue/146-closed-tab-opener) adds two `urllib.request.urlopen(f\"http://127.0.0.1:{CDP_PORT}/json/list\"...)` calls; its t_abx.py merges with this branch without a conflict, so after both land the harness sends those to the proxy and the #307 Done-when fails again with every unit test green.",
+      "evidence": "reintroduction-232.txt",
+      "reproduced": true,
+      "fix": "Add a source-level case to test_it_proxy.py that reads stealth-check/t_abx.py and asserts it contains no `urllib.request.urlopen(` and that every websockets `connect(` call passes `proxy=None` (or route the three connects through one helper and assert that). Whichever of #386 and #232 merges second then fails until its two calls use DIRECT.open."
+    }
+  ],
+  "summary": "The fix does what #307 asks. Behind a proxy that refuses everything, the branch's integration run passes 227 checks with 0 FAIL and the proxy sees no connection. Main's run with the same command sends 51 requests to the proxy and dies at 45 checks. The new unit cases are red on main and green here, and the branch also holds under uppercase and all_proxy variants. abx, the allowlist, TELLS and the skill are unchanged (no-abx-change.txt), so the PR adds no tell. I ruled the 30 changed t_abx.py lines accepted in DECISIONS.md. One should-fix: no guard stops a future urlopen from reintroducing the bug, and open PR #232 already adds two such calls that merge cleanly. Focus checks were not exercised because the screen was locked."
+}

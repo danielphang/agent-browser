@@ -1,0 +1,6 @@
+$ git log -p --first-parent --no-merges 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py | grep -E '^[-+]' | grep -vE '^(\+\+\+|---) ' | cut -c1 | sort | uniq -c   # HEAD 9c6c95fa
+  10 +
+$ git log --oneline --merges 06a01e26..HEAD
+[no merge commits above means no remerge diff to check]
+$ git log --oneline 06a01e26..HEAD -- abx/tests stealth-check/t_abx.py
+9c6c95fa test(snapshot): a sorted table inside a form that shadows parentNode or shadowRoot (#353)
