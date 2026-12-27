@@ -6122,3 +6122,19 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
 - **Not a tell.** No new CDP method and no new call: the read-back uses the parts `PARTS_JS` already read after the
   last key.
 - **Undo.** Revert the fix commit `15813bb0`; its tests commit then fails 6 cases.
+
+## Ruling: the #311 merge's conflict resolution changes three test lines (2026-12-26, #311, burn-down loop 6, r4 verifier)
+- **What.** The merge `dd4dee20` of `origin/main` `aa8e74bc` changes the expected error in `abx/tests/test_type.py`
+  `test_field_whose_parts_all_hidden_fails_before_any_key`, and `stealth-check/t_abx.py` `check_month_datetime_field`
+  passes its two check names as text where it read `ALL_CHECKS[254]` and `[255]`. The branch's own commits after the
+  tests commit `5959cddf` change no test line
+  (`evidence/issues/311-month-datetime-type/r4-verifier/tests-untouched.txt`, sections 1 and 2).
+- **Ruling: accepted.** The hidden-parts test still asserts that `type` fails and that no character of the text
+  reaches the page; only the error text changes, to the one main's #312 refusal gives before `type_parts` runs. The
+  branch's own error stays under test in `test_field_whose_press_leaves_no_part_focused_fails_before_any_key`
+  (`2ab5436e`). For the two integration checks, an `ast` comparison at the PR head finds both literal names in
+  `ALL_CHECKS` (indices 309 and 310), equal to what `ALL_CHECKS[254]` and `[255]` held at `f7c3f146`, and the function
+  body equal to the pre-merge one apart from the name argument (`tests-untouched.txt`, section 3). Both checks pass in
+  this round's integration run (`r4-verifier/integration/integration.txt`).
+- **Undo.** Revert the merge's resolution of these lines; the hidden-parts test then fails on main's earlier refusal,
+  and `test_it_check_ids.py` fails on the two index call sites.
