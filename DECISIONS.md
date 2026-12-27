@@ -6138,3 +6138,36 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   this round's integration run (`r4-verifier/integration/integration.txt`).
 - **Undo.** Revert the merge's resolution of these lines; the hidden-parts test then fails on main's earlier refusal,
   and `test_it_check_ids.py` fails on the two index call sites.
+
+## `click` and `type` press a text field's text area, off the buttons Chrome draws beside it (2026-12-27, #412, burn-down loop 6, r1 coder)
+- **What.** `click_node` takes its point from the box `Tab.aim` returns, which was `Tab.thumb`. On an `<input>` other
+  than a range (`INPUT_JS`), that is the DIV with id `editing-view-port` in its user-agent shadow tree
+  (`DOM.describeNode`, depth -1, pierce), when it has one. On a range it is the thumb, as before (#346). Any other
+  node, and a field without that DIV, keeps its own box.
+- **Why.** Chrome 159 draws a number field's spin arrows beside that DIV, at the right end of the box and at the left
+  end in a right-to-left field, and a search field's clear button
+  (`evidence/issues/412-number-spin-click/r1-coder/describe-fields.txt`). A press on the arrows steps an empty field
+  to 1, and a press on the clear button empties the field (`r1-coder/press-buttons.txt`). Main drew the point from 20
+  to 80 percent of the input's box, so `type <Maximum price> 150` could leave 1150 and print `ok`. With the click point
+  forced to the right tenth, main left 1150 in 3 of 3 loads of `shop/index.html` and the branch left 150
+  (`r1-coder/main-vs-branch.txt`).
+- **Why the shadow tree.** The issue suggested drawing x from the left part of a number field's box. In a
+  right-to-left field Chrome draws the arrows at the left end (`describe-fields.txt`, input 2594), and a rule for
+  number fields leaves a search field's clear button in reach. The text area's box comes from Chrome's own layout of
+  each field.
+- **The check forces nothing.** The issue asked for a t_abx.py check with the click point forced into the right fifth
+  of the box. Forcing it needs a wrapper that replaces `human.click_point` inside abx, and a refactor of `click_node`
+  could turn that wrapper into a no-op that still passes. `check_number_field` instead types into fields 2em wide,
+  where abx's own random point lies over the arrows more often than not on main, and also checks that each press lies
+  inside the text area. On main it failed both checks (`r1-coder/red-integration.txt`). The forced run is kept as
+  evidence (`main-vs-branch.txt`).
+- **`check_shop` drops `--clear`.** The tests commit `34d1b37c` drops `--clear` from the Maximum price `type` in
+  `check_shop`, as the "#359: the shop check types the maximum price with `--clear`" entry's undo says and the
+  issue's comment asks. It is the one existing test line the tests commit changes; the r1 verifier rules on it.
+- **Not a tell.** No new CDP method: `DOM.describeNode` was already on the allowlist (#9, #283, #346). The pointer
+  path, events and timing are unchanged. The point on a number or search field now comes from its text line, the
+  middle 15.5 px of a 21.5 px box in Chrome 159.
+- **Cost.** One more `Runtime.callFunctionOn` (`INPUT_JS`) per click on a node that is not a range, and one
+  `DOM.describeNode` per click on an `<input>`.
+- **Undo.** Revert the fix commit; its tests commit then fails `test_number_click.py` and the two
+  "type: … (#412)" checks.

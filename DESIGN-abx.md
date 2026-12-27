@@ -26,7 +26,7 @@ Consequences:
   `Page.getNavigationHistory`, `Page.navigateToHistoryEntry`, `Page.captureScreenshot`, `Page.getLayoutMetrics`,
   `Runtime.callFunctionOn`, `Runtime.evaluate` (only with `contextId` of our isolated world), `Input.dispatchMouseEvent`,
   `Input.dispatchKeyEvent`, `Emulation.setFocusEmulationEnabled`, `Page.close` (only `back` in an adopted tab with no
-  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283; a range input's thumb, #346), `Page.enable` +
+  previous page, #106), `DOM.describeNode` (an `<iframe>`'s frameId, #9; a date or time input's parts, #283; a range input's thumb, #346; a text field's text area, #412), `Page.enable` +
   `Page.handleJavaScriptDialog` (act commands only, #11; listens for the `Page.javascriptDialogOpening` event); for `upload` only (#8,
   DECISIONS D-8): `Page.setInterceptFileChooserDialog`, `DOM.setFileInputFiles` (+ the event `Page.fileChooserOpened`).
   Events read only, no command (#290): `Page.downloadWillBegin`, `Page.downloadProgress`. `Page.getFrameTree`: the
@@ -312,7 +312,12 @@ ended in, `inProgress` if it has not ended within the CDP timeout, 15 s — #290
   stays inside the shown part of the input's own box: a custom thumb can overflow its range, and an `overflow:hidden`
   box around the range can crop that part, where Chrome hit-tests what lies behind. With no overlap, the thumb's whole
   box. Every guard and hit test above still judges the input. A hit on the thumb counts as a hit on the input, and a
-  cover's error names what covers the input. Path: from the last pointer position (agent state `"mouse":[x,y]`;
+  cover's error names what covers the input. On any other `<input>` (`INPUT_JS`) the box is its text area's, the DIV
+  with id `editing-view-port` in the same tree, when it has one (Chrome 159). Chrome draws a number field's spin
+  arrows beside it, at the right end of the box and at the left end in a right-to-left field, and a search field's
+  clear button. A press on the arrows steps the value before any key, so `type 150` into an empty field could leave
+  1150, and a press on the clear button empties the field (#412). A field without that DIV keeps its own box.
+  Path: from the last pointer position (agent state `"mouse":[x,y]`;
   unknown → random point near viewport centre, never (0,0)), cubic Bezier with jittered control points, 8–16 ms
   between moves, duration ≈ 250 + 120·log2(1+dist/width) ms ±25 %, ease-in-out. The control points stay inside the
   viewport (the bow flips side, or flattens when neither side has room), so the path never leaves the document; no
