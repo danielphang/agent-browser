@@ -801,8 +801,9 @@ class Run:
         characters that are not letters or digits, if the part that kept the last letter or digit still has focus,
         ArrowRight moves to the next part, unless a letter follows a name that part shows (the m of "a.m."). A number
         part drops letters, so the "Week" of "Week 05" moves nothing. Each part must then show what it took: the
-        number its digits make after any letters it dropped, or a name its letters begin. The input must then have a
-        value: Chrome keeps none for February 31 or while a part is empty."""
+        number its digits make after any letters it dropped, or a name its letters begin. An Hours part with AM/PM
+        shows the hour 13 as 1 PM and 0 as 12 AM. The input must then have a value: Chrome keeps none for February 31
+        or while a part is empty."""
         def shows_name(part):
             return bool(part[2]) and not part[2].isdecimal()
 
@@ -825,11 +826,15 @@ class Run:
             if ch.isdecimal() or shows_name(shown[at]):
                 last = at
             at = now
+        pm = any(name == "AM/PM" and value == "2" for name, value, _ in shown)
         for at, typed in took.items():
-            name, now, said = shown[at]
-            digits = re.fullmatch(r"[^\W\d_]*(\d+)", typed)
-            if not (now is not None and int(now) == int(digits[1]) if digits
-                    else typed.isalpha() and (said or "").casefold().startswith(typed.casefold())):
+            name, value, said = shown[at]
+            if digits := re.fullmatch(r"[^\W\d_]*(\d+)", typed):
+                fits = value is not None and int(digits[1]) in (
+                    {int(value), int(value) % 12 + 12 * pm} if name == "Hours" else {int(value)})
+            else:
+                fits = typed.isalpha() and (said or "").casefold().startswith(typed.casefold())
+            if not fits:
                 raise Fail(f'the {name} part of {ref} shows "{said or ""}" after "{typed}" was typed into it')
         if took and await el.call(ref.node, BAD_INPUT_JS):
             raise Fail(f'{ref} has no value after "{text}" (a part is empty, or the parts name no real date)')
