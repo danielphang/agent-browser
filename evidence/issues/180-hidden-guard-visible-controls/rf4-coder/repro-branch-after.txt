@@ -1,0 +1,22 @@
+[excerpt: 20 of 604 lines; full file: issues/180-hidden-guard-visible-controls/rf4-coder/repro-branch-after.txt in the raw evidence folder, or that name plus .ab73ecc38214 (see slim.py); sha256 ab73ecc38214d002868dc8289d9082db752a14988c147b0a93c3b1161727545c]
+# branch after the fix: worktree at 2d6922f7d4ba84cc64c0b5b3afa594cb607e467b plus the uncommitted TARGET_JS edit (git diff --stat:  1 file changed, 6 insertions(+), 6 deletions(-)) (2026-12-26 20:50:49)
+# abx project /Users/dphang/dev/agent-browser-wt/issue-180/abx; run dir /var/folders/c0/mjgl3h3j1nsb5hdfpv5pjhs80000gn/T/abx-rf4coder180-nha4s74c
+$ abx open http://127.0.0.1:8781/rf4.html
+[exit 0]
+ok
+[… 584 lines cut …]
+- checkbox "Plain toggle T" [e565]
+- StaticText "Plain toggle T" [e566]
+- link "Normal link K" (focused) [e568] -> http://127.0.0.1:8781/rf4.html#k
+
+RESULT 'Free round M1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Free round M2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Free round F1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Free round G1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Filtered alerts L1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Masked alerts L2': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Card link D1': exit=1 line1=['error: not clickable (hidden)'] page=['http://127.0.0.1:8781/rf4.html · start']
+RESULT 'Plain box link P1': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#p1 · down:span click:span hash:#p1']
+RESULT 'Plain toggle T': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html · down:span click:span click:t change:t=true']
+RESULT 'Normal link K': exit=0 line1=['ok'] page=['http://127.0.0.1:8781/rf4.html#k · down:k click:k hash:#k']
+[repro exit 0]
