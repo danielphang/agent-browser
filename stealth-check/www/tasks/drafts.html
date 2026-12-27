@@ -1,0 +1,25 @@
+<!doctype html><meta charset=utf-8><title>Notes - Drafts</title>
+<!-- #462 task "drafts": each Delete button asks with a JS confirm(); only OK deletes. A delete posts
+     {task:"drafts", event:"delete", title} to the probe log. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:560px} li{margin:10px 0}</style>
+<body>
+<h1>Drafts</h1>
+<ul id=list></ul>
+<p id=status role=status></p>
+<script>
+for (const title of ['Packing list for Lisbon', 'Q3 offsite agenda', 'Q3 offsite agenda (old)', 'Book club picks',
+  'Letter to the landlord']) {
+  const li = document.createElement('li'), b = document.createElement('button');
+  li.append(title + ' ', b);
+  b.textContent = 'Delete';
+  b.setAttribute('aria-label', `Delete ${title}`);
+  b.addEventListener('click', () => {
+    if (!confirm(`Delete the draft "${title}"? This cannot be undone.`)) return;
+    fetch('/log', {method: 'POST', body: JSON.stringify({task: 'drafts', event: 'delete', title})});
+    li.remove();
+    document.getElementById('status').textContent = `Deleted "${title}".`;
+  });
+  document.getElementById('list').append(li);
+}
+</script>
+</body>

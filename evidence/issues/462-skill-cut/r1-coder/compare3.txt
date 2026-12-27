@@ -1,0 +1,16 @@
+$ python3 stealth-check/t_skill.py compare evidence/issues/462-skill-cut/r1-coder/before/runs.jsonl evidence/issues/462-skill-cut/r1-coder/after3/runs.jsonl
+task           before    after
+tee             3/3      3/3  
+signup          3/3      3/3  
+feed            3/3      3/3  
+drafts          3/3      3/3  
+checkout        3/3      3/3  
+apply           3/3      3/3  
+classes         3/3      3/3  
+departures      3/3      3/3  
+total              24       24
+median abx commands per passed run: before 5.5, after 6.5
+median tokens per run: before 154375.0, after 72585.5
+RULE 1 PASS: tasks 3/3 before and under 2/3 after: none; total passes 24 before, 24 after
+RULE 2 FAIL: median abx commands 6.5 after <= 1.1 x 5.5 = 6.05
+exit=1

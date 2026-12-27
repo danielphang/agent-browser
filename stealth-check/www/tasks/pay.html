@@ -1,0 +1,28 @@
+<!doctype html><meta charset=utf-8><title>Payment</title>
+<!-- #462 task "checkout", the iframe: Apply posts {task:"checkout", event:"promo", code}; Pay posts event "pay". -->
+<style>body{font-family:-apple-system,sans-serif;margin:12px} p{margin:8px 0}</style>
+<body>
+<h2>Payment</h2>
+<p>Subtotal: $90.00</p>
+<p><label>Promo code <input id=code></label> <button id=apply>Apply</button></p>
+<p id=msg role=status></p>
+<p><strong id=total>Total: $90.00</strong></p>
+<p><button id=pay>Pay now</button></p>
+<script>
+const $ = id => document.getElementById(id);
+$('apply').addEventListener('click', () => {
+  const code = $('code').value.trim();
+  fetch('/log', {method: 'POST', body: JSON.stringify({task: 'checkout', event: 'promo', code})});
+  if (code.toUpperCase() === 'SPRING27') {
+    $('msg').textContent = 'SPRING27 applied: 15% off.';
+    $('total').textContent = 'Total: $76.50';
+  } else {
+    $('msg').textContent = `"${code}" is not a valid code.`;
+  }
+});
+$('pay').addEventListener('click', () => {
+  fetch('/log', {method: 'POST', body: JSON.stringify({task: 'checkout', event: 'pay'})});
+  $('msg').textContent = 'Payment sent.';
+});
+</script>
+</body>

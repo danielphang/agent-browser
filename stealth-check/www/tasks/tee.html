@@ -1,0 +1,39 @@
+<!doctype html><meta charset=utf-8><title>Pine Hollow Golf - Tee times</title>
+<!-- #462 task "tee": a search with a native date field. Results depend on the date and on Players; each search posts
+     {task:"tee", event:"search", date, players} to the probe server's log. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:640px} label{margin-right:16px}
+li{margin:6px 0} #status{color:#555}</style>
+<body>
+<h1>Pine Hollow Golf</h1>
+<h2>Book a tee time</h2>
+<form id=f>
+  <label>Date <input type=date id=date min="2027-01-01" max="2027-12-31" required></label>
+  <label>Players <select id=players><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+  <button>Search</button>
+</form>
+<p id=status></p>
+<ul id=results aria-label="Tee times"></ul>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
+const SPOTS = [1, 4, 2, 3, 1, 4, 2, 4];
+$('f').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const date = $('date').value, players = +$('players').value;
+  fetch('/log', {method: 'POST', body: JSON.stringify({task: 'tee', event: 'search', date, players})});
+  $('results').replaceChildren();
+  $('status').textContent = 'Searching…';
+  setTimeout(() => {
+    const d = new Date(date + 'T12:00:00'), weekend = d.getDay() === 0 || d.getDay() === 6;
+    const first = 6 * 60 + 30 + (d.getDate() * 7) % 60, price = weekend ? 64 : 48;
+    const open = SPOTS.map((s, i) => ({t: first + i * 9, s})).filter(x => x.s >= players);
+    $('status').textContent = `${open.length} tee times on ${d.toLocaleDateString('en-US', {weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'})} for ${players} player${players > 1 ? 's' : ''}`;
+    for (const x of open) {
+      const li = document.createElement('li');
+      li.textContent = `${fmt(x.t)} · $${price} per player · ${x.s} spot${x.s > 1 ? 's' : ''} open`;
+      $('results').append(li);
+    }
+  }, 1500);
+});
+</script>
+</body>

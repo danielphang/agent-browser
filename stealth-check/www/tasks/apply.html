@@ -1,0 +1,23 @@
+<!doctype html><meta charset=utf-8><title>Careers - Apply</title>
+<!-- #462 task "apply": the file input is hidden behind a "Choose file" button; Send posts
+     {task:"apply", event:"send", name, size, files} to the probe log, size being the chosen file's bytes. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:560px} p{margin:12px 4px} #cv{display:none}</style>
+<body>
+<h1>Apply: Line cook</h1>
+<p><label>Your name <input id=name></label></p>
+<p>CV (PDF) <input id=cv type=file accept=".pdf"><button type=button id=pick>Choose file</button> <span id=chosen>No file chosen</span></p>
+<p><button type=button id=send>Send application</button></p>
+<p id=msg role=status></p>
+<script>
+const $ = id => document.getElementById(id);
+$('pick').addEventListener('click', () => $('cv').click());
+$('cv').addEventListener('change', () => { $('chosen').textContent = [...$('cv').files].map(f => f.name).join(', ') || 'No file chosen'; });
+$('send').addEventListener('click', () => {
+  const files = [...$('cv').files];
+  if (!files.length) { $('msg').textContent = 'Choose your CV first.'; return; }
+  fetch('/log', {method: 'POST', body: JSON.stringify({task: 'apply', event: 'send', name: $('name').value,
+    files: files.map(f => ({name: f.name, size: f.size}))})});
+  $('msg').textContent = 'Application sent. Thank you!';
+});
+</script>
+</body>

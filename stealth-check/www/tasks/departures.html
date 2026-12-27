@@ -1,0 +1,29 @@
+<!doctype html><meta charset=utf-8><title>SFO Terminal 3 - Departures</title>
+<!-- #462 task "departures": a table read. The latest Denver flight is cancelled; the answer is the latest one that
+     is not (UA 1187, gate B22). The page posts nothing: the check reads the agent's answer. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px} td,th{padding:4px 10px;text-align:left}
+tr:nth-child(even){background:#f4f4f4}</style>
+<body>
+<h1>Departures, Terminal 3</h1>
+<p>Today, all times local.</p>
+<table>
+<thead><tr><th>Flight</th><th>Destination</th><th>Departs</th><th>Gate</th><th>Status</th></tr></thead>
+<tbody id=rows></tbody>
+</table>
+<script>
+const CITIES = ['Seattle', 'Chicago', 'Boston', 'Los Angeles', 'Newark', 'Houston', 'Phoenix', 'Atlanta', 'Portland',
+  'Las Vegas', 'Dallas', 'Salt Lake City', 'Honolulu', 'Austin', 'San Diego', 'Minneapolis'];
+const STATUS = ['On time', 'On time', 'Boarding', 'On time', 'Delayed 20 min', 'On time', 'Departed'];
+const fmt = m => `${Math.floor(m / 60) % 12 || 12}:${String(m % 60).padStart(2, '0')} ${m < 720 ? 'AM' : 'PM'}`;
+const rows = Array.from({length: 76}, (_, i) => [`UA ${1200 + (i * 53) % 800}`, CITIES[(i * 5) % 16], 6 * 60 + i * 13,
+  `${'BCF'[i % 3]}${1 + (i * 7) % 24}`, STATUS[i % 7]]);
+rows.push(['UA 1931', 'Denver', 21 * 60 + 55, 'B20', 'Cancelled'], ['UA 1187', 'Denver', 20 * 60 + 40, 'B22', 'On time'],
+  ['UA 1044', 'Denver', 17 * 60 + 5, 'B9', 'Delayed 20 min'], ['UA 610', 'Denver', 9 * 60 + 15, 'C4', 'Departed']);
+rows.sort((a, b) => a[2] - b[2]);
+for (const r of rows) {
+  const tr = document.createElement('tr');
+  for (const v of [r[0], r[1], fmt(r[2]), r[3], r[4]]) tr.append(Object.assign(document.createElement('td'), {textContent: v}));
+  document.getElementById('rows').append(tr);
+}
+</script>
+</body>

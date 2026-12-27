@@ -1,0 +1,34 @@
+<!doctype html><meta charset=utf-8><title>Riverside Studio - Classes</title>
+<!-- #462 task "classes": a newsletter box (role=dialog, not modal) and its backdrop cover the page a moment after
+     load. "Show spots" reveals a class's open spots and posts {task:"classes", event:"spots", cls} to the probe log. -->
+<style>body{font-family:-apple-system,sans-serif;margin:16px;max-width:600px} li{margin:14px 0}
+#backdrop{position:fixed;inset:0;background:rgba(0,0,0,.45)}
+#box{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#fff;padding:20px;width:320px;border-radius:8px}</style>
+<body>
+<h1>Riverside Studio</h1>
+<h2>This week's classes</h2>
+<ul id=list></ul>
+<script>
+const CLASSES = [['mon-pilates', 'Monday 6:30 PM Pilates', 4], ['wed-yoga', 'Wednesday 7:00 AM Yoga', 2],
+  ['thu-spin', 'Thursday 6:00 PM Spin', 11], ['sat-yoga', 'Saturday 9:00 AM Yoga', 6], ['sat-barre', 'Saturday 10:30 AM Barre', 9],
+  ['sun-yoga', 'Sunday 9:00 AM Yoga', 3]];
+for (const [cls, label, spots] of CLASSES) {
+  const li = document.createElement('li'), b = document.createElement('button'), out = document.createElement('span');
+  li.append(label + ' ', b, ' ', out);
+  b.textContent = 'Show spots';
+  b.setAttribute('aria-label', `Show spots for ${label}`);
+  b.addEventListener('click', () => {
+    fetch('/log', {method: 'POST', body: JSON.stringify({task: 'classes', event: 'spots', cls})});
+    out.textContent = `${spots} spots left`;
+  });
+  document.getElementById('list').append(li);
+}
+setTimeout(() => {
+  document.body.insertAdjacentHTML('beforeend', `<div id=backdrop></div><div id=box role=dialog aria-label="Newsletter">
+    <h2>Get 10% off your first class</h2><p>Join our newsletter for offers and new classes.</p>
+    <p><label>Email <input type=email></label> <button>Sign up</button></p>
+    <button id=close aria-label="Close">×</button></div>`);
+  document.getElementById('close').addEventListener('click', () => { document.getElementById('backdrop').remove(); document.getElementById('box').remove(); });
+}, 800);
+</script>
+</body>
