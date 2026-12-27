@@ -6040,7 +6040,7 @@ apart from the `3fc62ab` line ruled above. The merge `b1ef044` changed five test
   that fail the size rule; Bootstrap's clipped radio passes the size rule and fails the cover check on another
   radio's label, so clipping and `pointer-events:none` route to the label too. "Drawn under it" is a shown element in
   the input's parent that overlaps it, not a paint check: an empty styled span counts.
-- **Cost (D9).** An opacity:0 checkbox laid over any shown sibling box is pressed. A checkbox or radio that
+- **Cost (D9).** An opacity:0 checkbox laid over any shown element inside its parent is pressed. A checkbox or radio that
   `STYLE_JS` calls hidden (size, `visibility`, or opacity, so an opacity:0 one over nothing too), or that is clipped
   or `pointer-events:none`, is pressed through a shown label holding no other control, as a person who clicks that
   label ticks it (r1-verifier V1; `evidence/issues/180-hidden-guard-visible-controls/rf1-coder/repro-v1v2-branch.txt`
@@ -6114,3 +6114,27 @@ five test lines in its conflict resolution and moved the five #180 check names a
   parent elements, so an absolute or fixed descendant that escapes a clipping ancestor is cut by it all the same (read
   from the code, not run).
 - **Undo.** Restore `TARGET_JS`'s `b.width >= 4 && b.height >= 4` test and drop `shown(l)` from its label filter.
+
+## The hidden guard skips what a clip or clip-path hides (2026-12-26, #180, burn-down loop 6, c3 coder)
+- **What.** `TARGET_JS` takes no label or descendant that has a `clip` or `clip-path`, or sits inside an element that
+  has one. The walk in `shown` now starts at the node itself, so its own `clip` and `clip-path` count. Overflow still
+  cuts the box as before. `through` loses its `clip` argument.
+- **Why.** The RV1 fix cut a node to the box of a `clip` or `clip-path` ancestor, and read neither on the node
+  itself. A clip shape hides content inside that box: `clip-path:inset(50%)`, `clip-path:circle(0)`,
+  `clip:rect(0,0,0,0)`. For seven such shapes abx wheeled the page 4-7 times and then refused the ref as
+  `covered by section` or `covered by p`. Main refuses all seven as `hidden` with no event on the page (r2-review2
+  RV2-1, RV2-2; rvf1-verifier2 RVV1-1;
+  `evidence/issues/180-hidden-guard-visible-controls/c3-coder/repro-branch-before.txt` and `repro-main.txt`). After
+  the fix all seven are refused as `hidden` with no event on the page (`c3-coder/repro-branch-after.txt`). Proof:
+  `t_abx.py` check 317.
+- **Decisions made without you.** The fix takes the reviewer's proposal: any `clip` or `clip-path` on the node or
+  around it counts as hiding it. abx does not work out how much a clip shape leaves.
+- **Cost (D9).** A `clip-path` that hides nothing, such as rounded corners, also counts. A zero-area link in a card
+  with `clip-path:inset(0 round 8px)` was clicked on its text before the fix. It is now refused as `hidden`, as on main
+  (`c3-coder/repro-branch-after.txt` and `repro-main.txt`, "Card link V9").
+- **Merge with main (`55aec6a6`).** `click_node` passes `then` and `room` on to the node `TARGET_JS` names. Without
+  them, `drag` (#347) on a ref the page redirects would have clicked the label or image instead of dragging from it.
+  Unit test `test_drag_presses_the_named_node_and_releases_at_the_drop`; a mutant that drops them fails it
+  (`c3-coder/mutant-drag.txt`). Main's checks 233-308 keep their numbers. The #180 checks move from 233-240 to 309-316,
+  and their run step from 10s to 10t, after main's 10s (#181). These are changed test lines for the verifier to rule.
+- **Undo.** Revert this commit: `through` takes `clip` again, and `shown` starts at the node's parent.

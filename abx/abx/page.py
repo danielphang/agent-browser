@@ -126,21 +126,24 @@ STYLE_JS = """function (text, fileOk) {
 # element whose own box has no area (an inline or display:contents link around a floated or positioned child, a block
 # link around a float) gives its first descendant at least 4x4, element or text (blank text is skipped: a press on a
 # space would land on whatever holds the link). A disabled control gives null, so the guard judges the control itself
-# (#277): a press on its label would tick nothing. A label or descendant counts only when its ancestors leave at least
-# 4x4 of it: overflow hidden|clip, clip or clip-path cuts it to that ancestor's box, and a scroller (overflow
-# auto|scroll) can wheel any of it into its own box. A link that clips its content away (height:0;overflow:hidden) is a
-# honeypot, so it gives null and is refused as hidden (#180 RV1).
+# (#277): a press on its label would tick nothing. A label or descendant counts only when no clip or clip-path sits on
+# it or around it, and the ancestors leave at least 4x4 of it: overflow hidden|clip cuts it to that ancestor's box, and
+# a scroller (overflow auto|scroll) can wheel any of it into its own box. A link that clips its content away
+# (height:0;overflow:hidden, clip-path:inset(50%)) is a honeypot, so it gives null and is refused as hidden (#180 RV1,
+# RV2-1).
 TARGET_JS = """function () {
   const hidden = %s, g = document.createRange();
-  const through = (lo, hi, ov, clip, a, b) => /auto|scroll/.test(ov) ? (hi - lo >= 4 ? [a, b] : [lo, hi])
-    : clip || /hidden|clip/.test(ov) ? [Math.max(lo, a), Math.min(hi, b)] : [lo, hi];
+  const through = (lo, hi, ov, a, b) => /auto|scroll/.test(ov) ? (hi - lo >= 4 ? [a, b] : [lo, hi])
+    : /hidden|clip/.test(ov) ? [Math.max(lo, a), Math.min(hi, b)] : [lo, hi];
   const shown = n => {
     g.selectNodeContents(n);
     let {left: l, top: t, right: r, bottom: b} = (n.nodeType === 1 ? n : g).getBoundingClientRect();
-    for (let e = n.parentElement || n.getRootNode().host; e; e = e.parentElement || e.getRootNode().host) {
-      const s = getComputedStyle(e), c = e.getBoundingClientRect(), clip = s.clip !== 'auto' || s.clipPath !== 'none';
-      [l, r] = through(l, r, s.overflowX, clip, c.left, c.right);
-      [t, b] = through(t, b, s.overflowY, clip, c.top, c.bottom);
+    for (let e = n.nodeType === 1 ? n : n.parentElement || n.getRootNode().host; e;
+         e = e.parentElement || e.getRootNode().host) {
+      const s = getComputedStyle(e), c = e.getBoundingClientRect();
+      if (s.clip !== 'auto' || s.clipPath !== 'none') return false;
+      [l, r] = through(l, r, s.overflowX, c.left, c.right);
+      [t, b] = through(t, b, s.overflowY, c.top, c.bottom);
     }
     return r - l >= 4 && b - t >= 4;
   };
