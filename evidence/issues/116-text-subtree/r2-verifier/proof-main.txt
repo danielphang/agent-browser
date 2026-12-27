@@ -1,0 +1,22 @@
+[excerpt: 20 of 97 lines; full file: issues/116-text-subtree/r2-verifier/proof-main.txt in the raw evidence folder, or that name plus .1b6493dedef6 (see slim.py); sha256 1b6493dedef60bd82616a6eaf09df5aedc5d70169d91ae541d8e5f0108f65ab2]
+$ [main] abx open http://127.0.0.1:8785/region.html?tag=vproof
+ok
+url=http://127.0.0.1:8785/region.html?tag=vproof title=Region
+exit=0
+$ [main] abx snapshot --all
+[… 77 lines cut …]
+  - button "pres frame button" [f3e150]
+  - textbox "pres frame field" [f3e132]
+  - StaticText "not clicked" [f3e154]
+  - StaticText "nothing typed" [f3e156]
+exit=0
+$ [main] abx text f1e141
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: f1e141
+exit=2
+$ [main] abx text f2e14
+usage: abx [-h]
+           {snapshot,text,screenshot,open,click,hover,drag,type,select,press,scroll,upload,back,wait} ...
+abx: error: unrecognized arguments: f2e14
+exit=2

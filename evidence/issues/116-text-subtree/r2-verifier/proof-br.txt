@@ -1,0 +1,22 @@
+[excerpt: 20 of 92 lines; full file: issues/116-text-subtree/r2-verifier/proof-br.txt in the raw evidence folder, or that name plus .4ca14a7d47c0 (see slim.py); sha256 4ca14a7d47c068ca6d32c73a4c236e8dd7c009dbfc9d62fbca3421dbaa1df29b]
+$ [br] abx open http://127.0.0.1:8785/region.html?tag=vproof
+ok
+url=http://127.0.0.1:8785/region.html?tag=vproof title=Region
+exit=0
+$ [br] abx snapshot --all
+[… 72 lines cut …]
+  - StaticText "nothing typed" [f2e9]
+- iframe "" -> http://127.0.0.1:8785/frame.html?name=pres
+  - button "pres frame button" [f3e325]
+  - textbox "pres frame field" [f3e309]
+  - StaticText "not clicked" [f3e329]
+  - StaticText "nothing typed" [f3e331]
+exit=0
+$ [br] abx text f1e316
+ok
+same frame button
+exit=0
+$ [br] abx text f2e3
+ok
+cross frame button
+exit=0

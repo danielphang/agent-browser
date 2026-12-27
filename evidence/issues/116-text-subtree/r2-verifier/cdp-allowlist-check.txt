@@ -1,0 +1,50 @@
+$ [br] abx open http://127.0.0.1:8785/region.html?tag=cdp
+ok
+url=http://127.0.0.1:8785/region.html?tag=cdp title=Region
+exit=0
+$ [br] abx snapshot --all
+ok
+http://127.0.0.1:8785/region.html?tag=cdp · Region
+- heading "Course news" [e1206]
+- StaticText "Greens aeration on Monday." [e1209]
+- button "Hide results" [e1210]
+- button "Remove results" [e1212]
+- region "Results" [e1214]
+  - StaticText "2 tee times found" [e1216]
+  - StaticText "7:05 AM Front nine" [e1218]
+- StaticText "Pro shop closes at 6 PM." [e1220]
+exit=0
+$ [br] abx click e1212
+ok
+url=http://127.0.0.1:8785/region.html?tag=cdp title=Region
+exit=0
+$ [br] abx text e1214
+error: stale ref, run snapshot
+screenshot: /private/tmp/claude-501/-Users-dphang-dev-agent-browser/cafcf137-83bc-4df2-8951-21474336a918/scratchpad/v116r2/home-br/runs/2026-12-27/084455-text.png
+exit=1
+--- CDP methods sent by that one `text e1214` (removed region):
+Target.getTargets
+Target.attachToTarget
+Page.createIsolatedWorld
+Runtime.evaluate
+Page.createIsolatedWorld
+DOM.resolveNode
+Runtime.callFunctionOn
+Page.createIsolatedWorld
+Runtime.evaluate
+Page.getLayoutMetrics
+Page.createIsolatedWorld
+Runtime.evaluate
+Page.captureScreenshot
+--- each method above on the allowlist in abx/tests/test_allowlist.py?
+DOM.resolveNode 1
+Page.captureScreenshot 2
+Page.createIsolatedWorld 1
+Page.getLayoutMetrics 1
+Runtime.callFunctionOn 1
+Runtime.evaluate 1
+Target.attachToTarget 2
+Target.getTargets 1
+--- method multiset of the regression run, main vs branch (plain text, wait):
+diff exit=0
+Accessibility.getFullAXTree DOM.describeNode Emulation.setFocusEmulationEnabled Page.captureScreenshot Page.createIsolatedWorld Page.enable Page.getLayoutMetrics Page.navigate Runtime.evaluate Target.attachToTarget Target.getTargets 
